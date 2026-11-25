@@ -1,0 +1,19 @@
+{
+  "kind": "package-dependencies",
+  "title": "<What the picture shows, such as: Packages after the change>",
+  "layers": ["<top layer, the users>", "<bottom layer, the used>"],
+  "nodes": [
+    {
+      "id": "<package-name>",
+      "layer": "<top layer, the users>",
+      "state": "changed",
+      "note": "<a few words, or remove this key>"
+    },
+    {
+      "id": "<other-package-name>",
+      "layer": "<bottom layer, the used>",
+      "state": "new"
+    }
+  ],
+  "edges": [{"from": "<package-name>", "to": "<other-package-name>"}]
+}

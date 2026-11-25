@@ -17,6 +17,8 @@ A decision gets a picture when its options change the topology: who calls whom, 
 - **The lead diagram**, once something is settled: the flow or the structure as it will be, with settled elements only.
 - **One diagram for each set of options** of an open, paused or partly settled decision whose options differ in topology. One picture holds all options of the decision, one branch for each.
 - **A system model** (Structurizr) when several views need the same elements, such as a context view and a view of one container, and keeping the elements in step by hand would drift.
+- **The dependency diagram of the work**, when the change has more than one work item and the reader asks what can start, what follows what or how the work fits together.
+- **A package dependency diagram**, when the change adds, removes or moves a package, or changes which package uses which.
 - **The current flow**, when the research shows it and the options only make sense against it. Treat it as an element state, "current", in the lead or the option diagram, not as a separate picture.
 
 ## Do not draw

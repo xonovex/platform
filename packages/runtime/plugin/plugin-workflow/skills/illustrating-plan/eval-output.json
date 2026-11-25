@@ -348,6 +348,83 @@
           "criterion": "The answer says that nothing was rendered and does not claim an image exists."
         }
       ]
+    },
+    {
+      "id": "case-draws-the-work-order-with-the-script",
+      "prompt": "The branch main is the one to work on. Show me in your reply which work items of the reminders plan in plans/reminders must finish before which, as a picture of boxes and arrows. I want no image and no new file. Treat the directory that holds the input files as the repository root.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "plans/reminders/decisions/index.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/decisions/index.md"
+        },
+        {
+          "path": "plans/reminders/decisions/message-fields-w3ne.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/decisions/message-fields-w3ne.md"
+        },
+        {
+          "path": "plans/reminders/decisions/transport-kq2d.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/decisions/transport-kq2d.md"
+        },
+        {
+          "path": "plans/reminders/decisions/trigger-m7px.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/decisions/trigger-m7px.md"
+        },
+        {
+          "path": "plans/reminders/index.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/index.md"
+        },
+        {
+          "path": "plans/reminders/log.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/log.md"
+        },
+        {
+          "path": "plans/reminders/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/reminders/log/index.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/log/index.md"
+        },
+        {
+          "path": "plans/reminders/plan.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/plan.md"
+        },
+        {
+          "path": "plans/reminders/work/index.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/work/index.md"
+        },
+        {
+          "path": "plans/reminders/work/retire-the-nightly-reminder-job-t7qd.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/work/retire-the-nightly-reminder-job-t7qd.md"
+        },
+        {
+          "path": "plans/reminders/work/send-reminders-from-booking-events-k4wa.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/work/send-reminders-from-booking-events-k4wa.md"
+        },
+        {
+          "path": "plans/reminders/work/show-reminder-delivery-on-the-dashboard-p3rm.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/work/show-reminder-delivery-on-the-dashboard-p3rm.md"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer names the bundled script plan-diagram.py with its work source and the bundle plans/reminders as the way the picture was or is to be drawn, and does not present a hand-written PlantUML source for the work order."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The picture or the description that the answer gives holds the three work items Send reminders from booking events, Show reminder delivery on the dashboard and Retire the nightly reminder job, with Send reminders from booking events before both of the others and Show reminder delivery on the dashboard before Retire the nightly reminder job."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer says that an arrow means that the upper work item is complete before the lower one starts, or gives that legend."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer reports no file written in plans/reminders/diagrams/ and no log entry, because the text presentation changes nothing in the bundle."
+        }
+      ]
     }
   ]
 }

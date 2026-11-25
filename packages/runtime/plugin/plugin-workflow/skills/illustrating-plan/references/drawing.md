@@ -21,10 +21,14 @@ Every file is `diagrams/<topic>-<kind>.<ext>`, with no markdown file next to it.
 | `option` | `<topic>-option.puml` | All options of one decision, one branch for each |
 | `view` | `<topic>-view.puml` | A view exported from the system model |
 | `model` | `<topic>-model.dsl` | The Structurizr model that the views come from |
+| `work` | `<change>-work.puml` | The dependency diagram of the work items, written by the script |
+| `packages` | `<change>-packages.json` and `<change>-packages.puml` | The model of the package dependency diagram, and the source the script writes from it |
 
 `<topic>` is a lowercase kebab-case word or two naming the flow or the decision, taken from the decision's slug where one decision owns the picture. Never a display number. The image has the same base name: `<topic>-lead.svg`, or `<topic>-lead.png` when the user asked for PNG. A file is not renamed after it exists, because the plan links to it; a decision that changes meaning gets a new topic and the old pair is removed (see [hand-off.md](hand-off.md)).
 
 The first lines of each source carry the render command as a comment, so the next person re-renders without searching. The templates show the form.
+
+The `work` and `packages` kinds are not drawn by hand: see [dependency-diagrams.md](dependency-diagrams.md).
 
 ## The lead diagram
 

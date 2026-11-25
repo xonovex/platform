@@ -141,6 +141,34 @@
       "shouldTrigger": false,
       "split": "validation",
       "rationale": "near miss owned by authoring-skills"
+    },
+    {
+      "id": "query-0021",
+      "prompt": "plans/notify-v2 has nine work items now. show me in the chat which ones have to finish before which, boxes and arrows, no files",
+      "shouldTrigger": true,
+      "split": "train",
+      "rationale": "dependency diagram of the work as text in the reply"
+    },
+    {
+      "id": "query-0022",
+      "prompt": "the checkout change adds a ledger package and moves the tax code under it. draw which package uses which after the change, svg in the diagrams folder of plans/checkout-ledger",
+      "shouldTrigger": true,
+      "split": "validation",
+      "rationale": "package dependency diagram of a change"
+    },
+    {
+      "id": "query-0023",
+      "prompt": "two work items in plans/notify-v2 depend on each other in a circle. validate the bundle and tell me which files are wrong",
+      "shouldTrigger": false,
+      "split": "train",
+      "rationale": "near miss owned by recording-handoff"
+    },
+    {
+      "id": "query-0024",
+      "prompt": "plot the build time of each package over the last ten releases as a bar chart",
+      "shouldTrigger": false,
+      "split": "validation",
+      "rationale": "a chart of measured data, which this skill does not draw"
     }
   ]
 }

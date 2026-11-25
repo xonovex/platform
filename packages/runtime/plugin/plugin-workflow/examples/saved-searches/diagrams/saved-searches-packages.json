@@ -1,0 +1,22 @@
+{
+  "kind": "package-dependencies",
+  "title": "Packages of the saved searches change",
+  "layers": ["pages", "services"],
+  "nodes": [
+    {
+      "id": "shop-page",
+      "label": "Shop page",
+      "layer": "pages",
+      "state": "changed",
+      "note": "saves and opens a search"
+    },
+    {
+      "id": "accounts-service",
+      "label": "Accounts service",
+      "layer": "services",
+      "state": "changed",
+      "note": "keeps the saved searches"
+    }
+  ],
+  "edges": [{ "from": "shop-page", "to": "accounts-service" }]
+}

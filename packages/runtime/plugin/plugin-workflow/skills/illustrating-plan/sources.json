@@ -202,6 +202,25 @@
           "statement": "Drawing only where options change who calls whom, a lead diagram of settled elements only, one option diagram for each open decision, state marks in color and in text, `<topic>-<kind>` names, SVG images unless the user asks for PNG, a local renderer before a container runtime, opening every changed image, and handing the link lines to **writing-plan** and **revising-plan** are conventions of this workflow. The entry step, the log entry and the bundle layout come from **recording-handoff**."
         }
       ]
+    },
+    {
+      "id": "xonovex-dependency-diagram-conventions",
+      "kind": "original",
+      "title": "Xonovex dependency diagram conventions",
+      "provenance": "Repository-original rules and script for the two dependency diagrams of a change: the kinds and their states, the diagram model that joins every source to every presentation, the work source, the model file of a package dependency diagram, the text presentation and how to read it, the generated PlantUML sources and the stale check",
+      "reviewedAt": "2026-11-26",
+      "feeds": [
+        "references/dependency-diagrams.md",
+        "references/dependency-diagram-script.md",
+        "references/selection.md",
+        "references/drawing.md"
+      ],
+      "claims": [
+        {
+          "id": "claim-1",
+          "statement": "A source gives a diagram model and a presentation draws a model, so every source works with every presentation; the work dependency diagram comes from the work files and the package dependency diagram from a model file; an arrow never points up; in the text presentation the arrows of one box share one line and two lines cross and never join. These are conventions of this workflow, implemented by `scripts/plan-diagram.py`. The bundle reader comes from **recording-handoff**."
+        }
+      ]
     }
   ]
 }

@@ -101,3 +101,5 @@ Close the outline with two lists in the reply, from the files you wrote:
 - **Waits:** each `waiting` row with the decisions it waits on, grouped by decision, so an owner sees what their answer unblocks.
 
 A ready row that depends on unfinished work goes in a third line, "starts after", with the row it follows.
+
+When the outline has more than a few rows, the order reads faster as a picture: **illustrating-plan** owns the dependency diagram of the work and its text form for a reply.
