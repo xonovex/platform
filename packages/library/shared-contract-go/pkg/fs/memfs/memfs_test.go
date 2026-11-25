@@ -133,3 +133,38 @@ func TestRemove(t *testing.T) {
 		t.Fatalf("second remove err = %v", err)
 	}
 }
+
+func TestSymlink(t *testing.T) {
+	fsys := memfs.New(map[string]string{"d/f": ""})
+	fsys.Symlink("d/link")
+	fsys.Symlink("e/deep/link")
+	got, err := fsys.ReadDir("d")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []fs.Entry{{Name: "f"}, {Name: "link", IsLink: true}}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("ReadDir(d) = %+v; want %+v", got, want)
+	}
+	root, err := fsys.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []fs.Entry{{Name: "d", IsDir: true}, {Name: "e", IsDir: true}}; !reflect.DeepEqual(root, want) {
+		t.Fatalf("ReadDir(.) = %+v; want %+v", root, want)
+	}
+	if _, err := fsys.ReadFile("d/link"); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("read link err = %v", err)
+	}
+	if _, err := fsys.Stat("d/link"); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("stat link err = %v", err)
+	}
+	if err := fsys.Remove("e/deep"); err == nil {
+		t.Fatal("removing a directory with a link must fail")
+	}
+	if err := fsys.Remove("e/deep/link"); err != nil {
+		t.Fatal(err)
+	}
+	if err := fsys.Remove("e/deep"); err != nil {
+		t.Fatal(err)
+	}
+}

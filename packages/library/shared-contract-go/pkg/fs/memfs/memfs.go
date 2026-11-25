@@ -12,11 +12,13 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 )
 
-// FileSystem keeps files and directories in a map guarded by a mutex.
+// FileSystem keeps files, directories and symbolic links in maps guarded by a
+// mutex.
 type FileSystem struct {
 	mu    sync.RWMutex
 	files map[string][]byte
 	dirs  map[string]struct{}
+	links map[string]struct{}
 }
 
 var _ fs.FileSystem = (*FileSystem)(nil)
@@ -24,11 +26,26 @@ var _ fs.FileSystem = (*FileSystem)(nil)
 // New returns a file system holding the given files, keyed by slash path. The
 // parent directories of each file exist.
 func New(files map[string]string) *FileSystem {
-	fsys := &FileSystem{files: map[string][]byte{}, dirs: map[string]struct{}{".": {}, "/": {}}}
+	fsys := &FileSystem{
+		files: map[string][]byte{},
+		dirs:  map[string]struct{}{".": {}, "/": {}},
+		links: map[string]struct{}{},
+	}
 	for name, content := range files {
 		fsys.put(name, []byte(content))
 	}
 	return fsys
+}
+
+// Symlink adds a symbolic link whose target the file system does not hold, and
+// its parent directories. ReadDir lists it with IsLink set; every other
+// operation on it reports that it does not exist, as on a dangling link.
+func (m *FileSystem) Symlink(p string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	p = clean(p)
+	m.links[p] = struct{}{}
+	m.addDirs(path.Dir(p))
 }
 
 func clean(p string) string { return path.Clean(strings.TrimPrefix(p, "./")) }
@@ -91,22 +108,27 @@ func (m *FileSystem) ReadDir(p string) ([]fs.Entry, error) {
 	if _, isDir := m.dirs[p]; !isDir {
 		return nil, notExist("read dir", p)
 	}
-	children := map[string]bool{}
+	children := map[string]fs.Entry{}
 	for name := range m.files {
 		if child, ok := childOf(p, name); ok {
 			if _, seen := children[child]; !seen {
-				children[child] = false
+				children[child] = fs.Entry{Name: child}
 			}
 		}
 	}
 	for name := range m.dirs {
 		if child, ok := childOf(p, name); ok {
-			children[child] = true
+			children[child] = fs.Entry{Name: child, IsDir: true}
+		}
+	}
+	for name := range m.links {
+		if child, ok := childOf(p, name); ok && path.Join(p, child) == name {
+			children[child] = fs.Entry{Name: child, IsLink: true}
 		}
 	}
 	entries := make([]fs.Entry, 0, len(children))
-	for name, isDir := range children {
-		entries = append(entries, fs.Entry{Name: name, IsDir: isDir})
+	for _, entry := range children {
+		entries = append(entries, entry)
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name < entries[j].Name })
 	return entries, nil
@@ -167,15 +189,21 @@ func (m *FileSystem) Remove(p string) error {
 		delete(m.files, p)
 		return nil
 	}
+	if _, ok := m.links[p]; ok {
+		delete(m.links, p)
+		return nil
+	}
 	if _, ok := m.dirs[p]; !ok {
 		return notExist("remove", p)
 	}
-	for name := range m.files {
-		if _, below := childOf(p, name); below {
-			return fmt.Errorf("remove %s: directory not empty", p)
+	for _, names := range []map[string]struct{}{m.dirs, m.links} {
+		for name := range names {
+			if _, below := childOf(p, name); below {
+				return fmt.Errorf("remove %s: directory not empty", p)
+			}
 		}
 	}
-	for name := range m.dirs {
+	for name := range m.files {
 		if _, below := childOf(p, name); below {
 			return fmt.Errorf("remove %s: directory not empty", p)
 		}

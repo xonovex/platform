@@ -4,6 +4,7 @@ package osfs_test
 
 import (
 	"errors"
+	"os"
 	"reflect"
 	"testing"
 
@@ -51,5 +52,31 @@ func TestRoundTripOnDisk(t *testing.T) {
 	}
 	if _, err := fsys.Stat(file); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("after remove err = %v", err)
+	}
+}
+
+func TestReadDirReportsLinksWithoutFollowingThem(t *testing.T) {
+	root := t.TempDir()
+	fsys := osfs.New()
+	if err := fsys.WriteFile(root+"/target/f.md", []byte("x")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(root+"/target", root+"/dir-link"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(root+"/target/f.md", root+"/file-link.md"); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := fsys.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []fs.Entry{
+		{Name: "dir-link", IsLink: true},
+		{Name: "file-link.md", IsLink: true},
+		{Name: "target", IsDir: true},
+	}
+	if !reflect.DeepEqual(entries, want) {
+		t.Fatalf("ReadDir = %+v; want %+v", entries, want)
 	}
 }

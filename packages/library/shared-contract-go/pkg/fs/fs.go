@@ -18,10 +18,13 @@ var ErrNotExist = iofs.ErrNotExist
 // ErrNotDir reports a directory operation on a path that is a file.
 var ErrNotDir = errors.New("not a directory")
 
-// Entry is one child of a directory.
+// Entry is one child of a directory. A symbolic link has IsLink set and IsDir
+// unset whatever its target is, so a walk that skips links never leaves the
+// tree it reads.
 type Entry struct {
-	Name  string
-	IsDir bool
+	Name   string
+	IsDir  bool
+	IsLink bool
 }
 
 // Info describes a path.

@@ -41,7 +41,11 @@ func (FileSystem) ReadDir(path string) ([]fs.Entry, error) {
 	}
 	entries := make([]fs.Entry, 0, len(items))
 	for _, item := range items {
-		entries = append(entries, fs.Entry{Name: item.Name(), IsDir: item.IsDir()})
+		entries = append(entries, fs.Entry{
+			Name:   item.Name(),
+			IsDir:  item.IsDir(),
+			IsLink: item.Type()&os.ModeSymlink != 0,
+		})
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name < entries[j].Name })
 	return entries, nil

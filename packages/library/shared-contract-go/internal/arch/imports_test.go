@@ -142,10 +142,11 @@ func TestOnlyDeclaredAdaptersImportThirdParty(t *testing.T) {
 }
 
 // TestOnlyTheOSAdapterTouchesTheHost keeps the real disk, environment, process
-// and network out of the core and out of every unit test.
+// and network out of the core and out of every unit test. Only an integration
+// test, which builds under its own tag, reaches the host itself.
 func TestOnlyTheOSAdapterTouchesTheHost(t *testing.T) {
 	for _, f := range moduleFiles(t) {
-		if hostAdapters[f.Dir] && !f.Test {
+		if f.BuildsOnlyWith("integration") || (hostAdapters[f.Dir] && !f.Test) {
 			continue
 		}
 		for _, imp := range f.Imports {
