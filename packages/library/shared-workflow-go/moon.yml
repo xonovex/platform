@@ -12,8 +12,8 @@ tasks:
     env:
       GO_COVERAGE_MIN: "99"
       # Every package the module builds is named here. pkg/frontmatter declares
-      # the frontmatter port and holds no statements. The exported functions of
-      # pkg/wiring bind the host disk, so go-test-integration covers them. The
+      # the frontmatter port and holds no statements. pkg/wiring only binds the
+      # host disk to pkg/open, so go-test-integration covers it. The
       # guards of pkg/schema keep its functions total on invariants that valid
       # schema text always meets, such as a line for every JSON Pointer.
       GO_PACKAGE_FLOORS: |
@@ -24,12 +24,13 @@ tasks:
         ./pkg/frontmatter/goyaml=100
         ./pkg/loader=100
         ./pkg/okf=100
+        ./pkg/open=100
         ./pkg/pointer=100
         ./pkg/progress=100
         ./pkg/report=100
         ./pkg/schema=98
         ./pkg/timestamp=100
-        ./pkg/wiring=90
+        ./pkg/wiring=exempt
         ./pkg/workflow=100
         ./pkg/workpackage=100
   # The architecture tests read the source tree, so they carry the arch build

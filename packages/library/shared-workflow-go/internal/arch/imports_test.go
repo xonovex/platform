@@ -40,7 +40,8 @@ var allowed = map[string][]string{
 	"pkg/workpackage":        {"pkg/ecma", "pkg/workflow"},
 	"pkg/progress":           {"pkg/ecma", "pkg/workflow"},
 	"pkg/loader":             {"shared-contract-go/pkg/fs", "pkg/ecma", "pkg/okf", "pkg/schema"},
-	"pkg/wiring":             {"shared-contract-go/pkg/fs", "shared-contract-go/pkg/fs/osfs", "pkg/bundle", "pkg/frontmatter", "pkg/frontmatter/goyaml", "pkg/loader", "pkg/schema"},
+	"pkg/open":               {"shared-contract-go/pkg/fs", "pkg/bundle", "pkg/frontmatter", "pkg/loader", "pkg/schema"},
+	"pkg/wiring":             {"shared-contract-go/pkg/fs/osfs", "pkg/bundle", "pkg/frontmatter/goyaml", "pkg/loader", "pkg/open", "pkg/schema"},
 }
 
 // adapters bind a port to a concrete technology. Only the composition root

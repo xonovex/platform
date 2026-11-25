@@ -20,8 +20,8 @@ import (
 // port, so swapping one never needs a change in the core.
 func TestAdaptersImplementTheirPorts(t *testing.T) {
 	var _ frontmatter.Decoder = goyaml.New()
-	var _ fs.FileSystem = osfs.New()
-	var _ fs.FileSystem = memfs.New(nil)
+	var _ fs.Reader = osfs.New()
+	var _ fs.Reader = memfs.New(nil)
 }
 
 // TestTheFrontmatterPortHoldsNoBehavior keeps the port a contract: types and

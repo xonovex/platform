@@ -1,4 +1,4 @@
-package wiring_test
+package open_test
 
 import (
 	"errors"
@@ -9,7 +9,8 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs/memfs"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/wiring"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/open"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/schema"
 )
 
 const (
@@ -20,12 +21,37 @@ const (
 
 func schemaWith(required string) string { return strings.Replace(planSchema, "REQUIRED", required, 1) }
 
-func codes(t *testing.T, fsys fs.FileSystem, schemas wiring.Schemas) []string {
+// tiers names the added and default schema directories of one file system.
+type tiers struct{ added, defaults []string }
+
+func registry(fsys fs.Reader, schemas tiers) (schema.Registry, error) {
+	return open.Registry(open.Directories{Files: fsys, Paths: schemas.added}, open.Directories{Files: fsys, Paths: schemas.defaults})
+}
+
+func read(fsys fs.Reader, root string, schemas tiers) (open.Member, error) {
+	r, err := registry(fsys, schemas)
+	if err != nil {
+		return open.Member{}, err
+	}
+	result, err := open.Bundle(fsys, goyaml.New(), root, r)
+	return open.Member{Result: result}, err
+}
+
+func family(fsys fs.Reader, root string, schemas tiers) ([]open.Member, bool, error) {
+	r, err := registry(fsys, schemas)
+	if err != nil {
+		return nil, false, err
+	}
+	return open.Family(fsys, goyaml.New(), root, r)
+}
+
+func codes(t *testing.T, fsys fs.Reader, schemas tiers) []string {
 	t.Helper()
-	result, err := wiring.OpenWith(fsys, goyaml.New(), "bundle", schemas)
+	member, err := read(fsys, "bundle", schemas)
 	if err != nil {
 		t.Fatal(err)
 	}
+	result := member.Result
 	var out []string
 	for _, f := range result.Findings {
 		out = append(out, f.Code+" "+f.Path+": "+f.Message)
@@ -42,12 +68,12 @@ func TestOpen(t *testing.T) {
 	})
 	tests := []struct {
 		name    string
-		schemas wiring.Schemas
+		schemas tiers
 		want    []string
 	}{
-		{"no schema reads with a warning", wiring.Schemas{}, []string{"schema plan.md: schema file for workflow/plan/1 not found"}},
-		{"a default schema applies", wiring.Schemas{Defaults: []string{"default"}}, []string{"schema plan.md: missing required key defaulted"}},
-		{"an added schema wins over a default", wiring.Schemas{Added: []string{"added"}, Defaults: []string{"default"}}, nil},
+		{"no schema reads with a warning", tiers{}, []string{"schema plan.md: schema file for workflow/plan/1 not found"}},
+		{"a default schema applies", tiers{defaults: []string{"default"}}, []string{"schema plan.md: missing required key defaulted"}},
+		{"an added schema wins over a default", tiers{added: []string{"added"}, defaults: []string{"default"}}, nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -61,7 +87,8 @@ func TestOpen(t *testing.T) {
 
 func TestOpenReturnsTheModel(t *testing.T) {
 	fsys := memfs.New(map[string]string{"bundle/plan.md": planText})
-	result, err := wiring.OpenWith(fsys, goyaml.New(), "bundle", wiring.Schemas{})
+	member, err := read(fsys, "bundle", tiers{})
+	result := member.Result
 	if err != nil || result.Model == nil || result.Model.Plan == nil || result.Model.Plan.Header.Title != "P" {
 		t.Errorf("result %+v error %v", result, err)
 	}
@@ -71,17 +98,18 @@ func TestOpenErrors(t *testing.T) {
 	fsys := memfs.New(map[string]string{"bundle/plan.md": planText, "d/a.schema.json": "{}"})
 	tests := []struct {
 		name    string
-		schemas wiring.Schemas
+		schemas tiers
 		root    string
 		message string
 	}{
-		{"added directory", wiring.Schemas{Added: []string{"nope"}}, "bundle", "read schema directory nope: "},
-		{"default directory", wiring.Schemas{Added: []string{"d"}, Defaults: []string{"nope"}}, "bundle", "read schema directory nope: "},
-		{"bundle", wiring.Schemas{}, "nope", "read bundle directory nope: "},
+		{"added directory", tiers{added: []string{"nope"}}, "bundle", "read schema directory nope: "},
+		{"default directory", tiers{added: []string{"d"}, defaults: []string{"nope"}}, "bundle", "read schema directory nope: "},
+		{"bundle", tiers{}, "nope", "read bundle directory nope: "},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result, err := wiring.OpenWith(fsys, goyaml.New(), tt.root, tt.schemas)
+			member, err := read(fsys, tt.root, tt.schemas)
+			result := member.Result
 			if err == nil || !strings.HasPrefix(err.Error(), tt.message) || !errors.Is(err, fs.ErrNotExist) {
 				t.Errorf("error %v, want prefix %q", err, tt.message)
 			}
@@ -103,9 +131,9 @@ func TestOpenFamily(t *testing.T) {
 		"added/plan.schema.json":            schemaWith("added"),
 		"added/log-entry.schema.json":       `{"type":"object","properties":{"schema":{"const":"workflow/log-entry/1"}}}`,
 	})
-	members, family, err := wiring.OpenFamilyWith(fsys, goyaml.New(), "family", wiring.Schemas{Added: []string{"added"}})
-	if err != nil || !family || len(members) != 2 {
-		t.Fatalf("members %+v family %v error %v", members, family, err)
+	members, isFamily, err := family(fsys, "family", tiers{added: []string{"added"}})
+	if err != nil || !isFamily || len(members) != 2 {
+		t.Fatalf("members %+v family %v error %v", members, isFamily, err)
 	}
 	if members[0].Name != "a" || members[0].Result.Model != nil {
 		t.Errorf("first member %+v", members[0])
@@ -117,17 +145,17 @@ func TestOpenFamily(t *testing.T) {
 
 func TestOpenFamilyWithNoMember(t *testing.T) {
 	fsys := memfs.New(map[string]string{"family/roadmap.md": "roadmap"})
-	members, family, err := wiring.OpenFamilyWith(fsys, goyaml.New(), "family", wiring.Schemas{})
-	if err != nil || !family || members == nil || len(members) != 0 {
-		t.Errorf("members %#v family %v error %v", members, family, err)
+	members, isFamily, err := family(fsys, "family", tiers{})
+	if err != nil || !isFamily || members == nil || len(members) != 0 {
+		t.Errorf("members %#v family %v error %v", members, isFamily, err)
 	}
 }
 
 func TestOpenFamilyOfABundle(t *testing.T) {
 	fsys := memfs.New(map[string]string{"bundle/plan.md": planText, "bundle/roadmap.md": "x"})
-	members, family, err := wiring.OpenFamilyWith(fsys, goyaml.New(), "bundle", wiring.Schemas{Added: []string{"nope"}})
-	if err != nil || family || members != nil {
-		t.Errorf("members %v family %v error %v", members, family, err)
+	members, isFamily, err := family(fsys, "bundle", tiers{})
+	if err != nil || isFamily || members != nil {
+		t.Errorf("members %v family %v error %v", members, isFamily, err)
 	}
 }
 
@@ -135,21 +163,21 @@ func TestOpenFamilyErrors(t *testing.T) {
 	base := map[string]string{"family/roadmap.md": "r", "family/a/log/x.md": logText}
 	tests := []struct {
 		name    string
-		schemas wiring.Schemas
+		schemas tiers
 		root    string
 		message string
 	}{
-		{"root", wiring.Schemas{}, "nope", "read directory nope: "},
-		{"schemas", wiring.Schemas{Added: []string{"nope"}}, "family", "read schema directory nope: "},
+		{"root", tiers{}, "nope", "read directory nope: "},
+		{"schemas", tiers{added: []string{"nope"}}, "family", "read schema directory nope: "},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			members, family, err := wiring.OpenFamilyWith(memfs.New(base), goyaml.New(), tt.root, tt.schemas)
+			members, isFamily, err := family(memfs.New(base), tt.root, tt.schemas)
 			if err == nil || !strings.HasPrefix(err.Error(), tt.message) || members != nil {
 				t.Errorf("members %v error %v", members, err)
 			}
-			if wantFamily := tt.name == "schemas"; family != wantFamily {
-				t.Errorf("family %v, want %v", family, wantFamily)
+			if isFamily {
+				t.Error("family = true, want false on an error before the family is known")
 			}
 		})
 	}
@@ -158,9 +186,9 @@ func TestOpenFamilyErrors(t *testing.T) {
 func TestOpenFamilyMemberError(t *testing.T) {
 	fsys := memfs.New(map[string]string{"family/roadmap.md": "r", "family/a/log/x.md": logText})
 	failing := &failingDir{FileSystem: fsys, path: "family/a"}
-	members, family, err := wiring.OpenFamilyWith(failing, goyaml.New(), "family", wiring.Schemas{})
-	if err == nil || !strings.HasPrefix(err.Error(), "read bundle directory family/a: ") || !family || members != nil {
-		t.Errorf("members %v family %v error %v", members, family, err)
+	members, isFamily, err := family(failing, "family", tiers{})
+	if err == nil || !strings.HasPrefix(err.Error(), "read bundle directory family/a: ") || !isFamily || members != nil {
+		t.Errorf("members %v family %v error %v", members, isFamily, err)
 	}
 }
 
@@ -184,12 +212,32 @@ func (f *failingDir) ReadDir(p string) ([]fs.Entry, error) {
 
 func TestRegistry(t *testing.T) {
 	fsys := memfs.New(map[string]string{"d/plan.schema.json": schemaWith("x")})
-	r, err := wiring.RegistryOf(fsys, wiring.Schemas{Defaults: []string{"d"}})
+	r, err := registry(fsys, tiers{defaults: []string{"d"}})
 	if err != nil || len(r.Findings()) != 0 {
 		t.Errorf("findings %v error %v", r.Findings(), err)
 	}
-	r, err = wiring.RegistryOf(fsys, wiring.Schemas{Added: []string{"d"}, Defaults: []string{"d"}})
+	r, err = registry(fsys, tiers{added: []string{"d"}, defaults: []string{"d"}})
 	if err != nil || len(r.Findings()) != 0 {
 		t.Errorf("a schema in both tiers: findings %v error %v", r.Findings(), err)
+	}
+}
+
+func TestRegistryTiersReadTheirOwnFileSystems(t *testing.T) {
+	added := memfs.New(map[string]string{"s/plan.schema.json": schemaWith("from-added")})
+	defaults := memfs.New(map[string]string{"s/plan.schema.json": schemaWith("added")})
+	r, err := open.Registry(open.Directories{Files: added, Paths: []string{"s"}}, open.Directories{Files: defaults, Paths: []string{"s"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := open.Bundle(memfs.New(map[string]string{"bundle/plan.md": planText}), goyaml.New(), "bundle", r)
+	if err != nil || len(result.Findings) != 1 || result.Findings[0].Message != "missing required key from-added" {
+		t.Errorf("findings %v error %v, want the added schema to apply", result.Findings, err)
+	}
+}
+
+func TestRegistryWithoutDirectoriesNeedsNoFileSystem(t *testing.T) {
+	r, err := open.Registry(open.Directories{}, open.Directories{})
+	if err != nil || len(r.Findings()) != 0 {
+		t.Errorf("findings %v error %v", r.Findings(), err)
 	}
 }

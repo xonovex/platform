@@ -27,6 +27,8 @@ for _, pkg := range workpackage.Packages(*result.Model) {
 
 `wiring.OpenFamily` reads every bundle of a family directory, one that holds `roadmap.md`. `wiring.Schemas.Added` names schema directories that win over the defaults on a shared schema name, as `--schemas` does for the validator.
 
+A consumer with its own adapters calls `pkg/open` instead: `open.Registry`, `open.Bundle` and `open.Family` take the read-only `fs.Reader` port of `shared-contract-go` and a frontmatter decoder, and each schema tier names its own file system, so the default schemas can come from a plugin in memory while the bundle comes from the disk.
+
 ## Packages
 
 Import the package that owns the concern.
@@ -34,6 +36,7 @@ Import the package that owns the concern.
 | Package | Description |
 | --- | --- |
 | `pkg/wiring` | Composition root that binds the host disk and the YAML adapter |
+| `pkg/open` | Reads bundles, families and the schema registry through the file-system and frontmatter ports |
 | `pkg/bundle` | Reads one bundle from values: checks, then the model when no finding fails |
 | `pkg/workflow` | Typed model: one type for each document type of schema version 1 |
 | `pkg/workpackage` | Explicit and implicit work packages, ready and waiting work, order by `depends_on`, close-out |

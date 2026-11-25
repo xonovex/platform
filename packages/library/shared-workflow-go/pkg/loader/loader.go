@@ -47,7 +47,7 @@ func text(data []byte) string {
 }
 
 // Bundle reads every markdown file of the bundle at root.
-func Bundle(fsys fs.FileSystem, root string) (okf.Source, error) {
+func Bundle(fsys fs.Reader, root string) (okf.Source, error) {
 	var source okf.Source
 	pending := []string{""}
 	for len(pending) > 0 {
@@ -84,7 +84,7 @@ func Bundle(fsys fs.FileSystem, root string) (okf.Source, error) {
 // when root is no family. A family holds roadmap.md, no plan.md and no log/
 // directory; its bundles are the child directories that hold log/, because
 // every bundle starts with an Initialization entry there.
-func Family(fsys fs.FileSystem, root string) ([]string, bool, error) {
+func Family(fsys fs.Reader, root string) ([]string, bool, error) {
 	entries, err := fsys.ReadDir(root)
 	if err != nil {
 		return nil, false, fmt.Errorf("read directory %s: %w", root, err)
@@ -122,7 +122,7 @@ func Family(fsys fs.FileSystem, root string) ([]string, bool, error) {
 // SkillSchemaDirectories returns the assets/schemas directory of every skill
 // in a skills directory, so the schema of an owner skill needs no
 // registration.
-func SkillSchemaDirectories(fsys fs.FileSystem, skills string) ([]string, error) {
+func SkillSchemaDirectories(fsys fs.Reader, skills string) ([]string, error) {
 	entries, err := fsys.ReadDir(skills)
 	if err != nil {
 		return nil, fmt.Errorf("read skills directory %s: %w", skills, err)
@@ -148,7 +148,7 @@ func SkillSchemaDirectories(fsys fs.FileSystem, skills string) ([]string, error)
 
 // Schemas reads the *.schema.json files of each directory at a tier, in name
 // order within a directory. A link counts when it leads to a file.
-func Schemas(fsys fs.FileSystem, directories []string, tier int) ([]schema.Source, error) {
+func Schemas(fsys fs.Reader, directories []string, tier int) ([]schema.Source, error) {
 	var sources []schema.Source
 	for _, directory := range directories {
 		entries, err := fsys.ReadDir(directory)
