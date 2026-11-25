@@ -33,16 +33,23 @@ type Info struct {
 	IsDir bool
 }
 
-// FileSystem is the set of file operations the core needs.
-type FileSystem interface {
+// Reader is the set of file operations that only read. A core that never
+// writes takes a Reader, so its signature shows that it leaves the disk as it
+// found it.
+type Reader interface {
 	// ReadFile returns the content of a file.
 	ReadFile(path string) ([]byte, error)
-	// WriteFile creates or replaces a file and any missing parent directory.
-	WriteFile(path string, data []byte) error
 	// ReadDir lists the children of a directory sorted by name.
 	ReadDir(path string) ([]Entry, error)
 	// Stat describes a path.
 	Stat(path string) (Info, error)
+}
+
+// FileSystem is the set of file operations the core needs.
+type FileSystem interface {
+	Reader
+	// WriteFile creates or replaces a file and any missing parent directory.
+	WriteFile(path string, data []byte) error
 	// MkdirAll creates a directory and any missing parent.
 	MkdirAll(path string) error
 	// Remove deletes a file or an empty directory.
@@ -51,7 +58,7 @@ type FileSystem interface {
 
 // Exists reports whether a path exists. An error other than ErrNotExist is
 // returned unchanged.
-func Exists(fsys FileSystem, path string) (bool, error) {
+func Exists(fsys Reader, path string) (bool, error) {
 	_, err := fsys.Stat(path)
 	if err == nil {
 		return true, nil
