@@ -7,11 +7,11 @@ straight upright line through a level line. A `+` is always a turn or a branch o
 
 from __future__ import annotations
 
-import textwrap
 from dataclasses import dataclass
 
-from diagram_model import Diagram, Node
+from diagram_model import Diagram
 from diagram_rows import Rows, Slot, diagram_rows
+from text_box import box_lines, box_text
 
 _GAP = 3
 _STEP = 2
@@ -31,22 +31,6 @@ class _TooNarrow(Exception):
     def __init__(self, slot: str) -> None:
         super().__init__(slot)
         self.slot = slot
-
-
-def box_text(node: Node, label_width: int) -> list[str]:
-    """The lines of text inside the box of a node: its label, its note and its state."""
-    lines = textwrap.wrap(node.label, label_width) or [node.label]
-    if node.note is not None:
-        lines += textwrap.wrap(f"({node.note})", label_width)
-    if node.state is not None:
-        lines.append(f"[{node.state}]")
-    return lines
-
-
-def box_lines(text: list[str], width: int) -> list[str]:
-    """A box of a width around lines of text."""
-    edge = "+" + "-" * (width - 2) + "+"
-    return [edge, *(f"| {line.ljust(width - 4)} |" for line in text), edge]
 
 
 def _shape(slot: Slot, label_width: int, arriving: int, extra: int) -> _Shape:

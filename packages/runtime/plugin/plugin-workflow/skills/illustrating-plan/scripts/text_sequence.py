@@ -5,7 +5,7 @@ from __future__ import annotations
 import textwrap
 
 from diagram_model import Diagram
-from text_graph import box_lines, box_text
+from text_box import box_lines, box_text
 
 _GAP = 3
 _LOOP = 3
