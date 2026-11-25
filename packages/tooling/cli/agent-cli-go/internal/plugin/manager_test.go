@@ -133,3 +133,29 @@ func TestCapabilityNamesListEveryGrant(t *testing.T) {
 		t.Errorf("CapabilityNames() = %v", names)
 	}
 }
+
+func TestTreeOpensTheStoreOfTheManager(t *testing.T) {
+	manager, _, _ := newManager(t)
+	if _, err := manager.Install(InstallRequest{Store: storeDir, Source: "/src/hello", ApproveDigest: mustDigest(t, manager, "/src/hello")}, func(Fetched) {}); err != nil {
+		t.Fatal(err)
+	}
+	if tree, err := manager.Tree(storeDir, "hello"); err != nil || len(tree) != 3 {
+		t.Errorf("Tree = %d files, %v", len(tree), err)
+	}
+	if _, err := (Manager{Host: unplacedHost{Fake: oshosttest.New(), noCwd: true}}).Tree("", "hello"); err == nil {
+		t.Error("Tree without a working directory error = nil")
+	}
+}
+
+func mustDigest(t *testing.T, manager Manager, source string) string {
+	t.Helper()
+	service, err := manager.Open(storeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fetched, err := service.Fetch(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return fetched.Digest
+}

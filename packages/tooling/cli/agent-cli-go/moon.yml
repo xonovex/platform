@@ -12,6 +12,7 @@ dependsOn:
   - shared-contract-go
   - shared-core-go
   - shared-launch-go
+  - shared-workflow-go
   - id: eslint-config-cli
     scope: development
   - id: ts-config-cli
@@ -62,6 +63,7 @@ tasks:
         ./internal/terminal/tmux=100
         ./internal/workspace/git=98
         ./internal/workspace/jj=100
+        ./internal/workflow=100
         ./internal/workspace/shared=100
   ts-build:
     script: npx tsc -p tsconfig.build.json
@@ -110,6 +112,8 @@ tasks:
       - package.json
       - go.mod
       - go.sum
+      # The workflow scenarios install and read the workflow plugin.
+      - /packages/runtime/plugin/plugin-workflow/**/*
     options:
       cache: false
       runInCI: false

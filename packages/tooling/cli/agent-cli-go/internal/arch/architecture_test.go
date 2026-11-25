@@ -21,11 +21,11 @@
 //   - TestInternalPackagesDoNotPrint: output goes through a logger or writer.
 //   - TestNoHarnessIsNamedOutsideTheAgentRegistry: the planner and the
 //     adapters compare the facts a harness declares, never its name.
-//   - TestApplicationCoreNamesNoAdapter: the launch core and the cobra adapter
-//     name no concrete plugin, no OS adapter, no origin leaf and no overlay
-//     adapter.
+//   - TestApplicationCoreNamesNoAdapter: the launch and workflow cores and the
+//     cobra adapter name no concrete plugin, no OS adapter, no origin leaf and
+//     no overlay adapter, and the workflow core no disk or YAML adapter.
 //   - TestCommandLayerUsesOnlyItsEntryPoints: the cobra adapter reaches the
-//     application through the launch and plugin entry points, and names of
+//     application through the launch, plugin and workflow entry points, and names of
 //     any other package only what it prints or parses.
 //   - TestCommandLayerReachesNoPort: the cobra adapter selects no port of the
 //     dependencies it hands to the core; it prints to their Out only.
@@ -335,9 +335,18 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		modPath + "/internal/origin/plugins",
 		modPath + "/internal/overlay",
 	}
+	workflowAdapters := []string{
+		"github.com/spf13/cobra",
+		modPath + "/internal/cmd",
+		modPath + "/internal/plugin",
+		"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs/osfs",
+		"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml",
+		"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/wiring",
+	}
 	for pkg, extra := range map[string][]string{
-		"launch": {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
-		"cmd":    nil,
+		"launch":   {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
+		"cmd":      nil,
+		"workflow": workflowAdapters,
 	} {
 		banned := append(append([]string{}, adapters...), extra...)
 		for _, imp := range dirImports(files, "internal/"+pkg) {
@@ -377,13 +386,14 @@ const commandModule = modPath + "/internal/"
 // the identifiers it may name of it; nil allows every identifier. The cobra
 // layer is a driving adapter: a rule that decides (a default, a selection, a
 // path, an approval) belongs to the application core, which the adapter reaches
-// through launch and plugin. Any other package is allowed only for what the
-// adapter prints or parses, so naming a deciding identifier of it, such as
-// trust.Decide or a runconfig function, fails here.
+// through launch, plugin and workflow. Any other package is allowed only for
+// what the adapter prints or parses, so naming a deciding identifier of it,
+// such as trust.Decide or a runconfig function, fails here.
 var commandImports = map[string]map[string]bool{
-	"github.com/spf13/cobra": nil,
-	commandModule + "launch": nil,
-	commandModule + "plugin": nil,
+	"github.com/spf13/cobra":   nil,
+	commandModule + "launch":   nil,
+	commandModule + "plugin":   nil,
+	commandModule + "workflow": nil,
 	// The name of the approval flag is shared by every command that approves.
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/trust": {"ApproveFlag": true},
 	// The sources of `config show --sources` are rendered by the library.
@@ -403,7 +413,7 @@ func TestCommandLayerUsesOnlyItsEntryPoints(t *testing.T) {
 				continue
 			}
 			if _, ok := commandImports[imported]; !ok {
-				t.Errorf("%s imports %s; reach the application through launch or plugin", f.Path, imported)
+				t.Errorf("%s imports %s; reach the application through launch, plugin or workflow", f.Path, imported)
 				continue
 			}
 			name := path.Base(imported)
@@ -432,7 +442,7 @@ func TestCommandLayerUsesOnlyItsEntryPoints(t *testing.T) {
 
 // commandDependencies are the types that carry the ports the cobra adapter
 // hands to the core, by package name and type name.
-var commandDependencies = map[string]string{"launch": "Dependencies", "plugin": "Manager"}
+var commandDependencies = map[string]string{"launch": "Dependencies", "plugin": "Manager", "workflow": "Reader"}
 
 // dependencyNames returns the names that f declares, as a parameter, a result,
 // a struct field or a variable, with a type of commandDependencies.

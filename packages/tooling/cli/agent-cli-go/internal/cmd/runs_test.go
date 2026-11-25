@@ -47,7 +47,7 @@ func sampleRecords() []record.Record {
 func runs(t *testing.T, records launch.RecordReader, args ...string) (string, error) {
 	t.Helper()
 	var out bytes.Buffer
-	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{Records: records, Out: &out}, &recordingBridge{})
+	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{Records: records, Out: &out}, WorkflowPorts{}, &recordingBridge{})
 	root.SetArgs(append([]string{"runs"}, args...))
 	root.SetOut(io.Discard)
 	root.SetErr(io.Discard)
@@ -153,7 +153,7 @@ func TestRunsReportsAFailureToWrite(t *testing.T) {
 
 func TestCompletionOffersTheRunIDs(t *testing.T) {
 	var out bytes.Buffer
-	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{Records: fakeRecords{records: sampleRecords()}, Out: io.Discard}, &recordingBridge{})
+	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{Records: fakeRecords{records: sampleRecords()}, Out: io.Discard}, WorkflowPorts{}, &recordingBridge{})
 	root.SetOut(&out)
 	root.SetErr(io.Discard)
 	root.SetArgs([]string{"__complete", "runs", "show", ""})

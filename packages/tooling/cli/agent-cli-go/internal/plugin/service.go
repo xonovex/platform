@@ -275,6 +275,21 @@ func (s Service) load(record plugin.Locked) (artifact.Set, error) {
 	return artifact.FromTree(record.Name, tree)
 }
 
+// Tree returns the stored files of an installed plugin, checked against the
+// digest its lock record holds. It authorizes nothing: a caller that only reads
+// data files of the plugin, such as schemas, runs none of its capabilities.
+func (s Service) Tree(name string) (artifact.Tree, error) {
+	lock, err := s.Store.Lock()
+	if err != nil {
+		return nil, err
+	}
+	record, found := lock.Find(name)
+	if !found {
+		return nil, fmt.Errorf("plugin %q is not installed in %s", name, s.Store.Dir())
+	}
+	return s.Store.Get(record.Digest)
+}
+
 // AddMarketplace registers the marketplace at spec under the name its listing
 // gives it, and returns the listing.
 func (s Service) AddMarketplace(spec string) (plugin.Source, plugin.Marketplace, error) {

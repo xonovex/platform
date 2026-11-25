@@ -496,3 +496,31 @@ func TestAListedPluginThatCannotBeReadStopsTheInstall(t *testing.T) {
 		t.Errorf("Fetch: %v", err)
 	}
 }
+
+func TestTreeReturnsTheVerifiedFilesOfAnInstalledPlugin(t *testing.T) {
+	f := newFixture(t, nil)
+	record := install(t, f, "/src/hello")
+	tree, err := f.service.Tree("hello")
+	if err != nil || tree.Digest() != record.Digest {
+		t.Fatalf("Tree = %d files, %v; want the digest %s", len(tree), err, record.Digest)
+	}
+	if file, ok := tree.Get("skills/greet/SKILL.md"); !ok || !strings.HasPrefix(string(file.Content), "---\nname: greet") {
+		t.Errorf("Tree lacks the skill file: %+v", file)
+	}
+	if _, err := f.service.Tree("absent"); err == nil || err.Error() != `plugin "absent" is not installed in `+storeDir {
+		t.Errorf("Tree(absent) error = %v", err)
+	}
+	hex := strings.TrimPrefix(record.Digest, "sha256:")
+	if err := f.host.WriteFile(storeDir+"/content/"+hex+"/skills/greet/SKILL.md", []byte("tampered"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.service.Tree("hello"); err == nil || !strings.Contains(err.Error(), "changed on disk") {
+		t.Errorf("Tree of tampered files error = %v", err)
+	}
+	if err := f.host.WriteFile(storeDir+"/lock.json", []byte("{"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.service.Tree("hello"); err == nil {
+		t.Error("Tree with a corrupt lock error = nil")
+	}
+}

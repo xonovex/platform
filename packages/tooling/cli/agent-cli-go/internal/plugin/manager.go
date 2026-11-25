@@ -5,6 +5,7 @@ import (
 	"io"
 	"path"
 
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin"
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/trust"
 	origin "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/shared"
@@ -98,6 +99,16 @@ func (m Manager) Install(request InstallRequest, preview func(Fetched)) (plugin.
 		return plugin.Locked{}, err
 	}
 	return service.Commit(fetched, capabilities)
+}
+
+// Tree returns the stored files of the named plugin in the store at dir, or in
+// the default store when dir is empty, checked against their digest.
+func (m Manager) Tree(dir, name string) (artifact.Tree, error) {
+	service, err := m.Open(dir)
+	if err != nil {
+		return nil, err
+	}
+	return service.Tree(name)
 }
 
 // CapabilityNames lists every capability a user may grant a plugin.

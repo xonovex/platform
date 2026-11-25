@@ -14,7 +14,7 @@ import (
 
 func preflight(t *testing.T, r *testRoot, args ...string) (string, error) {
 	t.Helper()
-	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
+	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
 	root.SetArgs(append([]string{"preflight"}, args...))
 	root.SetOut(io.Discard)
 	root.SetErr(io.Discard)
@@ -40,7 +40,7 @@ func TestPreflightReportsAReadyRunAndExitsZero(t *testing.T) {
 func TestPreflightExitsOneForAGuaranteeThatDoesNotHold(t *testing.T) {
 	r := newTestRoot()
 	r.isolator.unpinned = true
-	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
+	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
 	root.SetArgs([]string{"preflight", "--isolation", "bwrap", "--require-pinned-provision"})
 	var output bytes.Buffer
 	root.SetOut(&output)
@@ -114,7 +114,7 @@ func TestPreflightDoesNotRunTheAgent(t *testing.T) {
 }
 
 func TestPreflightSharesTheRunFlags(t *testing.T) {
-	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{}, &recordingBridge{})
+	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{}, WorkflowPorts{}, &recordingBridge{})
 	command, _, _ := root.Find([]string{"preflight"})
 	for _, flag := range []string{"agent", "isolation", "network", "credential", "plugin", "terminal", "require-kernel-isolation", "json"} {
 		if command.Flags().Lookup(flag) == nil {

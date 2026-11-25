@@ -1,0 +1,182 @@
+package cmd
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"strings"
+	"testing"
+
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
+	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
+)
+
+func workflowDocument(kind, schema, title, rest string) string {
+	return "---\ntype: Workflow " + kind + "\nschema: workflow/" + schema + "/1\ntitle: " + title + "\ndescription: d\ngenerated: {by: writing-plan/0.1.0, at: 2026-10-22T09:00:00+02:00}\n" + rest + "---\n"
+}
+
+// workflowBundle has a package with a close-out, two ordered items, and a
+// waiting item without a package.
+var workflowBundle = map[string]string{
+	"plan.md":                     workflowDocument("Plan", "plan", "Invoice feed", ""),
+	"close-out.md":                workflowDocument("Close-out Record", "close-out", "Close-out", "plan: plan\npackage: work/rollout-k3ne\nresult: met\ncriteria:\n  - {criterion: Live, status: met, evidence: e}\n"),
+	"decisions/retention-7k2f.md": workflowDocument("Decision", "decision", "Retention", "state: open\nowner: Finance\n"),
+	"work/rollout-k3ne.md":        workflowDocument("Work Item", "work-item", "Rollout", "kind: work-package\nreadiness: ready\n"),
+	"work/portal-c5rt.md":         workflowDocument("Work Item", "work-item", "Portal", "kind: work-item\nparent: work/rollout-k3ne\nreadiness: ready\ndepends_on: [work/publish-m2qd]\n"),
+	"work/publish-m2qd.md":        workflowDocument("Work Item", "work-item", "Publish", "kind: work-item\nparent: work/rollout-k3ne\nreadiness: ready\ncriteria:\n  - {id: c1, text: t, verification: v}\n"),
+	"work/retire-q7wd.md":         workflowDocument("Work Item", "work-item", "Retire", "kind: work-item\nreadiness: waiting\nwaits_on: [decisions/retention-7k2f]\n"),
+}
+
+// workflowSchemas accepts every document type of workflowBundle.
+var workflowSchemas = map[string]string{}
+
+func init() {
+	for _, name := range []string{"plan", "close-out", "decision", "work-item"} {
+		workflowSchemas["skills/s/assets/schemas/"+name+".schema.json"] = `{"$id": "workflow/` + name + `/1", "type": "object"}`
+	}
+}
+
+type workflowPlugins struct {
+	files map[string]string
+	err   error
+	asked string
+}
+
+func (p *workflowPlugins) Tree(store, name string) (artifact.Tree, error) {
+	p.asked = store + " " + name
+	var list []artifact.File
+	for path, text := range p.files {
+		list = append(list, artifact.File{Path: path, Content: []byte(text)})
+	}
+	tree, _ := artifact.NewTree(list)
+	return tree, p.err
+}
+
+func runWorkflow(t *testing.T, host *oshosttest.Fake, plugins *workflowPlugins, out io.Writer, args ...string) error {
+	t.Helper()
+	ports := WorkflowPorts{Reader: workflow.Reader{Host: host, Decoder: goyaml.New(), Plugins: plugins}, Out: out}
+	root := NewRootCommand(newTestRoot().deps, newTestRoot().ports, RecordPorts{}, ports, &recordingBridge{})
+	root.SetArgs(args)
+	root.SetOut(io.Discard)
+	root.SetErr(io.Discard)
+	return root.Execute()
+}
+
+func workflowHost(files map[string]string) *oshosttest.Fake {
+	host := oshosttest.New()
+	host.WorkingDir = "/work"
+	for path, text := range files {
+		host.AddFile("/work/"+path, text, 0o644)
+	}
+	return host
+}
+
+func prefixed(prefix string, files map[string]string) map[string]string {
+	out := map[string]string{}
+	for path, text := range files {
+		out[prefix+path] = text
+	}
+	return out
+}
+
+func TestWorkflowStatusPrintsThePackages(t *testing.T) {
+	var out strings.Builder
+	plugins := &workflowPlugins{files: workflowSchemas}
+	if err := runWorkflow(t, workflowHost(prefixed("plans/feed/", workflowBundle)), plugins, &out, "workflow", "status", "plans/feed"); err != nil {
+		t.Fatal(err)
+	}
+	want := `plans/feed: Invoice feed
+  Package work/rollout-k3ne: Rollout (close-out: met)
+    work/publish-m2qd  ready  defined  0/1  Publish
+    work/portal-c5rt   ready  defined  0/0  Portal
+      depends on work/publish-m2qd
+  Work items without a package
+    work/retire-q7wd  waiting  defined  0/0  Retire
+      waits on decisions/retention-7k2f (open): Retention
+`
+	if out.String() != want {
+		t.Errorf("output =\n%s\nwant\n%s", out.String(), want)
+	}
+	if plugins.asked != " xonovex-workflow" {
+		t.Errorf("plugin asked = %q, want the default plugin in the default store", plugins.asked)
+	}
+}
+
+func TestWorkflowStatusPrintsJSON(t *testing.T) {
+	var out strings.Builder
+	if err := runWorkflow(t, workflowHost(prefixed("plans/feed/", workflowBundle)), &workflowPlugins{files: workflowSchemas}, &out, "workflow", "status", "--json", "plans/feed"); err != nil {
+		t.Fatal(err)
+	}
+	var status workflow.Status
+	if err := json.Unmarshal([]byte(out.String()), &status); err != nil || len(status.Bundles) != 1 || len(status.Bundles[0].Packages) != 2 {
+		t.Fatalf("status = %+v, error %v", status, err)
+	}
+	for _, key := range []string{`"closeOut": "met"`, `"dependsOn": [`, `"waitsOn": [`, `"findings": []`, `"passed": 0`} {
+		if !strings.Contains(out.String(), key) {
+			t.Errorf("JSON lacks %s:\n%s", key, out.String())
+		}
+	}
+}
+
+func TestWorkflowStatusPassesTheFlags(t *testing.T) {
+	files := prefixed("plans/feed/", workflowBundle)
+	for path, text := range prefixed("checkout/", workflowSchemas) {
+		files[path] = text
+	}
+	files["extra/plan.schema.json"] = `{"$id": "workflow/plan/1", "type": "object", "required": ["owners"]}`
+	plugins := &workflowPlugins{err: errors.New("not asked")}
+	var out strings.Builder
+	err := runWorkflow(t, workflowHost(files), plugins, &out, "workflow", "status", "--skills", "checkout/skills", "--schemas", "extra", "plans/feed")
+	if !errors.Is(err, workflow.ErrInvalid) || plugins.asked != "" {
+		t.Errorf("error %v, plugin asked %q; want the added schema to fail the plan without the plugin", err, plugins.asked)
+	}
+	if !strings.HasPrefix(out.String(), "plans/feed: not valid\n  plan.md:") || !strings.Contains(out.String(), "owners") {
+		t.Errorf("output =\n%s", out.String())
+	}
+
+	plugins = &workflowPlugins{files: workflowSchemas}
+	if err := runWorkflow(t, workflowHost(prefixed("plans/feed/", workflowBundle)), plugins, io.Discard, "workflow", "status", "--plugin", "other", "--store", "/s", "plans/feed"); err != nil || plugins.asked != "/s other" {
+		t.Errorf("error %v, plugin asked %q", err, plugins.asked)
+	}
+}
+
+func TestWorkflowStatusOfAFamilyAndOfABundleWithoutWork(t *testing.T) {
+	files := map[string]string{
+		"fam/roadmap.md": "# Roadmap\n",
+		"fam/a/notes.md": "---\ntype: Note\n---\n",
+		"fam/a/log/2026-10-22-writing-plan-a2b3.md": workflowDocument("Log Entry", "log-entry", "Log", "skill: writing-plan\naction: Creation\n"),
+		"fam/b/plan.md":                             workflowDocument("Plan", "plan", "B", ""),
+		"fam/b/work/solo-k3ne.md":                   workflowDocument("Work Item", "work-item", "Solo", "kind: work-package\nreadiness: ready\n"),
+		"fam/b/log/2026-10-22-writing-plan-a2b3.md": workflowDocument("Log Entry", "log-entry", "Log", "skill: writing-plan\naction: Creation\n"),
+	}
+	var out strings.Builder
+	schemas := map[string]string{"skills/s/assets/schemas/log-entry.schema.json": `{"$id": "workflow/log-entry/1", "type": "object"}`}
+	for path, text := range workflowSchemas {
+		schemas[path] = text
+	}
+	if err := runWorkflow(t, workflowHost(files), &workflowPlugins{files: schemas}, &out, "workflow", "status", "fam"); err != nil {
+		t.Fatal(err)
+	}
+	want := "fam/a\n  No work items\n\nfam/b: B\n  Package work/solo-k3ne: Solo\n    No work items\n"
+	if out.String() != want {
+		t.Errorf("output =\n%q\nwant\n%q", out.String(), want)
+	}
+}
+
+func TestWorkflowStatusFailures(t *testing.T) {
+	host := workflowHost(prefixed("plans/feed/", workflowBundle))
+	if err := runWorkflow(t, host, &workflowPlugins{err: errors.New("not installed")}, io.Discard, "workflow", "status", "plans/feed"); err == nil || !strings.Contains(err.Error(), "not installed") {
+		t.Errorf("an uninstalled plugin: error %v", err)
+	}
+	for _, args := range [][]string{{"plans/feed"}, {"--json", "plans/feed"}} {
+		err := runWorkflow(t, host, &workflowPlugins{files: workflowSchemas}, brokenWriter{}, append([]string{"workflow", "status"}, args...)...)
+		if err == nil || errors.Is(err, workflow.ErrInvalid) {
+			t.Errorf("status %v to a broken writer: error %v, want the write failure", args, err)
+		}
+	}
+	if err := runWorkflow(t, host, &workflowPlugins{files: workflowSchemas}, io.Discard, "workflow", "status"); err == nil {
+		t.Error("status without a bundle: error = nil")
+	}
+}

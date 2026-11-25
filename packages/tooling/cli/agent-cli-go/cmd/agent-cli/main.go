@@ -14,6 +14,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/egress/managed"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/record"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/cmd"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/launch"
 	originplugins "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/plugins"
@@ -25,6 +26,7 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/terminal/herdrtui"
 	termshared "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/terminal/shared"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/terminal/tmux"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workspace/git"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workspace/jj"
 	wsshared "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workspace/shared"
@@ -69,7 +71,8 @@ func main() {
 	}
 
 	plugins := plugin.Manager{Host: host, Origins: origins, Out: os.Stdout}
-	err = cmd.NewRootCommand(deps, plugins, cmd.RecordPorts{Records: records, Out: os.Stdout}, managed.Bridge{Host: host}).Execute()
+	workflows := cmd.WorkflowPorts{Reader: workflow.Reader{Host: host, Decoder: goyaml.New(), Plugins: plugins}, Out: os.Stdout}
+	err = cmd.NewRootCommand(deps, plugins, cmd.RecordPorts{Records: records, Out: os.Stdout}, workflows, managed.Bridge{Host: host}).Execute()
 	var exit launch.ExitError
 	var usage cmd.UsageError
 	switch {

@@ -10,11 +10,13 @@ require (
 	github.com/xonovex/platform/packages/library/shared-contract-go v0.0.0-00010101000000-000000000000
 	github.com/xonovex/platform/packages/library/shared-core-go v0.0.0-20261119162506-a6d3fcd2ee9a
 	github.com/xonovex/platform/packages/library/shared-launch-go v0.0.0-00010101000000-000000000000
+	github.com/xonovex/platform/packages/library/shared-workflow-go v0.0.0-00010101000000-000000000000
 )
 
 require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
+	go.yaml.in/yaml/v3 v3.0.4 // indirect
 	golang.org/x/text v0.40.0 // indirect
 )
 
@@ -27,3 +29,5 @@ replace github.com/xonovex/platform/packages/library/shared-core-go => ../../../
 replace github.com/xonovex/platform/packages/library/shared-contract-go => ../../../library/shared-contract-go
 
 replace github.com/xonovex/platform/packages/library/shared-launch-go => ../../../library/shared-launch-go
+
+replace github.com/xonovex/platform/packages/library/shared-workflow-go => ../../../library/shared-workflow-go
