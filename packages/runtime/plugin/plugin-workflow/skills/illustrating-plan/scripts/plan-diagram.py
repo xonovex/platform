@@ -3,13 +3,13 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Draw a dependency diagram of a change: from a source, through one model, to a presentation.
+"""Draw a view of a change: from a source, through one model, to a presentation.
 
 Usage: uv run plan-diagram.py <source> <path> [options]
 
-A source gives a diagram model, and a presentation draws a model. The two never name each other, so
-every source works with every presentation. Only the functions of the file system edge at the end
-read files, write files and print.
+A source gives a view, and a presentation draws a view. The two never name each other, so every
+source works with every presentation. Only the functions of the file system edge at the end read
+files, write files and print.
 """
 
 from __future__ import annotations
@@ -26,22 +26,36 @@ import os
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
-from diagram_model import Diagram, ModelErrors, check_diagram, model_value, parse_model
+from diagram_model import (
+    Diagram,
+    ModelErrors,
+    View,
+    check_view,
+    model_value,
+    parse_model,
+    read_diagram,
+)
 from present_plantuml import render_plantuml
 from present_text import DEFAULT_LABEL_WIDTH, render_text
+from source_checks import Verdict, checks_diagram
+from source_decision import decision_choice
 from source_work import WorkRecord, work_diagram
 
 USAGE = """Usage: uv run plan-diagram.py <source> <path> [options]
 
 Sources:
-  work   <bundle-dir>   the dependency diagram of the work items of a change
-  model  <model.json>   a diagram model in a file, such as a package dependency diagram
+  decision <decision.md>  the options of one decision, with their scores and the chosen one
+  work     <bundle-dir>   the order of the work items of a change
+  checks   <bundle-dir>   the work items of a change with the result of their criteria
+  model    <model.json>   a view in a file: a settled flow, a package diagram or a choice
 
 Options:
+  --pictures <file.json>        with decision: the diagram of each option
+  --chosen <option>             with decision: the chosen option, when the decision does not mark it
   --format text|plantuml|model  presentation, text by default
                                 text      boxes and arrows in plain characters
                                 plantuml  a PlantUML source to render as an image
-                                model     the diagram model as JSON
+                                model     the view as JSON
   --output <file>               write the result to a file, not to standard output
   --check                       with --output: write nothing, and report whether the file is current
   --label-width <n>             widest label line of the text presentation, 24 by default
@@ -62,6 +76,8 @@ class Options:
     output: str | None
     label_width: int
     check: bool = False
+    pictures: str | None = None
+    chosen: str | None = None
 
 
 @dataclass(frozen=True)
@@ -83,6 +99,24 @@ class Work:
 
 
 @dataclass(frozen=True)
+class Checks:
+    """The work of a bundle with its checks: the criteria of each work item and every verdict."""
+
+    work: Work
+    criteria: Mapping[str, tuple[str, ...]]
+    verdicts: tuple[Verdict, ...]
+
+
+@dataclass(frozen=True)
+class Decision:
+    """A decision file as values: its title, its state and its text after the frontmatter."""
+
+    title: str
+    state: str
+    body: str
+
+
+@dataclass(frozen=True)
 class Fault:
     messages: tuple[str, ...]
 
@@ -93,6 +127,8 @@ class Ports:
 
     read_text: Callable[[str], str]
     read_work: Callable[[str], Work]
+    read_checks: Callable[[str], Checks]
+    read_decision: Callable[[str], Decision]
     write_text: Callable[[str, str], None]
 
 
@@ -103,52 +139,106 @@ class Result:
     errors: str
 
 
-def _from_work(path: str, ports: Ports) -> Diagram | Fault:
-    try:
-        work = ports.read_work(path)
-    except OSError as failure:
-        return Fault((f"cannot read the bundle {path}: {failure.strerror or failure}",))
-    if not work.records:
-        return Fault((f"the bundle {path} holds no work file. The work outline is written with the plan.",))
-    diagram = work_diagram(f"Work of {work.title}", work.records)
-    faults = check_diagram(diagram)
-    return Fault((*faults, "Validate the bundle to see the work files at fault.")) if faults else diagram
+_NO_WORK = "the bundle {} holds no work file. The work outline is written with the plan."
+_AT_FAULT = "Validate the bundle to see the files at fault."
 
 
-def _from_model(path: str, ports: Ports) -> Diagram | Fault:
+def _json(path: str, ports: Ports) -> object | Fault:
     try:
         text = ports.read_text(path)
     except OSError as failure:
-        return Fault((f"cannot read the model {path}: {failure.strerror or failure}",))
+        return Fault((f"cannot read {path}: {failure.strerror or failure}",))
     try:
-        value = json.loads(text)
+        return json.loads(text)
     except json.JSONDecodeError as failure:
         return Fault((f"{path} is not JSON: {failure.msg} at line {failure.lineno}",))
-    parsed = parse_model(value)
+
+
+def _from_work(options: Options, ports: Ports) -> View | Fault:
+    try:
+        work = ports.read_work(options.path)
+    except OSError as failure:
+        return Fault((f"cannot read the bundle {options.path}: {failure.strerror or failure}",))
+    if not work.records:
+        return Fault((_NO_WORK.format(options.path),))
+    return work_diagram(f"Work of {work.title}", work.records)
+
+
+def _from_checks(options: Options, ports: Ports) -> View | Fault:
+    try:
+        checks = ports.read_checks(options.path)
+    except OSError as failure:
+        return Fault((f"cannot read the bundle {options.path}: {failure.strerror or failure}",))
+    if not checks.work.records:
+        return Fault((_NO_WORK.format(options.path),))
+    return checks_diagram(f"Checks of {checks.work.title}", checks.work.records, dict(checks.criteria), checks.verdicts)
+
+
+def _pictures(path: str, ports: Ports) -> dict[str, Diagram] | Fault:
+    value = _json(path, ports)
+    if isinstance(value, Fault):
+        return value
+    entries = value.get("options") if isinstance(value, dict) else None
+    if not isinstance(entries, dict) or (isinstance(value, dict) and set(value) != {"options"}):
+        return Fault((f"{path} must be an object with one key, options, that gives a diagram for each option",))
+    pictures: dict[str, Diagram] = {}
+    messages: list[str] = []
+    for name, entry in entries.items():
+        read = read_diagram(entry, f"option {name!r}: ", name)
+        if isinstance(read, ModelErrors):
+            messages.extend(read.messages)
+        else:
+            pictures[name] = read
+    return Fault(tuple(messages)) if messages else pictures
+
+
+def _from_decision(options: Options, ports: Ports) -> View | Fault:
+    try:
+        decision = ports.read_decision(options.path)
+    except OSError as failure:
+        return Fault((f"cannot read the decision {options.path}: {failure.strerror or failure}",))
+    pictures = None
+    if options.pictures is not None:
+        read = _pictures(options.pictures, ports)
+        if isinstance(read, Fault):
+            return read
+        pictures = read
+    choice = decision_choice(decision.title, decision.state, decision.body, pictures, options.chosen)
+    return Fault(choice.messages) if isinstance(choice, ModelErrors) else choice
+
+
+def _from_model(options: Options, ports: Ports) -> View | Fault:
+    value = _json(options.path, ports)
+    if isinstance(value, Fault):
+        return value
+    parsed = parse_model(value)  # type: ignore[arg-type]
     return Fault(parsed.messages) if isinstance(parsed, ModelErrors) else parsed
 
 
-SOURCES: Mapping[str, Callable[[str, Ports], Diagram | Fault]] = {"work": _from_work, "model": _from_model}
+SOURCES: Mapping[str, Callable[[Options, Ports], View | Fault]] = {
+    "decision": _from_decision,
+    "work": _from_work,
+    "checks": _from_checks,
+    "model": _from_model,
+}
 
 
-def _as_text(diagram: Diagram, options: Options) -> str:
-    return render_text(diagram, options.label_width)
+def _as_text(view: View, options: Options) -> str:
+    return render_text(view, options.label_width)
 
 
-def _as_plantuml(diagram: Diagram, options: Options) -> str:
+def _as_plantuml(view: View, options: Options) -> str:
     # The name without its directories, so the same source gives the same text from every directory.
     origin = os.path.basename(os.path.normpath(options.path))
-    comments = [f"Generated by plan-diagram.py from the {options.source} source {origin}. Do not edit it by hand."]
-    if options.output is not None:
-        comments.append(f"Render: plantuml --svg {os.path.basename(options.output)}")
-    return render_plantuml(diagram, comments)
+    comment = f"Generated by plan-diagram.py from the {options.source} source {origin}. Do not edit it by hand."
+    return render_plantuml(view, [comment])
 
 
-def _as_model(diagram: Diagram, options: Options) -> str:
-    return json.dumps(model_value(diagram), indent=2, ensure_ascii=False) + "\n"
+def _as_model(view: View, options: Options) -> str:
+    return json.dumps(model_value(view), indent=2, ensure_ascii=False) + "\n"
 
 
-PRESENTATIONS: Mapping[str, Callable[[Diagram, Options], str]] = {
+PRESENTATIONS: Mapping[str, Callable[[View, Options], str]] = {
     "text": _as_text,
     "plantuml": _as_plantuml,
     "model": _as_model,
@@ -158,7 +248,13 @@ PRESENTATIONS: Mapping[str, Callable[[Diagram, Options], str]] = {
 def parse_arguments(argv: Sequence[str]) -> Options | HelpRequest | UsageError:
     if "-h" in argv or "--help" in argv:
         return HelpRequest()
-    values = {"--format": "text", "--output": None, "--label-width": str(DEFAULT_LABEL_WIDTH)}
+    values = {
+        "--format": "text",
+        "--output": None,
+        "--label-width": str(DEFAULT_LABEL_WIDTH),
+        "--pictures": None,
+        "--chosen": None,
+    }
     positional: list[str] = []
     check = False
     index = 0
@@ -191,7 +287,19 @@ def parse_arguments(argv: Sequence[str]) -> Options | HelpRequest | UsageError:
         return UsageError(f"--label-width must be a whole number of {MIN_LABEL_WIDTH} or more. Received: {width}")
     if check and values["--output"] is None:
         return UsageError("--check needs --output, the file to compare with")
-    return Options(positional[0], positional[1], values["--format"] or "text", values["--output"], int(width), check)
+    for option in ("--pictures", "--chosen"):
+        if values[option] is not None and positional[0] != "decision":
+            return UsageError(f"{option} applies only to the decision source")
+    return Options(
+        positional[0],
+        positional[1],
+        values["--format"] or "text",
+        values["--output"],
+        int(width),
+        check,
+        values["--pictures"],
+        values["--chosen"],
+    )
 
 
 def run(argv: Sequence[str], ports: Ports) -> Result:
@@ -201,10 +309,13 @@ def run(argv: Sequence[str], ports: Ports) -> Result:
         return Result(0, USAGE, "")
     if isinstance(parsed, UsageError):
         return Result(2, "", f"Error: {parsed.message}\n\n{USAGE}")
-    diagram = SOURCES[parsed.source](parsed.path, ports)
-    if isinstance(diagram, Fault):
-        return Result(1, "", "".join(f"Error: {message}\n" for message in diagram.messages))
-    drawn = PRESENTATIONS[parsed.format](diagram, parsed)
+    view = SOURCES[parsed.source](parsed, ports)
+    faults = view.messages if isinstance(view, Fault) else check_view(view)
+    if faults and not isinstance(view, Fault) and parsed.source != "model":
+        faults = (*faults, _AT_FAULT)
+    if faults or isinstance(view, Fault):
+        return Result(1, "", "".join(f"Error: {message}\n" for message in faults))
+    drawn = PRESENTATIONS[parsed.format](view, parsed)
     if parsed.output is None:
         return Result(0, drawn, "")
     if parsed.check:
@@ -255,9 +366,7 @@ def _bundle_reader():
     return module
 
 
-def read_work(root: str) -> Work:
-    reader = _bundle_reader()
-    bundle = reader.load_bundle(reader.read_bundle_source(root))
+def _work_of(reader, bundle, root: str) -> Work:
     plan = bundle.concepts.get("plan")
     title = (plan.data or {}).get("title") if plan is not None else None
     records = []
@@ -280,6 +389,57 @@ def read_work(root: str) -> Work:
     return Work(name, tuple(records))
 
 
+def read_work(root: str) -> Work:
+    reader = _bundle_reader()
+    return _work_of(reader, reader.load_bundle(reader.read_bundle_source(root)), root)
+
+
+def read_checks(root: str) -> Checks:
+    reader = _bundle_reader()
+    bundle = reader.load_bundle(reader.read_bundle_source(root))
+    criteria: dict[str, tuple[str, ...]] = {}
+    verdicts: list[Verdict] = []
+    for file in bundle.files:
+        data = file.data or {}
+        if file.reserved:
+            continue
+        if file.directory == "work":
+            listed = data.get("criteria")
+            criteria[file.id] = tuple(
+                entry["id"] for entry in listed if isinstance(entry, dict) and isinstance(entry.get("id"), str)
+            ) if isinstance(listed, list) else ()
+        elif data.get("type") == "Workflow Verdict" and isinstance(data.get("work"), str):
+            generated, results = data.get("generated"), data.get("results")
+            at = generated.get("at") if isinstance(generated, dict) else None
+            verdicts.append(
+                Verdict(
+                    work=data["work"],
+                    at=at if isinstance(at, str) else "",
+                    independent=data.get("source") == "independent",
+                    results=tuple(
+                        (entry["criterion"], entry["result"])
+                        for entry in (results if isinstance(results, list) else [])
+                        if isinstance(entry, dict)
+                        and isinstance(entry.get("criterion"), str)
+                        and isinstance(entry.get("result"), str)
+                    ),
+                )
+            )
+    return Checks(_work_of(reader, bundle, root), criteria, tuple(verdicts))
+
+
+def read_decision(path: str) -> Decision:
+    reader = _bundle_reader()
+    file = reader.read_bundle_file(os.path.basename(path), read_text(path))
+    data = file.data or {}
+    title, state = data.get("title"), data.get("state")
+    return Decision(
+        title if isinstance(title, str) and title.strip() else os.path.basename(path),
+        state if isinstance(state, str) else "",
+        file.body,
+    )
+
+
 def read_text(path: str) -> str:
     with open(path, encoding="utf-8") as handle:
         return handle.read()
@@ -291,7 +451,7 @@ def write_text(path: str, text: str) -> None:
 
 
 def main(argv: Sequence[str]) -> int:
-    result = run(argv, Ports(read_text, read_work, write_text))
+    result = run(argv, Ports(read_text, read_work, read_checks, read_decision, write_text))
     sys.stdout.write(result.output)
     sys.stderr.write(result.errors)
     return result.status

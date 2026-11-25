@@ -20,9 +20,11 @@ import diagram_model as model
 import diagram_rows as rows
 import present_plantuml as plantuml
 import present_text as text
+import source_checks as checks
+import source_decision as decision
 import source_work as work
 
-__all__ = ["command", "diagram", "model", "plantuml", "rows", "text", "traced_arrows", "work"]
+__all__ = ["checks", "command", "decision", "diagram", "model", "plantuml", "rows", "text", "traced_arrows", "work"]
 
 
 class _NoBytecodeLoader(importlib.machinery.SourceFileLoader):

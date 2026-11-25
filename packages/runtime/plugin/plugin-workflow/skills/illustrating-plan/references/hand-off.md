@@ -9,11 +9,11 @@
 
 ## The log entry
 
-Write one `Workflow Log Entry` for the run, from the log entry template of `recording-handoff`, as `log/<date>-illustrating-plan-<suffix>.md`.
+A run that only showed text in the reply wrote no file, so it writes no log entry. Otherwise write one `Workflow Log Entry` for the run, from the log entry template of `recording-handoff`, as `log/<date>-illustrating-plan-<suffix>.md`.
 
 - `skill: illustrating-plan` and `action: Update`, because a diagram is not a concept document. `generated.by` is `illustrating-plan/<version>`.
 - No `touched` key: no concept ID names a diagram, and the list is empty.
-- The one-sentence body names the files: for example, "Drew the lead diagram and the option diagram for the transport decision as `diagrams/reminders-lead.puml` and `diagrams/reminders-option.puml`, rendered to SVG."
+- The one-sentence body names the files: for example, "Drew the settled flow and the options of the transport decision as `diagrams/reminders-lead.puml` and `diagrams/reminders-option.puml`, rendered to SVG."
 - Then regenerate `log.md` with the `recording-handoff` script, validate the bundle and report any finding. `diagrams/` has no generated index.
 
 ## The link lines
@@ -27,11 +27,11 @@ This skill does not edit `plan.md` or a decision. It hands over the lines, in th
 
 Pictures follow the decisions; the decisions never follow the pictures.
 
-- A decision settles: delete its option diagram and image, and add the settled elements to the lead diagram. Re-render the lead.
-- An option is added or dropped: change the branches of the option diagram to match the decision's options table and re-render. A branch for a dropped option goes.
+- A decision settles: add the settled nodes to the model of the settled flow, generate it again and render it. Generate the options of the decision again, so the picture shows the chosen option, or remove its files when nobody links to them.
+- An option is added or dropped: change the pictures file to match the decision's options table, generate again and render. The diagram of a dropped option goes.
 - A decision changes meaning, not only its state: draw a new topic, remove the old pair and list the links to move.
 - A decision is superseded: draw from the superseding decision only.
-- A title changes: change the title in the source and re-render. The file name stays.
+- A title changes: generate again and render. The file name stays.
 
 List in the reply every link that now points to a removed file, with the document that owns it.
 

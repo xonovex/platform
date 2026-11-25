@@ -23,7 +23,9 @@ tasks:
       - example-validate
       - example-index-check
       - example-log-check
+      - example-flow-diagram-check
       - example-work-diagram-check
+      - example-checks-diagram-check
       - example-package-diagram-check
       - validator-test
     options:
@@ -92,6 +94,42 @@ tasks:
       - "examples/**/*"
       - "skills/*/scripts/*.py"
       - "skills/*/assets/schemas/*.json"
+  example-flow-diagram-check:
+    command:
+      [
+        uv,
+        run,
+        --script,
+        skills/illustrating-plan/scripts/plan-diagram.py,
+        model,
+        examples/saved-searches/diagrams/saved-searches-lead.json,
+        --format,
+        plantuml,
+        --output,
+        examples/saved-searches/diagrams/saved-searches-lead.puml,
+        --check,
+      ]
+    inputs:
+      - "examples/**/*"
+      - "skills/*/scripts/*.py"
+  example-checks-diagram-check:
+    command:
+      [
+        uv,
+        run,
+        --script,
+        skills/illustrating-plan/scripts/plan-diagram.py,
+        checks,
+        examples/saved-searches,
+        --format,
+        plantuml,
+        --output,
+        examples/saved-searches/diagrams/saved-searches-checks.puml,
+        --check,
+      ]
+    inputs:
+      - "examples/**/*"
+      - "skills/*/scripts/*.py"
   example-work-diagram-check:
     command:
       [

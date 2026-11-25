@@ -17,8 +17,7 @@
       ],
       "usage": [
         "`references/rendering.md` → The render command",
-        "`references/linux.md`, `references/macos.md`, `references/windows.md` → the local and container render commands",
-        "`assets/templates/lead-diagram.puml`, `assets/templates/option-diagram.puml` → the render comment"
+        "`references/linux.md`, `references/macos.md`, `references/windows.md` → the local and container render commands"
       ],
       "claims": [
         {
@@ -27,7 +26,7 @@
         },
         {
           "id": "claim-2",
-          "statement": "`--svg` and `--png` choose the output format → rendering, templates"
+          "statement": "`--svg` and `--png` choose the output format → rendering"
         },
         {
           "id": "claim-3",
@@ -41,10 +40,10 @@
       "title": "PlantUML FAQ",
       "urls": ["https://plantuml.com/faq"],
       "reviewedAt": "2026-10-27",
-      "feeds": ["references/drawing.md", "references/checking.md"],
+      "feeds": ["references/models.md", "references/checking.md"],
       "usage": [
         "`SKILL.md` → Gotchas",
-        "`references/drawing.md` → Layout",
+        "`references/models.md` → Layout",
         "`references/checking.md` → Check the images"
       ],
       "claims": [
@@ -92,9 +91,9 @@
       "title": "Structurizr DSL expressions",
       "urls": ["https://docs.structurizr.com/dsl/expressions"],
       "reviewedAt": "2026-10-27",
-      "feeds": ["references/drawing.md"],
+      "feeds": ["references/models.md"],
       "usage": [
-        "`references/drawing.md` → The system model",
+        "`references/models.md` → The system model",
         "`assets/templates/system-model.dsl` → the settled view"
       ],
       "claims": [
@@ -183,11 +182,11 @@
       "id": "xonovex-diagram-conventions",
       "kind": "original",
       "title": "Xonovex diagram conventions",
-      "provenance": "Repository-original rules for the diagrams of a change: which decisions get a picture, the lead and option diagrams, the state marks, the file names, participant names, SVG by default with PNG only on request, the render route, the image check, the log entry and the hand-off of link lines to the owner of the plan",
-      "reviewedAt": "2026-11-19",
+      "provenance": "Repository-original rules for the pictures of a change: what gets a picture, the settled flow, the diagram of each option of a decision, the state marks, the file names, node names, SVG by default with PNG only on request, the render route, the image check, the log entry and the hand-off of link lines to the owner of the plan",
+      "reviewedAt": "2026-11-26",
       "feeds": [
         "references/selection.md",
-        "references/drawing.md",
+        "references/models.md",
         "references/labels.md",
         "references/rendering.md",
         "references/checking.md",
@@ -199,26 +198,26 @@
       "claims": [
         {
           "id": "claim-1",
-          "statement": "Drawing only where options change who calls whom, a lead diagram of settled elements only, one option diagram for each open decision, state marks in color and in text, `<topic>-<kind>` names, SVG images unless the user asks for PNG, a local renderer before a container runtime, opening every changed image, and handing the link lines to **writing-plan** and **revising-plan** are conventions of this workflow. The entry step, the log entry and the bundle layout come from **recording-handoff**."
+          "statement": "Showing the options of a decision with a diagram for each only where the options change who calls whom, a settled flow of settled nodes only, state marks in color and in text, `<topic>-<kind>` names, SVG images unless the user asks for PNG, a local renderer before a container runtime, opening every changed image, and handing the link lines to **writing-plan** and **revising-plan** are conventions of this workflow. The entry step, the log entry and the bundle layout come from **recording-handoff**."
         }
       ]
     },
     {
-      "id": "xonovex-dependency-diagram-conventions",
+      "id": "xonovex-view-model-conventions",
       "kind": "original",
-      "title": "Xonovex dependency diagram conventions",
-      "provenance": "Repository-original rules and script for the two dependency diagrams of a change: the kinds and their states, the diagram model that joins every source to every presentation, the work source, the model file of a package dependency diagram, the text presentation and how to read it, the generated PlantUML sources and the stale check",
+      "title": "Xonovex view model conventions",
+      "provenance": "Repository-original design and script for drawing every picture of a change: the view model that joins every source to every presentation, the kinds of a diagram with their forms, arrows and states, the choice built from the options table of a decision, the work and checks sources, the model and pictures files, the text presentation and how to read it, the generated PlantUML sources and the stale check",
       "reviewedAt": "2026-11-26",
       "feeds": [
-        "references/dependency-diagrams.md",
-        "references/dependency-diagram-script.md",
-        "references/selection.md",
-        "references/drawing.md"
+        "references/views.md",
+        "references/models.md",
+        "references/script.md",
+        "references/selection.md"
       ],
       "claims": [
         {
           "id": "claim-1",
-          "statement": "A source gives a diagram model and a presentation draws a model, so every source works with every presentation; the work dependency diagram comes from the work files and the package dependency diagram from a model file; an arrow never points up; in the text presentation the arrows of one box share one line and two lines cross and never join. These are conventions of this workflow, implemented by `scripts/plan-diagram.py`. The bundle reader comes from **recording-handoff**."
+          "statement": "A source gives a view and a presentation draws it, so every source works with every presentation; a choice comes from the options table of a decision file, where a column other than Gains and Costs is a criterion with scores from 0 to 100 and a name that ends with (chosen) is the chosen option; a graph is drawn from top to bottom and no arrow points up, and a sequence shows its arrows in their order; in the text form of a graph the arrows of one box share one line and two lines cross and never join. These are conventions of this workflow, implemented by `scripts/plan-diagram.py`. The bundle reader comes from **recording-handoff**."
         }
       ]
     }

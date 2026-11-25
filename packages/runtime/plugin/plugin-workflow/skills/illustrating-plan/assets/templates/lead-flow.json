@@ -1,0 +1,24 @@
+{
+  "kind": "calls",
+  "title": "<The flow in its settled, future state>",
+  "nodes": [
+    {"id": "a", "label": "<Component A>", "state": "settled"},
+    {"id": "b", "label": "<Component B>", "state": "settled"},
+    {
+      "id": "c",
+      "label": "<Component C>",
+      "state": "future",
+      "note": "<a few words, or remove this key>"
+    }
+  ],
+  "edges": [
+    {"from": "a", "to": "b", "label": "<Settled call, in the active voice>"},
+    {"from": "b", "to": "c", "label": "<Settled call>"},
+    {
+      "from": "c",
+      "to": "b",
+      "label": "<Settled answer, only when it matters>",
+      "answer": true
+    }
+  ]
+}

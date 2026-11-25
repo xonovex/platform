@@ -169,6 +169,34 @@
       "shouldTrigger": false,
       "split": "validation",
       "rationale": "a chart of measured data, which this skill does not draw"
+    },
+    {
+      "id": "query-0025",
+      "prompt": "put the three options of the retry decision in plans/payments side by side in the chat, with what each one gains and costs and their scores",
+      "shouldTrigger": true,
+      "split": "train",
+      "rationale": "the options of a decision as a comparison in the reply"
+    },
+    {
+      "id": "query-0026",
+      "prompt": "which work items of plans/notify-v2 have passed their criteria so far? show it as a picture",
+      "shouldTrigger": true,
+      "split": "validation",
+      "rationale": "the checks of the work as a picture"
+    },
+    {
+      "id": "query-0027",
+      "prompt": "score the three storage options for me and pick the best one, then record it",
+      "shouldTrigger": false,
+      "split": "train",
+      "rationale": "near miss owned by settling-questions"
+    },
+    {
+      "id": "query-0028",
+      "prompt": "check work item retire-nightly-job against its criteria and give me a verdict",
+      "shouldTrigger": false,
+      "split": "validation",
+      "rationale": "near miss owned by validating-work-item"
     }
   ]
 }

@@ -188,5 +188,145 @@ class EveryArrowCanBeFollowed(unittest.TestCase):
                 self.assertEqual(S.traced_arrows(text), set(edges), f"\n{text}")
 
 
+CALLS = M.Diagram(
+    "calls",
+    "Reminders",
+    (),
+    (M.Node("b", "Booking", None, "settled"), M.Node("q", "Queue", None, "open", "new")),
+    (M.Edge("b", "q", "Sends a change"), M.Edge("q", "b", None, True), M.Edge("q", "q", "Keeps it")),
+)
+
+
+def calls(*arrows: tuple[str, str, str]) -> object:
+    nodes = (M.Node("a", "App", None, "settled"), M.Node("s", "Service", None, "open"), M.Node("w", "Worker", None, "open"))
+    return M.Diagram("calls", "T", (), nodes, tuple(M.Edge(upper, lower, label) for upper, lower, label in arrows))
+
+
+CHOICE = M.Choice(
+    "Who retries",
+    "open",
+    ("Simple", "Safe"),
+    (
+        M.Option("A. The service retries", True, "No new part", "The service waits", (80, 60), calls(("a", "s", "Pays"), ("s", "s", "Retries"))),
+        M.Option("B. A worker retries", False, None, None, (50, None), calls(("a", "s", "Pays"), ("w", "s", "Retries"))),
+        M.Option("C. Nobody retries", False, None, None, (90, 10)),
+    ),
+)
+
+
+class Sequence(unittest.TestCase):
+    def test_the_arrows_stand_in_their_order_between_the_nodes(self):
+        self.assertEqual(
+            drawn(CALLS, 16),
+            "Reminders\n"
+            "\n"
+            "+-----------+        +--------+\n"
+            "| Booking   |        | Queue  |\n"
+            "| [settled] |        | (new)  |\n"
+            "+-----------+        | [open] |\n"
+            "      |              +--------+\n"
+            "      |                   |\n"
+            "      | Sends a change    |\n"
+            "      |------------------>|\n"
+            "      |                   |\n"
+            "      |<-- - - - - - - - -|\n"
+            "      |                   |\n"
+            "      |                   |--+  Keeps it\n"
+            "      |                   |<-+\n"
+            "      |                   |\n"
+            "\n"
+            "An arrow from A to B: A calls B. A dashed arrow is an answer.\n"
+            "[settled]: a decision settled it.\n"
+            "[open]: an open decision can change it.\n",
+        )
+
+    def test_a_label_wraps_between_the_two_nodes_of_its_arrow(self):
+        diagram = M.Diagram(
+            "calls", "T", (), (M.Node("a", "a"), M.Node("b", "b")), (M.Edge("b", "a", "one two three four five six"),)
+        )
+        self.assertEqual(
+            drawn(diagram, 12).split("\n")[5:10],
+            ["  |               |", "  | one two three |", "  | four five six |", "  |<--------------|", "  |               |"],
+        )
+
+    def test_an_arrow_passes_over_the_node_between(self):
+        diagram = M.Diagram(
+            "calls", "T", (), (M.Node("a", "a"), M.Node("b", "b"), M.Node("c", "c")), (M.Edge("a", "c", "far"),)
+        )
+        self.assertIn("  |------------------------------>|", drawn(diagram, 12).split("\n"))
+
+
+class ChoiceText(unittest.TestCase):
+    def test_each_option_has_its_picture_and_the_table_marks_the_chosen_one(self):
+        self.assertEqual(
+            drawn(CHOICE, 12),
+            "Who retries [open]\n"
+            "\n"
+            "A. The service retries (chosen)\n"
+            "\n"
+            "  +-----------+    +---------+     +--------+\n"
+            "  | App       |    | Service |     | Worker |\n"
+            "  | [settled] |    | [open]  |     | [open] |\n"
+            "  +-----------+    +---------+     +--------+\n"
+            "        |               |               |\n"
+            "        | Pays          |               |\n"
+            "        |-------------->|               |\n"
+            "        |               |               |\n"
+            "        |               |--+  Retries   |\n"
+            "        |               |<-+            |\n"
+            "        |               |               |\n"
+            "\n"
+            "  Gains: No new part\n"
+            "  Costs: The service waits\n"
+            "\n"
+            "B. A worker retries\n"
+            "\n"
+            "  +-----------+    +---------+     +--------+\n"
+            "  | App       |    | Service |     | Worker |\n"
+            "  | [settled] |    | [open]  |     | [open] |\n"
+            "  +-----------+    +---------+     +--------+\n"
+            "        |               |               |\n"
+            "        | Pays          |               |\n"
+            "        |-------------->|               |\n"
+            "        |               |               |\n"
+            "        |               | Retries       |\n"
+            "        |               |<--------------|\n"
+            "        |               |               |\n"
+            "\n"
+            "C. Nobody retries\n"
+            "\n"
+            "+------------------------+--------+------+--------+\n"
+            "| Option                 | Simple | Safe | Choice |\n"
+            "+------------------------+--------+------+--------+\n"
+            "| A. The service retries |     80 |   60 | chosen |\n"
+            "| B. A worker retries    |     50 |    - |        |\n"
+            "| C. Nobody retries      |     90 |   10 |        |\n"
+            "+------------------------+--------+------+--------+\n"
+            "\n"
+            "An arrow from A to B: A calls B. A dashed arrow is an answer.\n"
+            "[settled]: a decision settled it.\n"
+            "[open]: an open decision can change it.\n",
+        )
+
+    def test_a_choice_without_scores_pictures_or_a_pick_lists_its_options(self):
+        choice = M.Choice("Where it is stored", "open", (), (M.Option("Accounts", False, "One place"), M.Option("Search")))
+        self.assertEqual(
+            drawn(choice), "Where it is stored [open]\n\nAccounts\n  Gains: One place\n\nSearch\n"
+        )
+
+    def test_a_long_option_name_wraps_in_the_table_and_long_prose_wraps_under_it(self):
+        name = "A. The engine reads the program files beside the assets of the game"
+        text = drawn(M.Choice("T", "settled", ("Fit",), (M.Option(name, True, "word " * 30, None, (70,)),)))
+        self.assertIn("| A. The engine reads the program files |  70 | chosen |", text)
+        self.assertIn("| beside the assets of the game         |     |        |", text)
+        self.assertTrue(all(len(line) <= 78 for line in text.split("\n")))
+
+    def test_the_pictures_of_a_choice_can_have_the_graph_form(self):
+        flow = M.Diagram("package-dependencies", "T", (), (M.Node("game", "game"), M.Node("engine", "engine")), (M.Edge("game", "engine"),))
+        text = drawn(M.Choice("T", "open", (), (M.Option("A", False, None, None, (), flow),)))
+        self.assertEqual(S.traced_arrows("\n".join(line[2:] for line in text.split("\n"))), {("game", "engine")})
+        self.assertTrue(text.endswith("\nAn arrow from A down to B: A uses B.\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

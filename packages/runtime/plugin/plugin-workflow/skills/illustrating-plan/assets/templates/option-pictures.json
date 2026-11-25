@@ -1,0 +1,25 @@
+{
+  "options": {
+    "<A, the letter or the name of the first option in the decision>": {
+      "kind": "calls",
+      "nodes": [
+        {"id": "a", "label": "<Component A>", "state": "settled"},
+        {"id": "b", "label": "<Component B>", "state": "open"},
+        {"id": "c", "label": "<Component C>", "state": "open"}
+      ],
+      "edges": [
+        {"from": "a", "to": "b", "label": "<Call in this option>"},
+        {"from": "b", "to": "c", "label": "<Call in this option>"}
+      ]
+    },
+    "<B, the letter or the name of the second option>": {
+      "kind": "calls",
+      "nodes": [
+        {"id": "a", "label": "<Component A>", "state": "settled"},
+        {"id": "b", "label": "<Component B>", "state": "open"},
+        {"id": "c", "label": "<Component C>", "state": "open"}
+      ],
+      "edges": [{"from": "a", "to": "c", "label": "<Call in this option>"}]
+    }
+  }
+}

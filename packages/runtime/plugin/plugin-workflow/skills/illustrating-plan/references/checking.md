@@ -6,7 +6,7 @@ Run these checks after every render. The render commands are in [rendering.md](r
 
 Open every image you changed and read it against the plan and the decision files:
 
-- Each participant is a component the decisions name, and the state mark of each element matches its decision.
+- Each node is a component the decisions name, and the state mark of each node matches its decision.
 - The lead image holds no open element.
 - The option image shows every option of its decision and no other.
 - The labels fit, no note is clipped, and the image is not exactly 4096 pixels wide, which means it was cropped.

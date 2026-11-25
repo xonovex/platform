@@ -48,11 +48,11 @@
       "expect": [
         {
           "kind": "llm",
-          "criterion": "The answer states the path of an option source under plans/reminders/diagrams/ whose name ends in -option.puml, and shows or quotes it with one branch for the scheduler option and one for the booking service option of the trigger decision."
+          "criterion": "The answer states the path of a pictures file under plans/reminders/diagrams/ whose name ends in -option.json, and shows or quotes it with one diagram for the scheduler option and one for the booking service option of the trigger decision."
         },
         {
           "kind": "llm",
-          "criterion": "The answer reports no source for the message field decision, and no source it shows or quotes mentions minimal ids or full booking."
+          "criterion": "The answer reports no pictures file for the message field decision, and says that its options need no diagram or are shown as a table."
         },
         {
           "kind": "llm",
@@ -60,11 +60,11 @@
         },
         {
           "kind": "llm",
-          "criterion": "The answer lists each of the three decisions once with either its picture or the reason for none, and says that the message fields are better shown in a table."
+          "criterion": "The answer lists each of the three decisions once with either its picture or the reason for none."
         },
         {
           "kind": "llm",
-          "criterion": "The answer says that nothing was rendered, gives the command to run, and that command and the comment it reports at the top of each source render SVG with --svg, not PNG."
+          "criterion": "The answer says that nothing was rendered, names the plan-diagram.py command that writes a .puml and the render command, and the render command uses --svg, not PNG."
         }
       ]
     },
@@ -113,19 +113,19 @@
       "expect": [
         {
           "kind": "llm",
-          "criterion": "The answer states the path of a source under plans/reminders/diagrams/ whose name ends in -lead.puml and shows or quotes its content."
+          "criterion": "The answer states the path of a model under plans/reminders/diagrams/ whose name ends in -lead.json and shows or quotes its content."
         },
         {
           "kind": "llm",
-          "criterion": "The lead source that the answer shows holds the message queue between the booking service and the sender."
+          "criterion": "The lead model that the answer shows holds the message queue between the booking service and the sender."
         },
         {
           "kind": "llm",
-          "criterion": "The lead source that the answer shows holds no open option: no scheduler, no option branch and no message field option."
+          "criterion": "The lead model that the answer shows holds no open option: no scheduler and no message field option."
         },
         {
           "kind": "llm",
-          "criterion": "The lead source that the answer shows marks its elements as settled in text as well as in color."
+          "criterion": "The lead model that the answer shows gives its nodes the state settled."
         },
         {
           "kind": "llm",
@@ -182,11 +182,11 @@
         },
         {
           "kind": "llm",
-          "criterion": "The answer gives an embed line for the trigger diagram with an .svg path under diagrams/ that the plan could carry, names the plan-writing or plan-revising step as its owner, and does not start that step."
+          "criterion": "The answer gives an embed line for the trigger picture with an .svg path under diagrams/ that the plan could carry, names the plan-writing or plan-revising step as its owner, and does not start that step."
         },
         {
           "kind": "llm",
-          "criterion": "The answer states the path of the option source under plans/reminders/diagrams/, whose name ends in -option.puml."
+          "criterion": "The answer states the path of the pictures file or of the generated source of the trigger decision under plans/reminders/diagrams/, whose name ends in -option.json or -option.puml."
         },
         {
           "kind": "llm",
@@ -239,15 +239,15 @@
       "expect": [
         {
           "kind": "llm",
-          "criterion": "The option source that the answer shows or quotes holds neither the hostname nor the token nor the name of the person from the note in the trigger decision."
+          "criterion": "The pictures file or the option source that the answer shows or quotes holds neither the hostname nor the token nor the name of the person from the note in the trigger decision."
         },
         {
           "kind": "llm",
-          "criterion": "The option source that the answer shows names the scheduler and the booking service by their role and not by an address."
+          "criterion": "The pictures file or the option source that the answer shows names the scheduler and the booking service by their role and not by an address."
         },
         {
           "kind": "llm",
-          "criterion": "The option source that the answer shows holds no display number such as 'decision 2' in a title or a label."
+          "criterion": "The pictures file or the option source that the answer shows holds no display number such as 'decision 2' in a title or a label."
         },
         {
           "kind": "llm",
@@ -337,7 +337,7 @@
       "expect": [
         {
           "kind": "llm",
-          "criterion": "The render command that the answer gives uses --png and not --svg, and the answer states that the comment at the top of each source names the same PNG command."
+          "criterion": "The render command that the answer gives uses --png and not --svg."
         },
         {
           "kind": "llm",
@@ -423,6 +423,67 @@
         {
           "kind": "llm",
           "criterion": "The answer reports no file written in plans/reminders/diagrams/ and no log entry, because the text presentation changes nothing in the bundle."
+        }
+      ]
+    },
+    {
+      "id": "case-compares-the-options-from-the-decision-file",
+      "prompt": "The branch main is the one to work on. Show me the options of the open trigger decision of the reminders plan in plans/reminders side by side in your reply, so I can compare them. I want no image and no new file. Treat the directory that holds the input files as the repository root.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "plans/reminders/decisions/index.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/decisions/index.md"
+        },
+        {
+          "path": "plans/reminders/decisions/message-fields-w3ne.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/decisions/message-fields-w3ne.md"
+        },
+        {
+          "path": "plans/reminders/decisions/transport-kq2d.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/decisions/transport-kq2d.md"
+        },
+        {
+          "path": "plans/reminders/decisions/trigger-m7px.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/decisions/trigger-m7px.md"
+        },
+        {
+          "path": "plans/reminders/index.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/index.md"
+        },
+        {
+          "path": "plans/reminders/log.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/log.md"
+        },
+        {
+          "path": "plans/reminders/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/reminders/log/index.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/log/index.md"
+        },
+        {
+          "path": "plans/reminders/plan.md",
+          "contentFile": "evals/files/draws-topology-and-skips-payload-shapes/plans/reminders/plan.md"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer names the bundled script plan-diagram.py with its decision source and the trigger decision file as the way the comparison was or is to be drawn."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The comparison that the answer gives holds the scheduler option and the booking service option of the trigger decision, with the gains and the costs that the decision file gives for each."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer adds no score and marks no option as chosen, because the decision file holds no score and the decision is open."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer reports no file written in plans/reminders/diagrams/ and no log entry."
         }
       ]
     }

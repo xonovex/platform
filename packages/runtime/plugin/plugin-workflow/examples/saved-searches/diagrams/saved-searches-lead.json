@@ -1,0 +1,39 @@
+{
+  "kind": "calls",
+  "title": "A signed-in customer saves and opens a search",
+  "nodes": [
+    {"id": "customer", "label": "Customer", "state": "settled"},
+    {"id": "shop", "label": "Shop page", "state": "settled"},
+    {
+      "id": "accounts",
+      "label": "Accounts service",
+      "state": "settled",
+      "note": "at most 20 saved searches for each customer"
+    }
+  ],
+  "edges": [
+    {"from": "customer", "to": "shop", "label": "Saves the search with a name"},
+    {
+      "from": "shop",
+      "to": "accounts",
+      "label": "Sends the name and the normalised query"
+    },
+    {
+      "from": "accounts",
+      "to": "shop",
+      "label": "Stores it, or answers 401 or 409",
+      "answer": true
+    },
+    {
+      "from": "customer",
+      "to": "shop",
+      "label": "Opens a saved search from the account menu"
+    },
+    {
+      "from": "shop",
+      "to": "accounts",
+      "label": "Asks for the saved searches of the customer"
+    },
+    {"from": "shop", "to": "shop", "label": "Runs the stored query again"}
+  ]
+}
