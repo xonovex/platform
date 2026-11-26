@@ -76,6 +76,35 @@ func TestARequestFromAnotherSiteOrPortIsRefused(t *testing.T) {
 	}
 }
 
+func TestARefusalIsADocumentWithItsStatusNameOnly(t *testing.T) {
+	f := newFixture(t, lone())
+	post := get("/missing-marker")
+	post.Method = http.MethodPost
+	foreign := get("/missing-marker")
+	foreign.Host = "evil.example"
+	for name, c := range map[string]struct {
+		request *http.Request
+		status  int
+	}{
+		"post":      {post, http.StatusMethodNotAllowed},
+		"host":      {foreign, http.StatusForbidden},
+		"no cookie": {bare("/missing-marker"), http.StatusForbidden},
+		"missing":   {get("/missing-marker"), http.StatusNotFound},
+		"broken":    {get("/broken"), http.StatusInternalServerError},
+	} {
+		w := f.serve(c.request)
+		text := http.StatusText(c.status)
+		want := "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>" + text + "</title></head><body><main><h1>" + text + "</h1></main></body></html>\n"
+		header := w.Header()
+		if w.Code != c.status || w.Body.String() != want {
+			t.Errorf("%s: status %d, body %q", name, w.Code, w.Body.String())
+		}
+		if header.Get("Content-Type") != "text/html; charset=utf-8" || header.Get("Content-Security-Policy") != refusalPolicy || header.Get("X-Content-Type-Options") != "nosniff" || header.Get("Cache-Control") != "no-store" || header.Get("Referrer-Policy") != "no-referrer" {
+			t.Errorf("%s: headers %v", name, header)
+		}
+	}
+}
+
 func TestEveryResponseSendsNoReferrer(t *testing.T) {
 	f := newFixture(t, lone())
 	f.host.AddFile("/work/plans/refunds/diagrams/lead.svg", "<svg/>", 0o644)
@@ -123,7 +152,7 @@ func TestAPageIsRenderedFromTheLatestSnapshotUnderItsPolicy(t *testing.T) {
 
 func TestAPageThatIsMissingOrFailsShowsNoDetail(t *testing.T) {
 	f := newFixture(t, lone())
-	if w := f.serve(get("/missing")); w.Code != http.StatusNotFound || w.Header().Get("Content-Security-Policy") != "" {
+	if w := f.serve(get("/missing")); w.Code != http.StatusNotFound || w.Header().Get("Content-Security-Policy") != refusalPolicy {
 		t.Errorf("missing: status %d, headers %v", w.Code, w.Header())
 	}
 	w := f.serve(get("/broken"))

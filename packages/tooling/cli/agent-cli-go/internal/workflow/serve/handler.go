@@ -185,8 +185,19 @@ func redirect(w http.ResponseWriter, target string) {
 	w.WriteHeader(http.StatusSeeOther)
 }
 
+// refusalPolicy is the Content-Security-Policy of a refusal, which loads
+// nothing.
+const refusalPolicy = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
 // refuse answers with the status and its name only, so no refusal echoes the
-// request.
+// request. The name is a whole HTML document, because a browser shows the
+// refusal as a page and a page needs a title and a language.
 func refuse(w http.ResponseWriter, status int) {
-	http.Error(w, http.StatusText(status), status)
+	text := http.StatusText(status)
+	header := w.Header()
+	header.Del("Content-Length")
+	header.Set("Content-Type", "text/html; charset=utf-8")
+	header.Set("Content-Security-Policy", refusalPolicy)
+	w.WriteHeader(status)
+	_, _ = fmt.Fprintf(w, "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>%s</title></head><body><main><h1>%s</h1></main></body></html>\n", text, text)
 }
