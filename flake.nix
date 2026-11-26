@@ -27,6 +27,7 @@
         ./nix/release.nix
         ./nix/ci.nix
         ./nix/docker.nix
+        ./nix/browser.nix
       ];
       load = system:
         map (file: import file { pkgs = nixpkgs.legacyPackages.${system}; }) modules;

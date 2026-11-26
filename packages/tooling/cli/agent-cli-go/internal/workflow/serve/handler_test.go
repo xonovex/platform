@@ -1,0 +1,252 @@
+package serve
+
+import (
+	"errors"
+	"net/http"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
+)
+
+func TestOnlyAGetIsAnswered(t *testing.T) {
+	f := newFixture(t, lone())
+	for _, method := range []string{http.MethodPost, http.MethodHead, http.MethodPut, http.MethodDelete, http.MethodPatch, http.MethodOptions} {
+		for _, target := range []string{"/", CheckPath + "?item=work/api-k3ne", "/?token=" + token} {
+			r := get(target)
+			r.Method = method
+			w := f.serve(r)
+			if w.Code != http.StatusMethodNotAllowed || w.Header().Get("Allow") != http.MethodGet {
+				t.Errorf("%s %s: status %d, allow %q", method, target, w.Code, w.Header().Get("Allow"))
+			}
+		}
+	}
+	if len(f.checker.calls) != 0 || len(f.snapshots.all()) != 1 {
+		t.Errorf("a refused method checked %v or read %d times", f.checker.calls, len(f.snapshots.all()))
+	}
+	if w := f.serve(bare("/?token=" + token)); w.Code != http.StatusSeeOther {
+		t.Errorf("the token after the refused methods: status %d", w.Code)
+	}
+}
+
+func TestAnotherHostHeaderIsRefused(t *testing.T) {
+	f := newFixture(t, lone())
+	for _, host := range []string{"localhost:" + port, "127.0.0.1:40001", "127.0.0.1", "[::1]:" + port, "evil.example"} {
+		r := get("/")
+		r.Host = host
+		if w := f.serve(r); w.Code != http.StatusForbidden {
+			t.Errorf("Host %s: status %d", host, w.Code)
+		}
+		r = bare("/?token=" + token)
+		r.Host = host
+		if w := f.serve(r); w.Code != http.StatusForbidden {
+			t.Errorf("Host %s with the token: status %d", host, w.Code)
+		}
+	}
+	if w := f.serve(get("/")); w.Code != http.StatusOK {
+		t.Errorf("the own Host: status %d", w.Code)
+	}
+}
+
+func TestARequestFromAnotherSiteOrPortIsRefused(t *testing.T) {
+	f := newFixture(t, lone())
+	for site, want := range map[string]int{
+		"cross-site":  http.StatusForbidden,
+		"same-site":   http.StatusForbidden,
+		"unknown":     http.StatusForbidden,
+		"same-origin": http.StatusOK,
+		"none":        http.StatusOK,
+		"":            http.StatusOK,
+	} {
+		r := get("/")
+		r.Header.Set("Sec-Fetch-Site", site)
+		if w := f.serve(r); w.Code != want {
+			t.Errorf("Sec-Fetch-Site %q: status %d, want %d", site, w.Code, want)
+		}
+	}
+	r := bare("/?token=" + token)
+	r.Header.Set("Sec-Fetch-Site", "same-site")
+	if w := f.serve(r); w.Code != http.StatusForbidden || len(w.Result().Cookies()) != 0 {
+		t.Errorf("the token from another port: status %d, cookies %v", w.Code, w.Result().Cookies())
+	}
+}
+
+func TestEveryResponseSendsNoReferrer(t *testing.T) {
+	f := newFixture(t, lone())
+	f.host.AddFile("/work/plans/refunds/diagrams/lead.svg", "<svg/>", 0o644)
+	post := get("/")
+	post.Method = http.MethodPost
+	foreign := get("/")
+	foreign.Host = "evil.example"
+	for name, r := range map[string]*http.Request{
+		"page":      get("/"),
+		"missing":   get("/missing"),
+		"broken":    get("/broken"),
+		"script":    get(ScriptPath),
+		"file":      get(FileURL(lone().Bundles[0], "lead.svg")),
+		"no file":   get(FileURL(lone().Bundles[0], "gone.svg")),
+		"check":     get(CheckPath),
+		"no item":   get(CheckPath + "?item=work/none-x1y2"),
+		"token":     bare("/?token=" + token),
+		"post":      post,
+		"host":      foreign,
+		"no cookie": bare("/"),
+	} {
+		if got := f.serve(r).Header().Get("Referrer-Policy"); got != "no-referrer" {
+			t.Errorf("%s: Referrer-Policy %q", name, got)
+		}
+	}
+}
+
+func TestAPageIsRenderedFromTheLatestSnapshotUnderItsPolicy(t *testing.T) {
+	f := newFixture(t, lone())
+	w := f.serve(get("/decisions"))
+	if w.Code != http.StatusOK || w.Body.String() != "/work/plans/refunds /decisions 1" {
+		t.Fatalf("status %d, body %q", w.Code, w.Body.String())
+	}
+	header := w.Header()
+	if header.Get("Content-Type") != "text/html; charset=utf-8" || header.Get("Content-Security-Policy") != pagePolicy || header.Get("X-Content-Type-Options") != "nosniff" || header.Get("Cache-Control") != "no-store" {
+		t.Errorf("headers %v", header)
+	}
+	for _, directive := range []string{"default-src 'none'", "script-src 'self'", "frame-ancestors 'none'"} {
+		if !strings.Contains(pagePolicy, directive) {
+			t.Errorf("the page policy lacks %s", directive)
+		}
+	}
+}
+
+func TestAPageThatIsMissingOrFailsShowsNoDetail(t *testing.T) {
+	f := newFixture(t, lone())
+	if w := f.serve(get("/missing")); w.Code != http.StatusNotFound || w.Header().Get("Content-Security-Policy") != "" {
+		t.Errorf("missing: status %d, headers %v", w.Code, w.Header())
+	}
+	w := f.serve(get("/broken"))
+	if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "template") {
+		t.Errorf("broken: status %d, body %q", w.Code, w.Body.String())
+	}
+	if !strings.Contains(f.log.String(), "Rendering the page /broken failed: template of /broken") {
+		t.Errorf("log %q", f.log.String())
+	}
+}
+
+func TestTheLiveScriptListensToTheEventsOfTheServer(t *testing.T) {
+	f := newFixture(t, lone())
+	w := f.serve(get(ScriptPath))
+	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/javascript; charset=utf-8" || w.Body.String() != string(script) {
+		t.Fatalf("status %d, headers %v", w.Code, w.Header())
+	}
+	for _, want := range []string{`new EventSource("` + EventsPath + `?since="`, `dataset.version`, `addEventListener("change"`, "location.reload()"} {
+		if !strings.Contains(string(script), want) {
+			t.Errorf("the script lacks %s", want)
+		}
+	}
+}
+
+func TestACheckOfAnItemKeepsItsResultForEveryLaterRead(t *testing.T) {
+	refunds := lone()
+	f := newFixture(t, refunds)
+	api := treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1"}}
+	email := treecheck.Result{State: treecheck.Elsewhere, Path: "/elsewhere"}
+	f.checker.results = map[workflow.ConceptID]treecheck.Result{"work/api-k3ne": api, "work/email-c5rt": email}
+	w := f.serve(get(CheckPath + "?item=work/api-k3ne&return=/work/api-k3ne"))
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/work/api-k3ne" {
+		t.Fatalf("status %d, location %q", w.Code, w.Header().Get("Location"))
+	}
+	if len(f.checker.calls) != 1 || f.checker.calls[0] != (check{bundle: refunds.Path, item: "work/api-k3ne"}) {
+		t.Errorf("calls %v", f.checker.calls)
+	}
+	f.serve(get(CheckPath + "?item=work/email-c5rt"))
+	reads := f.snapshots.all()
+	if len(reads) != 3 {
+		t.Fatalf("%d reads", len(reads))
+	}
+	if got := reads[1].checks[refunds.Path]; len(got) != 1 || got["work/api-k3ne"] != api {
+		t.Errorf("the read after the first check had %v", reads[1].checks)
+	}
+	if got := reads[2].checks[refunds.Path]; len(got) != 2 || got["work/api-k3ne"] != api || got["work/email-c5rt"] != email {
+		t.Errorf("the read after the second check had %v", reads[2].checks)
+	}
+	if latest, _ := f.handler.live.current(); latest.version != 3 {
+		t.Errorf("version %d after two checks", latest.version)
+	}
+}
+
+func TestACheckOfABundleChecksEveryItemOfItsDirectory(t *testing.T) {
+	f := newFixture(t, family())
+	charge := treecheck.Result{State: treecheck.NotProvable, Reason: "rebased"}
+	f.checker.results = map[workflow.ConceptID]treecheck.Result{"work/charge-k3ne": charge}
+	w := f.serve(get(CheckPath + "?bundle=payments&return=//evil.example"))
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/evil.example" {
+		t.Errorf("status %d, location %q", w.Code, w.Header().Get("Location"))
+	}
+	if len(f.checker.calls) != 1 || f.checker.calls[0] != (check{bundle: filepath.FromSlash("/work/plans/shop/payments")}) {
+		t.Errorf("calls %v", f.checker.calls)
+	}
+	if got := f.snapshots.all()[1].checks["/work/plans/shop/payments"]["work/charge-k3ne"]; got != charge {
+		t.Errorf("the read after the check had %v", got)
+	}
+	if w := f.serve(get(CheckPath + "?bundle=payments")); w.Header().Get("Location") != "/" {
+		t.Errorf("a check without a return goes to %q", w.Header().Get("Location"))
+	}
+}
+
+func TestACheckOfWhatTheSnapshotDoesNotHoldIsNotFound(t *testing.T) {
+	f := newFixture(t, family())
+	for _, query := range []string{"", "?bundle=nowhere", "?bundle=checkout", "?bundle=payments&item=work/none-x1y2"} {
+		if w := f.serve(get(CheckPath + query)); w.Code != http.StatusNotFound {
+			t.Errorf("%q: status %d", query, w.Code)
+		}
+	}
+	if len(f.snapshots.all()) != 1 {
+		t.Errorf("%d reads", len(f.snapshots.all()))
+	}
+}
+
+func TestACheckWhoseReadFailsKeepsTheSnapshot(t *testing.T) {
+	f := newFixture(t, lone())
+	f.snapshots.fail(errors.New("plan.md is unreadable"))
+	w := f.serve(get(CheckPath))
+	if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "unreadable") {
+		t.Errorf("status %d, body %q", w.Code, w.Body.String())
+	}
+	if !strings.Contains(f.log.String(), "Reading the bundle after the tree check failed: plan.md is unreadable") {
+		t.Errorf("log %q", f.log.String())
+	}
+	if latest, _ := f.handler.live.current(); latest.version != 1 {
+		t.Errorf("version %d", latest.version)
+	}
+}
+
+func TestEachReadFoldsIntoTheOneBefore(t *testing.T) {
+	first, second := lone(), lone()
+	second.Bundles = append(second.Bundles, snapshot.Bundle{Path: "added"})
+	f := newFixture(t, first, second)
+	if err := f.handler.live.refresh(); err != nil {
+		t.Fatal(err)
+	}
+	reads := f.snapshots.all()
+	if reads[0].previous.Path != "" || reads[1].previous.Path != first.Path || reads[1].request.Bundle != first.Path {
+		t.Errorf("reads %+v", reads)
+	}
+	latest, published := f.handler.live.current()
+	if latest.version != 2 || len(latest.snapshot.Bundles) != 2 {
+		t.Errorf("latest %+v", latest)
+	}
+	f.snapshots.fail(errors.New("gone"))
+	if err := f.handler.live.refresh(); err == nil {
+		t.Fatal("a failed read was published")
+	}
+	select {
+	case <-published:
+		t.Error("a failed read woke the event streams")
+	default:
+	}
+	if after, _ := f.handler.live.current(); after.version != 2 {
+		t.Errorf("version %d after a failed read", after.version)
+	}
+}

@@ -24,9 +24,11 @@
 //   - TestApplicationCoreNamesNoAdapter: the launch and workflow cores and the
 //     cobra adapter name no concrete plugin, no OS adapter, no origin leaf and
 //     no overlay adapter, and the workflow core, its Snapshot core, its change
-//     and tree-check ports and its test inputs no disk, YAML, change detection
-//     or tree-check adapter; the Snapshot core and the ports do not reach back
-//     into the reader.
+//     and tree-check ports, its server, its pages and its test inputs no disk,
+//     YAML, change detection or tree-check adapter; the Snapshot core and the
+//     ports do not reach back into the reader, nothing below the server reaches
+//     up into it, the server names no page renderer and the pages serve
+//     nothing.
 //   - TestCommandLayerUsesOnlyItsEntryPoints: the cobra adapter reaches the
 //     application through the launch, plugin and workflow entry points, and names of
 //     any other package only what it prints or parses.
@@ -175,6 +177,7 @@ var concrete = map[string][]string{
 	"internal/sandbox/plugins":                       {"cmd/agent-cli"},
 	"internal/workflow/change/polling":               {"cmd/agent-cli"},
 	"internal/workflow/change/osnotify":              {"cmd/agent-cli"},
+	"internal/workflow/pages":                        {"cmd/agent-cli"},
 	// osnotify implements the notifier port that the watching adapter declares.
 	"internal/workflow/change/watching": {"cmd/agent-cli", "internal/workflow/change/osnotify"},
 	"internal/workflow/treecheck/git":   {"cmd/agent-cli"},
@@ -356,14 +359,20 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		modPath + "/internal/workflow/change/watching",
 		modPath + "/internal/workflow/treecheck/git",
 	}
+	// The server and the pages sit above the reader, the Snapshot core and the
+	// ports, which therefore name neither.
+	viewer := []string{modPath + "/internal/workflow/serve", modPath + "/internal/workflow/pages"}
+	below := append(append([]string{}, workflowAdapters...), viewer...)
 	for pkg, extra := range map[string][]string{
 		"launch":                {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
 		"cmd":                   nil,
-		"workflow":              workflowAdapters,
-		"workflow/snapshot":     append([]string{modPath + "/internal/workflow"}, workflowAdapters...),
-		"workflow/change":       append([]string{modPath + "/internal/workflow"}, workflowAdapters...),
-		"workflow/treecheck":    append([]string{modPath + "/internal/workflow"}, workflowAdapters...),
-		"workflow/workflowtest": workflowAdapters,
+		"workflow":              below,
+		"workflow/snapshot":     append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/change":       append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/treecheck":    append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/workflowtest": below,
+		"workflow/serve":        append([]string{modPath + "/internal/workflow/pages"}, workflowAdapters...),
+		"workflow/pages":        append([]string{"net", "net/http"}, workflowAdapters...),
 	} {
 		banned := append(append([]string{}, adapters...), extra...)
 		for _, imp := range dirImports(files, "internal/"+pkg) {
@@ -413,6 +422,8 @@ var commandImports = map[string]map[string]bool{
 	commandModule + "launch":   nil,
 	commandModule + "plugin":   nil,
 	commandModule + "workflow": nil,
+	// The serve command hands its request to the server.
+	commandModule + "workflow/serve": {"Server": true},
 	// The name of the approval flag is shared by every command that approves.
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/trust": {"ApproveFlag": true},
 	// The sources of `config show --sources` are rendered by the library.
@@ -459,9 +470,18 @@ func TestCommandLayerUsesOnlyItsEntryPoints(t *testing.T) {
 	}
 }
 
+// dependency is a type that carries ports: the directory of its package and
+// its name.
+type dependency struct{ dir, name string }
+
 // commandDependencies are the types that carry the ports the cobra adapter
-// hands to the core, by package name and type name.
-var commandDependencies = map[string]string{"launch": "Dependencies", "plugin": "Manager", "workflow": "Reader"}
+// hands to the core, by package name.
+var commandDependencies = map[string]dependency{
+	"launch":   {"internal/launch", "Dependencies"},
+	"plugin":   {"internal/plugin", "Manager"},
+	"workflow": {"internal/workflow", "Reader"},
+	"serve":    {"internal/workflow/serve", "Server"},
+}
 
 // dependencyNames returns the names that f declares, as a parameter, a result,
 // a struct field or a variable, with a type of commandDependencies.
@@ -473,7 +493,7 @@ func dependencyNames(f *ast.File) map[string]bool {
 			return false
 		}
 		pkg, ok := sel.X.(*ast.Ident)
-		return ok && commandDependencies[pkg.Name] == sel.Sel.Name
+		return ok && commandDependencies[pkg.Name].name == sel.Sel.Name
 	}
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch node := n.(type) {
@@ -500,12 +520,12 @@ func dependencyNames(f *ast.File) map[string]bool {
 func portFields(t *testing.T, files []archtest.File) map[string]bool {
 	t.Helper()
 	fields := map[string]bool{}
-	for pkg, typeName := range commandDependencies {
+	for pkg, typ := range commandDependencies {
 		found := false
-		for _, f := range filesUnder(files, "internal/"+pkg) {
+		for _, f := range filesIn(files, typ.dir) {
 			ast.Inspect(f.Syntax, func(n ast.Node) bool {
 				spec, ok := n.(*ast.TypeSpec)
-				if !ok || spec.Name.Name != typeName {
+				if !ok || spec.Name.Name != typ.name {
 					return true
 				}
 				found = true
@@ -518,7 +538,7 @@ func portFields(t *testing.T, files []archtest.File) map[string]bool {
 			})
 		}
 		if !found {
-			t.Errorf("package %s declares no type %s", pkg, typeName)
+			t.Errorf("package %s declares no type %s", pkg, typ.name)
 		}
 	}
 	return fields

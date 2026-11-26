@@ -8,12 +8,14 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
 )
 
-// WorkflowPorts carries the reader of the workflow commands and the writer
-// they print to.
+// WorkflowPorts carries the reader of the workflow commands, the server of the
+// viewer and the writer they print to.
 type WorkflowPorts struct {
 	Reader workflow.Reader
+	Server serve.Server
 	Out    io.Writer
 }
 
@@ -26,7 +28,7 @@ func newWorkflowCommand(ports WorkflowPorts) *cobra.Command {
 write: the plan, its decisions, its work items and what each step recorded. The
 workflow commands only read a bundle; the skills stay its only writers.`,
 	}
-	command.AddCommand(newWorkflowStatusCommand(ports))
+	command.AddCommand(newWorkflowStatusCommand(ports), newWorkflowServeCommand(ports))
 	return command
 }
 
@@ -68,11 +70,40 @@ directory whose schemas win on a shared name.`,
 		},
 	}
 	command.Flags().BoolVar(&asJSON, "json", false, "Print the status as JSON")
+	schemaFlags(command, &request)
+	return command
+}
+
+func newWorkflowServeCommand(ports WorkflowPorts) *cobra.Command {
+	var request workflow.Request
+	command := &cobra.Command{
+		Use:   "serve <bundle>",
+		Short: "Serve a live, read-only view of a bundle to a browser on this machine",
+		Long: `Check the bundle, or every bundle of a family directory, against the Workflow
+schemas as status does, then serve a live view of it on 127.0.0.1 and print
+the URL to open, which carries a one-time token. The first request with the
+token sets a session cookie of this server alone; every other request needs
+the cookie. An open page reloads when a file of the bundle changes. The server
+only reads the bundle, and it runs until it is interrupted.
+
+The schemas come from the same places as for status.`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(command *cobra.Command, args []string) error {
+			request.Bundle = args[0]
+			return ports.Server.Run(command.Context(), request)
+		},
+	}
+	schemaFlags(command, &request)
+	return command
+}
+
+// schemaFlags adds the flags that choose the schemas a bundle is checked
+// against.
+func schemaFlags(command *cobra.Command, request *workflow.Request) {
 	command.Flags().StringVar(&request.Skills, "skills", "", "Skills directory of a workflow plugin checkout to read the schemas from")
 	command.Flags().StringArrayVar(&request.Schemas, "schemas", nil, "Add a schema directory that wins on a shared schema name (repeatable)")
 	command.Flags().StringVar(&request.Plugin, "plugin", workflow.DefaultPlugin, "Installed plugin whose skills carry the schemas")
 	command.Flags().StringVar(&request.Store, "store", "", "Plugin store directory (default: $XDG_DATA_HOME/agentic/plugins)")
-	return command
 }
 
 // printStatus writes the roadmap of a family when it has findings, then each
