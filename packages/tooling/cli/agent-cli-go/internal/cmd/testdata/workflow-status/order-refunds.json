@@ -1,0 +1,66 @@
+{
+  "bundles": [
+    {
+      "path": "plans/order-refunds",
+      "valid": true,
+      "title": "Order refunds",
+      "findings": [],
+      "packages": [
+        {
+          "items": [
+            {
+              "id": "work/refund-api-k3ne",
+              "title": "Refund API",
+              "readiness": "ready",
+              "stage": "validated",
+              "criteria": {
+                "passed": 2,
+                "total": 2
+              }
+            },
+            {
+              "id": "work/refund-email-c5rt",
+              "title": "Refund email",
+              "readiness": "ready",
+              "stage": "validated",
+              "criteria": {
+                "passed": 1,
+                "total": 1
+              }
+            },
+            {
+              "id": "work/refund-ledger-q7wd",
+              "title": "Refund ledger entry",
+              "readiness": "ready",
+              "stage": "failing",
+              "criteria": {
+                "passed": 1,
+                "total": 2
+              }
+            },
+            {
+              "id": "work/refund-report-x4dn",
+              "title": "Refund report",
+              "readiness": "waiting",
+              "stage": "defined",
+              "criteria": {
+                "passed": 0,
+                "total": 1
+              },
+              "dependsOn": [
+                "work/refund-ledger-q7wd"
+              ],
+              "waitsOn": [
+                {
+                  "id": "decisions/ledger-owner-m3ab",
+                  "title": "Owner of the refund ledger entries",
+                  "state": "open"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

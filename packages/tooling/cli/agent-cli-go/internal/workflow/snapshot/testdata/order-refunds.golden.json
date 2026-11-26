@@ -1,0 +1,186 @@
+{
+  "Path": "plans/order-refunds",
+  "Name": "",
+  "State": "valid",
+  "RunInProgress": false,
+  "Findings": [],
+  "Phases": [
+    {
+      "Name": "research",
+      "Status": "needs-you",
+      "Done": 1,
+      "Total": 2
+    },
+    {
+      "Name": "decisions",
+      "Status": "needs-you",
+      "Done": 1,
+      "Total": 2
+    },
+    {
+      "Name": "plan",
+      "Status": "needs-you",
+      "Done": 2,
+      "Total": 4
+    },
+    {
+      "Name": "critique",
+      "Status": "needs-you",
+      "Done": 1,
+      "Total": 2
+    },
+    {
+      "Name": "work",
+      "Status": "in-progress",
+      "Done": 3,
+      "Total": 4
+    },
+    {
+      "Name": "validation",
+      "Status": "needs-you",
+      "Done": 0,
+      "Total": 4
+    },
+    {
+      "Name": "delivery",
+      "Status": "not-started",
+      "Done": 0,
+      "Total": 4
+    },
+    {
+      "Name": "close-out",
+      "Status": "not-started",
+      "Done": 0,
+      "Total": 0
+    }
+  ],
+  "Counts": {
+    "Questions": 2,
+    "Answered": 1,
+    "Decisions": 2,
+    "Settled": 1,
+    "SuccessCriteria": 2,
+    "Revisions": 4,
+    "Revised": 2,
+    "Findings": 2,
+    "Dispositioned": 1,
+    "WorkItems": 4,
+    "Ready": 3,
+    "Waiting": 1,
+    "Classes": {
+      "changed": 1,
+      "failing": 1,
+      "self-checked": 1,
+      "unvalidated": 1
+    },
+    "Prepared": 0,
+    "CloseOutCriteria": 0,
+    "Met": 0,
+    "NeedsYou": 6
+  },
+  "Attention": [
+    {
+      "Need": "decision",
+      "Document": "decisions/ledger-owner-m3ab",
+      "Item": "",
+      "Line": 0,
+      "Text": "Owner of the refund ledger entries"
+    },
+    {
+      "Need": "criterion",
+      "Document": "work/refund-ledger-q7wd",
+      "Item": "c2",
+      "Line": 0,
+      "Text": "A retried refund writes no second entry."
+    },
+    {
+      "Need": "finding",
+      "Document": "critiques/refund-plan-phue",
+      "Item": "f2",
+      "Line": 0,
+      "Text": "A double refund is possible"
+    },
+    {
+      "Need": "question",
+      "Document": "research/refund-sources-4hki",
+      "Item": "ledger-owner",
+      "Line": 0,
+      "Text": "Which team owns the refund entries of the ledger?"
+    },
+    {
+      "Need": "page-correction",
+      "Document": "research/refund-sources-4hki",
+      "Item": "p2",
+      "Line": 0,
+      "Text": "The ledger page lists a refund table that no longer exists."
+    },
+    {
+      "Need": "note",
+      "Document": "plan",
+      "Item": "",
+      "Line": 25,
+      "Text": "FIXME: name the team that owns the refund window"
+    }
+  ],
+  "Items": [
+    {
+      "Work": "work/refund-api-k3ne",
+      "Stage": "validated",
+      "Class": "self-checked",
+      "Proof": {
+        "Source": "self-check",
+        "Outcome": "passed",
+        "Freshness": "not-checked",
+        "Target": ""
+      },
+      "Step": "validating-work-item",
+      "Reason": "self-checked"
+    },
+    {
+      "Work": "work/refund-email-c5rt",
+      "Stage": "validated",
+      "Class": "changed",
+      "Proof": {
+        "Source": "independent",
+        "Outcome": "passed",
+        "Freshness": "differs",
+        "Target": "worktree"
+      },
+      "Step": "validating-work-item",
+      "Reason": "work-changed"
+    },
+    {
+      "Work": "work/refund-ledger-q7wd",
+      "Stage": "failing",
+      "Class": "failing",
+      "Proof": {
+        "Source": "independent",
+        "Outcome": "failed",
+        "Freshness": "not-checked",
+        "Target": ""
+      },
+      "Step": "implementing-work-item",
+      "Reason": "verdict-fails"
+    },
+    {
+      "Work": "work/refund-report-x4dn",
+      "Stage": "defined",
+      "Class": "unvalidated",
+      "Proof": {
+        "Source": "",
+        "Outcome": "unvalidated",
+        "Freshness": "not-checkable",
+        "Target": ""
+      },
+      "Step": "settling-questions",
+      "Reason": "waits-on-decisions"
+    }
+  ],
+  "Packages": [
+    {
+      "ID": "",
+      "Step": "wait",
+      "Reason": "items-in-progress"
+    }
+  ]
+}

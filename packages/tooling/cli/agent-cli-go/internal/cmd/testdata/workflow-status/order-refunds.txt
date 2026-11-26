@@ -1,0 +1,8 @@
+plans/order-refunds: Order refunds
+  Work items without a package
+    work/refund-api-k3ne     ready    validated  2/2  Refund API
+    work/refund-email-c5rt   ready    validated  1/1  Refund email
+    work/refund-ledger-q7wd  ready    failing    1/2  Refund ledger entry
+    work/refund-report-x4dn  waiting  defined    0/1  Refund report
+      depends on work/refund-ledger-q7wd
+      waits on decisions/ledger-owner-m3ab (open): Owner of the refund ledger entries

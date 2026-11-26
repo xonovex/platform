@@ -3,14 +3,16 @@ package workflow
 import (
 	"errors"
 	iofs "io/fs"
+	"path"
 	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
-	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest"
 )
 
 const generated = "generated: {by: writing-plan/0.1.0, at: 2026-10-22T09:00:00+02:00}\n"
@@ -33,10 +35,25 @@ var sample = map[string]string{
 	"log/2026-10-22-writing-plan-a2b3.md": document("Log Entry", "log-entry", "Write the plan", "skill: writing-plan\naction: Creation\n"),
 }
 
-// planSchema requires a key of the plan, so a schema that names a key the plan
-// lacks makes the bundle fail.
-func planSchema(required string) string {
-	return `{"$id": "workflow/plan/1", "type": "object", "required": ["` + required + `"]}`
+// schemas returns the schemas of workflowtest under prefix, with a plan
+// schema that requires the keys required, so a key the plan lacks makes the
+// bundle fail.
+func schemas(prefix string, required ...string) map[string]string {
+	out := map[string]string{}
+	for p, text := range workflowtest.Schemas() {
+		out[prefix+p] = text
+	}
+	if len(required) > 0 {
+		out[prefix+path.Join(workflowtest.SchemaDirectory, "plan.schema.json")] = workflowtest.Schema("plan", required...)
+	}
+	return out
+}
+
+func addFiles(host *oshosttest.Fake, files map[string]string) *oshosttest.Fake {
+	for p, text := range files {
+		host.AddFile(p, text, 0o644)
+	}
+	return host
 }
 
 type plugins struct {
@@ -77,7 +94,7 @@ func reader(host Host, p Plugins) Reader {
 }
 
 func TestStatusReportsThePackagesInOrder(t *testing.T) {
-	source := &plugins{tree: pluginTree(t, map[string]string{"skills/writing-plan/assets/schemas/plan.schema.json": planSchema("title")})}
+	source := &plugins{tree: pluginTree(t, schemas("", "title"))}
 	status, err := reader(newHost("/work/plans/feed", sample), source).Status(Request{Bundle: "plans/feed", Plugin: DefaultPlugin, Store: "/store"})
 	if err != nil {
 		t.Fatal(err)
@@ -113,8 +130,8 @@ func TestStatusReportsThePackagesInOrder(t *testing.T) {
 
 func TestStatusOfAnInvalidBundleHasFindingsAndNoPackages(t *testing.T) {
 	host := newHost("/work/plans/feed", sample)
-	host.AddFile("/work/extra/plan.schema.json", planSchema("owners"), 0o644)
-	source := &plugins{tree: pluginTree(t, map[string]string{"skills/writing-plan/assets/schemas/plan.schema.json": planSchema("title")})}
+	host.AddFile("/work/extra/plan.schema.json", workflowtest.Schema("plan", "owners"), 0o644)
+	source := &plugins{tree: pluginTree(t, schemas("", "title"))}
 	status, err := reader(host, source).Status(Request{Bundle: "/work/plans/feed", Schemas: []string{"extra"}})
 	if err != nil {
 		t.Fatal(err)
@@ -133,8 +150,7 @@ func TestStatusOfAnInvalidBundleHasFindingsAndNoPackages(t *testing.T) {
 }
 
 func TestStatusReadsTheSchemasOfASkillsDirectory(t *testing.T) {
-	host := newHost("/work/plans/feed", sample)
-	host.AddFile("/work/checkout/skills/writing-plan/assets/schemas/plan.schema.json", planSchema("owners"), 0o644)
+	host := addFiles(newHost("/work/plans/feed", sample), schemas("/work/checkout/", "owners"))
 	source := &plugins{err: errors.New("not asked")}
 	status, err := reader(host, source).Status(Request{Bundle: "plans/feed", Skills: "checkout/skills"})
 	if err != nil || status.Valid() || len(source.asks) != 0 {
@@ -149,15 +165,15 @@ func TestStatusOfAFamilyReportsEveryMember(t *testing.T) {
 	}
 	files["a/plan.md"] = "no frontmatter\n"
 	files["a/log/2026-10-22-writing-plan-a2b3.md"] = sample["log/2026-10-22-writing-plan-a2b3.md"]
-	status, err := reader(newHost("/work/plans/fam", files), &plugins{tree: pluginTree(t, map[string]string{"skills/x/SKILL.md": "x"})}).Status(Request{Bundle: "plans/fam"})
+	status, err := reader(newHost("/work/plans/fam", files), &plugins{tree: pluginTree(t, schemas(""))}).Status(Request{Bundle: "plans/fam"})
 	if err != nil || len(status.Bundles) != 2 {
 		t.Fatalf("status = %+v, error %v", status, err)
 	}
 	if a, b := status.Bundles[0], status.Bundles[1]; a.Path != "plans/fam/a" || a.Valid || b.Path != "plans/fam/b" || !b.Valid || len(b.Packages) != 2 {
 		t.Errorf("members = %+v", status.Bundles)
 	}
-	if r := status.Roadmap; r == nil || !r.Valid || r.Path != "plans/fam/roadmap.md" || len(r.Findings) != 1 || r.Findings[0].Level != findings.Warn {
-		t.Errorf("roadmap = %+v, want the warning for the roadmap schema the plugin lacks", r)
+	if r := status.Roadmap; r == nil || !r.Valid || r.Path != "plans/fam/roadmap.md" || r.Findings == nil || len(r.Findings) != 0 {
+		t.Errorf("roadmap = %+v, want a valid roadmap without findings", r)
 	}
 	if status.Valid() {
 		t.Error("a family with an invalid member is valid")
@@ -169,7 +185,7 @@ func TestStatusOfAFamilyIsInvalidWhenOnlyTheRoadmapFails(t *testing.T) {
 	for p, text := range sample {
 		files["b/"+p] = text
 	}
-	status, err := reader(newHost("/work/plans/fam", files), &plugins{tree: pluginTree(t, map[string]string{"skills/x/SKILL.md": "x"})}).Status(Request{Bundle: "plans/fam"})
+	status, err := reader(newHost("/work/plans/fam", files), &plugins{tree: pluginTree(t, schemas(""))}).Status(Request{Bundle: "plans/fam"})
 	if err != nil || len(status.Bundles) != 1 || !status.Bundles[0].Valid {
 		t.Fatalf("status = %+v, error %v", status, err)
 	}
@@ -179,7 +195,7 @@ func TestStatusOfAFamilyIsInvalidWhenOnlyTheRoadmapFails(t *testing.T) {
 }
 
 func TestStatusOfABundleWithoutFindingsListsNoFindings(t *testing.T) {
-	status, err := reader(newHost("/work/b", map[string]string{"notes.md": "---\ntype: Note\n---\n"}), &plugins{tree: pluginTree(t, map[string]string{"skills/x/SKILL.md": "x"})}).Status(Request{Bundle: "b"})
+	status, err := reader(newHost("/work/b", map[string]string{"notes.md": "---\ntype: Note\n---\n"}), &plugins{tree: pluginTree(t, schemas(""))}).Status(Request{Bundle: "b"})
 	if err != nil || len(status.Bundles) != 1 {
 		t.Fatalf("status = %+v, error %v", status, err)
 	}
@@ -218,11 +234,9 @@ func (h failingHost) ReadDir(p string) ([]iofs.DirEntry, error) {
 }
 
 func TestStatusErrors(t *testing.T) {
-	tree := pluginTree(t, map[string]string{"skills/writing-plan/assets/schemas/plan.schema.json": planSchema("title")})
+	tree := pluginTree(t, schemas("", "title"))
 	host := func() *oshosttest.Fake {
-		h := newHost("/work/plans/feed", sample)
-		h.AddFile("/work/checkout/skills/writing-plan/assets/schemas/plan.schema.json", planSchema("title"), 0o644)
-		return h
+		return addFiles(newHost("/work/plans/feed", sample), schemas("/work/checkout/", "title"))
 	}
 	tests := []struct {
 		name    string
@@ -238,7 +252,8 @@ func TestStatusErrors(t *testing.T) {
 		{"missing added directory", host(), &plugins{tree: tree}, Request{Bundle: "plans/feed", Schemas: []string{"nope"}}, "read schema directory /work/nope"},
 		{"missing bundle", host(), &plugins{tree: tree}, Request{Bundle: "plans/nope"}, "/work/plans/nope"},
 		{"unreadable bundle", failingHost{Fake: host(), dir: "/work/plans/feed/work"}, &plugins{tree: tree}, Request{Bundle: "plans/feed"}, "readdir fault"},
-		{"unreadable schema directory", failingHost{Fake: host(), stat: "/work/checkout/skills/writing-plan/assets/schemas"}, &plugins{}, Request{Bundle: "plans/feed", Skills: "/work/checkout/skills"}, "stat fault"},
+		{"unreadable schema directory", failingHost{Fake: host(), stat: "/work/checkout/" + workflowtest.SchemaDirectory}, &plugins{}, Request{Bundle: "plans/feed", Skills: "/work/checkout/skills"}, "stat fault"},
+		{"outdated schemas of the plugin", host(), &plugins{tree: pluginTree(t, map[string]string{"skills/writing-plan/assets/schemas/plan.schema.json": workflowtest.Schema("plan")})}, Request{Bundle: "plans/nope", Plugin: "other"}, "the Workflow schemas of the installed other plugin are older than this agent-cli, which reads keys they do not define: Workflow Close-out Record (workflow/close-out/1): no loaded schema file declares workflow/close-out/1; "},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

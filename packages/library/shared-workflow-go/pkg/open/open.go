@@ -10,6 +10,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/bundle"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/loader"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/okf"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/schema"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 )
@@ -20,9 +21,11 @@ type Directories struct {
 	Paths []string
 }
 
-// Member is one bundle of a family and the result of reading it.
+// Member is one bundle of a family: its name, its Markdown files as read and
+// the result of checking them.
 type Member struct {
 	Name   string
+	Source okf.Source
 	Result bundle.Result
 }
 
@@ -47,14 +50,16 @@ func Registry(added, defaults Directories) (schema.Registry, error) {
 	return schema.Build(sources), nil
 }
 
-// Bundle reads the bundle at root. A finding is a result; an error is a
-// directory or file that cannot be read.
-func Bundle(files fs.Reader, decoder frontmatter.Decoder, root string, registry schema.Registry) (bundle.Result, error) {
+// Bundle reads the bundle at root and returns its Markdown files as read,
+// which a reader of bodies such as pkg/body takes, with the result of checking
+// them; both come from one read, so the bodies match the model. A finding is a
+// result; an error is a directory or file that cannot be read.
+func Bundle(files fs.Reader, decoder frontmatter.Decoder, root string, registry schema.Registry) (okf.Source, bundle.Result, error) {
 	source, err := loader.Bundle(files, root)
 	if err != nil {
-		return bundle.Result{}, err
+		return okf.Source{}, bundle.Result{}, err
 	}
-	return bundle.Read(source, registry, decoder), nil
+	return source, bundle.Read(source, registry, decoder), nil
 }
 
 // FamilyResult is the outcome of reading a family: its roadmap and the
@@ -81,11 +86,11 @@ func Family(files fs.Reader, decoder frontmatter.Decoder, root string, registry 
 	result := FamilyResult{Members: make([]Member, 0, len(names))}
 	result.Roadmap, result.RoadmapFindings = bundle.Roadmap(roadmap, names, registry, decoder)
 	for _, name := range names {
-		read, err := Bundle(files, decoder, root+"/"+name, registry)
+		source, read, err := Bundle(files, decoder, root+"/"+name, registry)
 		if err != nil {
 			return FamilyResult{}, true, err
 		}
-		result.Members = append(result.Members, Member{Name: name, Result: read})
+		result.Members = append(result.Members, Member{Name: name, Source: source, Result: read})
 	}
 	return result, true, nil
 }

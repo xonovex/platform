@@ -33,7 +33,8 @@ func Open(root string, schemas Schemas) (bundle.Result, error) {
 	if err != nil {
 		return bundle.Result{}, err
 	}
-	return open.Bundle(osfs.New(), goyaml.New(), root, r)
+	_, result, err := open.Bundle(osfs.New(), goyaml.New(), root, r)
+	return result, err
 }
 
 // OpenFamily reads the roadmap and every bundle of the family at root, and

@@ -46,7 +46,7 @@ var allowed = map[string][]string{
 	"pkg/activity":           {"pkg/ecma", "pkg/provenance", "pkg/workflow"},
 	"pkg/loader":             {"shared-contract-go/pkg/fs", "pkg/ecma", "pkg/okf", "pkg/schema"},
 	"pkg/contract":           {"pkg/schema", "pkg/workflow"},
-	"pkg/open":               {"shared-contract-go/pkg/findings", "shared-contract-go/pkg/fs", "pkg/bundle", "pkg/frontmatter", "pkg/loader", "pkg/schema", "pkg/workflow"},
+	"pkg/open":               {"shared-contract-go/pkg/findings", "shared-contract-go/pkg/fs", "pkg/bundle", "pkg/frontmatter", "pkg/loader", "pkg/okf", "pkg/schema", "pkg/workflow"},
 	"pkg/wiring":             {"shared-contract-go/pkg/fs/osfs", "pkg/bundle", "pkg/frontmatter/goyaml", "pkg/loader", "pkg/open", "pkg/schema"},
 }
 

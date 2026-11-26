@@ -3,17 +3,20 @@ package workflow
 import (
 	iofs "io/fs"
 	"path/filepath"
+	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 )
 
-// Host is the machine the workflow commands read: files, directories sorted by
-// name, and the working directory a relative path resolves against.
+// Host is the machine the workflow commands read: files with their
+// modification times, directories sorted by name, the working directory a
+// relative path resolves against, and the clock.
 type Host interface {
 	ReadFile(path string) ([]byte, error)
 	ReadDir(path string) ([]iofs.DirEntry, error)
 	Stat(path string) (iofs.FileInfo, error)
 	Getwd() (string, error)
+	Now() time.Time
 }
 
 // files adapts the host to the read-only file-system port of the workflow

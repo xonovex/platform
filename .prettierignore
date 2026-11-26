@@ -126,3 +126,8 @@ packages/runtime/plugin/plugin-workflow/skills/*/evals/files/**/log.md
 # The generated index.md and log.md of the change bundles use the * list marker that the bundle format defines.
 plans/**/index.md
 plans/**/log.md
+# The generated index.md and log.md of the fixture bundles of the workflow commands use the * list marker that the bundle format defines.
+packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest/testdata/plans/**/index.md
+packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest/testdata/plans/**/log.md
+# The status goldens are compared byte for byte with the output of agent-cli workflow status.
+packages/tooling/cli/agent-cli-go/internal/cmd/testdata/workflow-status/

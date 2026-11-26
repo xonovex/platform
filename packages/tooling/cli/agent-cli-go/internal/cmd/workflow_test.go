@@ -11,6 +11,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest"
 )
 
 func workflowDocument(kind, schema, title, rest string) string {
@@ -29,14 +30,9 @@ var workflowBundle = map[string]string{
 	"work/retire-q7wd.md":         workflowDocument("Work Item", "work-item", "Retire", "kind: work-item\nreadiness: waiting\nwaits_on: [decisions/retention-7k2f]\n"),
 }
 
-// workflowSchemas accepts every document type of workflowBundle.
-var workflowSchemas = map[string]string{}
-
-func init() {
-	for _, name := range []string{"plan", "close-out", "decision", "work-item", "roadmap"} {
-		workflowSchemas["skills/s/assets/schemas/"+name+".schema.json"] = `{"$id": "workflow/` + name + `/1", "type": "object"}`
-	}
-}
+// workflowSchemas define every key the library reads and accept every
+// document of the fixtures.
+var workflowSchemas = workflowtest.Schemas()
 
 type workflowPlugins struct {
 	files map[string]string
@@ -125,7 +121,7 @@ func TestWorkflowStatusPassesTheFlags(t *testing.T) {
 	for path, text := range prefixed("checkout/", workflowSchemas) {
 		files[path] = text
 	}
-	files["extra/plan.schema.json"] = `{"$id": "workflow/plan/1", "type": "object", "required": ["owners"]}`
+	files["extra/plan.schema.json"] = workflowtest.Schema("plan", "owners")
 	plugins := &workflowPlugins{err: errors.New("not asked")}
 	var out strings.Builder
 	err := runWorkflow(t, workflowHost(files), plugins, &out, "workflow", "status", "--skills", "checkout/skills", "--schemas", "extra", "plans/feed")
@@ -152,11 +148,7 @@ func TestWorkflowStatusOfAFamilyAndOfABundleWithoutWork(t *testing.T) {
 		"fam/b/log/2026-10-22-writing-plan-a2b3.md": workflowDocument("Log Entry", "log-entry", "Log", "skill: writing-plan\naction: Creation\n"),
 	}
 	var out strings.Builder
-	schemas := map[string]string{"skills/s/assets/schemas/log-entry.schema.json": `{"$id": "workflow/log-entry/1", "type": "object"}`}
-	for path, text := range workflowSchemas {
-		schemas[path] = text
-	}
-	if err := runWorkflow(t, workflowHost(files), &workflowPlugins{files: schemas}, &out, "workflow", "status", "fam"); err != nil {
+	if err := runWorkflow(t, workflowHost(files), &workflowPlugins{files: workflowSchemas}, &out, "workflow", "status", "fam"); err != nil {
 		t.Fatal(err)
 	}
 	want := "fam/a\n  No work items\n\nfam/b: B\n  Package work/solo-k3ne: Solo\n    No work items\n"
@@ -173,12 +165,8 @@ func TestWorkflowStatusOfAFamilyReportsTheRoadmapFindings(t *testing.T) {
 		"fam/b/notes.md": "---\ntype: Note\n---\n",
 		"fam/b/log/2026-10-22-writing-plan-a2b3.md": workflowDocument("Log Entry", "log-entry", "Log", "skill: writing-plan\naction: Creation\n"),
 	}
-	schemas := map[string]string{"skills/s/assets/schemas/log-entry.schema.json": `{"$id": "workflow/log-entry/1", "type": "object"}`}
-	for path, text := range workflowSchemas {
-		schemas[path] = text
-	}
 	var out strings.Builder
-	err := runWorkflow(t, workflowHost(files), &workflowPlugins{files: schemas}, &out, "workflow", "status", "fam")
+	err := runWorkflow(t, workflowHost(files), &workflowPlugins{files: workflowSchemas}, &out, "workflow", "status", "fam")
 	if !errors.Is(err, workflow.ErrInvalid) {
 		t.Errorf("error %v, want the invalid roadmap to fail the status", err)
 	}
@@ -191,24 +179,23 @@ func TestWorkflowStatusOfAFamilyReportsTheRoadmapFindings(t *testing.T) {
 	}
 
 	out.Reset()
-	err = runWorkflow(t, workflowHost(files), &workflowPlugins{files: schemas}, &out, "workflow", "status", "--json", "fam")
+	err = runWorkflow(t, workflowHost(files), &workflowPlugins{files: workflowSchemas}, &out, "workflow", "status", "--json", "fam")
 	var status workflow.Status
 	if !errors.Is(err, workflow.ErrInvalid) || json.Unmarshal([]byte(out.String()), &status) != nil || status.Roadmap == nil || status.Roadmap.Valid || len(status.Roadmap.Findings) != 2 || status.Roadmap.Path != "fam/roadmap.md" {
 		t.Errorf("error %v, status %+v\n%s", err, status, out.String())
 	}
 }
 
-func TestWorkflowStatusPrintsAWarningOfTheRoadmapAsValid(t *testing.T) {
-	files := map[string]string{
-		"fam/roadmap.md": workflowDocument("Roadmap", "roadmap", "Fam", "changes: []\n"),
-	}
+func TestWorkflowStatusStopsOnOutdatedSchemas(t *testing.T) {
 	var out strings.Builder
-	if err := runWorkflow(t, workflowHost(files), &workflowPlugins{files: map[string]string{"skills/x/SKILL.md": "x"}}, &out, "workflow", "status", "fam"); err != nil {
-		t.Fatal(err)
+	plugins := &workflowPlugins{files: map[string]string{"skills/x/assets/schemas/plan.schema.json": workflowtest.Schema("plan")}}
+	err := runWorkflow(t, workflowHost(prefixed("plans/feed/", workflowBundle)), plugins, &out, "workflow", "status", "plans/feed")
+	var outdated workflow.OutdatedSchemasError
+	if !errors.As(err, &outdated) || outdated.Plugin != workflow.DefaultPlugin || out.Len() != 0 {
+		t.Errorf("error %v, output %q; want the outdated schemas to stop the command before it prints", err, out.String())
 	}
-	want := "fam/roadmap.md\n  roadmap.md:3: warn schema: schema file for workflow/roadmap/1 not found\n"
-	if out.String() != want {
-		t.Errorf("output =\n%q\nwant\n%q", out.String(), want)
+	if !strings.Contains(err.Error(), "update the xonovex-workflow plugin or name a skills directory") {
+		t.Errorf("error %v does not name the plugin to update", err)
 	}
 }
 

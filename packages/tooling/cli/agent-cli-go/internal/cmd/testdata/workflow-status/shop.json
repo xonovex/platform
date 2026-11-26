@@ -1,0 +1,38 @@
+{
+  "roadmap": {
+    "path": "plans/shop/roadmap.md",
+    "valid": true,
+    "findings": []
+  },
+  "bundles": [
+    {
+      "path": "plans/shop/checkout-ui",
+      "valid": true,
+      "title": "Checkout pages",
+      "findings": [],
+      "packages": []
+    },
+    {
+      "path": "plans/shop/payments-api",
+      "valid": true,
+      "title": "Payments API",
+      "findings": [],
+      "packages": [
+        {
+          "items": [
+            {
+              "id": "work/charge-k3ne",
+              "title": "Charge a card",
+              "readiness": "ready",
+              "stage": "defined",
+              "criteria": {
+                "passed": 0,
+                "total": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

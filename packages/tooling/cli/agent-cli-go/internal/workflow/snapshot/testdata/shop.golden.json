@@ -1,0 +1,190 @@
+[
+  {
+    "Path": "plans/shop/payments-api",
+    "Name": "payments-api",
+    "State": "valid",
+    "RunInProgress": false,
+    "Findings": [],
+    "Phases": [
+      {
+        "Name": "research",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "decisions",
+        "Status": "done",
+        "Done": 1,
+        "Total": 1
+      },
+      {
+        "Name": "plan",
+        "Status": "done",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "critique",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "work",
+        "Status": "done",
+        "Done": 1,
+        "Total": 1
+      },
+      {
+        "Name": "validation",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 1
+      },
+      {
+        "Name": "delivery",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 1
+      },
+      {
+        "Name": "close-out",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      }
+    ],
+    "Counts": {
+      "Questions": 0,
+      "Answered": 0,
+      "Decisions": 1,
+      "Settled": 1,
+      "SuccessCriteria": 1,
+      "Revisions": 0,
+      "Revised": 0,
+      "Findings": 0,
+      "Dispositioned": 0,
+      "WorkItems": 1,
+      "Ready": 1,
+      "Waiting": 0,
+      "Classes": {
+        "unvalidated": 1
+      },
+      "Prepared": 0,
+      "CloseOutCriteria": 0,
+      "Met": 0,
+      "NeedsYou": 0
+    },
+    "Attention": null,
+    "Items": [
+      {
+        "Work": "work/charge-k3ne",
+        "Stage": "defined",
+        "Class": "unvalidated",
+        "Proof": {
+          "Source": "",
+          "Outcome": "unvalidated",
+          "Freshness": "not-checkable",
+          "Target": ""
+        },
+        "Step": "implementing-work-item",
+        "Reason": "not-implemented"
+      }
+    ],
+    "Packages": [
+      {
+        "ID": "",
+        "Step": "wait",
+        "Reason": "items-in-progress"
+      }
+    ]
+  },
+  {
+    "Path": "plans/shop/checkout-ui",
+    "Name": "checkout-ui",
+    "State": "valid",
+    "RunInProgress": false,
+    "Findings": [],
+    "Phases": [
+      {
+        "Name": "research",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "decisions",
+        "Status": "needs-you",
+        "Done": 0,
+        "Total": 1
+      },
+      {
+        "Name": "plan",
+        "Status": "done",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "critique",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "work",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "validation",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "delivery",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      },
+      {
+        "Name": "close-out",
+        "Status": "not-started",
+        "Done": 0,
+        "Total": 0
+      }
+    ],
+    "Counts": {
+      "Questions": 0,
+      "Answered": 0,
+      "Decisions": 1,
+      "Settled": 0,
+      "SuccessCriteria": 1,
+      "Revisions": 0,
+      "Revised": 0,
+      "Findings": 0,
+      "Dispositioned": 0,
+      "WorkItems": 0,
+      "Ready": 0,
+      "Waiting": 0,
+      "Classes": {},
+      "Prepared": 0,
+      "CloseOutCriteria": 0,
+      "Met": 0,
+      "NeedsYou": 1
+    },
+    "Attention": [
+      {
+        "Need": "decision",
+        "Document": "decisions/wallets-m3ab",
+        "Item": "",
+        "Line": 0,
+        "Text": "Digital wallets"
+      }
+    ],
+    "Items": null,
+    "Packages": null
+  }
+]

@@ -90,3 +90,95 @@ func TestWorkflowStatusOfAFamilyFromACheckout(t *testing.T) {
 		t.Errorf("status --json = %+v, %v\n%s", status, err, stdout)
 	}
 }
+
+// workflowFixtures is the directory that holds the fixture bundles of the unit
+// tests under plans/, so a status run from it prints the paths the goldens
+// hold.
+func workflowFixtures(t *testing.T) string {
+	t.Helper()
+	dir, err := filepath.Abs(filepath.Join("..", "..", "internal", "workflow", "workflowtest", "testdata"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+// TestWorkflowStatusKeepsItsOutputUnderThePluginSchemas reads the fixtures
+// under the schemas of the workflow plugin and compares the output with the
+// goldens the unit tier records under the schemas of workflowtest.
+func TestWorkflowStatusKeepsItsOutputUnderThePluginSchemas(t *testing.T) {
+	skills := filepath.Join(workflowPlugin(t), "skills")
+	goldens := filepath.Join("..", "..", "internal", "cmd", "testdata", "workflow-status")
+	for _, fixture := range []string{"order-refunds", "shop"} {
+		for _, format := range []string{"txt", "json"} {
+			t.Run(fixture+"."+format, func(t *testing.T) {
+				args := []string{"workflow", "status", "--skills", skills}
+				if format == "json" {
+					args = append(args, "--json")
+				}
+				cmd := exec.Command(testBinary(t), append(args, "plans/"+fixture)...)
+				cmd.Dir = workflowFixtures(t)
+				cmd.Env = isolatedEnv(t.TempDir())
+				stdout, err := cmd.Output()
+				if err != nil {
+					t.Fatalf("status: %v\n%s", err, stdout)
+				}
+				want, err := os.ReadFile(filepath.Join(goldens, fixture+"."+format))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if string(stdout) != string(want) {
+					t.Errorf("status =\n%s\nwant\n%s", stdout, want)
+				}
+			})
+		}
+	}
+}
+
+func TestWorkflowStatusStopsOnSchemasThatLackAKey(t *testing.T) {
+	skills := filepath.Join(t.TempDir(), "skills")
+	if err := os.CopyFS(skills, os.DirFS(filepath.Join(workflowPlugin(t), "skills"))); err != nil {
+		t.Fatal(err)
+	}
+	verdict := filepath.Join(skills, "validating-work-item", "assets", "schemas", "verdict.schema.json")
+	data, err := os.ReadFile(verdict)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var schema map[string]any
+	if err := json.Unmarshal(data, &schema); err != nil {
+		t.Fatal(err)
+	}
+	delete(schema["properties"].(map[string]any), "source")
+	var required []any
+	for _, key := range schema["required"].([]any) {
+		if key != "source" {
+			required = append(required, key)
+		}
+	}
+	schema["required"] = required
+	if data, err = json.Marshal(schema); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, verdict, string(data), 0o644)
+
+	env := newPluginEnvironment(t)
+	for _, bundle := range []string{evalBundle(t), filepath.Join(t.TempDir(), "no-bundle")} {
+		output, err := env.run("workflow", "status", "--skills", skills, bundle)
+		if exitCode(err) != 1 {
+			t.Fatalf("status of %s: %v\n%s", bundle, err, output)
+		}
+		for _, want := range []string{
+			"the Workflow schemas of the skills directory " + skills + " are older than this agent-cli",
+			"Workflow Verdict (workflow/verdict/1) lacks source",
+			"update the xonovex-workflow plugin",
+		} {
+			if !strings.Contains(output, want) {
+				t.Errorf("status of %s lacks %q:\n%s", bundle, want, output)
+			}
+		}
+		if strings.Contains(output, "Invoice feed") || strings.Contains(output, "no-bundle") {
+			t.Errorf("status of %s read the bundle:\n%s", bundle, output)
+		}
+	}
+}

@@ -23,7 +23,9 @@
 //     adapters compare the facts a harness declares, never its name.
 //   - TestApplicationCoreNamesNoAdapter: the launch and workflow cores and the
 //     cobra adapter name no concrete plugin, no OS adapter, no origin leaf and
-//     no overlay adapter, and the workflow core no disk or YAML adapter.
+//     no overlay adapter, and the workflow core, its Snapshot core and its test
+//     inputs no disk or YAML adapter; the Snapshot core does not reach back into
+//     the reader that calls it.
 //   - TestCommandLayerUsesOnlyItsEntryPoints: the cobra adapter reaches the
 //     application through the launch, plugin and workflow entry points, and names of
 //     any other package only what it prints or parses.
@@ -344,9 +346,11 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/wiring",
 	}
 	for pkg, extra := range map[string][]string{
-		"launch":   {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
-		"cmd":      nil,
-		"workflow": workflowAdapters,
+		"launch":                {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
+		"cmd":                   nil,
+		"workflow":              workflowAdapters,
+		"workflow/snapshot":     append([]string{modPath + "/internal/workflow"}, workflowAdapters...),
+		"workflow/workflowtest": workflowAdapters,
 	} {
 		banned := append(append([]string{}, adapters...), extra...)
 		for _, imp := range dirImports(files, "internal/"+pkg) {

@@ -1,0 +1,6 @@
+plans/shop/checkout-ui: Checkout pages
+  No work items
+
+plans/shop/payments-api: Payments API
+  Work items without a package
+    work/charge-k3ne  ready  defined  0/1  Charge a card

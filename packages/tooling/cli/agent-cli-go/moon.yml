@@ -20,11 +20,14 @@ dependsOn:
   - id: vitest-config-node
     scope: development
 fileGroups:
-  # The launch golden test embeds its golden, so a change to it invalidates the
-  # test and coverage runs.
+  # The golden tests embed their goldens and the workflow tests their fixture
+  # bundles, so a change to one invalidates the test and coverage runs.
   tests:
     - "**/*_test.go"
     - internal/sandbox/plugins/testdata/*.golden.txt
+    - internal/cmd/testdata/workflow-status/*
+    - internal/workflow/snapshot/testdata/*
+    - internal/workflow/workflowtest/testdata/**/*
   # The src of every internal package this project reads: what dependsOn
   # reaches, plus the config packages its own config files name.
   dependencySources:
@@ -64,6 +67,8 @@ tasks:
         ./internal/workspace/git=98
         ./internal/workspace/jj=100
         ./internal/workflow=100
+        ./internal/workflow/snapshot=100
+        ./internal/workflow/workflowtest=100
         ./internal/workspace/shared=100
   ts-build:
     script: npx tsc -p tsconfig.build.json

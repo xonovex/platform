@@ -36,8 +36,8 @@ func read(fsys fs.Reader, root string, schemas tiers) (open.Member, error) {
 	if err != nil {
 		return open.Member{}, err
 	}
-	result, err := open.Bundle(fsys, goyaml.New(), root, r)
-	return open.Member{Result: result}, err
+	source, result, err := open.Bundle(fsys, goyaml.New(), root, r)
+	return open.Member{Source: source, Result: result}, err
 }
 
 func family(fsys fs.Reader, root string, schemas tiers) (open.FamilyResult, bool, error) {
@@ -146,6 +146,9 @@ func TestOpenFamily(t *testing.T) {
 	}
 	if members[1].Name != "b" || members[1].Result.Model == nil || len(members[1].Result.Findings) != 0 {
 		t.Errorf("second member %+v", members[1])
+	}
+	if files := members[1].Source.Files; len(files) != 2 || files[0].Path != "plan.md" || files[1].Path != "log/2026-10-20-x-aaaa.md" {
+		t.Errorf("second member files %+v, want the files it was read from", files)
 	}
 	if len(result.RoadmapFindings) != 1 || result.RoadmapFindings[0].Path != "roadmap.md" || result.RoadmapFindings[0].Code != "schema" {
 		t.Errorf("roadmap findings %v, want the warning for the roadmap schema the registry lacks", result.RoadmapFindings)
@@ -292,7 +295,10 @@ func TestRegistryTiersReadTheirOwnFileSystems(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := open.Bundle(memfs.New(map[string]string{"bundle/plan.md": planText}), goyaml.New(), "bundle", r)
+	source, result, err := open.Bundle(memfs.New(map[string]string{"bundle/plan.md": planText}), goyaml.New(), "bundle", r)
+	if len(source.Files) != 1 || source.Files[0].Path != "plan.md" || source.Files[0].Text != planText {
+		t.Errorf("source %+v, want the plan as read", source)
+	}
 	if err != nil || len(result.Findings) != 1 || result.Findings[0].Message != "missing required key from-added" {
 		t.Errorf("findings %v error %v, want the added schema to apply", result.Findings, err)
 	}
