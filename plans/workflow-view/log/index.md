@@ -1,5 +1,6 @@
 # Log entries
 
+* [Implement the viewer pages](2026-11-26-implementing-work-item-hz3w.md) - Built the pages of the workflow viewer and the accessibility gate, and recorded the notes.
 * [Validate the workflow server](2026-11-26-validating-work-item-c5zu.md) - An independent read-only validator checked the workflow server; every criterion passes on Linux.
 * [Implement the workflow server](2026-11-26-implementing-work-item-52gl.md) - Built the workflow serve command with its session, live events, tree check and inert files, and recorded the notes.
 * [Validate the tree check port](2026-11-26-validating-work-item-o3wo.md) - An independent read-only validator checked the tree check port; every criterion passes.

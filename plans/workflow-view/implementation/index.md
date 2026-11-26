@@ -10,4 +10,5 @@
 * [typed-bundle-keys-tx6x](typed-bundle-keys-tx6x/) - Typed bundle keys in the skills and both checkers
 * [typed-roadmap-okbb](typed-roadmap-okbb/) - Typed family roadmap
 * [vcs-neutral-skills-k3ir](vcs-neutral-skills-k3ir/) - Version-control operations in the workflow skills
+* [viewer-pages-uakt](viewer-pages-uakt/) - Viewer pages
 * [workflow-serve-t6to](workflow-serve-t6to/) - The workflow serve command
