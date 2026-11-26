@@ -7,9 +7,11 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -31,13 +33,52 @@ func fixturePlans(t *testing.T) string {
 	return dir
 }
 
-func repositoryPlans(t *testing.T) string {
+func repositoryRoot(t *testing.T) string {
 	t.Helper()
-	dir, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "..", "..", "plans"))
+	dir, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "..", ".."))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return dir
+}
+
+// repositoryTargets lists every bundle and every family that the repository
+// holds, relative to its root. A bundle is a directory with a log directory,
+// which every step of the workflow skills writes, and a family is the parent
+// of a bundle that holds a roadmap.md; the bundles of a family are read
+// through the family. git lists the tracked files and the untracked files it
+// does not ignore, so that an ignored directory, such as the results of an
+// evaluation run, is not a target.
+func repositoryTargets(t *testing.T, root string) []string {
+	t.Helper()
+	output, err := exec.Command("git", "-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard").Output()
+	if err != nil {
+		t.Fatalf("git ls-files: %v", err)
+	}
+	targets := map[string]bool{}
+	for _, file := range strings.Split(string(output), "\x00") {
+		dir := path.Dir(file)
+		if path.Base(dir) != "log" {
+			continue
+		}
+		bundle := path.Dir(dir)
+		if family := path.Dir(bundle); fileExists(filepath.Join(root, family, "roadmap.md")) {
+			targets[family] = true
+		} else {
+			targets[bundle] = true
+		}
+	}
+	var out []string
+	for target := range targets {
+		out = append(out, target)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func fileExists(name string) bool {
+	_, err := os.Stat(name)
+	return err == nil
 }
 
 // concepts lists the page path of every document of the bundle at dir below
@@ -94,43 +135,48 @@ func crawl(t *testing.T, client *http.Client, v viewer) map[string]bool {
 	return reached
 }
 
+// mustBeValid names the bundles of the repository that the crawl must read
+// as valid: the plan of the viewer, the fixtures of its success criteria and
+// every member of both fixture families.
+var mustBeValid = []string{
+	"plans/workflow-view",
+	"packages/runtime/plugin/plugin-workflow/examples/saved-searches",
+	"packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest/testdata/plans/order-refunds",
+	"packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest/testdata/plans/shop/checkout-ui",
+	"packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest/testdata/plans/shop/payments-api",
+	"packages/runtime/plugin/plugin-workflow/skills/recording-handoff/evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/fare-capping",
+	"packages/runtime/plugin/plugin-workflow/skills/recording-handoff/evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/rider-refunds",
+	"packages/runtime/plugin/plugin-workflow/skills/recording-handoff/evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/zone-pricing",
+}
+
 func TestEveryDocumentOfEveryBundleHasALinkedPageWithThePolicyOfAPage(t *testing.T) {
-	repository, err := os.ReadDir(repositoryPlans(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var targets []string
-	for _, entry := range repository {
-		if entry.IsDir() {
-			targets = append(targets, filepath.Join(repositoryPlans(t), entry.Name()))
-		}
-	}
-	targets = append(targets, filepath.Join(fixturePlans(t), "order-refunds"), filepath.Join(fixturePlans(t), "shop"))
-	valid := 0
-	for _, dir := range targets {
-		t.Run(filepath.Base(dir), func(t *testing.T) {
+	root := repositoryRoot(t)
+	valid := map[string]bool{}
+	for _, target := range repositoryTargets(t, root) {
+		dir := filepath.Join(root, filepath.FromSlash(target))
+		t.Run(target, func(t *testing.T) {
 			v := startViewer(t, dir)
 			client := browser(t)
 			admit(t, client, v)
-			bases := map[string]string{dir: ""}
-			if _, err := os.Stat(filepath.Join(dir, "roadmap.md")); err == nil {
-				bases = map[string]string{}
-				members, _ := os.ReadDir(dir)
-				for _, m := range members {
+			members := map[string]string{target: ""}
+			if fileExists(filepath.Join(dir, "roadmap.md")) {
+				members = map[string]string{}
+				entries, _ := os.ReadDir(dir)
+				for _, m := range entries {
 					if m.IsDir() {
-						bases[filepath.Join(dir, m.Name())] = "/" + m.Name()
+						members[path.Join(target, m.Name())] = "/" + m.Name()
 					}
 				}
 			}
 			reached := crawl(t, client, v)
-			for member, base := range bases {
+			for member, base := range members {
 				overview := body(send(t, client, http.MethodGet, v.base+base+"/", nil))
 				if strings.Contains(overview, "<h1>Findings of ") {
 					t.Logf("%s has no valid read, so it has only its findings page", member)
 					continue
 				}
-				valid++
-				for _, p := range concepts(t, member, base) {
+				valid[member] = true
+				for _, p := range concepts(t, filepath.Join(root, filepath.FromSlash(member)), base) {
 					if !reached[p] {
 						t.Errorf("no page links the document page %s", p)
 					}
@@ -138,9 +184,12 @@ func TestEveryDocumentOfEveryBundleHasALinkedPageWithThePolicyOfAPage(t *testing
 			}
 		})
 	}
-	if valid < 4 {
-		t.Errorf("only %d bundles have a valid read; a bundle of the repository plans, order-refunds and both members of shop must", valid)
+	for _, member := range mustBeValid {
+		if !valid[member] {
+			t.Errorf("%s has no valid read", member)
+		}
 	}
+	t.Logf("crawled %d valid bundles", len(valid))
 }
 
 func TestABundleThatWasNeverValidHasOnlyItsFindingsPage(t *testing.T) {
