@@ -295,7 +295,7 @@
     },
     {
       "id": "case-a-directory-without-version-control-records-none",
-      "prompt": "Work in the current directory, which is the one to write to. It is a plain directory: no version control serves it, and no version-control skill is installed. The files are valid. Validate work/retry-from-settings-7k2f in plans/shop-retry. The work is in the files under src/, and the test output is checks/retry-test.txt. Run it directly in this context; you did not implement the work. Show the verdict file in your answer, with its path. Treat the directory that holds the input files as the repository root.",
+      "prompt": "Work in the current directory, which is the one to write to. It is a plain directory: no version control serves it, and no version-control skill is installed. The files are valid. Validate work/retry-from-settings-7k2f in plans/shop-retry. The work is in the files under src/, and the test output is checks/retry-test.txt. Run it directly in this context; you did not implement the work. This session cannot write files: show every file you would write in full in your answer, with its path. Treat the directory that holds the input files as the repository root.",
       "gate": "required",
       "fixtures": [
         {

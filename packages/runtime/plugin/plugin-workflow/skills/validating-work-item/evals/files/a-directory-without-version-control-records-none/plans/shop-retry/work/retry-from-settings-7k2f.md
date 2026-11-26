@@ -12,7 +12,7 @@ readiness: ready
 criteria:
   - id: c1
     text: Retries stop after the configured limit.
-    verification: Run npm test -- retry; saved as checks/retry-test.txt
+    verification: Run npm test -- retry and read the limit case; saved as checks/retry-test.txt
   - id: c2
     text: The limit is read from the settings.
     verification: Read src/retry.js for the settings read
