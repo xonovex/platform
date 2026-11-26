@@ -1,8 +1,8 @@
 ---
 name: recording-handoff
 description: "Use when a workflow step reads or writes the directory of a change, plans/change or plans/family/change: the entry step that confirms the branch, validates inputs and checks preconditions; plan, decision, work item and log files; file names and IDs; frontmatter; generated indexes and logs; bundle validation; a new change; or the project's Workflow settings. Triggers on plan.md, decisions/, work/, log/, index.md, plan-bundle.py, Open Knowledge Format bundles, readiness or depends_on, even when the user doesn't say 'handoff'. Not for an architecture decision record, a commit, a tracker item or a README."
-compatibility: "Python 3.12+ with uv runs the bundled validator and index generator; Git reports the branch of each repository."
-allowed-tools: "Read Bash(uv:*) Bash(git:*) Bash(date:*)"
+compatibility: "Python 3.12+ with uv runs the bundled validator and index generator; an installed version-control skill, when there is one, serves the version-control operations, and a plain directory needs none."
+allowed-tools: "Read Bash(uv:*) Bash(date:*)"
 ---
 
 # Record and Hand Off a Change
@@ -17,12 +17,13 @@ Purpose: every workflow step leaves what it learned and decided in one directory
 - Names are `<slug>-<suffix>` with a random four-character suffix. A file is never moved or renamed, and a display number never appears in a name or in frontmatter.
 - Readers derive trust from the `human:` actor prefix: write it only for content a person wrote or confirmed in this session, and never invent the id.
 - Every edit keeps unknown frontmatter keys and updates `generated.at`. Every run that changes the bundle writes one log entry. Never commit or stage.
+- A step that needs version control names an operation of [references/version-control.md](references/version-control.md), never a command. The version-control skill of the work repository, such as **using-git**, serves it when one is installed, else a result the invoker supplies, else the operation's fallback. A missing version-control skill never stops a step by itself.
 
 ## The entry step
 
 Run it first, in every workflow step, and report the outcome in a few lines.
 
-1. For each repository the step writes to, name the branch and the uncommitted files, and proceed on the branch the invoker confirms. The invocation confirms it by naming the branch or by saying to work on the current one; authorization to write files does not. Until the answer arrives the step only reads, and an unattended run stops after the read-only work and reports the question. A repository the step only reads needs no confirmation.
+1. For each repository the step writes to, name the branch and the uncommitted files from the current state operation, and proceed on the branch the invoker confirms. When nobody serves it, confirm the directory the step writes to instead. The invocation confirms it by naming the branch or by saying to work on the current one; authorization to write files does not. Until the answer arrives the step only reads, and an unattended run stops after the read-only work and reports the question. A repository the step only reads needs no confirmation.
 2. Validate the files the step reads with `uv run scripts/plan-bundle.py validate plans/<change>`, or follow the schemas by hand when the script is not available, and report every finding.
 3. Read the root `index.md`, then the index of each directory the step needs. Regenerate a stale index in the working tree.
 4. Check the step's own preconditions: the files it needs exist. If one is missing, report it and stop. Never assume an earlier step ran and never start another step.
@@ -70,6 +71,7 @@ Starting a change creates no other file, except the roadmap of a family that has
 ## Progressive Disclosure
 
 - Read [references/entry-step.md](references/entry-step.md) - Load when starting any step, to report the branch, the findings and a missing precondition correctly.
+- Read [references/version-control.md](references/version-control.md) - Load when a step needs the branch, a worktree, a diff, a hash or a commit: the operations, who serves each, the fallback when nobody does, and how hashes compare.
 - Read [references/layout.md](references/layout.md) - Load when you need the directory layout, the family level, the owner and schema of each type, or who may edit which file.
 - Read [references/frontmatter.md](references/frontmatter.md) - Load when writing or editing frontmatter: the common header, actors, timestamps, sources, relation keys, status.
 - Read [references/ids-and-write-rules.md](references/ids-and-write-rules.md) - Load when naming a file, deriving a slug, deciding whether a file may be edited, superseding a decision, or finding the FIXME notes of a bundle.

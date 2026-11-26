@@ -73,7 +73,7 @@ The defaults name skills of the xonovex catalog. A phase that is not listed has 
 | `defining-work-items` | `writing-user-stories`, `applying-bdd` |
 | `implementing-work-item` | `applying-tdd`, `authoring-tests` |
 | `validating-work-item` | `reviewing-code`, `authoring-tests` |
-| `preparing-delivery` | `authoring-pull-requests`, `using-git`, `managing-versions` |
+| `preparing-delivery` | `authoring-pull-requests`, the version-control skill of the work repository such as `using-git`, `managing-versions` |
 | `validating-work-package` | `reviewing-code` |
 
 ## Missing settings

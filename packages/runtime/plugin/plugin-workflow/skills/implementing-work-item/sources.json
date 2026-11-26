@@ -63,27 +63,10 @@
       ]
     },
     {
-      "id": "git-worktree-documentation",
-      "kind": "web",
-      "title": "git-worktree documentation",
-      "urls": ["https://git-scm.com/docs/git-worktree"],
-      "reviewedAt": "2026-10-27",
-      "feeds": ["references/worktree-and-branch.md"],
-      "usage": [
-        "`references/worktree-and-branch.md` → Finding or creating the worktree"
-      ],
-      "claims": [
-        {
-          "id": "claim-1",
-          "statement": "A repository can have several branches checked out at once, each in its own linked worktree, so one work item's changes stay apart from the main clone and from other items → worktree-and-branch"
-        }
-      ]
-    },
-    {
       "id": "xonovex-work-item-implementation-conventions",
       "kind": "original",
       "title": "Xonovex work-item implementation conventions",
-      "provenance": "Repository-original procedure for building one ready work item, built on the contract of **recording-handoff** and the worktree procedure of **using-git**: the preconditions, the worktree and its branch, the split into tasks, delegation and its fallback, the self-check and the implementation notes",
+      "provenance": "Repository-original procedure for building one ready work item, built on the contract of **recording-handoff** and its version-control operations: the preconditions, the worktree and its branch, the split into tasks, delegation and its fallback, the self-check and the implementation notes",
       "reviewedAt": "2026-11-19",
       "feeds": [
         "references/preconditions.md",

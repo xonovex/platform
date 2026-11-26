@@ -9,7 +9,7 @@
 
 ## Where they live
 
-Under `deliveries/<work-id>/` in the change's plan directory, where `<work-id>` is the work file's name without `.md`. The files describe the content of a delivery and apply nothing: the commit goes to **using-git**, and a push, a pull request and inline comments go to **using-github** or **using-gitlab**, each only when the user asks. [handoff.md](handoff.md) names what each of them takes, and [pull-request-and-comments.md](pull-request-and-comments.md) has the rules for the description and the comments.
+Under `deliveries/<work-id>/` in the change's plan directory, where `<work-id>` is the work file's name without `.md`. The files describe the content of a delivery and apply nothing: the commit goes to the version-control skill of the work repository, such as **using-git**, when one is installed, and a push, a pull request and inline comments go to **using-github** or **using-gitlab**, each only when the user asks. [handoff.md](handoff.md) names what each of them takes, and [pull-request-and-comments.md](pull-request-and-comments.md) has the rules for the description and the comments.
 
 | File | Type | Schema | Written when |
 | --- | --- | --- | --- |
@@ -21,9 +21,9 @@ Each schema extends the shared header of **recording-handoff** and is in `assets
 
 ## The commit message
 
-Keys beyond the header: `work` (concept ID of the work item) and `branch` (the worktree's branch, from the implementation notes).
+Keys beyond the header: `work` (concept ID of the work item) and `branch` (the worktree's branch, from the implementation notes, absent when the notes have none).
 
-The body of the file is the message. Subject line first, in the conventional commit form of **using-git** or the convention the project sets, at most 72 characters. A blank line, then plain sentences that state the durable reasoning: why the change exists, the choices that shaped it, each with its decision ID and a one-line claim, and the plan link. Test output, task lists, progress and the acceptance criteria stay out; they change or belong to the pull request.
+The body of the file is the message. Subject line first, in the convention the project sets, else the conventional commit form of **using-git**, at most 72 characters. A blank line, then plain sentences that state the durable reasoning: why the change exists, the choices that shaped it, each with its decision ID and a one-line claim, and the plan link. Test output, task lists, progress and the acceptance criteria stay out; they change or belong to the pull request.
 
 A code comment is suggested only where the code cannot show the reason, as a last line `Suggested code comment (<path>:<line>): ...`. It is a proposal for the implementer. The skill edits no code.
 
@@ -37,4 +37,4 @@ The plan link is a URL only when the repository's `resource` is a browsable URL 
 
 ## Rerunning
 
-The delivery files describe the current tree, so a rerun replaces them in place, and git keeps the history. A comment is matched by its `marker`: update the file that has it, set `line` and `path` again, and never write a second file with one marker. A comment whose marker no longer applies gets `status: deprecated` and stays, so the report can tell the user to retire it on the host. Preserve unknown frontmatter keys and update `generated.at` on every edit.
+The delivery files describe the current tree, so a rerun replaces them in place, and version control keeps the history. A comment is matched by its `marker`: update the file that has it, set `line` and `path` again, and never write a second file with one marker. A comment whose marker no longer applies gets `status: deprecated` and stays, so the report can tell the user to retire it on the host. Preserve unknown frontmatter keys and update `generated.at` on every edit.

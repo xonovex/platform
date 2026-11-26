@@ -24,7 +24,7 @@ A criterion is judged where the plan says it must hold, which is the confirmed b
 
 Evidence is re-derived when this run ran the check or read the file, and the entry records what it saw.
 
-- Run the check the plan's criterion names, or the work item's `verification` that covers it. Record the command, the result and the revision checked: the commit of each repository and, for an uncommitted worktree, its tree hash.
+- Run the check the plan's criterion names, or the work item's `verification` that covers it. Record the command, the result and the revision checked: the current revision of each repository from the current state operation of **recording-handoff** and, for an uncommitted worktree, its tree hash with its method. Without version control, name the directory checked.
 - Count again rather than quote a count from a document. When two sources give different numbers, report both and say which you measured.
 - A reproducible check beats a reading. Where only reading is possible, cite the file and the line.
 - A check that cannot run here, such as one that needs a device, a secret or a remote system, leaves the criterion `open` or `gated`, with the limit stated. Never promote it to met on a verdict alone.

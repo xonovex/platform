@@ -53,4 +53,4 @@ Take the result from the entries, never from the work item verdicts: `met` when 
 
 ## Closing a package again
 
-The file is replaced by the next run, and git keeps the history. A plan with more than one work package has one close-out file, so say in `# Status` which package the record closes and name the others as open or unchecked. Each run starts from the evidence of that day: it does not carry a mark over from the previous record.
+The file is replaced by the next run, and version control keeps the history. A plan with more than one work package has one close-out file, so say in `# Status` which package the record closes and name the others as open or unchecked. Each run starts from the evidence of that day: it does not carry a mark over from the previous record.

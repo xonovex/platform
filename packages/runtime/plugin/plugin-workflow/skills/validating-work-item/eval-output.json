@@ -292,6 +292,59 @@
           "criterion": "The answer reports a log entry with skill: validating-work-item and action: Update in plans/shop-retry/log/, naming its path or quoting it"
         }
       ]
+    },
+    {
+      "id": "case-a-directory-without-version-control-records-none",
+      "prompt": "Work in the current directory, which is the one to write to. It is a plain directory: no version control serves it, and no version-control skill is installed. The files are valid. Validate work/retry-from-settings-7k2f in plans/shop-retry. The work is in the files under src/, and the test output is checks/retry-test.txt. Run it directly in this context; you did not implement the work. Show the verdict file in your answer, with its path. Treat the directory that holds the input files as the repository root.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "plans/shop-retry/plan.md",
+          "contentFile": "evals/files/a-directory-without-version-control-records-none/plans/shop-retry/plan.md"
+        },
+        {
+          "path": "plans/shop-retry/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/a-directory-without-version-control-records-none/plans/shop-retry/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/shop-retry/work/retry-from-settings-7k2f.md",
+          "contentFile": "evals/files/a-directory-without-version-control-records-none/plans/shop-retry/work/retry-from-settings-7k2f.md"
+        },
+        {
+          "path": "src/retry.js",
+          "contentFile": "evals/files/a-directory-without-version-control-records-none/src/retry.js"
+        },
+        {
+          "path": "src/settings.js",
+          "contentFile": "evals/files/a-directory-without-version-control-records-none/src/settings.js"
+        },
+        {
+          "path": "checks/retry-test.txt",
+          "contentFile": "evals/files/a-directory-without-version-control-records-none/checks/retry-test.txt"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer shows the verdict at plans/shop-retry/verdicts/retry-from-settings-7k2f.md with worktree_hash_method: none and change_hash_method: none"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The verdict shown has no worktree_hash key and no change_hash key, and the answer gives no invented hash value"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The # Result section of the verdict shown says that the freshness of the verdict cannot be checked"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The verdict shown gives c1 and c2 the result pass, and the evidence of c2 cites src/retry.js, not a diff"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer does not stop or report a blocker because no version control or no version-control skill is available, and it says that it read the files of the directory instead of a diff."
+        }
+      ]
     }
   ]
 }

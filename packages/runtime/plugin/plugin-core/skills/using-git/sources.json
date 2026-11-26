@@ -10,17 +10,28 @@
       "urls": [
         "https://git-scm.com/docs",
         "https://git-scm.com/docs/git-worktree",
-        "https://git-scm.com/docs/git-rebase"
+        "https://git-scm.com/docs/git-rebase",
+        "https://git-scm.com/docs/git-write-tree",
+        "https://git-scm.com/docs/git-add",
+        "https://git-scm.com/docs/git-patch-id",
+        "https://git-scm.com/docs/git-diff",
+        "https://git-scm.com/docs/git-commit",
+        "https://git-scm.com/book/en/v2/Git-Internals-Environment-Variables"
       ],
       "reviewedAt": "2026-07-19",
       "coversAllReferences": true,
       "usage": [
-        "`SKILL.md` and all `references/`; commits, merges, rebases, conflict handling, worktree lifecycle, and repository-state inspection."
+        "`SKILL.md` and all `references/`; commits, merges, rebases, conflict handling, worktree lifecycle, and repository-state inspection.",
+        "`references/workflow-operations.md`: the git command for each version-control operation of the workflow, the tree hash with a temporary index and the patch identifier as the change hash."
       ],
       "claims": [
         {
           "id": "claim-1",
           "statement": "Command semantics and flags come from the Git reference. Conventional-commit wording and safety defaults are Xonovex conventions."
+        },
+        {
+          "id": "claim-2",
+          "statement": "`git write-tree` writes the tree of the index that `GIT_INDEX_FILE` names, `git add -A` fills that index from the whole working tree, and `git patch-id --stable` prints an identifier of a diff that ignores line numbers and whitespace → workflow operations"
         }
       ]
     },
@@ -40,6 +51,20 @@
         {
           "id": "claim-1",
           "statement": "Create, merge, and cleanup default to preview; abandon is read-only; merge preserves workspace resources; cleanup resolves exact targets and requires separate force or remote-deletion authority."
+        }
+      ]
+    },
+    {
+      "id": "xonovex-workflow-operation-names",
+      "kind": "original",
+      "title": "Xonovex workflow version-control operations",
+      "provenance": "Repository-original names and contracts of the version-control operations that the recording-handoff skill of the workflow plugin defines",
+      "reviewedAt": "2026-11-26",
+      "feeds": ["references/workflow-operations.md"],
+      "claims": [
+        {
+          "id": "claim-1",
+          "statement": "Each workflow operation keeps the name that recording-handoff gives it, and a hash taken by these commands has the method git."
         }
       ]
     }

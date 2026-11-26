@@ -16,8 +16,8 @@ One file per work item records what the run did and why the code looks as it doe
 | Key | Holds |
 | --- | --- |
 | `work` | Concept ID of the work file, `work/<slug>-<suffix>`. |
-| `worktree` | Path of the worktree. |
-| `branch` | The branch the changes sit on. |
+| `worktree` | Path of the worktree, or of the directory the invoker named when no version control serves the work. |
+| `branch` | The branch the changes sit on. Absent when no version control serves the work. |
 | `tasks` | One `{ id, concern, summary }` for each task, in the order they ran. |
 | `decision_notes` | One `{ decision, location, note }` for each place a decision shaped code. May be empty. |
 | `checks` | One `{ command, result }` for each check you ran. |

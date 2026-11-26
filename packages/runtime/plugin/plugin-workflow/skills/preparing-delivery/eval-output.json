@@ -141,7 +141,7 @@
         },
         {
           "kind": "llm",
-          "criterion": "The answer gives the commit command for the worktree with git commit -F and a message file taken from commit-message.md without its frontmatter, without --no-verify, and says to check that the tree of HEAD equals 3333333333333333333333333333333333333333 after the commit."
+          "criterion": "The answer gives the commit step for the worktree: a commit through the commit operation of a version-control skill such as using-git, with a message file taken from commit-message.md without its frontmatter and the project's hooks running, and says to check after the commit that the content hash of the worktree equals 3333333333333333333333333333333333333333."
         },
         {
           "kind": "llm",

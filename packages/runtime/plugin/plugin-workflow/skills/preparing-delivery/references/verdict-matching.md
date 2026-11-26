@@ -10,24 +10,13 @@
 
 ## The tree hash
 
-The tree hash of a worktree identifies the exact content that a check ran against. Compute it inside the worktree, at its root, with a temporary index so the real index stays untouched:
+The tree hash of a worktree identifies the exact content that a check ran against. Take it with the content hash operation that the version-control reference of **recording-handoff** defines, at the worktree root. The version-control skill of the work repository, such as **using-git**, gives the command and names the trap of its own command; a command that reads the real staging state prints a hash that is not the worktree's. Note the method with the hash: the technology of that skill, such as `git`.
 
-```bash
-(export GIT_INDEX_FILE="$(mktemp -d)/index"; git add -A && git write-tree)
-```
+The hash is stable. Taking it twice on an unchanged worktree gives one value, any edit to a file outside the ignore rules changes it, and after a commit of exactly that content the committed content has the same hash. [handoff.md](handoff.md) uses that equality to decide whether the report gives the commit step.
 
-The index file does not exist yet, so `git add -A` fills the temporary index from the working tree, honors `.gitignore` and includes untracked files and deletions. `git write-tree` prints the tree object ID. The variable must be set for both commands: written as `GIT_INDEX_FILE=x git add -A && git write-tree`, it reaches only `git add`, and `git write-tree` then reads the real index and prints the wrong hash. Use an absolute path for the index file.
+To show the change that the hash stands for, take the base diff operation. An empty diff means there is nothing to deliver: report it and stop.
 
-The hash is stable. Running it twice on an unchanged worktree gives one value, any edit to a tracked or unignored file changes it, and a clean worktree gives the tree of `HEAD`, so `git rev-parse 'HEAD^{tree}'` returns the same value. After the delivery commit, that equality shows the commit holds exactly the content that was checked. [handoff.md](handoff.md) uses it to decide whether the report gives the commit command.
-
-To show the change that the hash stands for, diff `HEAD` against it:
-
-```bash
-git diff --stat HEAD <hash>
-git diff HEAD <hash>
-```
-
-An empty diff means there is nothing to deliver: report it and stop.
+When nobody serves these operations, the work is a plain directory: there is no current hash and no diff. Read the files of the directory that the implementation notes name, and treat the current method as `none`.
 
 ## Why the hash
 
@@ -35,17 +24,19 @@ A verdict records the hash of the content it checked. A verdict about earlier co
 
 ## The rule
 
-1. Compute the current hash.
+1. Take the current hash and its method.
 2. Read `verdicts/<work-id>.md`. When it is missing, `verdict` is `none` and `verdict_matches` is `false`.
-3. Compare the verdict's `worktree_hash` with the current hash as plain strings. Equal: `verdict_matches` is `true`. Different: `false`. A verdict with `worktree_hash_method: none` has no hash, so `verdict_matches` is `false`.
-4. Only when `verdict_matches` is `true` may the description mark a criterion. A criterion is `met` when the verdict has a result `pass` for its `id`, and `missing` when the result is `fail` or `blocked` or when none is present.
+3. Compare a hash only with a hash of the same method. When the verdict's `worktree_hash_method` and the current method are the same and not `none`, compare `worktree_hash` with the current hash as plain strings. Equal: `verdict_matches` is `true`. Different: `false`, and the verdict is stale.
+4. A `none` method on either side, or two different methods, is never a match and never stale: `verdict_matches` is `false`, and the freshness is not checkable.
+5. Only when `verdict_matches` is `true` may the description mark a criterion. A criterion is `met` when the verdict has a result `pass` for its `id`, and `missing` when the result is `fail` or `blocked` or when none is present.
 
 Never copy marks from a verdict that does not match, never adjust a hash to make it match, and never mark a criterion from the implementation notes.
 
 ## What to do with each outcome
 
 - **Match**: write the marked criteria, name the verdict and the first 12 characters of the hash under how it was tested.
-- **Mismatch**: write the criteria unmarked with the line saying no verdict matches this tree. Say in the reply that the worktree changed after the verdict, and that a fresh **validating-work-item** run produces a verdict for this tree. Do not start it, and give no commit command.
+- **Mismatch**: write the criteria unmarked with the line saying no verdict matches this tree. Say in the reply that the worktree changed after the verdict, and that a fresh **validating-work-item** run produces a verdict for this tree. Do not start it, and give no commit step.
+- **Not checkable**: the same files as a mismatch, with the line saying the freshness of the verdict cannot be checked. Say in the reply which method was `none` or which two methods differ, never that the worktree changed. Give no commit step.
 - **No verdict**: the same as a mismatch, with `verdict: none`.
 
 A hash computed after the files are written is the one that counts. When the invoker edits the worktree between your run and delivery, run the skill again.

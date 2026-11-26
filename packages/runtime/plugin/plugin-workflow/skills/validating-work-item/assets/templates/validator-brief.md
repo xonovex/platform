@@ -12,9 +12,9 @@ Check the change in the worktree below against each acceptance criterion. For ev
 ## Worktree
 
 - Path: <absolute path of the worktree>
-- Tree hash when this brief was written: <hash>
+- Tree hash when this brief was written: <hash and its method, or none without version control>
 
-Compute the hash again before your first check and tell me if it differs.
+Take the hash again by the same method before your first check and tell me if it differs. Without version control, read the files of the path instead of a diff.
 
 ## Criteria
 
@@ -42,7 +42,7 @@ Read only. Run the verification each criterion names. Edit no file, fix nothing,
 
 ## Fill in
 
-- `Worktree`: the path and the hash the lead computed with the command in the tree-hash reference.
+- `Worktree`: the path, and the hash and the method the lead took with the content hash operation, as the tree-hash reference says; `none` when no version control serves the work.
 - `Criteria`: the ids, texts and verification of the work file, unchanged and complete. A criterion left out gets no result.
 
 ## Starting the validator

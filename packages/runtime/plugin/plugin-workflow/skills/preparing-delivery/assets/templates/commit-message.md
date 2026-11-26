@@ -30,8 +30,8 @@ Suggested code comment (<path>:<line>): <the reason, as one comment line>
 
 ## Fill in
 
-- `work`: the concept ID of the work item. `branch`: the branch of the work item's worktree, as the implementation notes record it.
-- Subject: follow the conventional commit rules of **using-git**, or the convention the project's instructions set.
+- `work`: the concept ID of the work item. `branch`: the branch of the work item's worktree, as the implementation notes record it; delete the key when the notes have no branch.
+- Subject: follow the convention the project's instructions set, else the conventional commit rules of **using-git**.
 - Body: state the reasoning that stays true after the change merges. Leave out progress, task lists, test output and the criteria, which belong to the pull request description.
 - Decision lines: one for each decision the change carries out, from the work item's `decisions` and the implementation notes. Cite the concept ID and state the claim in one line.
 - Plan link: a URL only when the repository's `resource` is a browsable URL for files (an `https://` URL of a hosted repository); otherwise the repository name and the path `plans/<change>/plan.md`, for example `project: plans/greeting-locale/plan.md`. Never a file URL or a bare repository URL.

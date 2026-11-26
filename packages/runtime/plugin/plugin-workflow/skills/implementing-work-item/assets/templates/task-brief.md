@@ -45,7 +45,7 @@ Copy the block into the prompt of one worker, replace every angle-bracket placeh
 
 ## Working agreement
 
-- Work only in <worktree path>, on branch <branch>.
+- Work only in <worktree path>, on branch <branch>; leave out the branch when no version control serves the work.
 - Do not commit, stage, push or create a branch.
 - Leave changes that are not yours as they are, and leave the worktree's copy of `plans/` unedited.
 - If the task cannot be done as written, stop and say why. Do not choose a different design.

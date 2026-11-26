@@ -2,7 +2,7 @@
 name: illustrating-plan
 description: "Use when the choices of a change are to be shown as pictures: the options of a decision with their gains, costs, scores and the chosen one, the settled flow, the order and the checks of the work items, and the packages the change touches. A bundled script draws each picture from a source through one model, as text boxes and arrows for the reply or as a PlantUML source with a rendered SVG image, or PNG on request, in the bundle's diagrams directory. Triggers on 'draw the diagram', 'a picture of the options', 'compare the options', 'show the work order as a picture', 'which package uses which', or a diagram that went stale, even when the user doesn't say 'PlantUML'. Not for deciding what the plan says, charts of measured data, or linking the pictures into the plan."
 compatibility: "Python 3.12+ with uv runs the bundled script that draws every picture; PlantUML renders the images, locally or through Docker or Podman with the plantuml/plantuml image; Graphviz is needed for images other than sequences; the structurizr/structurizr image exports the views of an optional system model. A container route pulls its image from a registry on first use."
-allowed-tools: "Read Bash(uv:*) Bash(plantuml:*) Bash(git:*) Bash(date:*)"
+allowed-tools: "Read Bash(uv:*) Bash(plantuml:*) Bash(date:*)"
 ---
 
 # Illustrating the Plan

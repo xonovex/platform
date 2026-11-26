@@ -49,8 +49,8 @@ No verdict matches this tree, so no criterion is marked.
 
 ## Fill in
 
-- `title`: short, in the conventional commit form of **using-git** or the project's convention. The body follows **authoring-pull-requests**. `base` is the branch the pull request targets. `head` is the work item's branch.
-- `verdict`: the concept ID of the verdict file, or `none` when no verdict exists. `verdict_matches` is `true` only when the verdict's `worktree_hash` equals the current tree hash of the worktree; with `verdict: none` it is `false`.
+- `title`: short, in the project's convention, else the conventional commit form of **using-git**. The body follows **authoring-pull-requests**. `base` is the branch the pull request targets. `head` is the work item's branch.
+- `verdict`: the concept ID of the verdict file, or `none` when no verdict exists. `verdict_matches` is `true` only when the verdict's `worktree_hash` equals the current tree hash of the worktree, taken by the same method; with `verdict: none` or a `none` method it is `false`.
 - Acceptance criteria: take the text from the work file and never reword it. Marked form: `met` for a criterion whose result is `pass`, `missing` for `fail`, `blocked` or no result. Unmarked form: no mark at all, and the closing line stays. When the verdict is a `self-check`, write `(met, self-check)` and never the word validated.
 - Decisions: one line each for the decisions the work item cites, with the claim in one line from the decision's `# Decision` sentence.
 - How it was tested: with a matching independent verdict, name the verdict and the first 12 characters of its tree hash. Add the checks from the implementation notes, each labelled self-check.

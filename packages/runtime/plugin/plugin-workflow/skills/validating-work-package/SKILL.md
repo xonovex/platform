@@ -16,7 +16,7 @@ Purpose: say, from evidence gathered now, how much of the plan the work package 
 - Context explains intent and never makes a criterion pass. A verdict, a delivery description or an implementer's note is a lead to the check, not the check.
 - The package passes only when its parts work together: check the integration between the work items, not only each item.
 - A criterion whose evidence cannot be re-derived here is not met. Say what was missing.
-- A delivery that was prepared and not applied is reported as prepared and not applied, for the user to commit and publish through **using-git** and **using-github** or **using-gitlab**.
+- A delivery that was prepared and not applied is reported as prepared and not applied, for the user to commit and publish through the version-control skill of the work repository, such as **using-git**, and **using-github** or **using-gitlab**.
 - The close-out never fixes a failure, edits the plan, a work file, a verdict or a delivery file, applies anything outward or authorizes a merge or a release.
 - Never commit or stage. Never start the next step.
 
@@ -31,7 +31,7 @@ Purpose: say, from evidence gathered now, how much of the plan the work package 
 7. **Write the follow-up seeds**, one for each coherent chunk of remaining work. See [references/follow-up-seeds.md](references/follow-up-seeds.md).
 8. **Check the evidence yourself.** Re-read or re-run the check behind every `met` mark the assessor reported. A mark whose evidence you cannot reproduce becomes `open`, and the gap goes under `# Not checked`.
 9. **Write the close-out** as `close-out.md` from [assets/templates/close-out.md](assets/templates/close-out.md), after reporting inline, bottom line first. Announce the write in one line: the path, the result and the criteria by state. Add a `Workflow Log Entry` file and regenerate the indexes. See [references/close-out-file.md](references/close-out-file.md).
-10. **Stop** and offer the next steps: **revising-plan** when the record shows the plan needs a change, **settling-questions** for the register, **writing-plan** or **researching-change** for a seed, and **using-git** with **using-github** or **using-gitlab** for a delivery that is prepared and not applied. Never start another step.
+10. **Stop** and offer the next steps: **revising-plan** when the record shows the plan needs a change, **settling-questions** for the register, **writing-plan** or **researching-change** for a seed, and the version-control skill, such as **using-git**, with **using-github** or **using-gitlab** for a delivery that is prepared and not applied. Never start another step.
 
 ## When not to use
 
@@ -45,7 +45,7 @@ Purpose: say, from evidence gathered now, how much of the plan the work package 
 
 - Writing "done" for a criterion because every work item is done. Work items are not the plan's criteria; check each criterion on its own terms.
 - Marking a criterion met from a verdict, a delivery description or a green build. Re-run or re-read the check now, and name the revision.
-- Trusting a verdict whose tree hash differs from the worktree's now. The hash is `(export GIT_INDEX_FILE="$(mktemp -d)/index"; git add -A && git write-tree)` run at the worktree root. Keep the `export` inside the subshell: setting the variable only in front of `git add` leaves `git write-tree` reading the real index and printing the HEAD tree.
+- Trusting a verdict whose tree hash differs from the worktree's now. Take the hash with the content hash operation at the worktree root and compare it only with a hash of the same method; a `none` method is never a match and never stale. A command that reads the real staging state prints a hash that is not the worktree's; the version-control skill names that trap.
 - Counting a self-check as validation. A verdict whose `source` is `self-check` is a lead and never evidence.
 - Reading a prepared delivery as a landed change. Files under `deliveries/` that nobody applied leave the criterion gated on the change landing.
 - Passing a package whose items each pass but whose contract between them is unchecked.
@@ -70,7 +70,7 @@ Purpose: say, from evidence gathered now, how much of the plan the work package 
 
 - Read [references/independence.md](references/independence.md) - Load when starting the fresh assessor, briefing it, or running without one.
 - Read [references/status.md](references/status.md) - Load when assigning met, gated or open to a criterion, re-deriving evidence, or taking the result.
-- Read [references/verdicts-and-deliveries.md](references/verdicts-and-deliveries.md) - Load when matching a verdict to the worktree or reporting a delivery that is prepared and not applied.
+- Read [references/verdicts-and-deliveries.md](references/verdicts-and-deliveries.md) - Load when matching a verdict to the worktree by its hash method or reporting a delivery that is prepared and not applied.
 - Read [references/integration.md](references/integration.md) - Load when checking the seams between work items or finding a plan criterion that no work item covers.
 - Read [references/gates-and-blockers.md](references/gates-and-blockers.md) - Load when a criterion is gated or something blocks the plan.
 - Read [references/decisions-and-open-points.md](references/decisions-and-open-points.md) - Load when a decision is not settled or work was left open, dropped or accepted.

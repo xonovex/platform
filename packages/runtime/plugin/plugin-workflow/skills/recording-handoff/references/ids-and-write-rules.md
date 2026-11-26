@@ -17,7 +17,7 @@ A concept ID is the file path without `.md`. A file is never moved or renamed, b
 ## Append-only and edited in place
 
 - Append-only, so a change is a new file: decisions, research, critiques, log entries. The one permitted edit: a superseded decision gets `status: deprecated` and `superseded_by`. The edit leaves `generated` untouched, because the content did not change, and nothing else in the file changes.
-- Edited in place, because git keeps the history: work files and `plan.md` outside its generated block.
+- Edited in place, because version control keeps the history: work files and `plan.md` outside its generated block.
 - Edited only by the generator: `index.md` and `log.md`.
 
 ## Who may change what

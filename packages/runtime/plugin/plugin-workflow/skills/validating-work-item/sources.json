@@ -60,39 +60,6 @@
       ]
     },
     {
-      "id": "git-write-tree",
-      "kind": "web",
-      "title": "git-write-tree",
-      "urls": ["https://git-scm.com/docs/git-write-tree"],
-      "reviewedAt": "2026-10-27",
-      "feeds": ["references/tree-hash.md"],
-      "usage": ["`references/tree-hash.md` → Computing the hash"],
-      "claims": [
-        {
-          "id": "claim-1",
-          "statement": "`git write-tree` creates a tree object from the current index and prints its name, so a temporary index yields the tree of the worktree → tree-hash"
-        }
-      ]
-    },
-    {
-      "id": "git-add",
-      "kind": "web",
-      "title": "git-add",
-      "urls": ["https://git-scm.com/docs/git-add"],
-      "reviewedAt": "2026-10-27",
-      "feeds": ["references/tree-hash.md"],
-      "usage": [
-        "`references/tree-hash.md` → Computing the hash",
-        "`SKILL.md` → Gotchas"
-      ],
-      "claims": [
-        {
-          "id": "claim-1",
-          "statement": "`git add -A` updates the index to match the whole working tree, including removals and untracked files, so the hash covers them → tree-hash, Gotchas"
-        }
-      ]
-    },
-    {
       "id": "xonovex-change-workflow-conventions",
       "kind": "original",
       "title": "Xonovex change-workflow conventions",
@@ -108,7 +75,7 @@
       "claims": [
         {
           "id": "claim-1",
-          "statement": "The validation runs the entry step of **recording-handoff** first; its verdict is edited in place because git keeps the history; the knowledge skills it loads come from the skills map of the `validating-work-item` phase; only a verdict whose hash matches the delivered tree marks criteria in a pull request description."
+          "statement": "The validation runs the entry step of **recording-handoff** first; its verdict is edited in place because version control keeps the history; the knowledge skills it loads come from the skills map of the `validating-work-item` phase; only a verdict whose hash matches the delivered tree marks criteria in a pull request description."
         }
       ]
     }

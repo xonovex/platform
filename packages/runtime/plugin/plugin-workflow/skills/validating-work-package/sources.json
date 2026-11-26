@@ -59,24 +59,6 @@
       ]
     },
     {
-      "id": "git-write-tree",
-      "kind": "web",
-      "title": "git-write-tree",
-      "urls": ["https://git-scm.com/docs/git-write-tree"],
-      "reviewedAt": "2026-10-27",
-      "feeds": ["references/verdicts-and-deliveries.md"],
-      "usage": [
-        "`SKILL.md` → Gotchas",
-        "`references/verdicts-and-deliveries.md` → Matching a verdict to the worktree"
-      ],
-      "claims": [
-        {
-          "id": "claim-1",
-          "statement": "`git write-tree` reads the index named by `GIT_INDEX_FILE`, so a private index inside a subshell yields the tree of the worktree without touching the real index → verdicts and deliveries, Gotchas"
-        }
-      ]
-    },
-    {
       "id": "xonovex-change-workflow-conventions",
       "kind": "original",
       "title": "Xonovex change-workflow conventions",
@@ -95,7 +77,7 @@
       "claims": [
         {
           "id": "claim-1",
-          "statement": "The close-out runs the entry step of **recording-handoff** first and writes the log entry of its run; its file is replaced by the next run because git keeps the history; the knowledge skills it loads come from the skills map of the `validating-work-package` phase; a delivery that no step applied is reported for the user to commit and publish through **using-git** and **using-github** or **using-gitlab**."
+          "statement": "The close-out runs the entry step of **recording-handoff** first and writes the log entry of its run; its file is replaced by the next run because version control keeps the history; the knowledge skills it loads come from the skills map of the `validating-work-package` phase; a delivery that no step applied is reported for the user to commit and publish through the version-control skill of the work repository, such as **using-git**, and **using-github** or **using-gitlab**."
         }
       ]
     }

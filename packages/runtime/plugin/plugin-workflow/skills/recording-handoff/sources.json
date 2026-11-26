@@ -57,12 +57,17 @@
         "references/validator.md",
         "references/layout.md",
         "references/generated-files.md",
-        "references/frontmatter.md"
+        "references/frontmatter.md",
+        "references/version-control.md"
       ],
       "claims": [
         {
           "id": "claim-1",
           "statement": "The entry step, the slug-suffix names, append-only versus edited-in-place files, the skills map with its defaults, the family level, the shared schemas and the three validation layers are conventions of this workflow."
+        },
+        {
+          "id": "claim-2",
+          "statement": "A workflow step names a version-control operation, never a command; each operation is served by an installed version-control skill, by a result the invoker supplies, or by nobody with a defined fallback, and a hash is compared only with a hash of the same method."
         }
       ]
     }

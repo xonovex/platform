@@ -7,6 +7,7 @@ tasks:
       - build
       - format-check
       - diagram-role-check
+      - vcs-command-check
       - graph-build
       - skill-critiquing-plan:ci-check
       - skill-defining-work-items:ci-check
@@ -30,6 +31,20 @@ tasks:
       - validator-test
     options:
       mergeDeps: append
+  # A workflow skill names the version-control operations of
+  # recording-handoff, never a command, so a version-control skill, the
+  # invoker or nobody can serve each one.
+  vcs-command-check:
+    command:
+      - bash
+      - $workspaceRoot/.moon/scripts/check-vcs-commands.sh
+      - skills
+    inputs:
+      - "skills/*/SKILL.md"
+      - "skills/*/references/**/*"
+      - "skills/*/assets/templates/**/*"
+      - "skills/*/assets/schemas/**/*"
+      - "/.moon/scripts/check-vcs-commands.sh"
   graph-build:
     # The exports are tracked files: the script replaces one only when its
     # render changed, so Moon keeps no copy of them in its cache.

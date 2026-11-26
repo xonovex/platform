@@ -1,6 +1,6 @@
 # Close-out record template
 
-Copy the block to `plans/<change>/close-out.md`, replace every angle-bracket placeholder and delete any comment lines. The next run of the skill replaces the file; git keeps the history.
+Copy the block to `plans/<change>/close-out.md`, replace every angle-bracket placeholder and delete any comment lines. The next run of the skill replaces the file; version control keeps the history.
 
 ```markdown
 ---
@@ -136,7 +136,7 @@ sources:
 - `sources`: one entry for each cited file at the commit it was read at. Delete the key and the footnote lines when nothing is cited. For a file read in an uncommitted worktree the commit part is `tree-<hash>`, the worktree tree hash, for example `project@tree-42253ca2427219e9fd1f8d08ca50cb0e95d11791:src/greeting.mjs`. A source cited whole, not by lines, needs no line range in its footnote.
 - `# Independence`: always include it.
 - `# Integration`, `# Blockers and gates`, `# Open points and residue`: always include them. Write "None." under a heading with nothing to report.
-- A delivery that is prepared and not applied: name it as the gate of the criteria it supports, with the user as the owner who commits and publishes it through **using-git** and **using-github** or **using-gitlab**, and list its directory under `# Open points and residue`.
+- A delivery that is prepared and not applied: name it as the gate of the criteria it supports, with the user as the owner who commits and publishes it through the version-control skill of the work repository, such as **using-git**, and **using-github** or **using-gitlab**, and list its directory under `# Open points and residue`.
 - `# Decision register`: include only when there is an entry.
 - `# Follow-up seeds`: include when any criterion is `gated` or `open` or an open point needs work. Otherwise write "None, the plan is met."
 - `# Not checked`: always include it. Write "Nothing was left unchecked." when that is true.

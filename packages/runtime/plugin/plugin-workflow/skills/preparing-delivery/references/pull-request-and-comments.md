@@ -9,9 +9,9 @@ Both files are written only in pull-request mode, under `deliveries/<work-id>/`.
 
 ## The description
 
-Keys beyond the header: `work`, `title`, `base`, `head`, `verdict` and `verdict_matches`. `verdict` is the verdict's concept ID or `none`. `verdict_matches` is true only when the verdict's `worktree_hash` equals the current tree hash; see [verdict-matching.md](verdict-matching.md). The schema rejects `verdict: none` together with `verdict_matches: true`.
+Keys beyond the header: `work`, `title`, `base`, `head`, `verdict` and `verdict_matches`. `verdict` is the verdict's concept ID or `none`. `verdict_matches` is true only when the verdict's `worktree_hash` equals the current tree hash, taken by the same method; see [verdict-matching.md](verdict-matching.md). The schema rejects `verdict: none` together with `verdict_matches: true`.
 
-`base` is the branch the invoker names, else the work repository's default branch read with `git -C <worktree> symbolic-ref --short refs/remotes/origin/HEAD` with the `origin/` prefix removed. When neither answers, ask. `head` is the work item's branch.
+`base` is the branch the invoker names, else the default branch that the current state operation of the version-control reference of **recording-handoff** returns for the work repository. When neither answers, ask. `head` is the work item's branch.
 
 The body is short and plain, under about 3,500 characters, in the description style of **authoring-pull-requests**, with these sections in order:
 

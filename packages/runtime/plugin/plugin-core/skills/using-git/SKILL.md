@@ -37,6 +37,10 @@ Create conventional commits, resolve conflicts, and manage worktrees with explic
 - **Cleanup** - Preview or apply removal of exact stale or merged targets, see [references/worktree-cleanup.md](references/worktree-cleanup.md)
 - **Abandon** - Inspect and document a stopped feature without mutation, see [references/worktree-abandon.md](references/worktree-abandon.md)
 
+## Workflow Operations
+
+- **Serve the workflow** - Give the git command for each version-control operation that **recording-handoff** defines, under the same name: current state, worktree list, create and remove, base diff, content hash, change hash and commit, see [references/workflow-operations.md](references/workflow-operations.md)
+
 ## Gotchas
 
 - `git pull` is `fetch` + `merge`, on a shared branch this creates spurious merge commits; prefer `pull --rebase` or `fetch` then explicit merge
@@ -45,6 +49,7 @@ Create conventional commits, resolve conflicts, and manage worktrees with explic
 - A feature `worktree-merge` integrates a branch into its **parent** branch; landing on the mainline goes through push + PR + CI review, never a direct local merge to `main`
 - Merge, abandon, and cleanup are separate operations, none may silently perform another
 - Long-lived feature branches drift and conflict: keep them short-lived; integrate work spanning sessions incrementally behind feature flags / branch-by-abstraction
+- A temporary index set only in front of `git add`, as in `GIT_INDEX_FILE=x git add -A && git write-tree`, leaves `git write-tree` reading the real index: export it inside a subshell, see [references/workflow-operations.md](references/workflow-operations.md)
 - Deleting a worktree directory by hand leaves a stale admin entry: run `git worktree prune`; and each worktree needs its own dependency install (`node_modules` is not shared across worktrees)
 
 ## Progressive Disclosure
@@ -62,3 +67,7 @@ Create conventional commits, resolve conflicts, and manage worktrees with explic
 - Read [references/worktree-merge.md](references/worktree-merge.md) - Load when merging a feature worktree back to its source branch
 - Read [references/worktree-cleanup.md](references/worktree-cleanup.md) - Load when removing stale or merged worktrees
 - Read [references/worktree-abandon.md](references/worktree-abandon.md) - Load when documenting and removing an abandoned feature worktree
+
+### Workflow Operations
+
+- Read [references/workflow-operations.md](references/workflow-operations.md) - Load when a workflow step names a version-control operation: the branch and uncommitted files, a worktree, the base diff, the content hash or change hash of a verdict, or the delivery commit

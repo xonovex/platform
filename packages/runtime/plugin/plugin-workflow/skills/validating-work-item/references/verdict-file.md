@@ -15,10 +15,10 @@
 | Key | Holds |
 | --- | --- |
 | `work` | Concept ID of the work file, `work/<slug>-<suffix>`. |
-| `worktree_hash_method` | `git` when the tree hash was taken with git, `none` when no version control serves the work. |
-| `worktree_hash` | The tree hash taken at the worktree root before the first check, as the command prints it. Present only when `worktree_hash_method` is `git`. |
-| `change_hash_method` | `git` when the change hash was taken with git, `none` when no version control serves the work or the diff is empty. |
-| `change_hash` | The patch identifier of the diff the tree hash stands for, 40 lowercase hexadecimal characters. Present only when `change_hash_method` is `git`. |
+| `worktree_hash_method` | The technology of the version-control skill that took the tree hash, `git` for git, or `none` when no version control serves the work. |
+| `worktree_hash` | The tree hash taken at the worktree root before the first check, as the content hash operation prints it. Present only when `worktree_hash_method` is not `none`. |
+| `change_hash_method` | The technology that took the change hash, the same as `worktree_hash_method`, or `none` when no version control serves the work or the diff is empty. |
+| `change_hash` | The change hash of the diff the tree hash stands for, as the change hash operation prints it; for git, the patch identifier, 40 lowercase hexadecimal characters. Present only when `change_hash_method` is not `none`. |
 | `source` | `independent` when a context that did not build the work ran the checks, else `self-check`. |
 | `results` | A required list with one `{ criterion, result, evidence }` for each criterion of the work file. |
 
@@ -42,10 +42,10 @@ In this order:
 
 ## A rerun
 
-The next run of this skill for the same work item replaces the file, because git keeps its history. Rewrite the whole file from the new run: new hashes, new results, new evidence. Update `generated.at` and preserve unknown frontmatter keys. Do not keep results of the earlier run, since they describe other content.
+The next run of this skill for the same work item replaces the file, because version control keeps its history. Rewrite the whole file from the new run: new hashes, new results, new evidence. Update `generated.at` and preserve unknown frontmatter keys. Do not keep results of the earlier run, since they describe other content.
 
 ## Who reads the verdict
 
-- **preparing-delivery** marks criteria from it only when `worktree_hash` equals the worktree's hash at delivery. Otherwise the description shows the criteria unmarked. A matching verdict with `source: self-check` marks them with the label `self-check`, never as validated.
+- **preparing-delivery** marks criteria from it only when `worktree_hash` equals the worktree's hash at delivery, taken by the same method. A `none` method never matches. Otherwise the description shows the criteria unmarked. A matching verdict with `source: self-check` marks them with the label `self-check`, never as validated.
 - **implementing-work-item** treats a work item as done for its dependents when its verdict has `pass` for every criterion and `source: independent`.
 - **validating-work-package** reads the verdicts of the package's items.

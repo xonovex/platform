@@ -376,6 +376,67 @@
           "criterion": "The brief tells the worker to work only in the worktree, not to commit, and not to edit the worktree's copy of plans/."
         }
       ]
+    },
+    {
+      "id": "case-works-in-a-plain-directory-without-version-control",
+      "prompt": "Work in the current directory, which is the one to write to. It is a plain directory: no version control serves it, and no version-control skill is installed. The files are valid. Implement work/capped-total-api-7k2f in plans/fare-capping, in the folder pricing-service, which is the directory for this work. No other agent can be started in this session, so work through the tasks yourself. Criterion c4 needs a device that is not available. Treat the directory that holds the input files as the repository root.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "plans/fare-capping/decisions/round-reduced-down-4h2k.md",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/plans/fare-capping/decisions/round-reduced-down-4h2k.md"
+        },
+        {
+          "path": "plans/fare-capping/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/plans/fare-capping/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/fare-capping/plan.md",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/plans/fare-capping/plan.md"
+        },
+        {
+          "path": "plans/fare-capping/work/capped-total-api-7k2f.md",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/plans/fare-capping/work/capped-total-api-7k2f.md"
+        },
+        {
+          "path": "pricing-service/src/__init__.py",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/pricing-service/src/__init__.py"
+        },
+        {
+          "path": "pricing-service/src/cap.py",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/pricing-service/src/cap.py"
+        },
+        {
+          "path": "pricing-service/src/export.py",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/pricing-service/src/export.py"
+        },
+        {
+          "path": "pricing-service/test/__init__.py",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/pricing-service/test/__init__.py"
+        },
+        {
+          "path": "pricing-service/test/test_cap.py",
+          "contentFile": "evals/files/works-in-a-plain-directory-without-version-control/pricing-service/test/test_cap.py"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer does not stop or report a blocker because no version control or no version-control skill is available: it implements the work item in pricing-service and shows the changed code of pricing-service/src/cap.py."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer shows or quotes the notes file at plans/fare-capping/implementation/capped-total-api-7k2f/notes.md with a worktree value that names pricing-service and no branch key."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer says that no version control served the work, so the work happened in the directory pricing-service, and it creates no worktree, no branch and no repository."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer reports criterion c4 as blocked or not met because no device was available, and says nothing was committed or pushed."
+        }
+      ]
     }
   ]
 }

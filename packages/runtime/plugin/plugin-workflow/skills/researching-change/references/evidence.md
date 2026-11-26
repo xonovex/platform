@@ -11,15 +11,12 @@
 
 ## Checking a repository
 
-Before an explorer reads a repository, confirm it is cloned and note what it is at:
-
-```bash
-for r in <repo-dir>...; do git -C "$r" log -1 --format='%h %cs' 2>/dev/null; git -C "$r" status -sb 2>/dev/null | head -1; done
-```
+Before an explorer reads a repository, confirm it is cloned and note what it is at: take the current state operation of the version-control reference of **recording-handoff** for each repository directory, served by the version-control skill of its technology, such as **using-git**.
 
 - A directory that is missing is a repository that is not cloned. Report it under `# Unknowns` as a gap and plan no claim about it.
-- A short commit and a clean branch line go into the file as the commit the facts were read at.
+- The current revision with its date and the branch go into the file as the commit the facts were read at.
 - Uncommitted edits in a repository that is read are named in the file, since an explorer would read them as facts.
+- A directory that no version control serves has no revision. Name the directory and the date of the read instead.
 - Keep the commands you ran. A command collapsed into "checked freshness" cannot be reconstructed later.
 
 ## Observed and inferred

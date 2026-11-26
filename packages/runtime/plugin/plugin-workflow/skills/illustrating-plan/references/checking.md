@@ -18,4 +18,4 @@ Use the harness's image viewer. For an SVG that the viewer cannot show, render a
 
 ## Re-rendering
 
-After a decision changes, re-render only the sources the change touched. Then run `git status` on `diagrams/`: a source you did not touch should show no change in its image. If it does, the renderer version differs from the one that drew it. Say so in the reply and re-render every source with the one renderer and the one format, so the images agree. A source for an option or a decision that no longer exists is deleted together with its image.
+After a decision changes, re-render only the sources the change touched. Then list the uncommitted files of `diagrams/` with the current state operation of the version-control reference of **recording-handoff**: a source you did not touch should show no change in its image. Without version control, compare the modification times of the images instead. If it does, the renderer version differs from the one that drew it. Say so in the reply and re-render every source with the one renderer and the one format, so the images agree. A source for an option or a decision that no longer exists is deleted together with its image.

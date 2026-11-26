@@ -12,7 +12,7 @@
 
 An implementer who checks their own work reads the code with the reasoning that produced it and fills gaps without noticing. A model that judges its own output also tends to rate it higher than an independent reader does. So the check runs in a context that holds nothing of how the work was built: no conversation, no notes, no earlier attempt.
 
-- Start a fresh agent with the harness's own mechanism. The validator is read-only: it may read files, run the checks the criteria name and open the artifacts they produce; it edits no code, no work file and no plan file, and it changes no git state.
+- Start a fresh agent with the harness's own mechanism. The validator is read-only: it may read files, run the checks the criteria name and open the artifacts they produce; it edits no code, no work file and no plan file, and it changes no version-control state.
 - When this context is already a fresh one that has seen only the work file and the worktree, run the validation directly.
 - The lead, which may have started the implementation, writes the verdict file. It records the validator's results, re-checks the evidence behind them and never edits a result's substance.
 

@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "required": ["type", "schema", "work", "branch"],
+  "required": ["type", "schema", "work"],
   "properties": {
     "type": {"const": "Workflow Commit Message"},
     "schema": {"const": "workflow/commit-message/1"},

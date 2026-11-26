@@ -11,7 +11,7 @@ Purpose: turn one ready work item into code in its own worktree and record how, 
 
 ## Essentials
 
-- One work item at a time. The work happens in that item's own worktree and branch in its work repository; changes stay uncommitted until delivery.
+- One work item at a time. The work happens in that item's own worktree and branch in its work repository, or in the directory the invoker names when no version control serves the work; changes stay uncommitted until delivery. A missing version-control skill never stops the run by itself.
 - An unmet precondition is reported and the run stops. Never start another step to satisfy it.
 - Split by concern into tasks. Tasks that share a file or a check run in sequence, the others together, within a bounded number at once.
 - Set the model and the effort of every worker: the cheapest that does the task reliably, the most capable only for a design decision or a hard fault. A worker never commits.
@@ -24,13 +24,13 @@ Purpose: turn one ready work item into code in its own worktree and record how, 
 
 ## Procedure
 
-1. **Run the entry step** of **recording-handoff**. Two things are written: the notes in the plan directory's repository and the code in the work repository. Confirm the branch of each as the entry step says, and name the uncommitted files of each repository. When the plan directory and the work repository are the same repository, confirm once, for the branch of the main checkout: the worktree's branch is created from the confirmed base branch and needs no second confirmation. Find or create the worktree as [references/worktree-and-branch.md](references/worktree-and-branch.md) says.
+1. **Run the entry step** of **recording-handoff**. Two things are written: the notes in the plan directory's repository and the code in the work repository. Confirm the branch of each as the entry step says, and name the uncommitted files of each repository. When the plan directory and the work repository are the same repository, confirm once, for the branch of the main checkout: the worktree's branch is created from the confirmed base branch and needs no second confirmation. Find or create the worktree with the worktree operations of the version-control reference of **recording-handoff**, as [references/worktree-and-branch.md](references/worktree-and-branch.md) says.
 2. **Check the preconditions** in [references/preconditions.md](references/preconditions.md): the work file with verifiable criteria, `readiness: ready`, finished blockers, the repository in the project's map, the settings. Report an unmet one and stop.
 3. **Load the skills that apply** from the skills map that the settings reference of **recording-handoff** defines, for the phase **implementing-work-item**: the `skills_to_consult` of the plan and of the work item, a custom workflow skill the project provides, the **implementing-work-item** entry of the project's `skills` map, and the default skills of the phase when the project's map does not name it.
 4. **Read the ground.** Read the work file, the decisions it lists, the plan's success criteria and the code the work touches. Run the repository's checks once before editing so a later failure can be told from an old one.
 5. **Split into tasks** by concern and order them. See [references/tasks.md](references/tasks.md).
 6. **Carry out the tasks.** Delegate each to a worker with a brief from [assets/templates/task-brief.md](assets/templates/task-brief.md) when the harness can start one; otherwise (for example when a worker cannot start workers of its own) work through them in order and say so. Review each result before the next batch. See [references/delegation.md](references/delegation.md).
-7. **Verify yourself.** Re-run the checks the criteria name, read the diff against the criteria and open the artifact behind any visible result. See [references/verification.md](references/verification.md).
+7. **Verify yourself.** Re-run the checks the criteria name, read the base diff, or the changed files without version control, against the criteria and open the artifact behind any visible result. See [references/verification.md](references/verification.md).
 8. **Write the notes** as `implementation/<work-id>/notes.md` in the main checkout's bundle, from [assets/templates/implementation-notes.md](assets/templates/implementation-notes.md), with a `Workflow Log Entry` and regenerated indexes. Announce the write in one line. See [references/notes-file.md](references/notes-file.md) and [references/closing-the-run.md](references/closing-the-run.md).
 9. **Stop** and report inline, outcome first. Offer **validating-work-item** and then **preparing-delivery**. Never start another step.
 
@@ -38,7 +38,7 @@ Purpose: turn one ready work item into code in its own worktree and record how, 
 
 - Writing the work item's criteria, repository or dependencies: use **defining-work-items**.
 - Checking whether the work meets its criteria: use **validating-work-item**. This step only self-checks.
-- Writing the commit message or the pull request description: use **preparing-delivery**. Committing: use **using-git**.
+- Writing the commit message or the pull request description: use **preparing-delivery**. Committing: the version-control skill of the work repository, such as **using-git**, when one is installed.
 - Pushing the branch or opening a pull request: use **using-github** or **using-gitlab** when the user asks.
 - A change with no work file, or a question about what to build: use **writing-plan** or **settling-questions**.
 
@@ -67,7 +67,7 @@ Purpose: turn one ready work item into code in its own worktree and record how, 
 ## Progressive Disclosure
 
 - Read [references/preconditions.md](references/preconditions.md) - Load when checking whether the work item can start, or reporting why it cannot.
-- Read [references/worktree-and-branch.md](references/worktree-and-branch.md) - Load when finding, creating or naming the worktree and the branch.
+- Read [references/worktree-and-branch.md](references/worktree-and-branch.md) - Load when finding, creating or naming the worktree and the branch, or when no version control serves the work.
 - Read [references/tasks.md](references/tasks.md) - Load when splitting the work item into tasks, ordering them, or when a criterion or a decision does not fit.
 - Read [references/delegation.md](references/delegation.md) - Load when briefing a worker, working without one, or reviewing a report.
 - Read [references/verification.md](references/verification.md) - Load when running the checks, judging a result or labelling the self-check.
