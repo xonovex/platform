@@ -211,6 +211,12 @@ func (s *scanner) Finish(exit process.Result, elapsedMs int64) harness.Observati
 			}
 		}
 	}
+	if s.req.Role == harness.RoleGenerate && s.req.WithSkill && s.targetAvailable {
+		// The with-skill prompt is the slash command of the skill, which the CLI
+		// expands into the prompt with no tool call: a target the session lists
+		// is loaded.
+		obs.TargetInvoked = true
+	}
 	if s.req.Role == harness.RoleTrigger {
 		return s.finishTrigger(obs, exit)
 	}

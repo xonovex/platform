@@ -377,6 +377,23 @@ func TestGenerateReadsEventsTextAndUsage(t *testing.T) {
 	}
 }
 
+func TestAGenerateRunLoadsATargetTheSessionListsWithoutASkillCall(t *testing.T) {
+	result := `{"type":"result","result":"final"}`
+	with := harness.Request{Role: harness.RoleGenerate, Target: "one", WithSkill: true}
+	s, _ := scan(with, initLine, result)
+	if obs := s.Finish(process.Result{}, 0); !obs.TargetInvoked {
+		t.Fatalf("listed target: %+v", obs)
+	}
+	s, _ = scan(with, result)
+	if obs := s.Finish(process.Result{}, 0); obs.TargetInvoked {
+		t.Fatalf("unlisted target: %+v", obs)
+	}
+	s, _ = scan(harness.Request{Role: harness.RoleGenerate, Target: "one"}, initLine, result)
+	if obs := s.Finish(process.Result{}, 0); obs.TargetInvoked {
+		t.Fatalf("absent arm: %+v", obs)
+	}
+}
+
 func TestGenerateFailuresAndOutputCap(t *testing.T) {
 	req := harness.Request{Role: harness.RoleGenerate}
 	s, _ := scan(req, `{"type":"result","is_error":true,"result":"max turns reached","subtype":"error_max_turns"}`)
