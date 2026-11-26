@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Wrote the verdict of work/typed-bundle-keys-tx6x: c1, c2, c3, c5 and c7 pass, and c6 fails with 12 of 20 comparisons beyond the tolerance. The notes of the implementation now give the same count and list every case that dropped. [2026-11-26-validating-work-item-oaub](/log/2026-11-26-validating-work-item-oaub.md)
 * **Creation**: Implemented work/typed-bundle-keys-tx6x in commit 1a009692 on main; criterion c6 is not met, because eight comparisons show a drop beyond the tolerance. The decision note of the evaluation baselines on the inputs digest now says that the digest covered the skill text only from commit ab7beb82 on. [2026-11-26-implementing-work-item-asbx](/log/2026-11-26-implementing-work-item-asbx.md)
 * **Creation**: Validated work/skill-eval-baselines-g2wf against tree d4d0d1a69ae6 in a fresh read-only context: c1 pass, c2 fail. [2026-11-26-validating-work-item-ay5l](/log/2026-11-26-validating-work-item-ay5l.md)
 * **Creation**: Implemented work/skill-eval-baselines-g2wf on main in commits de77aae5 and d97e87d9; criterion c2 is not met, because two invocations spent beyond their caps. [2026-11-26-implementing-work-item-fgdu](/log/2026-11-26-implementing-work-item-fgdu.md)

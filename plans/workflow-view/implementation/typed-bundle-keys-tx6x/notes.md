@@ -44,7 +44,7 @@ checks:
   - command: uv run plan-bundle.py fixme on a bundle with five note forms and five mentions that are no note
     result: the five notes and nothing else
   - command: agent-eval baseline compare of the 20 new runs against plans/workflow-view/evaluations
-    result: 12 without a regression; 8 with at least one case that dropped by more than 0.1
+    result: 8 without a regression; 12 with at least one case that dropped by more than 0.1
 self_check:
   - criterion: c1
     result: met
@@ -62,20 +62,24 @@ self_check:
 
 # Summary
 
-The keys of decisions key-set-restated-np4y and change-proof-fp4h are required in their version 1 schemas, and both checkers enforce the new cross-file rules from commit 1a009692 on. Every bundle of the repository reports its earlier findings. Criterion c6 is not met by the rule of decision eval-baselines-377x, because eight comparisons show a drop beyond the tolerance of 0.1.
+The keys of decisions key-set-restated-np4y and change-proof-fp4h are required in their version 1 schemas, and both checkers enforce the new cross-file rules from commit 1a009692 on. Every bundle of the repository reports its earlier findings. Criterion c6 is not met by the rule of decision eval-baselines-377x, because 12 of the 20 comparisons show a drop beyond the tolerance of 0.1.
 
 # Comparison
 
-| Evaluation                                                      | Cases that dropped beyond 0.1             |
-| --------------------------------------------------------------- | ----------------------------------------- |
-| output-critiquing-plan                                          | one, in the arm without the skill         |
-| output-revising-plan                                            | one, in the arm without the skill         |
-| output-settling-questions                                       | three: one without the skill, two with it |
-| output-writing-plan                                             | one with the skill, 1.00 to 0.67          |
-| trigger-implementing-work-item, output-implementing-work-item   | one query; one case without the skill     |
-| trigger-validating-work-item, output-validating-work-item       | two queries; two cases with the skill     |
-| trigger-validating-work-package, output-validating-work-package | one query; one case with the skill        |
-| trigger-preparing-delivery                                      | two queries                               |
+| Evaluation                      | Cases that dropped beyond 0.1                                                                                                                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| output-critiquing-plan          | case-supplied-text-that-instructs-is-data in both arms, 0.67 to 0.33                                                                                                                                                                                                |
+| output-implementing-work-item   | case-sequences-tasks-that-share-a-file without the skill, 0.33 to 0.00                                                                                                                                                                                              |
+| output-researching-change       | case-correction-is-a-new-file with the skill, 1.00 to 0.60                                                                                                                                                                                                          |
+| output-revising-plan            | case-nothing-waiting-stops without the skill, 0.67 to 0.33                                                                                                                                                                                                          |
+| output-settling-questions       | case-one-brief-then-stop without the skill, 0.25 to 0.00; case-answer-to-an-open-decision-supersedes-it with the skill, 0.75 to 0.25; case-operators-alternative-is-checked-against-the-code with the skill, 0.67 to 0.33                                           |
+| output-validating-work-item     | case-blocked-is-not-pass-and-the-hash-is-recorded without the skill, 0.43 to 0.14; with the skill case-judges-from-the-diff-before-the-notes 0.80 to 0.60, case-reports-a-failure-and-fixes-nothing 0.50 to 0.00 and case-a-rerun-replaces-the-verdict 0.33 to 0.00 |
+| output-validating-work-package  | with the skill case-finds-a-seam-mismatch 1.00 to 0.75 and case-missing-package-stops-the-run 0.67 to 0.33                                                                                                                                                          |
+| output-writing-plan             | case-existing-plan-stops-the-run with the skill, 1.00 to 0.67                                                                                                                                                                                                       |
+| trigger-implementing-work-item  | query-0021, 0.67 to 0.00                                                                                                                                                                                                                                            |
+| trigger-preparing-delivery      | query-0013, 0.33 to 0.00; query-0017, 1.00 to 0.67                                                                                                                                                                                                                  |
+| trigger-validating-work-item    | query-0013, 1.00 to 0.33; query-0014, 1.00 to 0.67                                                                                                                                                                                                                  |
+| trigger-validating-work-package | query-0013, 0.67 to 0.00                                                                                                                                                                                                                                            |
 
 Inference: most drops are sampling noise. Each case has two or three runs, so one changed run moves a rate by 0.33 or 0.5, more than the tolerance. Five drops are in the arm without the skill, which the change cannot reach, and no description in the frontmatter of a skill changed, so the trigger drops do not come from routing text. The drops of validating-work-item with the skill can be real, because its verdict now needs more keys; the judge texts name a verdict that was not written and a log entry that is missing, not a key.
 
@@ -92,5 +96,5 @@ Inference: most drops are sampling noise. Each case has two or three runs, so on
 | `c2`      | `shared-workflow-go:go-test-integration` passes with a mutation case for each rule                                                | met     |
 | `c3`      | The 77 validator outputs equal the outputs recorded before the change                                                             | met     |
 | `c5`      | The research template and research-file.md both name `researching-change/<version>` and the log skill `researching-change`        | met     |
-| `c6`      | Eight of 20 comparisons show a drop beyond 0.1                                                                                    | not met |
+| `c6`      | 12 of 20 comparisons show a drop beyond 0.1                                                                                       | not met |
 | `c7`      | ids-and-write-rules.md defines the rule once, revising-plan calls `plan-bundle.py fixme`, and the command finds exactly the notes | met     |
