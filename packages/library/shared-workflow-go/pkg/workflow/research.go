@@ -6,6 +6,13 @@ type Question struct {
 	Text string
 }
 
+// PageCorrection is a correction that an existing page needs.
+type PageCorrection struct {
+	ID   string
+	Page string
+	Text string
+}
+
 // Research is a Workflow Research file.
 type Research struct {
 	Meta
@@ -14,6 +21,7 @@ type Research struct {
 	Roles           []string
 	Questions       []Question
 	Corrects        []ConceptID
+	PageCorrections []PageCorrection
 	SkillsToConsult []string
 }
 
@@ -22,6 +30,10 @@ func addResearch(m *Model, meta Meta, f fields) {
 	for _, q := range f.objects("questions") {
 		questions = append(questions, Question{ID: q.text("id"), Text: q.text("text")})
 	}
+	var corrections []PageCorrection
+	for _, c := range f.objects("page_corrections") {
+		corrections = append(corrections, PageCorrection{ID: c.text("id"), Page: c.text("page"), Text: c.text("text")})
+	}
 	m.Research = append(m.Research, Research{
 		Meta:            meta,
 		Subject:         f.text("subject"),
@@ -29,18 +41,7 @@ func addResearch(m *Model, meta Meta, f fields) {
 		Roles:           f.texts("roles"),
 		Questions:       questions,
 		Corrects:        f.ids("corrects"),
+		PageCorrections: corrections,
 		SkillsToConsult: f.texts("skills_to_consult"),
 	})
-}
-
-// Critique is a Workflow Critique of a plan.
-type Critique struct {
-	Meta
-	Plan   ConceptID
-	Lenses []string
-	Blind  bool
-}
-
-func addCritique(m *Model, meta Meta, f fields) {
-	m.Critiques = append(m.Critiques, Critique{Meta: meta, Plan: f.id("plan"), Lenses: f.texts("lenses"), Blind: f.flag("blind")})
 }

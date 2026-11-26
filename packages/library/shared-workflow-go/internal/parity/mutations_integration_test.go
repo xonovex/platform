@@ -294,9 +294,12 @@ func TestTheLibraryAgreesWithTheValidatorOnBrokenRoadmaps(t *testing.T) {
 	if err != nil || !isFamily {
 		t.Fatalf("the base is no family: %v", err)
 	}
-	compareRoadmap(t, "base", baseline.Roadmap, before)
-	if len(baseline.Roadmap) != 0 || len(roadmapFindings(before)) != 0 {
-		t.Fatalf("the base roadmap has findings: %v, validator %v", baseline.Roadmap, before.Findings)
+	compareRoadmap(t, "base", baseline.RoadmapFindings, before)
+	if baseline.Roadmap == nil || len(baseline.Roadmap.Changes) == 0 {
+		t.Fatalf("the base roadmap has no typed changes: %+v", baseline.Roadmap)
+	}
+	if len(baseline.RoadmapFindings) != 0 || len(roadmapFindings(before)) != 0 {
+		t.Fatalf("the base roadmap has findings: %v, validator %v", baseline.RoadmapFindings, before.Findings)
 	}
 	for _, m := range familyMutations {
 		t.Run(m.name, func(t *testing.T) {
@@ -307,19 +310,22 @@ func TestTheLibraryAgreesWithTheValidatorOnBrokenRoadmaps(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			compareRoadmap(t, m.name, result.Roadmap, after)
+			compareRoadmap(t, m.name, result.RoadmapFindings, after)
 			if len(roadmapFindings(after)) == 0 {
 				t.Errorf("the validator finds nothing new on the roadmap: %v", after.Findings)
 			}
-			if !report.Fails(result.Roadmap) {
+			if !report.Fails(result.RoadmapFindings) {
 				t.Errorf("the library finds no failure on the roadmap; the validator reports %v", after.Findings)
 			}
+			if result.Roadmap != nil {
+				t.Errorf("the library decodes a roadmap that fails: %+v", result.Roadmap)
+			}
 			named := false
-			for _, f := range result.Roadmap {
+			for _, f := range result.RoadmapFindings {
 				named = named || strings.Contains(f.Message, m.finds)
 			}
 			if !named {
-				t.Errorf("no roadmap finding names %q: %v", m.finds, result.Roadmap)
+				t.Errorf("no roadmap finding names %q: %v", m.finds, result.RoadmapFindings)
 			}
 		})
 	}

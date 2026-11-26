@@ -11,6 +11,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/loader"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/schema"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 )
 
 // Directories names schema directories on one file system.
@@ -56,11 +57,13 @@ func Bundle(files fs.Reader, decoder frontmatter.Decoder, root string, registry 
 	return bundle.Read(source, registry, decoder), nil
 }
 
-// FamilyResult is the outcome of reading a family: the findings of its
-// roadmap, and every member bundle in name order.
+// FamilyResult is the outcome of reading a family: its roadmap and the
+// findings of it, and every member bundle in name order. Roadmap is nil when a
+// finding of the roadmap fails.
 type FamilyResult struct {
-	Roadmap []findings.Finding
-	Members []Member
+	Roadmap         *workflow.Roadmap
+	RoadmapFindings []findings.Finding
+	Members         []Member
 }
 
 // Family reads the roadmap and every bundle of the family at root, and returns
@@ -75,7 +78,8 @@ func Family(files fs.Reader, decoder frontmatter.Decoder, root string, registry 
 	if err != nil {
 		return FamilyResult{}, true, err
 	}
-	result := FamilyResult{Roadmap: bundle.Roadmap(roadmap, names, registry, decoder), Members: make([]Member, 0, len(names))}
+	result := FamilyResult{Members: make([]Member, 0, len(names))}
+	result.Roadmap, result.RoadmapFindings = bundle.Roadmap(roadmap, names, registry, decoder)
 	for _, name := range names {
 		read, err := Bundle(files, decoder, root+"/"+name, registry)
 		if err != nil {

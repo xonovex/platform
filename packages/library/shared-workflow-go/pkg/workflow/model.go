@@ -138,7 +138,9 @@ var kinds = map[string]kind{
 // Decode reads the Workflow documents of a bundle into a model. It expects a
 // bundle whose Open Knowledge Format, schema and relation checks pass; the
 // findings name what the model itself cannot hold.
-func Decode(bundle okf.Bundle) (Model, []findings.Finding) {
+func Decode(bundle okf.Bundle) (Model, []findings.Finding) { return decode(bundle, nil) }
+
+func decode(bundle okf.Bundle, trace tracer) (Model, []findings.Finding) {
 	var model Model
 	var out []findings.Finding
 	for _, id := range bundle.SortedIDs() {
@@ -147,14 +149,28 @@ func Decode(bundle okf.Bundle) (Model, []findings.Finding) {
 		if !known || d.Data == nil {
 			continue
 		}
-		f := fields(d.Data)
-		if name := f.text("schema"); name != k.schema {
-			out = append(out, report.Error(report.Model, d.Path, d.LineOf("/schema"), "this library reads "+k.schema+", not "+name))
+		f := reading(d, trace)
+		if problem, wrong := versionFinding(d, f, k.schema); wrong {
+			out = append(out, problem)
 			continue
 		}
-		k.add(&model, Meta{ID: ConceptID(d.ID), Path: d.Path, Header: header(f), Frontmatter: d.Data, Body: d.Body}, f)
+		k.add(&model, metaOf(d, f), f)
 	}
 	return model, out
+}
+
+// versionFinding reports a document whose schema key is not the one version
+// the library reads.
+func versionFinding(d okf.Document, f fields, want string) (findings.Finding, bool) {
+	name := f.text("schema")
+	if name == want {
+		return findings.Finding{}, false
+	}
+	return report.Error(report.Model, d.Path, d.LineOf("/schema"), "this library reads "+want+", not "+name), true
+}
+
+func metaOf(d okf.Document, f fields) Meta {
+	return Meta{ID: ConceptID(d.ID), Path: d.Path, Header: header(f), Frontmatter: d.Data, Body: d.Body}
 }
 
 func header(f fields) Header {
@@ -192,8 +208,8 @@ func event(f fields) Event { return Event{By: f.text("by"), At: f.time("at")} }
 
 // verified reads one bare event or a list of events.
 func verified(f fields) []Event {
-	if single, ok := f["verified"].(map[string]any); ok {
-		return []Event{event(fields(single))}
+	if single, ok := f.get("verified").(map[string]any); ok {
+		return []Event{event(f.within(single, "verified."))}
 	}
 	var out []Event
 	for _, e := range f.objects("verified") {
@@ -202,25 +218,53 @@ func verified(f fields) []Event {
 	return out
 }
 
+// tracer receives the type name and the key path of every key a decoder reads.
+// The key list of ReadKeys is held equal to what it sees.
+type tracer func(documentType, path string)
+
 // fields reads typed values out of a frontmatter mapping. A missing key or a
 // value of another type reads as the zero value; the schema layer has already
-// rejected a wrong type for every key the model reads.
-type fields map[string]any
+// rejected a wrong type for every key the model reads. path is the key path of
+// the mapping, empty at the root, and read is nil unless a trace listens.
+type fields struct {
+	data map[string]any
+	path string
+	read func(path string)
+}
+
+func reading(d okf.Document, trace tracer) fields {
+	f := fields{data: d.Data}
+	if trace != nil {
+		f.read = func(path string) { trace(d.Type(), path) }
+	}
+	return f
+}
+
+func (f fields) get(key string) any {
+	if f.read != nil {
+		f.read(f.path + key)
+	}
+	return f.data[key]
+}
+
+func (f fields) within(data map[string]any, prefix string) fields {
+	return fields{data: data, path: f.path + prefix, read: f.read}
+}
 
 func (f fields) text(key string) string {
-	value, _ := f[key].(string)
+	value, _ := f.get(key).(string)
 	return value
 }
 
 func (f fields) id(key string) ConceptID { return ConceptID(f.text(key)) }
 
 func (f fields) flag(key string) bool {
-	value, _ := f[key].(bool)
+	value, _ := f.get(key).(bool)
 	return value
 }
 
 func (f fields) integer(key string) int {
-	value, _ := f[key].(float64)
+	value, _ := f.get(key).(float64)
 	return int(value)
 }
 
@@ -230,7 +274,7 @@ func (f fields) time(key string) time.Time {
 }
 
 func (f fields) texts(key string) []string {
-	items, _ := f[key].([]any)
+	items, _ := f.get(key).([]any)
 	var out []string
 	for _, item := range items {
 		if text, ok := item.(string); ok {
@@ -249,16 +293,16 @@ func (f fields) ids(key string) []ConceptID {
 }
 
 func (f fields) object(key string) fields {
-	value, _ := f[key].(map[string]any)
-	return fields(value)
+	value, _ := f.get(key).(map[string]any)
+	return f.within(value, key+".")
 }
 
 func (f fields) objects(key string) []fields {
-	items, _ := f[key].([]any)
+	items, _ := f.get(key).([]any)
 	var out []fields
 	for _, item := range items {
 		if object, ok := item.(map[string]any); ok {
-			out = append(out, fields(object))
+			out = append(out, f.within(object, key+"[]."))
 		}
 	}
 	return out

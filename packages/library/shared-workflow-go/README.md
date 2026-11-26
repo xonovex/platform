@@ -25,9 +25,11 @@ for _, pkg := range workpackage.Packages(*result.Model) {
 }
 ```
 
-`wiring.OpenFamily` reads the roadmap and every bundle of a family directory, one that holds `roadmap.md`. It returns an `open.FamilyResult`: the findings of the roadmap, which carry the bare path `roadmap.md`, and the members. The roadmap is a typed document: the library checks it against its schema, then checks that every member bundle is listed once, that every bundle and `depends_on` name is a member, and that the dependencies hold no cycle and no self-reference. `wiring.Schemas.Added` names schema directories that win over the defaults on a shared schema name, as `--schemas` does for the validator.
+`wiring.OpenFamily` reads the roadmap and every bundle of a family directory, one that holds `roadmap.md`. It returns an `open.FamilyResult`: the typed `Roadmap` (`nil` when a finding of the roadmap fails), the `RoadmapFindings`, which carry the bare path `roadmap.md`, and the members. The roadmap is a typed document, `workflow.Roadmap` with its ordered `Changes`, each a bundle name and the names it depends on; the state of a change is not in it, because it follows from the bundle. The library decodes it in the same read that checks it: it checks the roadmap against its schema, then checks that every member bundle is listed once, that every bundle and `depends_on` name is a member, and that the dependencies hold no cycle and no self-reference. `wiring.Schemas.Added` names schema directories that win over the defaults on a shared schema name, as `--schemas` does for the validator.
 
 A consumer with its own adapters calls `pkg/open` instead: `open.Registry`, `open.Bundle` and `open.Family` take the read-only `fs.Reader` port of `shared-contract-go` and a frontmatter decoder, and each schema tier names its own file system, so the default schemas can come from a plugin in memory while the bundle comes from the disk.
+
+`workflow.ReadKeys` lists, for every document type, the key paths the decoders read, such as `findings[].review`; a unit test keeps the list equal to what the decoders read. A consumer that takes the schemas from an installed plugin calls `contract.Check` with its registry and the list before it reads a bundle: each `contract.Gap` names the type and the key, so a newer library with older schemas stops with a message instead of a model with empty fields.
 
 ## Packages
 
@@ -39,6 +41,7 @@ Import the package that owns the concern.
 | `pkg/open` | Reads bundles, families and the schema registry through the file-system and frontmatter ports |
 | `pkg/bundle` | Reads one bundle from values: checks, then the model when no finding fails |
 | `pkg/workflow` | Typed model: one type for each document type of schema version 1 |
+| `pkg/contract` | Checks loaded schemas against `workflow.ReadKeys`, the list of keys the typed model reads, and names each type and key a schema lacks |
 | `pkg/workpackage` | Explicit and implicit work packages, ready and waiting work, order by `depends_on`, close-out |
 | `pkg/progress` | Implementation notes, latest verdict, result of each criterion, delivery text and stage of a work item |
 | `pkg/okf` | Open Knowledge Format v0.2: concept documents, reserved files and conformance |
@@ -58,4 +61,4 @@ Import the package that owns the concern.
 | --- | --- |
 | `go-test` | Unit tests with in-memory inputs |
 | `go-test-arch` | Dependency table, adapters only in the composition root, no host access, clock, printing or package state |
-| `go-test-integration` | Parity with the validator on the eval bundles of the workflow skills and on broken copies of one bundle; needs `uv` |
+| `go-test-integration` | Parity with the validator on the eval bundles of the workflow skills and on broken copies of one bundle, and the schemas of the skills against `workflow.ReadKeys`; needs `uv` |

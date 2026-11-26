@@ -13,6 +13,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/open"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/schema"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 )
 
 const (
@@ -146,8 +147,12 @@ func TestOpenFamily(t *testing.T) {
 	if members[1].Name != "b" || members[1].Result.Model == nil || len(members[1].Result.Findings) != 0 {
 		t.Errorf("second member %+v", members[1])
 	}
-	if len(result.Roadmap) != 1 || result.Roadmap[0].Path != "roadmap.md" || result.Roadmap[0].Code != "schema" {
-		t.Errorf("roadmap findings %v, want the warning for the roadmap schema the registry lacks", result.Roadmap)
+	if len(result.RoadmapFindings) != 1 || result.RoadmapFindings[0].Path != "roadmap.md" || result.RoadmapFindings[0].Code != "schema" {
+		t.Errorf("roadmap findings %v, want the warning for the roadmap schema the registry lacks", result.RoadmapFindings)
+	}
+	wantChanges := []workflow.RoadmapChange{{Bundle: "a"}, {Bundle: "b", DependsOn: []string{"a"}}}
+	if result.Roadmap == nil || !reflect.DeepEqual(result.Roadmap.Changes, wantChanges) {
+		t.Errorf("roadmap %+v, want the changes %+v from the same read", result.Roadmap, wantChanges)
 	}
 }
 
@@ -164,8 +169,11 @@ func TestOpenFamilyChecksTheRoadmapAgainstTheMembers(t *testing.T) {
 		t.Fatalf("family %v error %v", isFamily, err)
 	}
 	var got []string
-	for _, f := range result.Roadmap {
+	for _, f := range result.RoadmapFindings {
 		got = append(got, f.Path+":"+strconv.Itoa(f.Line)+": "+f.Message)
+	}
+	if result.Roadmap != nil {
+		t.Errorf("a roadmap with a failing finding is decoded: %+v", result.Roadmap)
 	}
 	want := []string{
 		"roadmap.md:4: member bundle is not listed in changes: b",
@@ -187,7 +195,7 @@ func TestOpenFamilyWithNoMember(t *testing.T) {
 func TestOpenFamilyOfABundle(t *testing.T) {
 	fsys := memfs.New(map[string]string{"bundle/plan.md": planText, "bundle/roadmap.md": "x"})
 	result, isFamily, err := family(fsys, "bundle", tiers{})
-	if err != nil || isFamily || result.Members != nil || result.Roadmap != nil {
+	if err != nil || isFamily || result.Members != nil || result.RoadmapFindings != nil || result.Roadmap != nil {
 		t.Errorf("result %v family %v error %v", result, isFamily, err)
 	}
 }
@@ -206,7 +214,7 @@ func TestOpenFamilyErrors(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result, isFamily, err := family(memfs.New(base), tt.root, tt.schemas)
-			if err == nil || !strings.HasPrefix(err.Error(), tt.message) || result.Members != nil || result.Roadmap != nil {
+			if err == nil || !strings.HasPrefix(err.Error(), tt.message) || result.Members != nil || result.RoadmapFindings != nil {
 				t.Errorf("result %v error %v", result, err)
 			}
 			if isFamily {
@@ -220,7 +228,7 @@ func TestOpenFamilyRoadmapError(t *testing.T) {
 	fsys := memfs.New(map[string]string{"family/roadmap.md": "r", "family/a/log/x.md": logText})
 	failing := &failingFile{FileSystem: fsys, path: "family/roadmap.md"}
 	result, isFamily, err := family(failing, "family", tiers{})
-	if err == nil || !strings.HasPrefix(err.Error(), "read roadmap family/roadmap.md: ") || !isFamily || result.Members != nil || result.Roadmap != nil {
+	if err == nil || !strings.HasPrefix(err.Error(), "read roadmap family/roadmap.md: ") || !isFamily || result.Members != nil || result.RoadmapFindings != nil {
 		t.Errorf("result %v family %v error %v", result, isFamily, err)
 	}
 }
@@ -229,7 +237,7 @@ func TestOpenFamilyMemberError(t *testing.T) {
 	fsys := memfs.New(map[string]string{"family/roadmap.md": "r", "family/a/log/x.md": logText})
 	failing := &failingDir{FileSystem: fsys, path: "family/a"}
 	result, isFamily, err := family(failing, "family", tiers{})
-	if err == nil || !strings.HasPrefix(err.Error(), "read bundle directory family/a: ") || !isFamily || result.Members != nil || result.Roadmap != nil {
+	if err == nil || !strings.HasPrefix(err.Error(), "read bundle directory family/a: ") || !isFamily || result.Members != nil || result.RoadmapFindings != nil {
 		t.Errorf("result %v family %v error %v", result, isFamily, err)
 	}
 }

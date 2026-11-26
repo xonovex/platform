@@ -14,7 +14,32 @@ const (
 	Initialization Action = "Initialization"
 )
 
-// LogEntry is a Workflow Log Entry: one skill run.
+// DispositionKind is what a revision did with one waiting item.
+type DispositionKind string
+
+const (
+	// DispositionApplied is an item the revision folded in whole.
+	DispositionApplied DispositionKind = "applied"
+	// DispositionPartlyApplied is an item the revision folded in for a part.
+	DispositionPartlyApplied DispositionKind = "partly-applied"
+	// DispositionNotApplied is an item the revision left out.
+	DispositionNotApplied DispositionKind = "not-applied"
+	// DispositionSentToSettlingQuestions is an item that became a question to settle.
+	DispositionSentToSettlingQuestions DispositionKind = "sent-to-settling-questions"
+)
+
+// Disposition is what a revision did with one waiting item. Source is a
+// concept ID or free text.
+type Disposition struct {
+	Source      string
+	Item        string
+	Disposition DispositionKind
+	Rationale   string
+	Touched     []ConceptID
+}
+
+// LogEntry is a Workflow Log Entry: one skill run. Dispositions is empty
+// unless the skill is revising-plan.
 type LogEntry struct {
 	Meta
 	Skill         string
@@ -22,9 +47,20 @@ type LogEntry struct {
 	Authorization string
 	Account       string
 	Touched       []ConceptID
+	Dispositions  []Disposition
 }
 
 func addLogEntry(m *Model, meta Meta, f fields) {
+	var dispositions []Disposition
+	for _, d := range f.objects("dispositions") {
+		dispositions = append(dispositions, Disposition{
+			Source:      d.text("source"),
+			Item:        d.text("item"),
+			Disposition: DispositionKind(d.text("disposition")),
+			Rationale:   d.text("rationale"),
+			Touched:     d.ids("touched"),
+		})
+	}
 	m.LogEntries = append(m.LogEntries, LogEntry{
 		Meta:          meta,
 		Skill:         f.text("skill"),
@@ -32,5 +68,6 @@ func addLogEntry(m *Model, meta Meta, f fields) {
 		Authorization: f.text("authorization"),
 		Account:       f.text("account"),
 		Touched:       f.ids("touched"),
+		Dispositions:  dispositions,
 	})
 }

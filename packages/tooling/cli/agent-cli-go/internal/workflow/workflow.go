@@ -175,7 +175,7 @@ func (r Reader) Status(request Request) (Status, error) {
 		return Status{Bundles: []Bundle{report(request.Bundle, result)}}, nil
 	}
 	status := Status{
-		Roadmap: &Roadmap{Path: path.Join(filepath.ToSlash(request.Bundle), loader.RoadmapFile), Valid: findings.Worst(family.Roadmap) != findings.Fail, Findings: append([]findings.Finding{}, family.Roadmap...)},
+		Roadmap: &Roadmap{Path: path.Join(filepath.ToSlash(request.Bundle), loader.RoadmapFile), Valid: findings.Worst(family.RoadmapFindings) != findings.Fail, Findings: append([]findings.Finding{}, family.RoadmapFindings...)},
 		Bundles: make([]Bundle, 0, len(family.Members)),
 	}
 	for _, member := range family.Members {

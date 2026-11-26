@@ -59,7 +59,8 @@ const (
 	NoteLabel Label = "note"
 )
 
-// InlineComment is a Workflow Inline Comment for one line of a diff.
+// InlineComment is a Workflow Inline Comment for one line of a diff. Decision
+// is empty unless the label is DecisionLabel.
 type InlineComment struct {
 	Meta
 	Work     ConceptID
@@ -68,6 +69,7 @@ type InlineComment struct {
 	Side     Side
 	Marker   string
 	Label    Label
+	Decision ConceptID
 }
 
 func addInlineComment(m *Model, meta Meta, f fields) {
@@ -79,5 +81,6 @@ func addInlineComment(m *Model, meta Meta, f fields) {
 		Side:     Side(f.text("side")),
 		Marker:   f.text("marker"),
 		Label:    Label(f.text("label")),
+		Decision: f.id("decision"),
 	})
 }

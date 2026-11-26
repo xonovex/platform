@@ -43,7 +43,7 @@ func TestDecodeHeader(t *testing.T) {
 		"verified: {by: human:owner, at: 2026-10-21T10:00:00Z}\nstatus: draft\nstale_after: 2027-01-01T00:00:00Z\n" +
 		"tags: [a, b]\nresource: https://example.org/x\nunknown_key: kept\n" +
 		"sources:\n  - resource: https://example.org/s\n    id: s1\n    title: Source\n    author: Ann\n    last_modified: 2026-09-01T00:00:00Z\n    usage_count: 3\n  - resource: https://example.org/t\n    id: s2\n" +
-		"owners: [Pricing]\nrepositories:\n  - name: pricing\n    resource: https://git.example.org/pricing\nskills_to_consult: [writing-go]\n---\nBody here.\n"
+		"owners: [Pricing]\nrepositories:\n  - name: pricing\n    resource: https://git.example.org/pricing\nsuccess_criteria:\n  - id: s1\n    text: Fares are capped.\n  - id: s2\n    text: Caps are reported.\nskills_to_consult: [writing-go]\n---\nBody here.\n"
 	model, problems := decode(map[string]string{"plan.md": text})
 	if len(problems) != 0 {
 		t.Fatalf("problems: %v", problems)
@@ -71,7 +71,7 @@ func TestDecodeHeader(t *testing.T) {
 	if plan.ID != "plan" || plan.Path != "plan.md" || plan.Body != "Body here.\n" || plan.Frontmatter["unknown_key"] != "kept" {
 		t.Errorf("meta: %+v", plan.Meta)
 	}
-	if !reflect.DeepEqual(plan.Owners, []string{"Pricing"}) || !reflect.DeepEqual(plan.Repositories, []workflow.Repository{{Name: "pricing", Resource: "https://git.example.org/pricing"}}) || !reflect.DeepEqual(plan.SkillsToConsult, []string{"writing-go"}) {
+	if !reflect.DeepEqual(plan.Owners, []string{"Pricing"}) || !reflect.DeepEqual(plan.Repositories, []workflow.Repository{{Name: "pricing", Resource: "https://git.example.org/pricing"}}) || !reflect.DeepEqual(plan.SuccessCriteria, []workflow.SuccessCriterion{{ID: "s1", Text: "Fares are capped."}, {ID: "s2", Text: "Caps are reported."}}) || !reflect.DeepEqual(plan.SkillsToConsult, []string{"writing-go"}) {
 		t.Errorf("plan fields: %+v", plan)
 	}
 	if plan.Metadata().ID != "plan" {
@@ -108,21 +108,22 @@ func TestVerifiedAndStatus(t *testing.T) {
 
 func TestDecodeTypes(t *testing.T) {
 	files := map[string]string{
-		"decisions/b-aaaa.md": doc("Workflow Decision", "workflow/decision/1", "state: partly-settled\nowner: Ann\ndepends_on: [decisions/a-aaaa]\nblocks: [work/w-aaaa]\nsupersedes: [decisions/old-aaaa]\nsuperseded_by: decisions/c-aaaa\n"),
+		"decisions/b-aaaa.md": doc("Workflow Decision", "workflow/decision/1", "state: partly-settled\nowner: Ann\ndepends_on: [decisions/a-aaaa]\nblocks: [work/w-aaaa]\nsupersedes: [decisions/old-aaaa]\nsuperseded_by: decisions/c-aaaa\nanswers:\n  - research: research/r-aaaa\n    question: q1\n"),
 		"decisions/a-aaaa.md": doc("Workflow Decision", "workflow/decision/1", "state: settled\n"),
 		"work/pkg-aaaa.md":    doc("Workflow Work Item", "workflow/work-item/1", "kind: work-package\n"),
 		"work/w-aaaa.md": doc("Workflow Work Item", "workflow/work-item/1",
 			"kind: work-item\nparent: work/pkg-aaaa\nteam: Core\nrepository: repo\nreadiness: waiting\nwaits_on: [decisions/a-aaaa]\ndepends_on: [work/x-aaaa]\ndecisions: [decisions/b-aaaa]\nskills_to_consult: [s1]\ncriteria:\n  - id: c1\n    text: Does it.\n    verification: Run it.\n"),
-		"log/2026-10-20-x-aaaa.md": doc("Workflow Log Entry", "workflow/log-entry/1", "skill: writing-plan\naction: Creation\nauthorization: operator\naccount: acct\ntouched: [plan, work/w-aaaa]\n"),
-		"research/r-aaaa.md":       doc("Workflow Research", "workflow/research/1", "subject: S\nkind: migration\nroles: [producer, target]\nquestions:\n  - id: q1\n    text: Why?\ncorrects: [plan]\nskills_to_consult: [s2]\n"),
-		"critiques/c-aaaa.md":      doc("Workflow Critique", "workflow/critique/1", "plan: plan\nlenses: [risk, scope]\nblind: true\n"),
+		"log/2026-10-20-x-aaaa.md":             doc("Workflow Log Entry", "workflow/log-entry/1", "skill: writing-plan\naction: Creation\nauthorization: operator\naccount: acct\ntouched: [plan, work/w-aaaa]\n"),
+		"log/2026-10-21-revising-plan-aaaa.md": doc("Workflow Log Entry", "workflow/log-entry/1", "skill: revising-plan\naction: Update\ndispositions:\n  - source: critiques/c-aaaa\n    item: f1\n    disposition: partly-applied\n    rationale: Half fits.\n    touched: [plan]\n  - source: FIXME in plan.md\n    item: Note\n    disposition: sent-to-settling-questions\n    rationale: A choice.\n    touched: []\n"),
+		"research/r-aaaa.md":                   doc("Workflow Research", "workflow/research/1", "subject: S\nkind: migration\nroles: [producer, target]\nquestions:\n  - id: q1\n    text: Why?\ncorrects: [plan]\npage_corrections:\n  - id: p1\n    page: docs/a.md\n    text: Fix the claim.\nskills_to_consult: [s2]\n"),
+		"critiques/c-aaaa.md":                  doc("Workflow Critique", "workflow/critique/1", "plan: plan\nlenses: [risk, scope]\nblind: true\nfindings:\n  - {id: f1, title: Gap, severity: high, confidence: likely, pass: first, review: changed, section: Scope, failure_mode: Breaks., evidence: Seen., direction: Fix.}\n  - {id: f2, title: Late, severity: low, confidence: possible, pass: second, section: Order, failure_mode: Slips., evidence: Guess., direction: Reorder.}\n"),
 		"implementation/w-aaaa/notes.md": doc("Workflow Implementation Notes", "workflow/implementation-notes/1",
-			"work: work/w-aaaa\nworktree: /tmp/wt\nbranch: feat\ntasks:\n  - id: t1\n    concern: api\n    summary: Did.\ndecision_notes:\n  - decision: decisions/a-aaaa\n    location: a.go:3\n    note: Why.\nchecks:\n  - command: go test\n    result: pass\n"),
-		"verdicts/v-aaaa.md":                  doc("Workflow Verdict", "workflow/verdict/1", "work: work/w-aaaa\nworktree_hash: abc123\nsource: independent\nresults:\n  - criterion: c1\n    result: pass\n    evidence: Ran.\n"),
+			"work: work/w-aaaa\nworktree: /tmp/wt\nbranch: feat\ntasks:\n  - id: t1\n    concern: api\n    summary: Did.\ndecision_notes:\n  - decision: decisions/a-aaaa\n    location: a.go:3\n    note: Why.\nchecks:\n  - command: go test\n    result: pass\nself_check:\n  - {criterion: c1, result: met}\n  - {criterion: c2, result: not-checked}\n"),
+		"verdicts/v-aaaa.md":                  doc("Workflow Verdict", "workflow/verdict/1", "work: work/w-aaaa\nworktree_hash_method: git\nworktree_hash: abc123\nchange_hash_method: git\nchange_hash: def456\nsource: independent\nresults:\n  - criterion: c1\n    result: pass\n    evidence: Ran.\n"),
 		"deliveries/w-aaaa/commit-message.md": doc("Workflow Commit Message", "workflow/commit-message/1", "work: work/w-aaaa\nbranch: feat\n"),
 		"deliveries/w-aaaa/pull-request.md":   doc("Workflow Pull Request Description", "workflow/pull-request/1", "work: work/w-aaaa\nbase: main\nhead: feat\nverdict: verdicts/v-aaaa\nverdict_matches: true\n"),
-		"deliveries/w-aaaa/comments/abcd.md":  doc("Workflow Inline Comment", "workflow/inline-comment/1", "work: work/w-aaaa\npath: a.go\nline: 12\nside: right\nmarker: M1\nlabel: decision\n"),
-		"close-out.md":                        doc("Workflow Close-out Record", "workflow/close-out/1", "plan: plan\npackage: work/pkg-aaaa\nresult: partly-met\ncriteria:\n  - criterion: Capped.\n    status: gated\n    evidence: Waits.\n"),
+		"deliveries/w-aaaa/comments/abcd.md":  doc("Workflow Inline Comment", "workflow/inline-comment/1", "work: work/w-aaaa\npath: a.go\nline: 12\nside: right\nmarker: M1\nlabel: decision\ndecision: decisions/a-aaaa\n"),
+		"close-out.md":                        doc("Workflow Close-out Record", "workflow/close-out/1", "plan: plan\npackage: work/pkg-aaaa\nresult: partly-met\nsource: independent\ncriteria:\n  - criterion: Capped.\n    success_criterion: s1\n    status: gated\n    gate: Review.\n    owner: Ann\n    evidence: Waits.\n  - {criterion: Reported., success_criterion: s2, status: met, evidence: Seen.}\nblockers:\n  - {name: Review, kind: human-gate, owner: Ann, gates: [Capped.]}\nregister:\n  - {question: Which cap, owner: Ann, recommendation: Daily., recorded: true}\nseeds:\n  - title: Report caps\n"),
 		"extension.md":                        doc("Acme Thing", "acme/thing/1", ""),
 	}
 	model, problems := decode(files)
@@ -135,6 +136,7 @@ func TestDecodeTypes(t *testing.T) {
 	wantDecision := workflow.Decision{
 		State: workflow.PartlySettled, Owner: "Ann", DependsOn: []workflow.ConceptID{"decisions/a-aaaa"},
 		Blocks: []workflow.ConceptID{"work/w-aaaa"}, Supersedes: []workflow.ConceptID{"decisions/old-aaaa"}, SupersededBy: "decisions/c-aaaa",
+		Answers: []workflow.Answer{{Research: "research/r-aaaa", Question: "q1"}},
 	}
 	got := model.Decisions[1]
 	got.Meta = workflow.Meta{}
@@ -172,23 +174,41 @@ func TestDecodeTypes(t *testing.T) {
 	if entry.Skill != "writing-plan" || entry.Action != workflow.Creation || entry.Authorization != "operator" || entry.Account != "acct" || !reflect.DeepEqual(entry.Touched, []workflow.ConceptID{"plan", "work/w-aaaa"}) {
 		t.Errorf("log entry %+v", entry)
 	}
+	if len(model.LogEntries) != 2 {
+		t.Fatalf("log entries: %d", len(model.LogEntries))
+	}
+	wantDispositions := []workflow.Disposition{
+		{Source: "critiques/c-aaaa", Item: "f1", Disposition: workflow.DispositionPartlyApplied, Rationale: "Half fits.", Touched: []workflow.ConceptID{"plan"}},
+		{Source: "FIXME in plan.md", Item: "Note", Disposition: workflow.DispositionSentToSettlingQuestions, Rationale: "A choice."},
+	}
+	if got := model.LogEntries[1].Dispositions; !reflect.DeepEqual(got, wantDispositions) || entry.Dispositions != nil {
+		t.Errorf("dispositions %+v, plain entry %+v", got, entry.Dispositions)
+	}
 	r := model.Research[0]
-	if r.Subject != "S" || r.Kind != "migration" || !reflect.DeepEqual(r.Roles, []string{"producer", "target"}) || !reflect.DeepEqual(r.Questions, []workflow.Question{{ID: "q1", Text: "Why?"}}) || !reflect.DeepEqual(r.Corrects, []workflow.ConceptID{"plan"}) || !reflect.DeepEqual(r.SkillsToConsult, []string{"s2"}) {
+	if r.Subject != "S" || r.Kind != "migration" || !reflect.DeepEqual(r.Roles, []string{"producer", "target"}) || !reflect.DeepEqual(r.Questions, []workflow.Question{{ID: "q1", Text: "Why?"}}) || !reflect.DeepEqual(r.Corrects, []workflow.ConceptID{"plan"}) || !reflect.DeepEqual(r.PageCorrections, []workflow.PageCorrection{{ID: "p1", Page: "docs/a.md", Text: "Fix the claim."}}) || !reflect.DeepEqual(r.SkillsToConsult, []string{"s2"}) {
 		t.Errorf("research %+v", r)
 	}
 	c := model.Critiques[0]
 	if c.Plan != "plan" || !reflect.DeepEqual(c.Lenses, []string{"risk", "scope"}) || !c.Blind {
 		t.Errorf("critique %+v", c)
 	}
+	wantFindings := []workflow.Finding{
+		{ID: "f1", Title: "Gap", Severity: workflow.SeverityHigh, Confidence: workflow.ConfidenceLikely, Pass: workflow.PassFirst, Review: workflow.ReviewChanged, Section: "Scope", FailureMode: "Breaks.", Evidence: "Seen.", Direction: "Fix."},
+		{ID: "f2", Title: "Late", Severity: workflow.SeverityLow, Confidence: workflow.ConfidencePossible, Pass: workflow.PassSecond, Section: "Order", FailureMode: "Slips.", Evidence: "Guess.", Direction: "Reorder."},
+	}
+	if !reflect.DeepEqual(c.Findings, wantFindings) {
+		t.Errorf("findings %+v", c.Findings)
+	}
 	n := model.ImplementationNotes[0]
 	if n.Work != "work/w-aaaa" || n.Worktree != "/tmp/wt" || n.Branch != "feat" ||
 		!reflect.DeepEqual(n.Tasks, []workflow.Task{{ID: "t1", Concern: "api", Summary: "Did."}}) ||
 		!reflect.DeepEqual(n.DecisionNotes, []workflow.DecisionNote{{Decision: "decisions/a-aaaa", Location: "a.go:3", Note: "Why."}}) ||
-		!reflect.DeepEqual(n.Checks, []workflow.CheckRun{{Command: "go test", Result: "pass"}}) {
+		!reflect.DeepEqual(n.Checks, []workflow.CheckRun{{Command: "go test", Result: "pass"}}) ||
+		!reflect.DeepEqual(n.SelfChecks, []workflow.SelfCheckResult{{Criterion: "c1", Result: workflow.SelfCheckMet}, {Criterion: "c2", Result: workflow.SelfCheckNotChecked}}) {
 		t.Errorf("notes %+v", n)
 	}
 	v := model.Verdicts[0]
-	if v.Work != "work/w-aaaa" || v.WorktreeHash != "abc123" || v.Source != workflow.Independent ||
+	if v.Work != "work/w-aaaa" || v.WorktreeHashMethod != workflow.HashGit || v.WorktreeHash != "abc123" || v.ChangeHashMethod != workflow.HashGit || v.ChangeHash != "def456" || v.Source != workflow.Independent ||
 		!reflect.DeepEqual(v.Results, []workflow.Result{{Criterion: "c1", Outcome: workflow.Pass, Evidence: "Ran."}}) {
 		t.Errorf("verdict %+v", v)
 	}
@@ -200,12 +220,18 @@ func TestDecodeTypes(t *testing.T) {
 		t.Errorf("pull request %+v", p)
 	}
 	k := model.InlineComments[0]
-	if k.Work != "work/w-aaaa" || k.FilePath != "a.go" || k.Line != 12 || k.Side != workflow.Right || k.Marker != "M1" || k.Label != workflow.DecisionLabel {
+	if k.Work != "work/w-aaaa" || k.FilePath != "a.go" || k.Line != 12 || k.Side != workflow.Right || k.Marker != "M1" || k.Label != workflow.DecisionLabel || k.Decision != "decisions/a-aaaa" {
 		t.Errorf("inline comment %+v", k)
 	}
 	co := model.CloseOut
-	if co == nil || co.Plan != "plan" || co.Package != "work/pkg-aaaa" || co.Result != workflow.PartlyMet ||
-		!reflect.DeepEqual(co.Criteria, []workflow.SuccessCriterion{{Criterion: "Capped.", Status: workflow.CriterionGated, Evidence: "Waits."}}) {
+	if co == nil || co.Plan != "plan" || co.Package != "work/pkg-aaaa" || co.Result != workflow.PartlyMet || co.Source != workflow.Independent ||
+		!reflect.DeepEqual(co.Criteria, []workflow.CloseOutCriterion{
+			{Criterion: "Capped.", SuccessCriterion: "s1", Status: workflow.CriterionGated, Gate: "Review.", Owner: "Ann", Evidence: "Waits."},
+			{Criterion: "Reported.", SuccessCriterion: "s2", Status: workflow.CriterionMet, Evidence: "Seen."},
+		}) ||
+		!reflect.DeepEqual(co.Blockers, []workflow.Blocker{{Name: "Review", Kind: workflow.BlockerHumanGate, Owner: "Ann", Gates: []string{"Capped."}}}) ||
+		!reflect.DeepEqual(co.Register, []workflow.Registration{{Question: "Which cap", Owner: "Ann", Recommendation: "Daily.", Recorded: true}}) ||
+		!reflect.DeepEqual(co.Seeds, []workflow.Seed{{Title: "Report caps"}}) {
 		t.Errorf("close-out %+v", co)
 	}
 }

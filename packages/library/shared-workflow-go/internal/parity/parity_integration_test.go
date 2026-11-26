@@ -205,7 +205,7 @@ func TestTheLibraryAgreesWithTheValidator(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 		if isFamily {
-			compareRoadmap(t, name+"/roadmap.md", family.Roadmap, ref)
+			compareRoadmap(t, name+"/roadmap.md", family.RoadmapFindings, ref)
 			checked++
 			for _, member := range family.Members {
 				compare(t, name+"/"+member.Name, within(member.Name+"/"), member.Result, ref)

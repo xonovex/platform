@@ -1,6 +1,7 @@
 package bundle_test
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
@@ -10,6 +11,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/okf"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/report"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/schema"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 )
 
 const header = "generated: {by: skill/1, at: 2026-10-20T10:00:00Z}\n"
@@ -123,12 +125,22 @@ func TestRoadmap(t *testing.T) {
 		sources  []schema.Source
 		members  []string
 		findings []string
+		decoded  bool
+		changes  []workflow.RoadmapChange
 	}{
 		{
-			name:    "a roadmap that lists every member has no finding",
-			file:    roadmapFile("changes:\n  - bundle: a\n    depends_on: []\n"),
+			name:    "a roadmap that lists every member has no finding and a typed value",
+			file:    roadmapFile("changes:\n  - bundle: b\n    depends_on: [a]\n  - bundle: a\n    depends_on: []\n"),
 			sources: []schema.Source{roadmapSchema},
-			members: []string{"a"},
+			members: []string{"a", "b"},
+			decoded: true,
+			changes: []workflow.RoadmapChange{{Bundle: "b", DependsOn: []string{"a"}}, {Bundle: "a"}},
+		},
+		{
+			name:     "a document of another type is no roadmap",
+			file:     okf.File{Path: "roadmap.md", Text: "---\ntype: Workflow Plan\nschema: workflow/plan/1\ntitle: P\n" + header + "---\n"},
+			members:  []string{"a"},
+			findings: []string{"fail model roadmap.md", "warn schema roadmap.md"},
 		},
 		{
 			name:     "the family rules apply to the roadmap",
@@ -155,6 +167,7 @@ func TestRoadmap(t *testing.T) {
 			name:     "a schema that is missing is a warning",
 			file:     roadmapFile("changes: []\n"),
 			findings: []string{"warn schema roadmap.md"},
+			decoded:  true,
 		},
 		{
 			name:     "a broken schema file is reported with the roadmap",
@@ -165,7 +178,11 @@ func TestRoadmap(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := codes(bundle.Roadmap(tt.file, tt.members, schema.Build(tt.sources), goyaml.New()))
+			roadmap, found := bundle.Roadmap(tt.file, tt.members, schema.Build(tt.sources), goyaml.New())
+			if (roadmap != nil) != tt.decoded || (roadmap != nil && !reflect.DeepEqual(roadmap.Changes, tt.changes)) {
+				t.Errorf("roadmap %+v, want changes %+v", roadmap, tt.changes)
+			}
+			got := codes(found)
 			if len(got) != len(tt.findings) {
 				t.Fatalf("findings %v, want %v", got, tt.findings)
 			}

@@ -15,8 +15,14 @@ const (
 	PartlySettled DecisionState = "partly-settled"
 )
 
+// Answer names the research question a decision answers.
+type Answer struct {
+	Research ConceptID
+	Question string
+}
+
 // Decision is a Workflow Decision. SupersededBy is empty unless the decision
-// is deprecated.
+// is deprecated. Answers is empty for a decision that answers no question.
 type Decision struct {
 	Meta
 	State        DecisionState
@@ -25,9 +31,14 @@ type Decision struct {
 	Blocks       []ConceptID
 	Supersedes   []ConceptID
 	SupersededBy ConceptID
+	Answers      []Answer
 }
 
 func addDecision(m *Model, meta Meta, f fields) {
+	var answers []Answer
+	for _, a := range f.objects("answers") {
+		answers = append(answers, Answer{Research: a.id("research"), Question: a.text("question")})
+	}
 	m.Decisions = append(m.Decisions, Decision{
 		Meta:         meta,
 		State:        DecisionState(f.text("state")),
@@ -36,5 +47,6 @@ func addDecision(m *Model, meta Meta, f fields) {
 		Blocks:       f.ids("blocks"),
 		Supersedes:   f.ids("supersedes"),
 		SupersededBy: f.id("superseded_by"),
+		Answers:      answers,
 	})
 }

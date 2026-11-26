@@ -20,6 +20,25 @@ type CheckRun struct {
 	Result  string
 }
 
+// SelfCheckOutcome is the implementer's own result for one criterion.
+type SelfCheckOutcome string
+
+const (
+	// SelfCheckMet is a criterion the implementer found to hold.
+	SelfCheckMet SelfCheckOutcome = "met"
+	// SelfCheckNotMet is a criterion the implementer found not to hold.
+	SelfCheckNotMet SelfCheckOutcome = "not-met"
+	// SelfCheckNotChecked is a criterion the implementer did not check.
+	SelfCheckNotChecked SelfCheckOutcome = "not-checked"
+)
+
+// SelfCheckResult is the implementer's own result for one criterion of the
+// work item.
+type SelfCheckResult struct {
+	Criterion string
+	Result    SelfCheckOutcome
+}
+
 // ImplementationNotes are the Workflow Implementation Notes of a work item.
 type ImplementationNotes struct {
 	Meta
@@ -29,6 +48,7 @@ type ImplementationNotes struct {
 	Tasks         []Task
 	DecisionNotes []DecisionNote
 	Checks        []CheckRun
+	SelfChecks    []SelfCheckResult
 }
 
 func addImplementationNotes(m *Model, meta Meta, f fields) {
@@ -41,6 +61,9 @@ func addImplementationNotes(m *Model, meta Meta, f fields) {
 	}
 	for _, c := range f.objects("checks") {
 		notes.Checks = append(notes.Checks, CheckRun{Command: c.text("command"), Result: c.text("result")})
+	}
+	for _, s := range f.objects("self_check") {
+		notes.SelfChecks = append(notes.SelfChecks, SelfCheckResult{Criterion: s.text("criterion"), Result: SelfCheckOutcome(s.text("result"))})
 	}
 	m.ImplementationNotes = append(m.ImplementationNotes, notes)
 }
