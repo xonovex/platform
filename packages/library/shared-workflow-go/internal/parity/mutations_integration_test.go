@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/report"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/wiring"
 )
 
@@ -84,6 +85,8 @@ type mutation struct {
 	edits  []edit
 	rename [2]string
 	create map[string]string
+	// finds is the text of a roadmap finding that a family case must add.
+	finds string
 }
 
 var mutations = []mutation{
@@ -145,6 +148,33 @@ var mutations = []mutation{
 	{name: "an inline comment labelled decision without a decision", create: with(commentPath), edits: []edit{{commentPath, "decision: decisions/delivery-method-b3ne\n", ""}}},
 	{name: "an inline comment decision that is no decision", create: with(commentPath), edits: []edit{{commentPath, "decision: decisions/delivery-method-b3ne", "decision: work/portal-invoice-feed-c5rt"}}},
 	{name: "a self-check result outside the enum", create: with(notesPath), edits: []edit{{notesPath, "result: met", "result: done"}}},
+}
+
+// familyBase is a valid eval family: the roadmap lists three changes, and the
+// two that depend on the first have a member bundle each.
+const familyBase = "recording-handoff/evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares"
+
+const (
+	roadmapPath = "roadmap.md"
+	// lastChange is the last entry of the roadmap of the base family.
+	lastChange = "  - bundle: rider-refunds\n    depends_on:\n      - fare-capping\n"
+)
+
+// The cases of the roadmap rules: each edits roadmap.md of the base family.
+var familyMutations = []mutation{
+	{name: "a member bundle that is not listed", edits: []edit{{roadmapPath, lastChange, ""}}, finds: "member bundle is not listed in changes: rider-refunds"},
+	{name: "a bundle that is no member", edits: []edit{{roadmapPath, "bundle: rider-refunds", "bundle: rider-refund"}}, finds: "bundle names no member bundle: rider-refund"},
+	{name: "a depends_on name that is no member", edits: []edit{{roadmapPath, "      - fare-capping\n", "      - fare-capping\n      - ghost-change\n"}}, finds: "depends_on names no member bundle: ghost-change"},
+	{name: "a bundle that is listed twice", edits: []edit{{roadmapPath, lastChange, "  - bundle: zone-pricing\n    depends_on: []\n" + lastChange}}, finds: "bundle is listed twice: zone-pricing"},
+	{name: "a change that depends on itself", edits: []edit{{roadmapPath, "depends_on: []", "depends_on: [fare-capping]"}}, finds: "depends_on refers to the change itself: fare-capping"},
+	{name: "a depends_on cycle between changes", edits: []edit{{roadmapPath, "depends_on: []", "depends_on: [zone-pricing]"}}, finds: "depends_on forms a cycle: fare-capping, zone-pricing"},
+	{name: "a depends_on cycle through a duplicate entry", edits: []edit{{roadmapPath, lastChange, lastChange + "  - bundle: fare-capping\n    depends_on: [rider-refunds]\n"}}, finds: "depends_on forms a cycle: fare-capping, rider-refunds"},
+	{name: "a roadmap without changes", edits: []edit{{roadmapPath, "changes:", "entries:"}}, finds: "changes"},
+	{name: "a roadmap change without depends_on", edits: []edit{{roadmapPath, "    depends_on: []\n", ""}}, finds: "depends_on"},
+	{name: "a repeated depends_on name", edits: []edit{{roadmapPath, "      - fare-capping\n", "      - fare-capping\n      - fare-capping\n"}}, finds: "repeats item"},
+	{name: "a bundle name outside the kebab pattern", edits: []edit{{roadmapPath, "bundle: zone-pricing", "bundle: Zone_Pricing"}}, finds: "Zone_Pricing"},
+	{name: "a roadmap of another type", edits: []edit{{roadmapPath, "type: Workflow Roadmap", "type: Workflow Plan"}}, finds: "must be \"Workflow Roadmap\""},
+	{name: "a roadmap without frontmatter", edits: []edit{{roadmapPath, "---\ntype: Workflow Roadmap", "type: Workflow Roadmap"}}, finds: "frontmatter"},
 }
 
 // checked counts the findings of the validator outside the generated files,
@@ -214,7 +244,7 @@ func TestTheLibraryAgreesWithTheValidatorOnBrokenBundles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	compare(t, "base", "", baseline, before)
+	compare(t, "base", within(""), baseline, before)
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
 			dir := copyBundle(t, origin)
@@ -224,12 +254,72 @@ func TestTheLibraryAgreesWithTheValidatorOnBrokenBundles(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			compare(t, m.name, "", result, after)
+			compare(t, m.name, within(""), result, after)
 			if checked(after) <= checked(before) {
 				t.Errorf("the validator finds nothing new: %v", after.Findings)
 			}
 			if len(result.Findings) <= len(baseline.Findings) {
 				t.Errorf("the library finds nothing new; the validator reports %v", after.Findings)
+			}
+		})
+	}
+}
+
+// roadmapFindings returns the findings on the roadmap in the report of the
+// validator or of the library.
+func roadmapFindings(ref reference) []string {
+	var out []string
+	for _, f := range ref.Findings {
+		if path, ok := roadmapScope(f.Path); ok && f.Severity == "error" {
+			out = append(out, path+": "+f.Message)
+		}
+	}
+	return out
+}
+
+// TestTheLibraryAgreesWithTheValidatorOnBrokenRoadmaps breaks the roadmap of a
+// valid family in one way per case. Each case must add a roadmap error of the
+// validator and a failing roadmap finding of the library, and the library must
+// name the expected problem.
+func TestTheLibraryAgreesWithTheValidatorOnBrokenRoadmaps(t *testing.T) {
+	skills := skillsDirectory(t)
+	defaults, err := wiring.DefaultSchemas(skills)
+	if err != nil {
+		t.Fatal(err)
+	}
+	schemas := wiring.Schemas{Defaults: defaults}
+	origin := filepath.Join(skills, filepath.FromSlash(familyBase))
+	before := validate(t, skills, origin)
+	baseline, isFamily, err := wiring.OpenFamily(origin, schemas)
+	if err != nil || !isFamily {
+		t.Fatalf("the base is no family: %v", err)
+	}
+	compareRoadmap(t, "base", baseline.Roadmap, before)
+	if len(baseline.Roadmap) != 0 || len(roadmapFindings(before)) != 0 {
+		t.Fatalf("the base roadmap has findings: %v, validator %v", baseline.Roadmap, before.Findings)
+	}
+	for _, m := range familyMutations {
+		t.Run(m.name, func(t *testing.T) {
+			dir := copyBundle(t, origin)
+			apply(t, dir, m)
+			after := validate(t, skills, dir)
+			result, _, err := wiring.OpenFamily(dir, schemas)
+			if err != nil {
+				t.Fatal(err)
+			}
+			compareRoadmap(t, m.name, result.Roadmap, after)
+			if len(roadmapFindings(after)) == 0 {
+				t.Errorf("the validator finds nothing new on the roadmap: %v", after.Findings)
+			}
+			if !report.Fails(result.Roadmap) {
+				t.Errorf("the library finds no failure on the roadmap; the validator reports %v", after.Findings)
+			}
+			named := false
+			for _, f := range result.Roadmap {
+				named = named || strings.Contains(f.Message, m.finds)
+			}
+			if !named {
+				t.Errorf("no roadmap finding names %q: %v", m.finds, result.Roadmap)
 			}
 		})
 	}

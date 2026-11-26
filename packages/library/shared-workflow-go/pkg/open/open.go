@@ -4,6 +4,7 @@
 package open
 
 import (
+	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/bundle"
@@ -55,20 +56,32 @@ func Bundle(files fs.Reader, decoder frontmatter.Decoder, root string, registry 
 	return bundle.Read(source, registry, decoder), nil
 }
 
-// Family reads every bundle of the family at root, and returns false when root
-// is no family.
-func Family(files fs.Reader, decoder frontmatter.Decoder, root string, registry schema.Registry) ([]Member, bool, error) {
+// FamilyResult is the outcome of reading a family: the findings of its
+// roadmap, and every member bundle in name order.
+type FamilyResult struct {
+	Roadmap []findings.Finding
+	Members []Member
+}
+
+// Family reads the roadmap and every bundle of the family at root, and returns
+// false when root is no family. The roadmap findings carry the bare path
+// roadmap.md and include the schema file findings.
+func Family(files fs.Reader, decoder frontmatter.Decoder, root string, registry schema.Registry) (FamilyResult, bool, error) {
 	names, isFamily, err := loader.Family(files, root)
 	if err != nil || !isFamily {
-		return nil, isFamily, err
+		return FamilyResult{}, isFamily, err
 	}
-	members := make([]Member, 0, len(names))
+	roadmap, err := loader.Roadmap(files, root)
+	if err != nil {
+		return FamilyResult{}, true, err
+	}
+	result := FamilyResult{Roadmap: bundle.Roadmap(roadmap, names, registry, decoder), Members: make([]Member, 0, len(names))}
 	for _, name := range names {
-		result, err := Bundle(files, decoder, root+"/"+name, registry)
+		read, err := Bundle(files, decoder, root+"/"+name, registry)
 		if err != nil {
-			return nil, true, err
+			return FamilyResult{}, true, err
 		}
-		members = append(members, Member{Name: name, Result: result})
+		result.Members = append(result.Members, Member{Name: name, Result: read})
 	}
-	return members, true, nil
+	return result, true, nil
 }

@@ -33,7 +33,7 @@ var workflowBundle = map[string]string{
 var workflowSchemas = map[string]string{}
 
 func init() {
-	for _, name := range []string{"plan", "close-out", "decision", "work-item"} {
+	for _, name := range []string{"plan", "close-out", "decision", "work-item", "roadmap"} {
 		workflowSchemas["skills/s/assets/schemas/"+name+".schema.json"] = `{"$id": "workflow/` + name + `/1", "type": "object"}`
 	}
 }
@@ -144,7 +144,7 @@ func TestWorkflowStatusPassesTheFlags(t *testing.T) {
 
 func TestWorkflowStatusOfAFamilyAndOfABundleWithoutWork(t *testing.T) {
 	files := map[string]string{
-		"fam/roadmap.md": "# Roadmap\n",
+		"fam/roadmap.md": workflowDocument("Roadmap", "roadmap", "Fam", "changes:\n  - {bundle: a, depends_on: []}\n  - {bundle: b, depends_on: [a]}\n"),
 		"fam/a/notes.md": "---\ntype: Note\n---\n",
 		"fam/a/log/2026-10-22-writing-plan-a2b3.md": workflowDocument("Log Entry", "log-entry", "Log", "skill: writing-plan\naction: Creation\n"),
 		"fam/b/plan.md":                             workflowDocument("Plan", "plan", "B", ""),
@@ -160,6 +160,53 @@ func TestWorkflowStatusOfAFamilyAndOfABundleWithoutWork(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "fam/a\n  No work items\n\nfam/b: B\n  Package work/solo-k3ne: Solo\n    No work items\n"
+	if out.String() != want {
+		t.Errorf("output =\n%q\nwant\n%q", out.String(), want)
+	}
+}
+
+func TestWorkflowStatusOfAFamilyReportsTheRoadmapFindings(t *testing.T) {
+	files := map[string]string{
+		"fam/roadmap.md": workflowDocument("Roadmap", "roadmap", "Fam", "changes:\n  - {bundle: a, depends_on: [ghost]}\n"),
+		"fam/a/notes.md": "---\ntype: Note\n---\n",
+		"fam/a/log/2026-10-22-writing-plan-a2b3.md": workflowDocument("Log Entry", "log-entry", "Log", "skill: writing-plan\naction: Creation\n"),
+		"fam/b/notes.md": "---\ntype: Note\n---\n",
+		"fam/b/log/2026-10-22-writing-plan-a2b3.md": workflowDocument("Log Entry", "log-entry", "Log", "skill: writing-plan\naction: Creation\n"),
+	}
+	schemas := map[string]string{"skills/s/assets/schemas/log-entry.schema.json": `{"$id": "workflow/log-entry/1", "type": "object"}`}
+	for path, text := range workflowSchemas {
+		schemas[path] = text
+	}
+	var out strings.Builder
+	err := runWorkflow(t, workflowHost(files), &workflowPlugins{files: schemas}, &out, "workflow", "status", "fam")
+	if !errors.Is(err, workflow.ErrInvalid) {
+		t.Errorf("error %v, want the invalid roadmap to fail the status", err)
+	}
+	want := "fam/roadmap.md: not valid\n" +
+		"  roadmap.md:7: fail relation: member bundle is not listed in changes: b\n" +
+		"  roadmap.md:8: fail relation: depends_on names no member bundle: ghost\n" +
+		"\nfam/a\n  No work items\n\nfam/b\n  No work items\n"
+	if out.String() != want {
+		t.Errorf("output =\n%q\nwant\n%q", out.String(), want)
+	}
+
+	out.Reset()
+	err = runWorkflow(t, workflowHost(files), &workflowPlugins{files: schemas}, &out, "workflow", "status", "--json", "fam")
+	var status workflow.Status
+	if !errors.Is(err, workflow.ErrInvalid) || json.Unmarshal([]byte(out.String()), &status) != nil || status.Roadmap == nil || status.Roadmap.Valid || len(status.Roadmap.Findings) != 2 || status.Roadmap.Path != "fam/roadmap.md" {
+		t.Errorf("error %v, status %+v\n%s", err, status, out.String())
+	}
+}
+
+func TestWorkflowStatusPrintsAWarningOfTheRoadmapAsValid(t *testing.T) {
+	files := map[string]string{
+		"fam/roadmap.md": workflowDocument("Roadmap", "roadmap", "Fam", "changes: []\n"),
+	}
+	var out strings.Builder
+	if err := runWorkflow(t, workflowHost(files), &workflowPlugins{files: map[string]string{"skills/x/SKILL.md": "x"}}, &out, "workflow", "status", "fam"); err != nil {
+		t.Fatal(err)
+	}
+	want := "fam/roadmap.md\n  roadmap.md:3: warn schema: schema file for workflow/roadmap/1 not found\n"
 	if out.String() != want {
 		t.Errorf("output =\n%q\nwant\n%q", out.String(), want)
 	}

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
+	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
 )
@@ -142,7 +143,7 @@ func TestStatusReadsTheSchemasOfASkillsDirectory(t *testing.T) {
 }
 
 func TestStatusOfAFamilyReportsEveryMember(t *testing.T) {
-	files := map[string]string{"roadmap.md": "# Roadmap\n"}
+	files := map[string]string{"roadmap.md": document("Roadmap", "roadmap", "Fam", "changes:\n  - {bundle: a, depends_on: []}\n  - {bundle: b, depends_on: [a]}\n")}
 	for p, text := range sample {
 		files["b/"+p] = text
 	}
@@ -155,8 +156,25 @@ func TestStatusOfAFamilyReportsEveryMember(t *testing.T) {
 	if a, b := status.Bundles[0], status.Bundles[1]; a.Path != "plans/fam/a" || a.Valid || b.Path != "plans/fam/b" || !b.Valid || len(b.Packages) != 2 {
 		t.Errorf("members = %+v", status.Bundles)
 	}
+	if r := status.Roadmap; r == nil || !r.Valid || r.Path != "plans/fam/roadmap.md" || len(r.Findings) != 1 || r.Findings[0].Level != findings.Warn {
+		t.Errorf("roadmap = %+v, want the warning for the roadmap schema the plugin lacks", r)
+	}
 	if status.Valid() {
 		t.Error("a family with an invalid member is valid")
+	}
+}
+
+func TestStatusOfAFamilyIsInvalidWhenOnlyTheRoadmapFails(t *testing.T) {
+	files := map[string]string{"roadmap.md": document("Roadmap", "roadmap", "Fam", "changes: []\n")}
+	for p, text := range sample {
+		files["b/"+p] = text
+	}
+	status, err := reader(newHost("/work/plans/fam", files), &plugins{tree: pluginTree(t, map[string]string{"skills/x/SKILL.md": "x"})}).Status(Request{Bundle: "plans/fam"})
+	if err != nil || len(status.Bundles) != 1 || !status.Bundles[0].Valid {
+		t.Fatalf("status = %+v, error %v", status, err)
+	}
+	if r := status.Roadmap; r == nil || r.Valid || status.Valid() {
+		t.Errorf("roadmap = %+v, valid %v, want the unlisted member to fail the family", r, status.Valid())
 	}
 }
 

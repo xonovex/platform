@@ -75,12 +75,23 @@ directory whose schemas win on a shared name.`,
 	return command
 }
 
-// printStatus writes each bundle with its findings, then each package with one
-// aligned row for each work item.
+// printStatus writes the roadmap of a family when it has findings, then each
+// bundle with its findings and each package with one aligned row for each work
+// item.
 func printStatus(out io.Writer, status workflow.Status) error {
 	var b strings.Builder
+	if roadmap := status.Roadmap; roadmap != nil && len(roadmap.Findings) > 0 {
+		if roadmap.Valid {
+			fmt.Fprintf(&b, "%s\n", roadmap.Path)
+		} else {
+			fmt.Fprintf(&b, "%s: not valid\n", roadmap.Path)
+		}
+		for _, finding := range roadmap.Findings {
+			fmt.Fprintf(&b, "  %s\n", finding)
+		}
+	}
 	for index, bundle := range status.Bundles {
-		if index > 0 {
+		if index > 0 || b.Len() > 0 {
 			b.WriteString("\n")
 		}
 		switch {

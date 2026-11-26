@@ -1,13 +1,11 @@
 package check
 
 import (
-	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/ecma"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/okf"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/pointer"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/report"
@@ -192,68 +190,22 @@ func uniqueIDFindings(d okf.Document) []findings.Finding {
 	return out
 }
 
-// cycleFindings finds the depends_on cycles between work items with Tarjan's
-// algorithm. A self-reference is left to the rule that reports it.
+// cycleFindings finds the depends_on cycles between work items. A
+// self-reference is left to the rule that reports it.
 func cycleFindings(bundle okf.Bundle) []findings.Finding {
 	var items []string
+	graph := map[string][]string{}
 	for _, id := range bundle.SortedIDs() {
 		if d := bundle.Concepts[id]; d.Data != nil && d.Type() == WorkItem {
 			items = append(items, id)
-		}
-	}
-	isItem := map[string]bool{}
-	for _, id := range items {
-		isItem[id] = true
-	}
-	type mark struct{ index, low int }
-	marks := map[string]*mark{}
-	onStack := map[string]bool{}
-	var stack []string
-	var cycles [][]string
-	var visit func(id string)
-	visit = func(id string) {
-		m := &mark{len(marks), len(marks)}
-		marks[id] = m
-		stack = append(stack, id)
-		onStack[id] = true
-		for _, t := range targets(bundle.Concepts[id], "depends_on") {
-			if !isItem[t.id] || t.id == id {
-				continue
+			for _, t := range targets(d, "depends_on") {
+				graph[id] = append(graph[id], t.id)
 			}
-			if known := marks[t.id]; known == nil {
-				visit(t.id)
-				m.low = min(m.low, marks[t.id].low)
-			} else if onStack[t.id] {
-				m.low = min(m.low, known.index)
-			}
-		}
-		if m.low != m.index {
-			return
-		}
-		var component []string
-		for {
-			top := stack[len(stack)-1]
-			stack = stack[:len(stack)-1]
-			onStack[top] = false
-			component = append(component, top)
-			if top == id {
-				break
-			}
-		}
-		if len(component) > 1 {
-			sort.Slice(component, func(i, j int) bool { return ecma.Less(component[i], component[j]) })
-			cycles = append(cycles, component)
-		}
-	}
-	for _, id := range items {
-		if marks[id] == nil {
-			visit(id)
 		}
 	}
 	var out []findings.Finding
-	for _, cycle := range cycles {
-		first := bundle.Concepts[cycle[0]]
-		out = append(out, fail(first, "/depends_on", "depends_on forms a cycle: "+strings.Join(cycle, ", ")))
+	for _, cycle := range cycles(items, graph) {
+		out = append(out, fail(bundle.Concepts[cycle[0]], "/depends_on", "depends_on forms a cycle: "+strings.Join(cycle, ", ")))
 	}
 	return out
 }

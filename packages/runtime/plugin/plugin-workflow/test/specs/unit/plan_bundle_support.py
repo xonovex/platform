@@ -148,6 +148,31 @@ PLAN = {
     "allOf": [{"$ref": "common.schema.json#/$defs/header"}],
 }
 
+ROADMAP = {
+    "type": "object",
+    "required": ["type", "schema", "changes"],
+    "properties": {
+        "type": {"const": "Workflow Roadmap"},
+        "schema": {"const": "workflow/roadmap/1"},
+        "changes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["bundle", "depends_on"],
+                "properties": {
+                    "bundle": {"$ref": "common.schema.json#/$defs/kebabName"},
+                    "depends_on": {
+                        "type": "array",
+                        "uniqueItems": True,
+                        "items": {"$ref": "common.schema.json#/$defs/kebabName"},
+                    },
+                },
+            },
+        },
+    },
+    "allOf": [{"$ref": "common.schema.json#/$defs/header"}],
+}
+
 SCHEMA_DIRECTORY = "/skills/recording-handoff/assets/schemas"
 
 SHARED_SCHEMAS = {
@@ -156,6 +181,7 @@ SHARED_SCHEMAS = {
     "work-item.schema.json": WORK_ITEM,
     "log-entry.schema.json": LOG_ENTRY,
     "plan.schema.json": PLAN,
+    "roadmap.schema.json": ROADMAP,
 }
 
 
@@ -218,6 +244,11 @@ def log_entry(summary: str = "Did a thing.", at: str = AT, action: str = "Creati
         header("Workflow Log Entry", "workflow/log-entry/1", "Entry", at, f"skill: writing-plan\naction: {action}\n{extra}"),
         f"\n{summary}\n",
     )
+
+
+def roadmap(changes: str, extra: str = "", body: str = "# Order\n\nShip it.\n") -> str:
+    """A roadmap document whose frontmatter ends with the changes lines."""
+    return doc(header("Workflow Roadmap", "workflow/roadmap/1", "The roadmap", AT, f"{extra}changes:\n{changes}"), body)
 
 
 def bundle(files: dict[str, str], directories: tuple[str, ...] = (), links: tuple[str, ...] = ()) -> Any:

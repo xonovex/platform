@@ -28,6 +28,9 @@ const (
 	Default = 1
 )
 
+// RoadmapFile is the name of the roadmap of a family.
+const RoadmapFile = "roadmap.md"
+
 // text decodes bytes as UTF-8, replacing each invalid byte with U+FFFD.
 func text(data []byte) string {
 	if utf8.Valid(data) {
@@ -80,6 +83,15 @@ func Bundle(fsys fs.Reader, root string) (okf.Source, error) {
 	return source, nil
 }
 
+// Roadmap reads the roadmap.md file of the family at root.
+func Roadmap(fsys fs.Reader, root string) (okf.File, error) {
+	data, err := fsys.ReadFile(path.Join(root, RoadmapFile))
+	if err != nil {
+		return okf.File{}, fmt.Errorf("read roadmap %s: %w", path.Join(root, RoadmapFile), err)
+	}
+	return okf.File{Path: RoadmapFile, Text: text(data)}, nil
+}
+
 // Family returns the bundles of the family at root in name order, and false
 // when root is no family. A family holds roadmap.md, no plan.md and no log/
 // directory; its bundles are the child directories that hold log/, because
@@ -93,7 +105,7 @@ func Family(fsys fs.Reader, root string) ([]string, bool, error) {
 	for _, entry := range entries {
 		names[entry.Name] = entry
 	}
-	roadmap, hasRoadmap := names["roadmap.md"]
+	roadmap, hasRoadmap := names[RoadmapFile]
 	_, hasPlan := names["plan.md"]
 	log, hasLog := names["log"]
 	if !hasRoadmap || roadmap.IsDir || roadmap.IsLink || hasPlan || (hasLog && log.IsDir) {

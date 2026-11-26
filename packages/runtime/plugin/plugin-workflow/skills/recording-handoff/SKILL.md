@@ -35,20 +35,21 @@ When the invoker names a new change and no bundle exists:
 
 1. Run the branch confirmation of the entry step.
 2. Create `plans/<change>/`, or `plans/<family>/<change>/` when the invoker names a family, with a lowercase kebab-case name and write one log entry from [assets/templates/log-entry.md](assets/templates/log-entry.md) with `action: Initialization`.
-3. Run `index --write` and then `log --write`, then `validate`, and report the result.
+3. When the change starts in a family, add it to `changes` in `plans/<family>/roadmap.md`, after the entries that exist, with its `depends_on`. When the family has no `roadmap.md` yet, create it from [assets/templates/roadmap.md](assets/templates/roadmap.md) with this change as its first entry.
+4. Run `index --write` and then `log --write`, then `validate` on the family when there is one, and report the result.
 
-Starting a change creates no other file. The first step after it writes the plan or the research.
+Starting a change creates no other file, except the roadmap of a family that has none. The first step after it writes the plan or the research.
 
 ## Shared versus owned
 
-- A schema and a template live here only when more than one skill writes that kind of document: plan, decision, work item and log entry. Any other type has its schema and template in its owner skill, and this skill only lists it.
+- A schema and a template live here when more than one skill writes that kind of document: plan, decision, work item and log entry. The roadmap of a family lives here too, because this skill owns it. Any other type has its schema and template in its owner skill, and this skill only lists it.
 - Only the owner skill of a type creates files of that type. Only **writing-plan** and **revising-plan** change `plan.md`.
 - A skill that needs a new key on a shared type adds it here, because the key must be valid for every writer.
 
 ## Available scripts
 
 - `scripts/plan-bundle.py validate <bundle-dir>`: three layers of checks (conformance, schemas, cross-file). Exit 0 clean, 1 findings with errors, 2 usage error.
-- `scripts/plan-bundle.py index <bundle-dir> --check|--write` and `log <bundle-dir> --check|--write`: the only writers of `index.md` and `log.md`. The output is deterministic. Given a family directory, each command runs on every bundle of the family.
+- `scripts/plan-bundle.py index <bundle-dir> --check|--write` and `log <bundle-dir> --check|--write`: the only writers of `index.md` and `log.md`. The output is deterministic. Given a family directory, each command runs on every bundle of the family, and `validate` also checks the roadmap.
 - `scripts/plan-bundle.py fixme <bundle-dir>`: lists the FIXME notes of the bundle, one `path:line: text` line each, by the rule in [references/ids-and-write-rules.md](references/ids-and-write-rules.md).
 - Options: `--schemas <dir>` (repeatable) for extra schema directories, and `--format text|json`. Python 3.12 or later with the standard library only; run it with `uv run`. [references/validator.md](references/validator.md) has the output format and the fallback.
 
@@ -75,5 +76,5 @@ Starting a change creates no other file. The first step after it writes the plan
 - Read [references/generated-files.md](references/generated-files.md) - Load when an index or the log looks stale, or when you need the grouping and ordering the generator applies.
 - Read [references/validator.md](references/validator.md) - Load when running the script, reading its findings, or working without it.
 - Read [references/settings.md](references/settings.md) - Load when reading or setting up the project's `Workflow` settings, or when a step needs the plans directory, repositories, delivery mode or phase skills.
-- Read [assets/templates/](assets/templates/) - Load when creating a plan, decision, work item or log entry, one template for each type.
+- Read [assets/templates/](assets/templates/) - Load when creating a plan, decision, work item, log entry or family roadmap, one template for each type.
 - Read [assets/schemas/](assets/schemas/) - Load when the validator reports a schema finding, or when adding a key to a shared type.

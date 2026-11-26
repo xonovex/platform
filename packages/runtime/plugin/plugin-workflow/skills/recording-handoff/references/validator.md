@@ -4,6 +4,7 @@
 
 - Run it
 - The three layers
+- Family rules
 - Writing a schema
 - Output and exit codes
 - Generators
@@ -21,13 +22,23 @@ uv run scripts/plan-bundle.py validate plans/<change> --schemas path/to/extra/sc
 
 - `--schemas <dir>` adds a schema directory and can repeat. By default it loads `assets/schemas` of every skill directory next to this skill, so a schema in an owner skill needs no registration.
 - `--format text|json` selects the output. Text is the default.
-- A family directory holds a `roadmap.md` and no `plan.md` or `log/`. Given one, each command runs on every direct subdirectory that holds a `log/` directory, in name order, and ignores the roadmap and every other entry. Each finding path starts with the name of its bundle, and the exit code is the worst of the bundles.
+- A family directory holds a `roadmap.md` and no `plan.md` or `log/`. Given one, each command runs on every direct subdirectory that holds a `log/` directory, in name order, and ignores every other entry. Each finding path starts with the name of its bundle, and the exit code is the worst of the bundles and the roadmap.
 
 ## The three layers
 
 1. **Open Knowledge Format conformance.** Every `.md` file that is not `index.md` or `log.md` has parseable frontmatter and a non-empty `type`. `index.md` and `log.md` follow the structure of an index and a log. The frontmatter parser accepts block and flow mappings and sequences, plain and quoted scalars, block scalars and comments. It rejects anchors, aliases, tags and multiple documents with `unsupported YAML construct: <name>` instead of guessing.
 2. **Schemas.** A file whose `type` starts with `Workflow ` is checked against the schema its `schema` key names. Unknown keys pass, and so does a document of an unknown type outside the `Workflow ` family. A Workflow document whose schema file cannot be found is a warning, not an error.
 3. **Cross-file rules.** Every concept ID in a relation key resolves to a file. A deprecated decision has `superseded_by`, and its target lists it in `supersedes`. Work `depends_on` is acyclic. `readiness: waiting` has a non-empty `waits_on`. File names match `<slug>-<suffix>`. The generated files are current.
+
+## Family rules
+
+`validate` on a family also checks `roadmap.md`. The roadmap belongs to no bundle, so the layers 1 and 2 apply to it as to any document, and its finding path is `roadmap.md` with no bundle name before it. The `index` and `log` commands ignore it. Each of these is one error:
+
+- A member bundle, a child directory that holds `log/`, that `changes` does not list.
+- A `bundle` or a `depends_on` entry that names no member bundle.
+- A `bundle` that `changes` lists twice.
+- A `depends_on` entry that names its own change.
+- A dependency cycle among the changes, reported once and naming its changes in name order.
 
 ## Writing a schema
 

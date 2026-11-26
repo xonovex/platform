@@ -2,6 +2,8 @@ package open_test
 
 import (
 	"errors"
+	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -37,10 +39,10 @@ func read(fsys fs.Reader, root string, schemas tiers) (open.Member, error) {
 	return open.Member{Result: result}, err
 }
 
-func family(fsys fs.Reader, root string, schemas tiers) ([]open.Member, bool, error) {
+func family(fsys fs.Reader, root string, schemas tiers) (open.FamilyResult, bool, error) {
 	r, err := registry(fsys, schemas)
 	if err != nil {
-		return nil, false, err
+		return open.FamilyResult{}, false, err
 	}
 	return open.Family(fsys, goyaml.New(), root, r)
 }
@@ -120,9 +122,11 @@ func TestOpenErrors(t *testing.T) {
 	}
 }
 
+const roadmapText = "---\ntype: Workflow Roadmap\nschema: workflow/roadmap/1\nchanges:\n  - bundle: a\n    depends_on: []\n  - bundle: b\n    depends_on: [a]\n---\n"
+
 func TestOpenFamily(t *testing.T) {
 	fsys := memfs.New(map[string]string{
-		"family/roadmap.md":                 "roadmap",
+		"family/roadmap.md":                 roadmapText,
 		"family/b/plan.md":                  planText,
 		"family/b/log/2026-10-20-x-aaaa.md": logText,
 		"family/a/plan.md":                  "no frontmatter\n",
@@ -131,31 +135,60 @@ func TestOpenFamily(t *testing.T) {
 		"added/plan.schema.json":            schemaWith("added"),
 		"added/log-entry.schema.json":       `{"type":"object","properties":{"schema":{"const":"workflow/log-entry/1"}}}`,
 	})
-	members, isFamily, err := family(fsys, "family", tiers{added: []string{"added"}})
-	if err != nil || !isFamily || len(members) != 2 {
-		t.Fatalf("members %+v family %v error %v", members, isFamily, err)
+	result, isFamily, err := family(fsys, "family", tiers{added: []string{"added"}})
+	if err != nil || !isFamily || len(result.Members) != 2 {
+		t.Fatalf("result %+v family %v error %v", result, isFamily, err)
 	}
+	members := result.Members
 	if members[0].Name != "a" || members[0].Result.Model != nil {
 		t.Errorf("first member %+v", members[0])
 	}
 	if members[1].Name != "b" || members[1].Result.Model == nil || len(members[1].Result.Findings) != 0 {
 		t.Errorf("second member %+v", members[1])
 	}
+	if len(result.Roadmap) != 1 || result.Roadmap[0].Path != "roadmap.md" || result.Roadmap[0].Code != "schema" {
+		t.Errorf("roadmap findings %v, want the warning for the roadmap schema the registry lacks", result.Roadmap)
+	}
+}
+
+func TestOpenFamilyChecksTheRoadmapAgainstTheMembers(t *testing.T) {
+	fsys := memfs.New(map[string]string{
+		"family/roadmap.md":                 "---\ntype: Workflow Roadmap\nschema: workflow/roadmap/1\nchanges:\n  - bundle: a\n    depends_on: [ghost]\n---\n",
+		"family/a/log/2026-10-20-x-aaaa.md": logText,
+		"family/b/log/2026-10-20-x-aaaa.md": logText,
+		"schemas/roadmap.schema.json":       `{"$id": "workflow/roadmap/1", "type": "object", "required": ["changes"]}`,
+		"schemas/log-entry.schema.json":     `{"type":"object","properties":{"schema":{"const":"workflow/log-entry/1"}}}`,
+	})
+	result, isFamily, err := family(fsys, "family", tiers{defaults: []string{"schemas"}})
+	if err != nil || !isFamily {
+		t.Fatalf("family %v error %v", isFamily, err)
+	}
+	var got []string
+	for _, f := range result.Roadmap {
+		got = append(got, f.Path+":"+strconv.Itoa(f.Line)+": "+f.Message)
+	}
+	want := []string{
+		"roadmap.md:4: member bundle is not listed in changes: b",
+		"roadmap.md:6: depends_on names no member bundle: ghost",
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("roadmap findings %q, want %q", got, want)
+	}
 }
 
 func TestOpenFamilyWithNoMember(t *testing.T) {
-	fsys := memfs.New(map[string]string{"family/roadmap.md": "roadmap"})
-	members, isFamily, err := family(fsys, "family", tiers{})
-	if err != nil || !isFamily || members == nil || len(members) != 0 {
-		t.Errorf("members %#v family %v error %v", members, isFamily, err)
+	fsys := memfs.New(map[string]string{"family/roadmap.md": roadmapText})
+	result, isFamily, err := family(fsys, "family", tiers{})
+	if err != nil || !isFamily || result.Members == nil || len(result.Members) != 0 {
+		t.Errorf("result %#v family %v error %v", result, isFamily, err)
 	}
 }
 
 func TestOpenFamilyOfABundle(t *testing.T) {
 	fsys := memfs.New(map[string]string{"bundle/plan.md": planText, "bundle/roadmap.md": "x"})
-	members, isFamily, err := family(fsys, "bundle", tiers{})
-	if err != nil || isFamily || members != nil {
-		t.Errorf("members %v family %v error %v", members, isFamily, err)
+	result, isFamily, err := family(fsys, "bundle", tiers{})
+	if err != nil || isFamily || result.Members != nil || result.Roadmap != nil {
+		t.Errorf("result %v family %v error %v", result, isFamily, err)
 	}
 }
 
@@ -172,9 +205,9 @@ func TestOpenFamilyErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			members, isFamily, err := family(memfs.New(base), tt.root, tt.schemas)
-			if err == nil || !strings.HasPrefix(err.Error(), tt.message) || members != nil {
-				t.Errorf("members %v error %v", members, err)
+			result, isFamily, err := family(memfs.New(base), tt.root, tt.schemas)
+			if err == nil || !strings.HasPrefix(err.Error(), tt.message) || result.Members != nil || result.Roadmap != nil {
+				t.Errorf("result %v error %v", result, err)
 			}
 			if isFamily {
 				t.Error("family = true, want false on an error before the family is known")
@@ -183,13 +216,35 @@ func TestOpenFamilyErrors(t *testing.T) {
 	}
 }
 
+func TestOpenFamilyRoadmapError(t *testing.T) {
+	fsys := memfs.New(map[string]string{"family/roadmap.md": "r", "family/a/log/x.md": logText})
+	failing := &failingFile{FileSystem: fsys, path: "family/roadmap.md"}
+	result, isFamily, err := family(failing, "family", tiers{})
+	if err == nil || !strings.HasPrefix(err.Error(), "read roadmap family/roadmap.md: ") || !isFamily || result.Members != nil || result.Roadmap != nil {
+		t.Errorf("result %v family %v error %v", result, isFamily, err)
+	}
+}
+
 func TestOpenFamilyMemberError(t *testing.T) {
 	fsys := memfs.New(map[string]string{"family/roadmap.md": "r", "family/a/log/x.md": logText})
 	failing := &failingDir{FileSystem: fsys, path: "family/a"}
-	members, isFamily, err := family(failing, "family", tiers{})
-	if err == nil || !strings.HasPrefix(err.Error(), "read bundle directory family/a: ") || !isFamily || members != nil {
-		t.Errorf("members %v family %v error %v", members, isFamily, err)
+	result, isFamily, err := family(failing, "family", tiers{})
+	if err == nil || !strings.HasPrefix(err.Error(), "read bundle directory family/a: ") || !isFamily || result.Members != nil || result.Roadmap != nil {
+		t.Errorf("result %v family %v error %v", result, isFamily, err)
 	}
+}
+
+// failingFile fails the read of one file.
+type failingFile struct {
+	*memfs.FileSystem
+	path string
+}
+
+func (f *failingFile) ReadFile(p string) ([]byte, error) {
+	if p == f.path {
+		return nil, errors.New("gone")
+	}
+	return f.FileSystem.ReadFile(p)
 }
 
 // failingDir lets Family list a member and then fails the read of the same

@@ -2414,31 +2414,29 @@ def footnote_findings(file: BundleFile) -> tuple[Finding, ...]:
     return tuple(findings)
 
 
-def work_cycle_findings(bundle: Bundle) -> tuple[Finding, ...]:
-    """Finds depends_on cycles between work items with Tarjan's algorithm.
+def dependency_cycles(graph: Mapping[str, Sequence[str]]) -> tuple[tuple[str, ...], ...]:
+    """Finds the cycles of a dependency graph with Tarjan's algorithm.
 
-    A self-reference is left to the relation rule that reports it.
+    Each cycle is a strongly connected component of more than one node, its names in a stable
+    order. A self-reference and an edge to a node outside the graph are left to the rule that
+    reports them.
     """
-    items = [file for file in bundle.concepts.values() if file.data is not None and type_of(file) == WORK_ITEM]
-    ids = {file.id for file in items}
     marks: dict[str, list[int]] = {}
     stack: list[str] = []
-    cycles: list[list[str]] = []
+    cycles: list[tuple[str, ...]] = []
 
-    def visit(file: BundleFile) -> None:
+    def visit(node: str) -> None:
         mark = [len(marks), len(marks)]
-        marks[file.id] = mark
-        stack.append(file.id)
-        for target_ref in relation_targets(file, "depends_on"):
-            target_id = target_ref.id
-            if target_id not in ids or target_id == file.id:
+        marks[node] = mark
+        stack.append(node)
+        for target in graph[node]:
+            if target not in graph or target == node:
                 continue
-            known = marks.get(target_id)
-            target = bundle.concepts.get(target_id)
-            if known is None and target is not None:
+            known = marks.get(target)
+            if known is None:
                 visit(target)
-                mark[1] = min(mark[1], marks[target_id][1])
-            elif known is not None and target_id in stack:
+                mark[1] = min(mark[1], marks[target][1])
+            elif target in stack:
                 mark[1] = min(mark[1], known[0])
         if mark[1] != mark[0]:
             return
@@ -2446,16 +2444,26 @@ def work_cycle_findings(bundle: Bundle) -> tuple[Finding, ...]:
         while stack:
             popped = stack.pop()
             component.append(popped)
-            if popped == file.id:
+            if popped == node:
                 break
         if len(component) > 1:
-            cycles.append(sorted(component, key=text_key))
+            cycles.append(tuple(sorted(component, key=text_key)))
 
-    for file in items:
-        if file.id not in marks:
-            visit(file)
+    for node in graph:
+        if node not in marks:
+            visit(node)
+    return tuple(cycles)
+
+
+def work_cycle_findings(bundle: Bundle) -> tuple[Finding, ...]:
+    """Finds depends_on cycles between work items.
+
+    A self-reference is left to the relation rule that reports it.
+    """
+    items = [file for file in bundle.concepts.values() if file.data is not None and type_of(file) == WORK_ITEM]
+    graph = {file.id: tuple(target.id for target in relation_targets(file, "depends_on")) for file in items}
     findings: list[Finding] = []
-    for cycle in cycles:
+    for cycle in dependency_cycles(graph):
         first = bundle.concepts.get(cycle[0])
         findings.append(
             error(
@@ -2928,6 +2936,96 @@ def validate_bundle(bundle: Bundle, registry: SchemaRegistry) -> tuple[Finding, 
 
 
 # ---------------------------------------------------------------------------
+# Family roadmap
+# ---------------------------------------------------------------------------
+
+ROADMAP_PATH = "roadmap.md"
+
+
+def _change_names(change: YamlValue) -> tuple[str | None, tuple[tuple[int, str], ...]]:
+    """The bundle of one change and the indexed names of its depends_on list, whatever is valid."""
+    if not isinstance(change, dict):
+        return None, ()
+    bundle = change.get("bundle")
+    depends = change.get("depends_on")
+    names = (
+        tuple((index, item) for index, item in enumerate(depends) if isinstance(item, str))
+        if isinstance(depends, list)
+        else ()
+    )
+    return (bundle if isinstance(bundle, str) else None), names
+
+
+def roadmap_family_findings(file: BundleFile, members: Sequence[str]) -> tuple[Finding, ...]:
+    """Checks the changes of a roadmap against the member bundles of its family.
+
+    The schema reports a roadmap whose changes are missing or malformed, so only the entries that
+    are well formed enough to name a bundle are checked here.
+    """
+    changes = None if file.data is None else file.data.get("changes")
+    if not isinstance(changes, list):
+        return ()
+    names = frozenset(members)
+    findings: list[Finding] = []
+    listed: set[str] = set()
+    graph: dict[str, list[str]] = {}
+    first_entry: dict[str, int] = {}
+    for position, change in enumerate(changes):
+        bundle, depends = _change_names(change)
+        base = f"/changes/{position}"
+        if bundle is not None:
+            line = line_of(file, f"{base}/bundle")
+            if bundle not in names:
+                findings.append(error(ROADMAP_PATH, line, f"bundle names no member bundle: {bundle}"))
+            elif bundle in listed:
+                findings.append(error(ROADMAP_PATH, line, f"bundle is listed twice: {bundle}"))
+            else:
+                listed.add(bundle)
+                first_entry[bundle] = position
+            if bundle in names:
+                graph.setdefault(bundle, [])
+        for index, dependency in depends:
+            line = line_of(file, f"{base}/depends_on/{index}")
+            if dependency not in names:
+                findings.append(error(ROADMAP_PATH, line, f"depends_on names no member bundle: {dependency}"))
+            elif dependency == bundle:
+                findings.append(error(ROADMAP_PATH, line, f"depends_on refers to the change itself: {dependency}"))
+            elif bundle in graph:
+                graph[bundle].append(dependency)
+    for member in members:
+        if member not in listed:
+            findings.append(
+                error(ROADMAP_PATH, line_of(file, "/changes"), f"member bundle is not listed in changes: {member}")
+            )
+    for cycle in dependency_cycles({name: tuple(targets) for name, targets in graph.items()}):
+        findings.append(
+            error(
+                ROADMAP_PATH,
+                line_of(file, f"/changes/{first_entry[cycle[0]]}/depends_on"),
+                f"depends_on forms a cycle: {', '.join(cycle)}",
+            )
+        )
+    return tuple(findings)
+
+
+def roadmap_findings(text: str, members: Sequence[str], registry: SchemaRegistry) -> tuple[Finding, ...]:
+    """Validates the roadmap of a family as a one-file bundle, then checks it against the members.
+
+    The roadmap belongs to no bundle, so its findings carry the bare path roadmap.md.
+    """
+    roadmap = load_bundle(BundleSource(((ROADMAP_PATH, text),)))
+    file = roadmap.files[0]
+    return finish(
+        (
+            *registry.findings,
+            *okf_findings(roadmap),
+            *schema_findings(roadmap, registry),
+            *roadmap_family_findings(file, members),
+        )
+    )
+
+
+# ---------------------------------------------------------------------------
 # FIXME notes
 # ---------------------------------------------------------------------------
 
@@ -3020,7 +3118,7 @@ Options:
   -h, --help          print this help
 
 A <bundle-dir> that holds roadmap.md and no plan.md and no log/ is a family: the command runs on
-each child directory that holds log/.
+each child directory that holds log/, and validate also checks roadmap.md against those bundles.
 
 Exit status: 0 clean or warnings only, 1 errors, 2 usage error.
 """
@@ -3198,7 +3296,7 @@ def render_report(
             report["bundles"] = list(family[1])
         text = json.dumps(report, indent=2, ensure_ascii=False)
         return _LONE_SURROGATE.sub(lambda m: f"\\u{ord(m.group(0)):04x}", text) + "\n"
-    if family is not None and not family[1]:
+    if family is not None and not family[1] and not findings:
         return f"{family[0]} is a family without bundles: no child directory holds log/\n"
     lines = [
         f"{display_path(finding.path, cwd)}:{finding.line}: {finding.severity}: {finding.message}"
@@ -3381,6 +3479,8 @@ def main(argv: Sequence[str]) -> int:
         written.extend(changed if member == "" else (f"{member}/{p}" for p in changed))
     if members is not None and parsed.mode == "write":
         writing = True
+    if members is not None and parsed.command == "validate":
+        findings.extend(roadmap_findings(_read_text(os.path.join(root, ROADMAP_PATH)), members, registry))
     result = finish(findings)
     _emit(sys.stdout, render_report(result, written if writing else None, parsed.format, cwd, family))
     return exit_status(result)

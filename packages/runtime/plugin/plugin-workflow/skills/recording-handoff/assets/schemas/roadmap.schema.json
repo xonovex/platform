@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "required": ["type", "schema", "changes"],
+  "properties": {
+    "type": {"const": "Workflow Roadmap"},
+    "schema": {"const": "workflow/roadmap/1"},
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["bundle", "depends_on"],
+        "properties": {
+          "bundle": {"$ref": "common.schema.json#/$defs/kebabName"},
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"$ref": "common.schema.json#/$defs/kebabName"}
+          }
+        }
+      }
+    }
+  },
+  "allOf": [{"$ref": "common.schema.json#/$defs/header"}]
+}

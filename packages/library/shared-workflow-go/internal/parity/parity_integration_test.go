@@ -82,47 +82,99 @@ func level(severity string) findings.Level {
 	return findings.Warn
 }
 
-// compare checks one bundle result against the reference findings of that
-// bundle, whose paths carry prefix.
-func compare(t *testing.T, name, prefix string, result bundle.Result, ref reference) {
-	t.Helper()
-	exact := map[string]bool{}
-	files := map[string]bool{}
-	var blocking []string
+// scope maps the path of a finding of the validator to the path the library
+// reports, and tells whether the finding belongs to the result under test.
+type scope func(path string) (string, bool)
+
+// within is the scope of one member of a family, whose paths carry prefix, or
+// of a bundle when the prefix is empty. A finding on an absolute path, such as
+// a schema file, belongs to every scope.
+func within(prefix string) scope {
+	return func(path string) (string, bool) {
+		if !strings.HasPrefix(path, "/") && !strings.HasPrefix(path, prefix) {
+			return "", false
+		}
+		return strings.TrimPrefix(path, prefix), true
+	}
+}
+
+// roadmapScope is the scope of the roadmap of a family, whose findings carry
+// the bare path roadmap.md; the member findings carry a directory.
+func roadmapScope(path string) (string, bool) {
+	return path, strings.HasPrefix(path, "/") || !strings.Contains(path, "/")
+}
+
+// expectation holds the findings of the validator in one scope: each as a key,
+// the files that have an error, and the errors that are not about a generated
+// file.
+type expectation struct {
+	exact    map[string]bool
+	files    map[string]bool
+	blocking []string
+}
+
+func expect(ref reference, in scope) expectation {
+	e := expectation{exact: map[string]bool{}, files: map[string]bool{}}
 	for _, f := range ref.Findings {
-		if !strings.HasPrefix(f.Path, "/") && !strings.HasPrefix(f.Path, prefix) {
+		path, ok := in(f.Path)
+		if !ok {
 			continue
 		}
-		path := strings.TrimPrefix(f.Path, prefix)
-		exact[key(path, f.Line, level(f.Severity), f.Message)] = true
+		e.exact[key(path, f.Line, level(f.Severity), f.Message)] = true
 		if f.Severity == "error" {
-			files[path] = true
+			e.files[path] = true
 			if !strings.HasPrefix(f.Message, "generated file ") {
-				blocking = append(blocking, path+": "+f.Message)
+				e.blocking = append(e.blocking, path+": "+f.Message)
 			}
 		}
 	}
-	own := false
-	for _, f := range result.Findings {
+	return e
+}
+
+// agree reports each finding of the library that the validator does not report
+// and returns whether a finding of the model code was among them.
+func (e expectation) agree(t *testing.T, name string, found []findings.Finding) (own bool) {
+	t.Helper()
+	for _, f := range found {
 		if f.Code == report.Model {
 			own = true
 			continue
 		}
 		if f.Code == report.Frontmatter {
-			if !files[f.Path] {
+			if !e.files[f.Path] {
 				t.Errorf("%s: %s has a frontmatter finding the validator does not report: %s", name, f.Path, f)
 			}
 			continue
 		}
-		if !exact[key(f.Path, f.Line, f.Level, f.Message)] {
+		if !e.exact[key(f.Path, f.Line, f.Level, f.Message)] {
 			t.Errorf("%s: the validator does not report %s", name, f)
 		}
 	}
-	if len(blocking) == 0 && result.Model == nil && !own {
+	return own
+}
+
+// compare checks one bundle result against the reference findings in its scope.
+func compare(t *testing.T, name string, in scope, result bundle.Result, ref reference) {
+	t.Helper()
+	e := expect(ref, in)
+	own := e.agree(t, name, result.Findings)
+	if len(e.blocking) == 0 && result.Model == nil && !own {
 		t.Errorf("%s: the validator reports no error outside the generated files, but the library returns no model: %v", name, result.Findings)
 	}
-	if len(blocking) > 0 && result.Model != nil {
-		t.Errorf("%s: the library returns a model for a bundle the validator rejects: %v", name, blocking)
+	if len(e.blocking) > 0 && result.Model != nil {
+		t.Errorf("%s: the library returns a model for a bundle the validator rejects: %v", name, e.blocking)
+	}
+}
+
+// compareRoadmap checks the roadmap findings of a family against the
+// reference findings on the roadmap. The roadmap has no model, so the library
+// must report a failure exactly when the validator reports an error.
+func compareRoadmap(t *testing.T, name string, found []findings.Finding, ref reference) {
+	t.Helper()
+	e := expect(ref, roadmapScope)
+	e.agree(t, name, found)
+	if len(e.blocking) > 0 && !report.Fails(found) {
+		t.Errorf("%s: the library reports no failure for a roadmap the validator rejects: %v", name, e.blocking)
 	}
 }
 
@@ -148,13 +200,15 @@ func TestTheLibraryAgreesWithTheValidator(t *testing.T) {
 		}
 		name, _ := filepath.Rel(skills, dir)
 		ref := validate(t, skills, dir)
-		members, isFamily, err := wiring.OpenFamily(dir, schemas)
+		family, isFamily, err := wiring.OpenFamily(dir, schemas)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
 		if isFamily {
-			for _, member := range members {
-				compare(t, name+"/"+member.Name, member.Name+"/", member.Result, ref)
+			compareRoadmap(t, name+"/roadmap.md", family.Roadmap, ref)
+			checked++
+			for _, member := range family.Members {
+				compare(t, name+"/"+member.Name, within(member.Name+"/"), member.Result, ref)
 				checked++
 			}
 			continue
@@ -163,7 +217,7 @@ func TestTheLibraryAgreesWithTheValidator(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		compare(t, name, "", result, ref)
+		compare(t, name, within(""), result, ref)
 		checked++
 	}
 	if checked == 0 {

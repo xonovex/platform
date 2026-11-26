@@ -47,7 +47,7 @@ Return to an earlier step whenever a later one shows a gap. Every step can run a
 
 ## Where the files live
 
-Each change is one directory, `plans/<change>/`, that is also an Open Knowledge Format v0.2 bundle. The directory is the source of truth. Related changes of one initiative can share a family directory, `plans/<family>/<change>/`, whose `roadmap.md` orders them and is not a bundle.
+Each change is one directory, `plans/<change>/`, that is also an Open Knowledge Format v0.2 bundle. The directory is the source of truth. Related changes of one initiative can share a family directory, `plans/<family>/<change>/`, whose typed `roadmap.md` orders them, records what each depends on and is not a bundle.
 
 [`examples/saved-searches/`](examples/saved-searches/) holds a finished bundle of an invented change, and the check of this plugin validates it.
 

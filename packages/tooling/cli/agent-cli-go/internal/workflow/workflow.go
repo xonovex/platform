@@ -63,13 +63,26 @@ type Request struct {
 	Schemas []string
 }
 
-// Status is the state of one bundle, or of every bundle of a family.
+// Status is the state of one bundle, or of the roadmap and every bundle of a
+// family.
 type Status struct {
+	Roadmap *Roadmap `json:"roadmap,omitempty"`
 	Bundles []Bundle `json:"bundles"`
 }
 
-// Valid reports whether every bundle yields a model.
+// Roadmap is the check of the roadmap of a family against its member bundles.
+type Roadmap struct {
+	Path     string             `json:"path"`
+	Valid    bool               `json:"valid"`
+	Findings []findings.Finding `json:"findings"`
+}
+
+// Valid reports whether the roadmap has no finding that fails and every bundle
+// yields a model.
 func (s Status) Valid() bool {
+	if s.Roadmap != nil && !s.Roadmap.Valid {
+		return false
+	}
 	for _, b := range s.Bundles {
 		if !b.Valid {
 			return false
@@ -123,7 +136,7 @@ type Decision struct {
 }
 
 // Status reads the bundle of the request, or every bundle when it names a
-// family. A finding is a result; an error is a schema or bundle that cannot be
+// family, with its roadmap. A finding is a result; an error is a schema or bundle that cannot be
 // read.
 func (r Reader) Status(request Request) (Status, error) {
 	cwd, err := r.Host.Getwd()
@@ -150,7 +163,7 @@ func (r Reader) Status(request Request) (Status, error) {
 		return Status{}, err
 	}
 	root := resolve(request.Bundle)
-	members, isFamily, err := open.Family(disk, r.Decoder, root, registry)
+	family, isFamily, err := open.Family(disk, r.Decoder, root, registry)
 	if err != nil {
 		return Status{}, err
 	}
@@ -161,8 +174,11 @@ func (r Reader) Status(request Request) (Status, error) {
 		}
 		return Status{Bundles: []Bundle{report(request.Bundle, result)}}, nil
 	}
-	status := Status{Bundles: make([]Bundle, 0, len(members))}
-	for _, member := range members {
+	status := Status{
+		Roadmap: &Roadmap{Path: path.Join(filepath.ToSlash(request.Bundle), loader.RoadmapFile), Valid: findings.Worst(family.Roadmap) != findings.Fail, Findings: append([]findings.Finding{}, family.Roadmap...)},
+		Bundles: make([]Bundle, 0, len(family.Members)),
+	}
+	for _, member := range family.Members {
 		status.Bundles = append(status.Bundles, report(path.Join(filepath.ToSlash(request.Bundle), member.Name), member.Result))
 	}
 	return status, nil

@@ -109,3 +109,72 @@ func TestReadSortsFindingsAndKeepsLevels(t *testing.T) {
 		}
 	}
 }
+
+var roadmapSchema = schema.Source{File: "s/roadmap.schema.json", Text: `{"$id": "workflow/roadmap/1", "type": "object", "required": ["changes"]}`}
+
+func roadmapFile(body string) okf.File {
+	return okf.File{Path: "roadmap.md", Text: "---\ntype: Workflow Roadmap\nschema: workflow/roadmap/1\n" + body + "---\n"}
+}
+
+func TestRoadmap(t *testing.T) {
+	tests := []struct {
+		name     string
+		file     okf.File
+		sources  []schema.Source
+		members  []string
+		findings []string
+	}{
+		{
+			name:    "a roadmap that lists every member has no finding",
+			file:    roadmapFile("changes:\n  - bundle: a\n    depends_on: []\n"),
+			sources: []schema.Source{roadmapSchema},
+			members: []string{"a"},
+		},
+		{
+			name:     "the family rules apply to the roadmap",
+			file:     roadmapFile("changes:\n  - bundle: a\n    depends_on: []\n"),
+			sources:  []schema.Source{roadmapSchema},
+			members:  []string{"a", "b"},
+			findings: []string{"fail relation roadmap.md"},
+		},
+		{
+			name:     "the schema applies to the roadmap, and no family rule fires without changes",
+			file:     roadmapFile(""),
+			sources:  []schema.Source{roadmapSchema},
+			members:  []string{"a"},
+			findings: []string{"fail schema roadmap.md"},
+		},
+		{
+			name:     "a roadmap without frontmatter breaks the format",
+			file:     okf.File{Path: "roadmap.md", Text: "# Roadmap\n"},
+			sources:  []schema.Source{roadmapSchema},
+			members:  []string{"a"},
+			findings: []string{"fail okf roadmap.md"},
+		},
+		{
+			name:     "a schema that is missing is a warning",
+			file:     roadmapFile("changes: []\n"),
+			findings: []string{"warn schema roadmap.md"},
+		},
+		{
+			name:     "a broken schema file is reported with the roadmap",
+			file:     roadmapFile("changes: []\n"),
+			sources:  []schema.Source{roadmapSchema, {File: "s/plan.schema.json", Text: "{"}},
+			findings: []string{"fail schema-file s/plan.schema.json"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := codes(bundle.Roadmap(tt.file, tt.members, schema.Build(tt.sources), goyaml.New()))
+			if len(got) != len(tt.findings) {
+				t.Fatalf("findings %v, want %v", got, tt.findings)
+			}
+			for i := range got {
+				if got[i] != tt.findings[i] {
+					t.Errorf("findings %v, want %v", got, tt.findings)
+					break
+				}
+			}
+		})
+	}
+}

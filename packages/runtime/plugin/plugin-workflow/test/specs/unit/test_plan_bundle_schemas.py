@@ -30,7 +30,14 @@ class Registry(unittest.TestCase):
         self.assertEqual(registry.findings, ())
         self.assertEqual(
             sorted(registry.by_id),
-            ["workflow/common", "workflow/decision/1", "workflow/log-entry/1", "workflow/plan/1", "workflow/work-item/1"],
+            [
+                "workflow/common",
+                "workflow/decision/1",
+                "workflow/log-entry/1",
+                "workflow/plan/1",
+                "workflow/roadmap/1",
+                "workflow/work-item/1",
+            ],
         )
 
     def test_invalid_json(self):
@@ -62,7 +69,7 @@ class Registry(unittest.TestCase):
     def test_same_file_twice_loads_once(self):
         registry = S.registry(S.schema_sources(), S.schema_sources())
         self.assertEqual(registry.findings, ())
-        self.assertEqual(len(registry.files), 5)
+        self.assertEqual(len(registry.files), 6)
 
     def test_unsupported_keyword(self):
         self.assertEqual(node_problem({"not": {}}), ['unsupported schema keyword "not"'])

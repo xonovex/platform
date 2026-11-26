@@ -36,12 +36,12 @@ func Open(root string, schemas Schemas) (bundle.Result, error) {
 	return open.Bundle(osfs.New(), goyaml.New(), root, r)
 }
 
-// OpenFamily reads every bundle of the family at root, and returns false when
-// root is no family.
-func OpenFamily(root string, schemas Schemas) ([]open.Member, bool, error) {
+// OpenFamily reads the roadmap and every bundle of the family at root, and
+// returns false when root is no family.
+func OpenFamily(root string, schemas Schemas) (open.FamilyResult, bool, error) {
 	r, err := registry(schemas)
 	if err != nil {
-		return nil, false, err
+		return open.FamilyResult{}, false, err
 	}
 	return open.Family(osfs.New(), goyaml.New(), root, r)
 }

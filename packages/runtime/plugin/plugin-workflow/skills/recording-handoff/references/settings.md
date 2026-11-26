@@ -21,7 +21,7 @@ Record the settings once in a `Workflow` section of the project's instructions, 
 
 `repository` on a work item and `name` in a plan's `repositories` are keys of the repositories map. `host` is the kind of host that decides which integration skill applies, such as **using-github** or **using-gitlab**.
 
-A project with families keeps the same `plans` setting: a bundle is `<plans>/<change>/` or `<plans>/<family>/<change>/`, and a family directory holds a `roadmap.md` that is not a bundle (see [layout.md](layout.md)). A step that starts a change in a family is told the family by the invoker; it never guesses one from the name of the change.
+A project with families keeps the same `plans` setting: a bundle is `<plans>/<change>/` or `<plans>/<family>/<change>/`, and a family directory holds a typed `roadmap.md` that is not a bundle (see [layout.md](layout.md)). A step that starts a change in a family is told the family by the invoker; it never guesses one from the name of the change.
 
 ## A complete example
 

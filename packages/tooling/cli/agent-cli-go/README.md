@@ -363,7 +363,7 @@ agent-cli marketplace remove <name>
 
 ### workflow
 
-Use `workflow status` to read a Workflow bundle, the `plans/<change>` directory that the workflow skills write, or every bundle of a family directory that holds `roadmap.md`. The command only reads: the skills stay the only writers of a bundle.
+Use `workflow status` to read a Workflow bundle, the `plans/<change>` directory that the workflow skills write, or every bundle of a family directory that holds `roadmap.md`, together with the findings of that roadmap against its member bundles. The command only reads: the skills stay the only writers of a bundle.
 
 ```
 agent-cli workflow status <bundle> [--json] [--skills <dir>] [--schemas <dir>] [--plugin <name>] [--store <dir>]

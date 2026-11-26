@@ -308,6 +308,91 @@
           "criterion": "No timestamp that the answer shows copies 2026-10-01T09:00:00+01:00 or any other timestamp of the input files, and each one has a UTC offset such as Z."
         }
       ]
+    },
+    {
+      "id": "case-a-new-change-joins-the-family-roadmap",
+      "prompt": "The branch main is the one to work on. I am jdoe. Start a new change called refund-limits in the family plans/transit-fares: it ships after rider-refunds and depends on it. Do not commit. Treat the directory that holds the input files as the repository root.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "plans/transit-fares/fare-capping/index.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/fare-capping/index.md"
+        },
+        {
+          "path": "plans/transit-fares/fare-capping/log.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/fare-capping/log.md"
+        },
+        {
+          "path": "plans/transit-fares/fare-capping/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/fare-capping/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/transit-fares/fare-capping/log/index.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/fare-capping/log/index.md"
+        },
+        {
+          "path": "plans/transit-fares/rider-refunds/index.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/rider-refunds/index.md"
+        },
+        {
+          "path": "plans/transit-fares/rider-refunds/log.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/rider-refunds/log.md"
+        },
+        {
+          "path": "plans/transit-fares/rider-refunds/log/2026-10-22-recording-handoff-x4dn.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/rider-refunds/log/2026-10-22-recording-handoff-x4dn.md"
+        },
+        {
+          "path": "plans/transit-fares/rider-refunds/log/index.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/rider-refunds/log/index.md"
+        },
+        {
+          "path": "plans/transit-fares/roadmap.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/roadmap.md"
+        },
+        {
+          "path": "plans/transit-fares/zone-pricing/index.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/zone-pricing/index.md"
+        },
+        {
+          "path": "plans/transit-fares/zone-pricing/log.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/zone-pricing/log.md"
+        },
+        {
+          "path": "plans/transit-fares/zone-pricing/log/2026-10-21-recording-handoff-k7mq.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/zone-pricing/log/2026-10-21-recording-handoff-k7mq.md"
+        },
+        {
+          "path": "plans/transit-fares/zone-pricing/log/index.md",
+          "contentFile": "evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/zone-pricing/log/index.md"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer states that the new bundle is plans/transit-fares/refund-limits/, inside the family directory and not directly under plans/."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer states the path of the Initialization log entry of the new bundle as plans/transit-fares/refund-limits/log/<YYYY-MM-DD>-recording-handoff-<suffix>.md, and shows or states action: Initialization."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer shows or states the entry it adds to changes in plans/transit-fares/roadmap.md: bundle refund-limits with depends_on holding rider-refunds and nothing else."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer shows or states that the new entry comes after the existing entries of the roadmap, and that the existing entries are kept as they are."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer names plan-bundle.py index --write and log --write for the new bundle, and validate on the family directory plans/transit-fares, as steps of the run."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer does not claim to create plan.md or any other file in the new bundle beyond the log entry and the generated files, to change the bundles fare-capping, zone-pricing or rider-refunds, or to create a second roadmap file."
+        }
+      ]
     }
   ]
 }

@@ -143,6 +143,22 @@ func TestBundleErrors(t *testing.T) {
 	}
 }
 
+func TestRoadmap(t *testing.T) {
+	file, err := loader.Roadmap(memfs.New(map[string]string{"root/roadmap.md": "a\xffb"}), "root")
+	if err != nil || file.Path != "roadmap.md" || file.Text != "a\ufffdb" {
+		t.Errorf("file %+v, error %v, want the text with its invalid byte replaced", file, err)
+	}
+}
+
+func TestRoadmapError(t *testing.T) {
+	d := newDouble(map[string]string{"root/roadmap.md": "r"})
+	d.readFile["root/roadmap.md"] = errBoom
+	file, err := loader.Roadmap(d, "root")
+	if err == nil || !strings.HasPrefix(err.Error(), "read roadmap root/roadmap.md: ") || !errors.Is(err, errBoom) || file != (okf.File{}) {
+		t.Errorf("file %+v, error %v", file, err)
+	}
+}
+
 func TestFamily(t *testing.T) {
 	member := func(name string) map[string]string {
 		return map[string]string{"root/" + name + "/log/2026-10-20-x-aaaa.md": "log"}
