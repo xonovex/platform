@@ -3,7 +3,7 @@ type: Workflow Implementation Notes
 schema: workflow/implementation-notes/1
 title: Notes for the library derivations
 description: shared-workflow-go derives the proof state, the next step, the traces, the provenance and the activity of a bundle, and finds the FIXME notes and outlines of a body, in commit 1c7c611f.
-generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T19:05:56Z}
+generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T22:54:03Z}
 work: work/library-derivations-grhm
 worktree: ../xonovex-platform-feature-library-derivations-grhm
 branch: xonovex-platform/feature/library-derivations-grhm
@@ -14,6 +14,9 @@ tasks:
   - id: parity
     concern: parity and the stage record
     summary: Recorded the stage of every fixture item before the change, replayed the record in a unit test, and added integration tests that keep the record equal to the bundles on disk and the notes of pkg/body equal to plan-bundle.py fixme.
+  - id: stage-record
+    concern: stage record
+    summary: Added the two plain-directory fixtures to the stage record, computed with the library before the proof change, in commit e4b30fcd, so the parity suite passes again on main.
 decision_notes:
   - decision: decisions/unserved-operations-rfr2
     location: packages/library/shared-workflow-go/pkg/progress/proof.go:107

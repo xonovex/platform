@@ -3,7 +3,7 @@ type: Workflow Implementation Notes
 schema: workflow/implementation-notes/1
 title: Notes for the snapshot of a bundle
 description: The agent-cli workflow core checks the schema contract before it reads a bundle and folds each read into one Snapshot with counts, phases, attention, roadmap order and a run-in-progress mark, in commit 98dea852.
-generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T19:36:13Z}
+generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T22:54:03Z}
 work: work/cli-snapshot-oj2g
 worktree: ../xonovex-platform-feature-cli-snapshot-oj2g
 branch: xonovex-platform/feature/cli-snapshot-oj2g
@@ -17,6 +17,9 @@ tasks:
   - id: goldens
     concern: unchanged status output
     summary: Recorded the text and JSON of workflow status for the order-refunds fixture and the shop family before the change and compared them in unit and integration tests.
+  - id: schema-error-once
+    concern: outdated-schema error
+    summary: Made workflow status and serve print the outdated-schema error once without the usage text, in commit 5000d876.
 decision_notes:
   - decision: decisions/schema-contract-check-bmnf
     location: packages/tooling/cli/agent-cli-go/internal/workflow/schemas.go:93

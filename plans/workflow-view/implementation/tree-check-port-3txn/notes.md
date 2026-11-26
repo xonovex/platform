@@ -3,7 +3,7 @@ type: Workflow Implementation Notes
 schema: workflow/implementation-notes/1
 title: Notes for the tree check port
 description: agent-cli checks a verdict against its worktree or its delivered change through a port with a git adapter that writes nothing to the repository, in commit b94e03e7.
-generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T20:47:32Z}
+generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T22:54:03Z}
 work: work/tree-check-port-3txn
 worktree: ../xonovex-platform-feature-tree-check-port-3txn
 branch: xonovex-platform/feature/tree-check-port-3txn
@@ -17,6 +17,9 @@ tasks:
   - id: host
     concern: process host
     summary: Added oshost.System.Pipe to shared-launch-go, a pipeline with its own environment that fails like the pipefail option of a shell, and its fake.
+  - id: routine-from-reference
+    concern: hash routine source
+    summary: Made the integration tests read the content and change hash routines from the using-git reference, in commit 9b992b4b.
 decision_notes:
   - decision: decisions/isolated-tree-check-jwsu
     location: packages/tooling/cli/agent-cli-go/internal/workflow/treecheck/git/git.go:107

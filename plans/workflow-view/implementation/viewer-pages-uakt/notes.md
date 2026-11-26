@@ -3,7 +3,7 @@ type: Workflow Implementation Notes
 schema: workflow/implementation-notes/1
 title: Notes for the viewer pages
 description: The workflow server renders the overview, a page for each type and each document, the family page and the findings page from the Snapshot, with an axe-core gate in headless Chromium, in commit 949c0b01.
-generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T21:52:36Z}
+generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T22:54:03Z}
 work: work/viewer-pages-uakt
 worktree: ../xonovex-platform-feature-viewer-pages-uakt
 branch: xonovex-platform/feature/viewer-pages-uakt
@@ -20,6 +20,9 @@ tasks:
   - id: accessibility
     concern: accessibility gate
     summary: Added an e2e gate that runs axe-core in the headless Chromium of the development shell on the overview, every type page, one document of each type and the family pages in both color schemes, and a pause control for live updates.
+  - id: close-out-coverage
+    concern: coverage of the criteria
+    summary: Made the page crawl reach every bundle and family of the repository, added a fixture with a changed and an uncheckable verdict and a test that neither is proven, and added the delivery, close-out, findings, out-of-date and refusal pages to the axe-core gate, in commits 370173f7, 429ce359 and 2c5a729a.
 decision_notes:
   - decision: decisions/representation-rnat
     location: packages/tooling/cli/agent-cli-go/internal/workflow/pages/markdown/markdown.go:80

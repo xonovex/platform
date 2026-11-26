@@ -3,7 +3,7 @@ type: Workflow Implementation Notes
 schema: workflow/implementation-notes/1
 title: Notes for the workflow server
 description: agent-cli workflow serve shows a live view of a bundle or family on the loopback address to the browser of its one-time token, with server-sent events, a tree-check request and inert diagram files, in commit a6a0db64.
-generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T21:09:27Z}
+generated: {by: implementing-work-item/7.0.0, at: 2026-11-26T22:54:03Z}
 work: work/workflow-serve-t6to
 worktree: ../xonovex-platform-feature-workflow-serve-t6to
 branch: xonovex-platform/feature/workflow-serve-t6to
@@ -20,6 +20,9 @@ tasks:
   - id: wiring
     concern: command and shell
     summary: Added the command workflow serve, wired the detector with the platform of the host and the git tree-check adapter in the composition root, a minimal overview page as the seam for the viewer pages, and Playwright's headless Chromium to the Linux development shell for the browser test.
+  - id: titled-refusal
+    concern: refusal document
+    summary: Gave a refused request a minimal HTML document with a title and a language and nothing beyond the status text, in commit d3091330.
 decision_notes:
   - decision: decisions/instance-session-rrra
     location: packages/tooling/cli/agent-cli-go/internal/workflow/serve/session.go:59
