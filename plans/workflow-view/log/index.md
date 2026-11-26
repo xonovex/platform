@@ -1,5 +1,6 @@
 # Log entries
 
+* [Validate the library parity](2026-11-26-validating-work-item-e3nd.md) - An independent read-only validator checked the library parity; both criteria pass.
 * [Implement the library parity](2026-11-26-implementing-work-item-pxl6.md) - Decoded every typed key and the roadmap in shared-workflow-go and added the list of keys the library reads with its schema check.
 * [Implement the typed roadmap](2026-11-26-implementing-work-item-6nh7.md) - Typed the roadmap of a family, checked it in both checkers and ran the recording-handoff evaluations.
 * [Validate the typed bundle keys](2026-11-26-validating-work-item-oaub.md) - An independent read-only validator checked the typed bundle keys; five criteria pass and c6 fails.
