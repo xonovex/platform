@@ -153,6 +153,7 @@ func run(cmd *cobra.Command, d Dependencies, f flags, names []string) error {
 		return fail(err)
 	}
 	env.Tree.Skip = slices.Concat(env.Tree.Skip, proj.Skip)
+	env.Tree.Ignored = ignoredPaths(env.Repository)
 	steps, err := project.Plan(d.Checks, proj, names, repositoryPaths(env.Tree, f.paths))
 	if err != nil {
 		return fail(err)
@@ -176,6 +177,24 @@ func run(cmd *cobra.Command, d Dependencies, f flags, names []string) error {
 		return ExitError{Code: code}
 	}
 	return nil
+}
+
+// ignoredPaths holds what the ignore rules of the repository exclude. A root
+// that git does not manage has no ignore rules, so the tree keeps every file
+// there: reading more files can add a finding but never hide one.
+func ignoredPaths(repository check.Repository) map[string]bool {
+	if repository == nil {
+		return nil
+	}
+	paths, err := repository.IgnoredPaths()
+	if err != nil {
+		return nil
+	}
+	ignored := make(map[string]bool, len(paths))
+	for _, p := range paths {
+		ignored[p] = true
+	}
+	return ignored
 }
 
 // resolveConfig merges the validate section of every layer. The section is not

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -63,6 +64,10 @@ type harness struct {
 	// diskRoot, when set, is the absolute root of the tree, and the files of
 	// the harness sit below it on the disk.
 	diskRoot string
+	// repo answers the git questions; a nil repo ignores nothing.
+	repo check.Repository
+	// noRepo opens an environment without a repository.
+	noRepo bool
 }
 
 func (h *harness) run(t *testing.T, args ...string) (string, error) {
@@ -102,7 +107,14 @@ func (h *harness) run(t *testing.T, args ...string) (string, error) {
 			if h.brokenDir != "" {
 				disk = brokenDir{FileSystem: h.disk, suffix: h.brokenDir}
 			}
-			return cmd.Environment{Tree: tree.Tree{FS: disk, Root: treeRoot}, Repository: checktest.Repo{}}, nil
+			var repo check.Repository = checktest.Repo{}
+			switch {
+			case h.noRepo:
+				repo = nil
+			case h.repo != nil:
+				repo = h.repo
+			}
+			return cmd.Environment{Tree: tree.Tree{FS: disk, Root: treeRoot}, Repository: repo}, nil
 		},
 		Validator: validator,
 		Checks:    h.checks,
@@ -368,5 +380,41 @@ func TestConfigShow(t *testing.T) {
 	want = "validate.skip = [\"vendor\"]  (project /w/agentic.json)\nvalidate.checks.alpha = {\"level\":\"warn\"}  (project /w/agentic.json)\n"
 	if err != nil || out != want {
 		t.Fatalf("out = %q err = %v", out, err)
+	}
+}
+
+// walker is a check that records the files its walk of the tree finds.
+type walker struct{ files *[]string }
+
+func (walker) Name() string           { return "walker" }
+func (walker) Summary() string        { return "the walker stub" }
+func (walker) DefaultPaths() []string { return []string{"."} }
+
+func (w walker) Run(ctx check.Context) ([]findings.Finding, error) {
+	files, err := ctx.Tree.WalkAll(ctx.Paths, nil)
+	*w.files = files
+	return nil, err
+}
+
+func TestAWalkSkipsWhatTheIgnoreRulesExclude(t *testing.T) {
+	files := map[string]string{"a.md": "a", ".agent-eval/results/r.json": "{}", "docs/run.log": "log", "docs/b.md": "b"}
+	every := []string{".agent-eval/results/r.json", "a.md", "docs/b.md", "docs/run.log"}
+	for name, c := range map[string]struct {
+		repo   check.Repository
+		noRepo bool
+		want   []string
+	}{
+		"ignored":       {repo: checktest.Repo{Ignored: []string{".agent-eval/", "docs/run.log"}}, want: []string{"a.md", "docs/b.md"}},
+		"no git":        {repo: checktest.Repo{Err: errors.New("not a git repository")}, want: every},
+		"no repository": {noRepo: true, want: every},
+	} {
+		var walked []string
+		h := &harness{files: files, checks: []check.Check{walker{files: &walked}}, repo: c.repo, noRepo: c.noRepo}
+		if _, err := h.run(t); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if !reflect.DeepEqual(walked, c.want) {
+			t.Errorf("%s: walked %v, want %v", name, walked, c.want)
+		}
 	}
 }

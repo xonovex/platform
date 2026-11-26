@@ -60,7 +60,7 @@ Exit status 0 means the run is clean. Exit status 1 means a check reported a fai
 
 ## Configuration
 
-The `validate` section of `agentic.json` selects checks, paths, options and severity. Every key is optional. `shared-config-go` merges the section of the managed, user and project files: `skip` collects the entries of every file, and each entry of `checks` comes whole from the file with the highest precedence (managed, then project, then user). The section is not gated, so a project file takes effect without a digest approval.
+The `validate` section of `agentic.json` selects checks, paths, options and severity. Every key is optional. `shared-config-go` merges the section of the managed, user and project files: `skip` collects the entries of every file, and each entry of `checks` comes whole from the file with the highest precedence (managed, then project, then user). The section is not gated, so a project file takes effect without a digest approval. In a repository that git manages, the checks read no file that the ignore rules of git exclude, and `skip` names more directories, by base name, that they do not enter.
 
 ```json
 {

@@ -120,3 +120,42 @@ func TestWalkAll(t *testing.T) {
 		t.Fatalf("WalkAll sorts and drops repeats: %v %v", got, err)
 	}
 }
+
+func TestIgnoredPathsAreNeitherWalkedNorListed(t *testing.T) {
+	ignored := map[string]bool{".agent-eval/": true, "docs/run.log": true, "docs/build/": true}
+	for _, root := range []string{".", "/repo"} {
+		prefix := ""
+		if root != "." {
+			prefix = root + "/"
+		}
+		tr := tree.Tree{FS: memfs.New(map[string]string{
+			prefix + "a.md":                       "a",
+			prefix + ".agent-eval/results/r.json": "{}",
+			prefix + "docs/b.md":                  "b",
+			prefix + "docs/run.log":               "log",
+			prefix + "docs/build/c.md":            "c",
+			prefix + "docs/building/d.md":         "d",
+		}), Root: root, Ignored: ignored}
+		walked, err := tr.Walk(".", nil)
+		if want := []string{"a.md", "docs/b.md", "docs/building/d.md"}; err != nil || !reflect.DeepEqual(walked, want) {
+			t.Errorf("root %s: Walk = %v %v, want %v", root, walked, err, want)
+		}
+		entries, err := tr.List("docs")
+		var names []string
+		for _, e := range entries {
+			names = append(names, e.Name)
+		}
+		if want := []string{"b.md", "building"}; err != nil || !reflect.DeepEqual(names, want) {
+			t.Errorf("root %s: List = %v %v, want %v", root, names, err, want)
+		}
+		if got, err := tr.List("missing"); err != nil || got != nil {
+			t.Errorf("root %s: a missing directory lists nothing: %v %v", root, got, err)
+		}
+		if text, err := tr.Read("docs/run.log"); err != nil || text != "log" {
+			t.Errorf("root %s: an ignored file read by name = %q %v", root, text, err)
+		}
+		if got, _ := tr.Walk("docs/run.log", nil); !reflect.DeepEqual(got, []string{"docs/run.log"}) {
+			t.Errorf("root %s: an ignored file named as the path = %v", root, got)
+		}
+	}
+}

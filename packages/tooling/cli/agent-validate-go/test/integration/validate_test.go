@@ -147,6 +147,23 @@ func TestProjectFileCapsAndSkips(t *testing.T) {
 	}
 }
 
+func TestTheIgnoreRulesOfGitKeepFilesOutOfTheChecks(t *testing.T) {
+	root := t.TempDir()
+	git(t, root, "init", "--quiet")
+	write(t, root, ".gitignore", "results/\n*.log.md\n")
+	write(t, root, "results/run.json", `{"text": "A dash \u2014 here."}`)
+	write(t, root, "docs/notes.log.md", "A dash \u2014 here.\n")
+	write(t, root, "docs/a.md", "A plain line.\n")
+	if res := run(t, root, "text"); res.code != 0 {
+		t.Fatalf("an ignored file is checked: exit %d\n%s%s", res.code, res.stdout, res.stderr)
+	}
+	write(t, root, "docs/b.md", "A dash \u2014 here.\n")
+	res := run(t, root, "text")
+	if res.code != 1 || !strings.Contains(res.stdout, "docs/b.md") || strings.Contains(res.stdout, "results/") || strings.Contains(res.stdout, "notes.log.md") {
+		t.Fatalf("an untracked file that git does not ignore is checked: exit %d\n%s%s", res.code, res.stdout, res.stderr)
+	}
+}
+
 func TestGitStateReachesTheWorkspaceCheck(t *testing.T) {
 	root := t.TempDir()
 	git(t, root, "init", "--quiet")

@@ -19,6 +19,10 @@ type Tree struct {
 	// Skip names directories that a walk does not enter, on top of the default
 	// skip list of the contract.
 	Skip []string
+	// Ignored holds the repository paths that the ignore rules of the
+	// repository exclude, a directory with a trailing slash. No walk and no
+	// listing of the tree reaches them; a path read by name stays readable.
+	Ignored map[string]bool
 }
 
 // Abs returns the file-system path of a repository path. An absolute path
@@ -88,7 +92,7 @@ func (t Tree) Exists(rel string) bool {
 
 // List returns the entries of a directory, or none when it does not exist.
 func (t Tree) List(rel string) ([]fs.Entry, error) {
-	entries, err := t.FS.ReadDir(t.Abs(rel))
+	entries, err := t.listing().ReadDir(t.Abs(rel))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
@@ -109,7 +113,7 @@ func (t Tree) Walk(rel string, match func(string) bool) ([]string, error) {
 		return nil, nil
 	}
 	skip := append(discovery.DefaultSkip(), t.Skip...)
-	found, err := discovery.Walk(t.FS, t.Abs(rel), discovery.Options{
+	found, err := discovery.Walk(t.listing(), t.Abs(rel), discovery.Options{
 		Skip: skip,
 		Match: func(abs string) bool {
 			return match == nil || match(t.Rel(abs))
