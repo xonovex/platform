@@ -44,9 +44,10 @@ tasks:
       GO_COVERAGE_MIN: "99"
       # Every package the module builds is named here. cmd/agent-cli is the
       # composition root, which go-integration covers, because a unit test may
-      # not start a process or touch a file. Every other package reaches the
-      # machine through a port, so the unit tier covers it with the oshosttest
-      # double of shared-launch-go.
+      # not start a process or touch a file, and internal/workflow/change/osnotify
+      # opens the watch of the operating system, so go-integration covers it
+      # too. Every other package reaches the machine through a port, so the
+      # unit tier covers it with the oshosttest double of shared-launch-go.
       GO_PACKAGE_FLOORS: |
         ./cmd/agent-cli=exempt
         ./internal/cmd=97
@@ -67,6 +68,11 @@ tasks:
         ./internal/workspace/git=98
         ./internal/workspace/jj=100
         ./internal/workflow=100
+        ./internal/workflow/change=100
+        ./internal/workflow/change/changetest=100
+        ./internal/workflow/change/osnotify=exempt
+        ./internal/workflow/change/polling=100
+        ./internal/workflow/change/watching=100
         ./internal/workflow/snapshot=100
         ./internal/workflow/workflowtest=100
         ./internal/workspace/shared=100
