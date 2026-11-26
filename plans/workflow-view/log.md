@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Implemented work/library-parity-tz4d in commit 82e11f0b on main; both criteria are met by the self-check. [2026-11-26-implementing-work-item-pxl6](/log/2026-11-26-implementing-work-item-pxl6.md)
 * **Creation**: Implemented work/typed-roadmap-okbb in commit b86360e2 on main; criterion c4 is not met, because case-new-decision-file dropped beyond the tolerance in both arms. [2026-11-26-implementing-work-item-6nh7](/log/2026-11-26-implementing-work-item-6nh7.md)
 * **Creation**: Wrote the verdict of work/typed-bundle-keys-tx6x: c1, c2, c3, c5 and c7 pass, and c6 fails with 12 of 20 comparisons beyond the tolerance. The notes of the implementation now give the same count and list every case that dropped. [2026-11-26-validating-work-item-oaub](/log/2026-11-26-validating-work-item-oaub.md)
 * **Creation**: Implemented work/typed-bundle-keys-tx6x in commit 1a009692 on main; criterion c6 is not met, because eight comparisons show a drop beyond the tolerance. The decision note of the evaluation baselines on the inputs digest now says that the digest covered the skill text only from commit ab7beb82 on. [2026-11-26-implementing-work-item-asbx](/log/2026-11-26-implementing-work-item-asbx.md)
