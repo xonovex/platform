@@ -1,5 +1,6 @@
 # Log entries
 
+* [Key migration for the change hash of verdicts](2026-11-26-recording-handoff-rtdn.md) - Added the change hash method of decision change-proof-fp4h of the workflow-view change to every verdict of this bundle, with no body and no existing key changed.
 * [Validate the key migration](2026-11-26-validating-work-item-bvs4.md) - An independent validator passed three criteria of the key migration and left the reviewer criterion blocked.
 * [Implement the key migration](2026-11-26-implementing-work-item-k2zy.md) - Migrated the keys of all 77 bundles of this repository in two key-only commits and wrote the implementation notes.
 * [Key migration for the typed bundle keys](2026-11-26-recording-handoff-ti3v.md) - Added the keys of decision key-set-restated-np4y of the workflow-view change to every document of this bundle, with no body and no existing key changed.

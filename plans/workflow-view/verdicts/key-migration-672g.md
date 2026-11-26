@@ -21,6 +21,8 @@ results:
   - criterion: c4
     result: blocked
     evidence: "The validator compared every success_criteria, findings, page_corrections, dispositions, self_check, close-out and inline comment value with its body and resolved all 36 answers entries, with no mismatch; the review by team platform that the criterion names has not taken place."
+change_hash: 9f95312dec85e1005cb7b8db2f79551040f93c5a
+change_hash_method: git
 ---
 
 # Result
