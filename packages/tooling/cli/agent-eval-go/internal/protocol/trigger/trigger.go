@@ -55,7 +55,7 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 	if len(plan.Units) == 0 {
 		return protocol.Plan{}, fmt.Errorf("skill %s has no queries in split %q", skill.Name, s.Split)
 	}
-	plan.Inputs = append(plan.Inputs, skill.Name, fmt.Sprint(s.Runs, s.Threshold, s.Harness, s.Model, s.Effort, s.Split),
+	plan.Inputs = append(plan.Inputs, skill.Name, fmt.Sprint(s.Runs, s.Threshold, s.Harness, s.Model, s.Effort, s.Split, s.RunBudgetUSD),
 		store.Digest(skill.Dir))
 	plan.Decide = decide
 	return plan, nil

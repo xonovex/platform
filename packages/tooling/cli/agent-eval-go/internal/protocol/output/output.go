@@ -83,7 +83,7 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 			})
 		}
 	}
-	plan.Inputs = append(plan.Inputs, string(tier), fmt.Sprint(s.Runs, s.Harness, s.Model, s.JudgeModel, s.Effort, spec))
+	plan.Inputs = append(plan.Inputs, string(tier), fmt.Sprint(s.Runs, s.Harness, s.Model, s.JudgeModel, s.Effort, s.RunBudgetUSD, spec))
 	plan.Decide = func(cases []model.CaseResult) protocol.Verdict { return decide(cases, gates, policy, s.MinimumWinRate) }
 	return plan, nil
 }
@@ -117,7 +117,7 @@ func runCase(ctx context.Context, in protocol.Input, skill string, offer []harne
 			Prompt: prompt, Target: skill, Offer: offer, WithSkill: arm == model.Present, Fixtures: files,
 			Caps: harness.Caps{
 				Timeout:   time.Duration(protocol.RunSeconds(s.TimeoutSeconds, settings.GenerateTimeoutSeconds)) * time.Second,
-				BudgetUSD: settings.GenerateRunBudgetUSD, MaxTurns: 12,
+				BudgetUSD: protocol.RunBudgetUSD(s.RunBudgetUSD, settings.GenerateRunBudgetUSD), MaxTurns: 12,
 			},
 		},
 		Runs: s.Runs, Predicates: c.Expect, Task: c.Text, Judge: spec,

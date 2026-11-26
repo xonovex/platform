@@ -59,7 +59,7 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 			})
 		}
 	}
-	plan.Inputs = append(plan.Inputs, fmt.Sprint(s.Runs, s.MinimumLift, s.Harness, s.Model, s.JudgeModel, s.Effort))
+	plan.Inputs = append(plan.Inputs, fmt.Sprint(s.Runs, s.MinimumLift, s.Harness, s.Model, s.JudgeModel, s.Effort, s.RunBudgetUSD))
 	plan.Decide = func(cases []model.CaseResult) protocol.Verdict { return decide(cases, s.MinimumLift) }
 	return plan, nil
 }
@@ -93,7 +93,7 @@ func runCase(ctx context.Context, in protocol.Input, c model.InstructionCase, co
 			Prompt: c.Text, Instructions: text,
 			Caps: harness.Caps{
 				Timeout:   time.Duration(protocol.RunSeconds(s.TimeoutSeconds, settings.AgentTimeoutSeconds)) * time.Second,
-				BudgetUSD: settings.AgentRunBudgetUSD, MaxTurns: 12,
+				BudgetUSD: protocol.RunBudgetUSD(s.RunBudgetUSD, settings.AgentRunBudgetUSD), MaxTurns: 12,
 			},
 		},
 		Runs: s.Runs, Predicates: all, Task: c.Text,

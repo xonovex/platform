@@ -27,6 +27,9 @@ const (
 	GenerateRunBudgetUSD = 0.10
 	JudgeRunBudgetUSD    = 0.10
 	AgentRunBudgetUSD    = 0.25
+	// MaxRunBudgetUSD bounds the per-run budget a command line may choose for
+	// the trigger, generation and agent roles.
+	MaxRunBudgetUSD = 1.0
 )
 
 // Per-run timeouts in seconds.
@@ -72,6 +75,9 @@ type Flags struct {
 	BatchSize   int
 	Concurrency int
 	Split       string
+	// RunBudgetUSD replaces the per-run budget of the trigger, generation and
+	// agent roles.
+	RunBudgetUSD float64
 }
 
 // Settings are the resolved values of one invocation of one protocol.
@@ -92,7 +98,10 @@ type Settings struct {
 	MinimumLift    float64
 	MinimumWinRate float64
 	Split          model.Split
-	Limits         budget.Limits
+	// RunBudgetUSD is the per-run budget the command line chose, or zero for the
+	// budget of each role.
+	RunBudgetUSD float64
+	Limits       budget.Limits
 }
 
 // ModelLabel is the generation model for a report: the chosen id, or
@@ -126,6 +135,7 @@ func Resolve(project model.Project, flags Flags, env map[string]string, protocol
 		Threshold:      DefaultThreshold,
 		MinimumLift:    DefaultMinimumLift,
 		Split:          model.Split(flags.Split),
+		RunBudgetUSD:   flags.RunBudgetUSD,
 	}
 	s.protocol(project.Protocols, protocol, flags)
 	if flags.Concurrency > 0 {
@@ -144,6 +154,9 @@ func Resolve(project model.Project, flags Flags, env map[string]string, protocol
 	}
 	if s.Threshold < 0 || s.Threshold > 1 {
 		return Settings{}, fmt.Errorf("threshold must be between 0 and 1, got %v", s.Threshold)
+	}
+	if s.RunBudgetUSD < 0 || s.RunBudgetUSD > MaxRunBudgetUSD {
+		return Settings{}, fmt.Errorf("run budget must be between 0 and %.2f US dollars, got %v", MaxRunBudgetUSD, s.RunBudgetUSD)
 	}
 	switch s.Split {
 	case "", model.Train, model.Validation, model.Test:

@@ -80,6 +80,13 @@ func TestProtocolSettingsOfTheOtherProtocols(t *testing.T) {
 	}
 }
 
+func TestARunBudgetFlagIsKept(t *testing.T) {
+	s, err := settings.Resolve(model.Project{}, settings.Flags{RunBudgetUSD: 0.6}, nil, model.Output)
+	if err != nil || s.RunBudgetUSD != 0.6 {
+		t.Fatalf("%v %+v", err, s)
+	}
+}
+
 func TestRejections(t *testing.T) {
 	for name, tc := range map[string]struct {
 		project model.Project
@@ -93,6 +100,8 @@ func TestRejections(t *testing.T) {
 		"too much concurrency":    {model.Project{}, settings.Flags{Concurrency: 3}, "concurrency must be"},
 		"bad threshold":           {model.Project{}, settings.Flags{Threshold: f(1.5)}, "threshold must be"},
 		"bad split":               {model.Project{}, settings.Flags{Split: "dev"}, "split must be"},
+		"too large a run budget":  {model.Project{}, settings.Flags{RunBudgetUSD: 1.5}, "run budget must be"},
+		"negative run budget":     {model.Project{}, settings.Flags{RunBudgetUSD: -1}, "run budget must be"},
 	} {
 		_, err := settings.Resolve(tc.project, tc.flags, nil, model.Trigger)
 		if err == nil || !strings.Contains(err.Error(), tc.want) {

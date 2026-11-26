@@ -49,7 +49,7 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 	for _, agent := range doc.Agents {
 		plan.Inputs = append(plan.Inputs, fmt.Sprint(agent))
 	}
-	plan.Inputs = append(plan.Inputs, fmt.Sprint(doc.Budget, s.Runs, s.Harness, s.Model, s.JudgeModel, s.Effort))
+	plan.Inputs = append(plan.Inputs, fmt.Sprint(doc.Budget, s.Runs, s.Harness, s.Model, s.JudgeModel, s.Effort, s.RunBudgetUSD))
 	runs := 0
 	for _, step := range steps {
 		runs += calls(step)
@@ -161,7 +161,7 @@ func runStep(ctx context.Context, in protocol.Input, agent model.Agent, step mod
 		Prompt: prompt, Fixtures: files,
 		Caps: harness.Caps{
 			Timeout:   time.Duration(protocol.RunSeconds(s.TimeoutSeconds, settings.AgentTimeoutSeconds)) * time.Second,
-			BudgetUSD: settings.AgentRunBudgetUSD, MaxTurns: 12,
+			BudgetUSD: protocol.RunBudgetUSD(s.RunBudgetUSD, settings.AgentRunBudgetUSD), MaxTurns: 12,
 		},
 	}
 	var usage model.Usage

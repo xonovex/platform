@@ -20,7 +20,7 @@ func TriggerRequest(s settings.Settings, prompt, target string, offer []harness.
 		Prompt: prompt, Target: target, Offer: offer,
 		Caps: harness.Caps{
 			Timeout:        time.Duration(RunSeconds(s.TimeoutSeconds, settings.TriggerTimeoutSeconds)) * time.Second,
-			BudgetUSD:      settings.TriggerRunBudgetUSD,
+			BudgetUSD:      RunBudgetUSD(s.RunBudgetUSD, settings.TriggerRunBudgetUSD),
 			MaxOutputChars: 2000,
 		},
 	}

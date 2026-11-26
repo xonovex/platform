@@ -48,7 +48,7 @@ type options struct {
 	project, approveDigest, profile, harness, model string
 	judgeModel, split                               string
 	runs, batchSize, concurrency, maxModelRuns      int
-	threshold, maxCostUSD                           float64
+	threshold, maxCostUSD, runBudgetUSD             float64
 	resultsDir, format                              string
 	resume, dryRun                                  bool
 	pluginDirs                                      []string
@@ -69,6 +69,7 @@ func (o *options) bind(c *cobra.Command) {
 	f.IntVar(&o.maxModelRuns, "max-model-runs", 0, fmt.Sprintf("model runs the invocation may start, at most the managed cap (default the eval section, else %d)", evalsection.DefaultMaxModelRuns))
 	f.Float64Var(&o.threshold, "threshold", 0, "share of runs that must load the skill for a query to count as triggered")
 	f.Float64Var(&o.maxCostUSD, "max-cost-usd", 0, fmt.Sprintf("spend the invocation may reach in US dollars, at most the managed cap (default the eval section, else %.2f)", evalsection.DefaultMaxCostUSD))
+	f.Float64Var(&o.runBudgetUSD, "run-budget-usd", 0, fmt.Sprintf("spend one trigger, generation or agent run may reach in US dollars, at most %.2f (default the budget of each role)", settings.MaxRunBudgetUSD))
 	f.StringVar(&o.resultsDir, "results-dir", DefaultResultsDir, "directory for run checkpoints")
 	f.StringVar(&o.format, "format", string(contractreport.Text), "output format: "+contractreport.Names(report.Formats()...))
 	f.BoolVar(&o.resume, "resume", false, "continue the incomplete run with the same inputs")
@@ -80,7 +81,7 @@ func (o *options) bind(c *cobra.Command) {
 func (o *options) flags(c *cobra.Command) settings.Flags {
 	f := settings.Flags{
 		Profile: o.profile, Harness: o.harness, Model: o.model, JudgeModel: o.judgeModel, Runs: o.runs,
-		BatchSize: o.batchSize, Concurrency: o.concurrency, Split: o.split,
+		BatchSize: o.batchSize, Concurrency: o.concurrency, Split: o.split, RunBudgetUSD: o.runBudgetUSD,
 	}
 	if c.Flags().Changed("threshold") {
 		f.Threshold = &o.threshold

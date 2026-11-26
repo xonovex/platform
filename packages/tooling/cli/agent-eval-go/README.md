@@ -37,6 +37,7 @@ npm install -g @xonovex/agent-eval-go
 | `--runs N` | Runs per query or arm, at most 3 |
 | `--concurrency N` | Parallel model runs, at most 2 |
 | `--max-model-runs N`, `--max-cost-usd USD` | Budget of one invocation, up to the managed cap; the eval section, else 24 runs and 2 US dollars, by default |
+| `--run-budget-usd USD` | Spend one trigger, generation or agent run may reach, at most 1 US dollar; by default 0.05 for a trigger run, 0.10 for a generation run and 0.25 for an agent run. The judge keeps 0.10 |
 | `--batch-size N` | Most units to run in one invocation |
 | `--resume` | Continues the incomplete run with the same inputs |
 | `--dry-run` | Plans the work and runs no model |

@@ -142,6 +142,15 @@ func UsagePtr(u model.Usage) *model.Usage {
 	return &u
 }
 
+// RunBudgetUSD returns the spend cap of one run: the command-line budget when
+// set, else the budget of the role.
+func RunBudgetUSD(chosen, role float64) float64 {
+	if chosen > 0 {
+		return chosen
+	}
+	return role
+}
+
 // RunSeconds returns the timeout in seconds: the profile timeout when set,
 // else the protocol default.
 func RunSeconds(profile, fallback int) int {

@@ -45,6 +45,9 @@ func TestTriggerRequestUsesTheTriggerCaps(t *testing.T) {
 	if protocol.TriggerRequest(settings.Settings{}, "q", "s", nil).Caps.Timeout.Seconds() != settings.TriggerTimeoutSeconds {
 		t.Fatal("default timeout")
 	}
+	if protocol.TriggerRequest(settings.Settings{RunBudgetUSD: 0.6}, "q", "s", nil).Caps.BudgetUSD != 0.6 {
+		t.Fatal("chosen run budget")
+	}
 }
 
 func TestRunTrialAggregatesRuns(t *testing.T) {
