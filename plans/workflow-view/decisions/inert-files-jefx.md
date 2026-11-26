@@ -16,6 +16,7 @@ sources:
   - id: gitattributes
     resource: xonovex-platform@d9fe8af9:.gitattributes
     title: Git attributes
+answers: []
 ---
 
 # Decision

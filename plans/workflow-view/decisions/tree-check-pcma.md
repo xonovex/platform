@@ -18,6 +18,9 @@ sources:
   - id: workspace
     resource: xonovex-platform@d9fe8af9:packages/tooling/cli/agent-cli-go/internal/workspace/shared/workspace.go
     title: Workspace port of agent-cli
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: tree-check
 ---
 
 # Decision

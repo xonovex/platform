@@ -18,6 +18,7 @@ sources:
   - id: worktree-and-branch
     resource: xonovex-platform@d9fe8af9:packages/runtime/plugin/plugin-workflow/skills/implementing-work-item/references/worktree-and-branch.md
     title: Worktree and branch of a work item
+answers: []
 ---
 
 # Decision

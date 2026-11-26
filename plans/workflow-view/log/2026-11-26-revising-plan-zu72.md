@@ -21,6 +21,206 @@ touched:
   - work/workflow-serve-t6to
   - work/viewer-pages-uakt
   - work/dependency-graphs-e5dp
+dispositions:
+  - source: critiques/viewer-plan-round-two-terg
+    item: f1
+    disposition: applied
+    rationale: "The first success criterion now separates real bundles, valid fixtures and fixtures invalid on purpose, and work/typed-bundle-keys-tx6x c3 compares with the findings after the migration."
+    touched:
+      - work/typed-bundle-keys-tx6x
+  - source: critiques/viewer-plan-round-two-terg
+    item: f2
+    disposition: applied
+    rationale: "Decision parity-relation-vjk6 states the relation, and the plan and work/typed-bundle-keys-tx6x c2 and work/typed-roadmap-okbb c1 use it."
+    touched:
+      - plan
+      - work/typed-bundle-keys-tx6x
+      - work/typed-roadmap-okbb
+  - source: critiques/viewer-plan-round-two-terg
+    item: f3
+    disposition: applied
+    rationale: "The second pass refuted the core; the objective now says the repository's content stays unchanged, matching the criterion."
+    touched:
+      - plan
+  - source: critiques/viewer-plan-round-two-terg
+    item: f4
+    disposition: applied
+    rationale: "Decision manual-slow-gates-lkqu replaces every CI claim with manual slow gates, and the plan and work criteria now say so."
+    touched:
+      - plan
+  - source: critiques/viewer-plan-round-two-terg
+    item: f5
+    disposition: not-applied
+    rationale: "The second pass refuted it with decision stage-unchanged-44vw; work/cli-snapshot-oj2g c4 now names self-check, failing and changed fixtures."
+    touched: []
+  - source: critiques/viewer-plan-round-two-terg
+    item: f6
+    disposition: not-applied
+    rationale: "Decision marketplace-preview-whla treats the marketplace on main as a preview, which covers the 7.0.0 version commit as well, and decision key-migrations-76c4 gives the way back inside this repository."
+    touched: []
+  - source: critiques/viewer-plan-round-two-terg
+    item: f7
+    disposition: applied
+    rationale: Decisions instance-session-rrra and inert-files-jefx are applied by work/workflow-serve-t6to c2 and c5 and work/viewer-pages-uakt c2.
+    touched:
+      - work/workflow-serve-t6to
+      - work/viewer-pages-uakt
+  - source: critiques/viewer-plan-round-two-terg
+    item: f8
+    disposition: applied
+    rationale: Decision migrate-before-baseline-k3ms puts work/key-migration-672g before work/skill-eval-baselines-g2wf.
+    touched:
+      - work/key-migration-672g
+      - work/skill-eval-baselines-g2wf
+  - source: critiques/viewer-plan-round-two-terg
+    item: f9
+    disposition: applied
+    rationale: "Decision soft-version-control-sqli declares no dependency, applied by work/vcs-neutral-skills-k3ir c6."
+    touched:
+      - work/vcs-neutral-skills-k3ir
+  - source: critiques/viewer-plan-round-two-terg
+    item: f10
+    disposition: applied
+    rationale: "The objective and the out-of-scope list now name the tree-check adapter separately, and decision unserved-operations-rfr2 covers hashes made by no method."
+    touched:
+      - plan
+  - source: critiques/viewer-plan-round-two-terg
+    item: f11
+    disposition: not-applied
+    rationale: The second pass refuted it with decision typed-roadmap-765n and the family criteria.
+    touched: []
+  - source: critiques/viewer-plan-round-two-terg
+    item: f12
+    disposition: applied
+    rationale: "work/cli-snapshot-oj2g c1 keeps each family member's state on its own with its age, and c6 marks a run in progress when a file is newer than the latest log entry."
+    touched:
+      - work/cli-snapshot-oj2g
+  - source: critiques/viewer-plan-round-two-terg
+    item: f13
+    disposition: applied
+    rationale: "work/change-detection-wga3 c1 and c2 add rename writes, new directories and the descriptor limit on macOS."
+    touched:
+      - work/change-detection-wga3
+  - source: critiques/viewer-plan-round-two-terg
+    item: f14
+    disposition: partly-applied
+    rationale: "The variants table now states the support of each platform, with Intel macOS not tested, because no slow gate has such a machine."
+    touched:
+      - plan
+  - source: critiques/viewer-plan-round-two-terg
+    item: f15
+    disposition: applied
+    rationale: "Decision accessibility-chromium-giwe limits Chromium to Linux, in the variants table and work/viewer-pages-uakt c3."
+    touched:
+      - plan
+      - work/viewer-pages-uakt
+  - source: critiques/viewer-plan-round-two-terg
+    item: f16
+    disposition: not-applied
+    rationale: The second pass refuted it with the states of decision isolated-tree-check-jwsu.
+    touched: []
+  - source: critiques/viewer-plan-round-two-terg
+    item: f17
+    disposition: applied
+    rationale: work/vcs-neutral-skills-k3ir c1 names the files it reads and exempts the fixtures and sources.json.
+    touched:
+      - work/vcs-neutral-skills-k3ir
+  - source: critiques/viewer-plan-round-two-terg
+    item: f18
+    disposition: applied
+    rationale: "The objective now names the FIXME marker as the one exception to typed, enforced data."
+    touched:
+      - plan
+  - source: critiques/viewer-plan-round-two-terg
+    item: f19
+    disposition: partly-applied
+    rationale: "The generated block links all 30 decisions and 13 work items and their depends_on is the sequence; the plan template has no dependencies section, and decision key-migrations-76c4 is the way back."
+    touched:
+      - plan
+  - source: critiques/viewer-plan-round-two-terg
+    item: f20
+    disposition: applied
+    rationale: work/viewer-pages-uakt c5 has the reviewer and date given to validating-work-package for the close-out to cite.
+    touched:
+      - work/viewer-pages-uakt
+  - source: critiques/viewer-plan-round-two-terg
+    item: f21
+    disposition: applied
+    rationale: "Decision required-keys-oneof-7wtm uses oneOf with const, applied by work/typed-bundle-keys-tx6x c1."
+    touched:
+      - work/typed-bundle-keys-tx6x
+  - source: critiques/viewer-plan-round-two-terg
+    item: f22
+    disposition: applied
+    rationale: work/viewer-pages-uakt c1 covers valid bundles and gives a never-valid bundle a findings page.
+    touched:
+      - work/viewer-pages-uakt
+  - source: critiques/viewer-plan-round-two-terg
+    item: f23
+    disposition: applied
+    rationale: work/typed-bundle-keys-tx6x and work/typed-roadmap-okbb now deliver each rule in both checkers with its parity case.
+    touched:
+      - work/typed-bundle-keys-tx6x
+      - work/typed-roadmap-okbb
+  - source: critiques/viewer-plan-round-two-terg
+    item: f24
+    disposition: applied
+    rationale: "Decision key-set-restated-np4y supersedes the old list, and every work file cites it."
+    touched: []
+  - source: critiques/viewer-plan-round-two-terg
+    item: f25
+    disposition: applied
+    rationale: Decision change-proof-fp4h is applied by work/tree-check-port-3txn c4 and work/typed-bundle-keys-tx6x c1.
+    touched:
+      - work/typed-bundle-keys-tx6x
+      - work/tree-check-port-3txn
+  - source: critiques/viewer-plan-round-two-terg
+    item: f26
+    disposition: applied
+    rationale: Decision instance-session-rrra is applied by work/workflow-serve-t6to c2 with two instances.
+    touched:
+      - work/workflow-serve-t6to
+  - source: critiques/viewer-plan-round-two-terg
+    item: f27
+    disposition: not-applied
+    rationale: "Decisions are append-only and each superseded file names its successor, so the citations stay as history; no work file cites a superseded decision."
+    touched: []
+  - source: critiques/viewer-plan-round-two-terg
+    item: f28
+    disposition: applied
+    rationale: work/library-derivations-grhm c6 now links decision fixme-marker-6vcd instead of restating it.
+    touched:
+      - work/library-derivations-grhm
+  - source: critiques/viewer-plan-round-two-terg
+    item: f29
+    disposition: applied
+    rationale: "Decision page-corrections-nxhr renames the key, and the scope and work files use page_corrections."
+    touched:
+      - plan
+  - source: critiques/viewer-plan-round-two-terg
+    item: f30
+    disposition: applied
+    rationale: work/typed-roadmap-okbb c5 creates the fixture family and c2 judges the new case by its own expectations.
+    touched:
+      - work/typed-roadmap-okbb
+  - source: critiques/viewer-plan-round-two-terg
+    item: f31
+    disposition: applied
+    rationale: Decision inert-files-jefx is applied by work/workflow-serve-t6to c5.
+    touched:
+      - work/workflow-serve-t6to
+  - source: critiques/viewer-plan-round-two-terg
+    item: f32
+    disposition: applied
+    rationale: work/workflow-serve-t6to c3 names the Linux and macOS slow gates.
+    touched:
+      - work/workflow-serve-t6to
+  - source: critiques/viewer-plan-round-two-terg
+    item: f33
+    disposition: applied
+    rationale: Decision key-migrations-76c4 is applied by work/key-migration-672g c3.
+    touched:
+      - work/key-migration-672g
 ---
 
 Processed 33 items: 26 applied, 2 partly applied and 5 not applied, adding a key migration item, joining each validator rule to its library port and rewriting the plan's objective, variants and success criteria.

@@ -19,6 +19,7 @@ sources:
   - id: flake
     resource: xonovex-platform@d9fe8af9:flake.nix
     title: Root flake
+answers: []
 ---
 
 # Decision

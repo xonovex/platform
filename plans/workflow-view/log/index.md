@@ -1,5 +1,6 @@
 # Log entries
 
+* [Key migration for the typed bundle keys](2026-11-26-recording-handoff-ti3v.md) - Added the keys of decision key-set-restated-np4y of the workflow-view change to every document of this bundle, with no body and no existing key changed.
 * [Confirm the viewer work items](2026-11-26-defining-work-items-5icj.md) - The operator confirmed the thirteen written work item definitions, which are now stable.
 * [Define the viewer work items](2026-11-26-defining-work-items-lro2.md) - Completed the thirteen work items of the viewer with precise verifications and skills, with no work package.
 * [Revise the plan after the second critique](2026-11-26-revising-plan-zu72.md) - Folded the thirty-three findings of the second critique and the thirteen decisions settled after it into the plan and the work files.

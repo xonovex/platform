@@ -197,6 +197,10 @@ sources:
   - id: fsnotify
     resource: https://github.com/fsnotify/fsnotify
     title: fsnotify
+page_corrections:
+  - id: p1
+    page: researching-change
+    text: "the template frontmatter says `generated.by: researching-change/<version>`, but its fill-in rules and `references/research-file.md` say `researching/<version>` and `skill: researching`."
 ---
 
 # Bottom line

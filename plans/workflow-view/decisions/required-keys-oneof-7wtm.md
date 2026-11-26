@@ -17,6 +17,9 @@ sources:
   - id: registry
     resource: xonovex-platform@d9fe8af9:packages/library/shared-workflow-go/pkg/schema/registry.go
     title: Schema registry of the library
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: schema-evolution
 ---
 
 # Decision

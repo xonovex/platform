@@ -17,6 +17,9 @@ sources:
   - id: research-file
     resource: xonovex-platform@d9fe8af9:packages/runtime/plugin/plugin-workflow/skills/researching-change/references/research-file.md
     title: Research file reference
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: schema-additions
 ---
 
 # Decision

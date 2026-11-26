@@ -15,6 +15,7 @@ sources:
   - id: inputs
     resource: xonovex-platform@d9fe8af9:packages/runtime/plugin/plugin-workflow/skills/revising-plan/references/inputs.md
     title: Inputs of revising-plan
+answers: []
 ---
 
 # Decision

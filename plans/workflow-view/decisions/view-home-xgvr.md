@@ -14,6 +14,9 @@ sources:
   - id: research
     resource: /research/whole-bundle-view-4hki.md
     title: Whole-bundle view facts
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: view-home
 ---
 
 # Decision

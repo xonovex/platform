@@ -18,6 +18,27 @@ sources:
   - id: research
     resource: /research/whole-bundle-view-4hki.md
     title: Whole-bundle view facts
+success_criteria:
+  - id: s1
+    text: "Every real bundle and every valid fixture in this repository validates under the new schemas, every fixture that is invalid on purpose reports exactly its earlier findings, and the parity suite passes under its stated relation with one mutation case for each new rule."
+  - id: s2
+    text: "`agent-cli workflow serve` answers every page of every valid bundle in this repository and of the fixture family with status 200, and shows a findings page for a bundle that was never valid, checked by an integration test."
+  - id: s3
+    text: "A request from another site, another local port, another instance or without the session is refused, no response or outgoing link reveals the token, and no bundle file runs a script in the viewer's origin, checked by integration tests."
+  - id: s4
+    text: "A change to a file of a family of twenty bundles reaches an open page within two seconds on Linux and on macOS, checked by manual slow gates whose results are in the verdicts."
+  - id: s5
+    text: "The viewer shows no self-checked, failing, changed or uncheckable verdict as proven, checked by tests over fixture bundles with each kind of verdict."
+  - id: s6
+    text: "A tree check of a worktree that changed after its verdict leaves the repository's content unchanged, checked by a slow-gate integration test."
+  - id: s7
+    text: "`agent-cli workflow status` prints the same text and JSON as before the change for fixture bundles with self-check, failing and changed verdicts, checked by a golden test."
+  - id: s8
+    text: "With older schemas loaded, agent-cli stops before reading a bundle and names the plugin to update, checked by an integration test."
+  - id: s9
+    text: "No workflow skill names a version-control command, checked by the repository check, the workflow runs a step in a directory without version control, and no changed skill drops beyond tolerance against its evaluation baseline."
+  - id: s10
+    text: "axe-core finds no violation on the overview and one page of each type on Linux, and the platform team's dated review of the remaining WCAG 2.2 AA criteria is cited in the close-out."
 ---
 
 # Objective

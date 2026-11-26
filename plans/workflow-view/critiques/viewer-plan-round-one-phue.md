@@ -74,6 +74,259 @@ sources:
   - id: log-entry-schema
     resource: xonovex-platform@d9fe8af9:packages/runtime/plugin/plugin-workflow/skills/recording-handoff/assets/schemas/log-entry.schema.json
     title: Log entry schema
+findings:
+  - id: f1
+    title: A tree check changes the git directory
+    severity: high
+    confidence: confirmed
+    pass: first
+    review: confirmed
+    section: "# Success criteria"
+    failure_mode: 'The criterion "the repository''s git directory unchanged apart from modification times" fails at the first tree check: the skills'' git hash method runs `git add -A` into a temporary index and `git write-tree`, which write blob and tree objects into the shared object store, and this repository uses Git LFS, whose clean filter writes to `.git/lfs/objects`. An implementer reusing the skills'' method fails the integration test; one who weakens the criterion makes it meaningless.'
+    evidence: "the skills' hash routine and its use at delivery."
+    direction: "Choose a hash method that writes no objects, or state the allowed change (new unreachable objects in the common directory), and name the git directory of a linked worktree explicitly."
+  - id: f2
+    title: New required keys break existing bundles
+    severity: high
+    confidence: confirmed
+    pass: first
+    review: changed
+    section: "# Scope"
+    failure_mode: 'Required keys make every existing bundle fail, the library then returns no model, and `agent-cli workflow status` prints "not valid" for bundles that pass today, contradicting "`agent-cli workflow status` ... stays as it is". In-place migration is forbidden for append-only files, and the contract says a breaking change raises the schema integer; the plan does not say whether version 1 documents stay valid.'
+    evidence: the write rules and the schema-version rule; the model-only-when-valid path of the CLI.
+    direction: "Add a decision on schema versions and how the viewer shows a version 1 document, and a criterion that an existing version 1 bundle still opens in both `status` and `serve`."
+  - id: f3
+    title: "Changing the library's stage changes `status`"
+    severity: high
+    confidence: confirmed
+    pass: first
+    review: changed
+    section: "# Scope"
+    failure_mode: "`status` computes its stage with `progress.Stage()`; if the plan changes that stage to use the verdict source and hash, the `status` output and JSON change silently, which the out-of-scope claim hides and nobody owns."
+    evidence: "the stage function and its use in `status`."
+    direction: "Keep `progress.Stage` unchanged and put proof in a new derivation, or put the `status` change in scope with its own criterion."
+  - id: f4
+    title: The live page has no defined behavior for a transient invalid bundle
+    severity: high
+    confidence: confirmed
+    pass: first
+    review: refuted
+    section: "# Objective"
+    failure_mode: 'A skill writes several files in turn; between writes the bundle often has a failing finding or a torn read, the library gives no model, and the live page loses every count and link and flickers to "not valid"; "every concept has a page" is undefined without a model.'
+    evidence: 'plan, Current state, "returns a typed model only when no finding fails";'
+    direction: Decide the behavior on an invalid bundle and add an integration case that writes a bundle file by file.
+  - id: f5
+    title: "Delivered items can never be proven, and other repositories cannot be found"
+    severity: high
+    confidence: likely
+    pass: first
+    review: changed
+    section: "# Success criteria"
+    failure_mode: "After delivery the cleanup of `using-git` removes the worktree, so a delivered item never shows as proven; when the bundle repository differs from the work repository, the viewer cannot find the worktree, because `repository` is a free string and the path is only in the notes."
+    evidence: "worktree cleanup, the work item schema and the recorded worktree path."
+    direction: "Define proof for a delivered item, such as a match against the delivered commit's tree, define how a work repository resolves to a local path, and add fixtures for a removed worktree and another repository."
+  - id: f6
+    title: "The plan lacks work, dependency, sequence and variant sections and links no decision"
+    severity: high
+    confidence: confirmed
+    pass: first
+    review: changed
+    section: whole plan
+    failure_mode: "The plan fixes mechanisms (token, Host check, GET only, event stream, Snapshot, ports, methods) that no linked decision records, and gives no order across the workflow plugin, `shared-workflow-go` and the agent-cli release lines, so there is no way back from a bad step."
+    evidence: plan front matter and Scope bullets 3 and 6;
+    direction: "Record each mechanism as a decision and link it, and add the missing sections with an order and a rollback for each step."
+  - id: f7
+    title: The CLI and the plugin release on separate lines
+    severity: high
+    confidence: likely
+    pass: first
+    review: changed
+    section: Dependencies (missing)
+    failure_mode: "agent-cli reads the schemas from the installed `xonovex-workflow` plugin; a new CLI with an old plugin finds nothing to prove, and an old CLI with a new plugin rejects or ignores the new keys after a partial upgrade."
+    evidence: the default schema source and the plugin flag.
+    direction: "State the compatibility rule between CLI and plugin versions, add a check and message for older schemas, and set a release order."
+  - id: f8
+    title: The version-control criterion covers more commands than the methods own
+    severity: medium
+    confidence: confirmed
+    pass: first
+    review: confirmed
+    section: "# Success criteria"
+    failure_mode: "The methods cover creation, lookup, hash and delivery, but the entry step runs `git status --short`, illustrating-plan runs `git status`, the verdict template embeds `git diff --stat`, and fixtures name git commands, so the criterion fails or the methods grow beyond scope; no check measures it."
+    evidence: "the entry step, diagram checking and the verdict template."
+    direction: "List every version-control operation the methods own, including status and diff, say whether evaluations and fixtures count, and name the enforcing check."
+  - id: f9
+    title: The worktree method duplicates or changes using-git
+    severity: medium
+    confidence: confirmed
+    pass: first
+    review: confirmed
+    section: "# Scope"
+    failure_mode: "Worktree creation, naming and cleanup belong to `using-git` in the core plugin; methods in the workflow skills duplicate it or must change it, and two copies can drift so lookup cannot find the worktree."
+    evidence: the deferral to using-git.
+    direction: "Decide which skill owns the git method, and put `using-git` in scope or record why it stays."
+  - id: f10
+    title: The hash is computed in two places without a parity criterion
+    severity: medium
+    confidence: likely
+    pass: first
+    review: refuted
+    section: "# Success criteria"
+    failure_mode: "The skills' shell routine and the viewer's Go adapter can differ on LFS filters, global excludes, `core.autocrlf`, SHA-256 repositories and submodules, so a correct verdict shows as changed; matching fixtures need a real repository with a known tree."
+    evidence: the verdict hash pattern and the routine.
+    direction: "Add a criterion that the adapter and the skill command give the same hash on one generated repository with LFS, an ignored file, a deletion and an untracked file."
+  - id: f11
+    title: "Security criteria omit sanitizing, the token's leak and the side effect of a check"
+    severity: medium
+    confidence: likely
+    pass: first
+    review: changed
+    section: "# Success criteria"
+    failure_mode: "Agents write the bodies, which are untrusted; raw HTML is not addressed, a token in the URL leaks through `Referer` on every external link, and a tree check runs git on a GET request."
+    evidence: plan Objective and the second success criterion;
+    direction: "Add criteria for HTML sanitizing, a Content Security Policy, `Referrer-Policy: no-referrer` or a cookie after the first visit, and decide how a tree check is triggered."
+  - id: f12
+    title: The unchecked state of proof is undefined
+    severity: medium
+    confidence: likely
+    pass: first
+    review: refuted
+    section: "# Objective"
+    failure_mode: 'With checks only on request, the default state of "proven" is undefined, and worktree edits are not bundle changes, so a page keeps showing "proven" after the worktree changed.'
+    evidence: plan Objective sentence 3 and success criteria 3 and 4.
+    direction: "Define the unchecked state and add the time of the check, or watch the worktree after a check."
+  - id: f13
+    title: File watching and the two-second bound are proven on one platform only
+    severity: medium
+    confidence: confirmed
+    pass: first
+    review: changed
+    section: Variants (missing)
+    failure_mode: "agent-cli ships for darwin, win32 and linux while CI runs on ubuntu; watching differs by platform and in sandbox mounts, and the bound is tested only at fixture size."
+    evidence: the CI runner and the CLI packages.
+    direction: "Add a variants table that decides each platform's behavior and its verifier, and a scale case for a large family."
+  - id: f14
+    title: The typed roadmap changes the bundle contract without saying so
+    severity: medium
+    confidence: confirmed
+    pass: first
+    review: changed
+    section: "# Scope"
+    failure_mode: "The contract keeps the roadmap outside and forbids relation keys between bundles; a required typed roadmap stops a family with a prose roadmap from validating, cross-bundle rules need new code in both validators, and parity runs bundle by bundle with no fixture family."
+    evidence: "the layout rule, the validator's family handling and the parity suite."
+    direction: "Record the contract change as a decision that supersedes the layout rule, define what happens to a prose roadmap, and extend parity to family findings with a fixture family."
+  - id: f15
+    title: "The objective's typed-key rule conflicts with body outlines and activity"
+    severity: medium
+    confidence: likely
+    pass: first
+    review: confirmed
+    section: "# Objective"
+    failure_mode: '"Every count and link ... comes from a required frontmatter key" conflicts with body outlines and activity in scope, which do not come from frontmatter keys.'
+    evidence: plan Objective sentence 2 and Scope bullet 5.
+    direction: "Narrow the rule to counts and dependency links, or name the views that may come from the body or the file system."
+  - id: f16
+    title: Fixture bundles may be deliberately invalid
+    severity: low
+    confidence: possible
+    pass: first
+    review: changed
+    section: "# Success criteria"
+    failure_mode: 'The evaluation fixtures include "before" states that may be invalid, so "every concept has a page with 200" is undefined for them, and adding keys changes what evaluated models see.'
+    evidence: "the 56 fixture plans under the workflow skills' evaluations."
+    direction: "Name the fixture set and the expected result for invalid fixtures, and re-baseline the evaluations."
+  - id: f17
+    title: Evaluation and accessibility checks have no threshold or tool
+    severity: low
+    confidence: confirmed
+    pass: first
+    review: confirmed
+    section: "# Success criteria"
+    failure_mode: "Skill evaluations are model runs that cost money and set no pass threshold, the workspace has no accessibility tool, and automated checks do not see whether a graph has a text equivalent."
+    evidence: the skill evaluation task.
+    direction: "Name the evaluation suite, its threshold and who approves the paid run; name the accessibility tool, its owner and its place in the Nix shell; require a text alternative for each graph."
+  - id: f18
+    title: No criterion proves a second method can be added
+    severity: low
+    confidence: possible
+    pass: first
+    review: refuted
+    section: "# Scope"
+    failure_mode: "Without a test double method, git-specific facts such as the hash format or worktree list parsing can leak into the core."
+    evidence: plan Out of scope bullet 3.
+    direction: Add a unit criterion that drives the core with a fake method with a different hash format.
+  - id: f19
+    title: "The change's own bundle becomes invalid under its new keys"
+    severity: high
+    confidence: confirmed
+    pass: second
+    section: "# Scope"
+    failure_mode: "After the change ships, `plans/workflow-view` fails its own version 1 schemas: `plan.md` has no `success_criteria`, decisions that answer research questions have no `answers` and may not be edited, and revising-plan log entries need `dispositions`; `serve` shows only findings, and validating-work-package cannot write a close-out whose `success_criterion` names plan ids that do not exist, so the change cannot be closed out by the skills it delivers."
+    evidence: "`plans/workflow-view/plan.md` front matter (checked by the lead: no `success_criteria`); decision required-key-set-aqb3; the write rules."
+    direction: "Decide how this bundle and any bundle written before the change move to the new keys, through a one-time exception to decision immutability or a fresh bundle, and put that step in the sequence before the close-out."
+  - id: f20
+    title: Two current decisions contradict each other on older bundles
+    severity: medium
+    confidence: confirmed
+    pass: second
+    section: Consistency
+    failure_mode: "Decision typed-facts-23x3 says older bundles show facts as not recorded, while decision required-keys-5xmk makes the keys required so an older bundle is invalid and decision invalid-bundle-mlma shows only findings; an implementer following typed-facts-23x3 builds a state that never occurs."
+    evidence: decisions typed-facts-23x3 and required-keys-5xmk.
+    direction: Supersede typed-facts-23x3 with a decision whose reason matches required-keys-5xmk.
+  - id: f21
+    title: "The `answers` rule has no trigger a schema can see"
+    severity: medium
+    confidence: likely
+    pass: second
+    section: "# Scope"
+    failure_mode: '`answers` is required "when the decision answers a research question", but nothing in a decision''s frontmatter says so, so no `if`/`then` can express it, the two validators can differ or enforce nothing, and parity passes on an empty rule; `dispositions` has a usable trigger in `skill`.'
+    evidence: decisions required-key-set-aqb3 and required-keys-5xmk; the log entry schema.
+    direction: "Restate the rule as a cross-file check, such as every research question id named by the `answers` of a current decision or listed as open, with its parity case."
+  - id: f22
+    title: The version 1 schemas already shipped through the marketplace
+    severity: medium
+    confidence: confirmed
+    pass: second
+    section: Dependencies (missing)
+    failure_mode: 'The marketplace serves the workflow plugin from this repository, and the plugin catalog 6.0.0 release shipped the version 1 schemas, so anyone who installed the plugin from the marketplace may hold bundles that version 1 changed in place breaks silently, against the rule that a breaking change raises the integer; the "unreleased" premise of decisions required-keys-5xmk and vcs-neutral-workflow-4lqm covers the 7.0.0 line, not the 6.0.0 schemas.'
+    evidence: "the marketplace entry; commit 1e93e817 (plugin catalog 6.0.0, pull request #53) is the last change to the verdict schema on `origin/main`, checked by the lead with `git log`; the schema-version rule."
+    direction: "Have the operator confirm whether the marketplace channel counts as released; if it does, raise the schema version or record an explicit exception to the layout rule."
+  - id: f23
+    title: Decisions have no work item that owns them
+    severity: medium
+    confidence: confirmed
+    pass: second
+    section: Work
+    failure_mode: "The family page ordered by the roadmap (decision typed-roadmap-765n) appears only in work/dependency-graphs-e5dp, which covers edges; listing undispositioned research corrections (decision research-corrections-2675) is in no viewer item; work/library-derivations-grhm derives proof by method without listing decisions vcs-neutral-workflow-4lqm or tree-check-pcma; no item owns the request that starts a tree check."
+    evidence: "work/viewer-pages-uakt, work/cli-snapshot-oj2g and work/library-derivations-grhm."
+    direction: "Add the missing decisions with a criterion each, and give the tree-check request to one item."
+  - id: f24
+    title: Two decisions depend on a deprecated decision
+    severity: low
+    confidence: confirmed
+    pass: second
+    section: Consistency
+    failure_mode: "Decisions fixme-notes-ft52 and research-corrections-2675 depend on schema-additions-ytau, which required-key-set-aqb3 superseded, so a reader lands on optional keys that no longer hold."
+    evidence: decisions fixme-notes-ft52 and research-corrections-2675.
+    direction: "Point them at required-key-set-aqb3, through new decisions if settled ones cannot be edited."
+  - id: f25
+    title: No work item owns the two-second update
+    severity: low
+    confidence: confirmed
+    pass: second
+    section: "# Success criteria"
+    failure_mode: "The plan bounds the update end to end, but work/change-detection-wga3 c1 bounds only the watcher and work/workflow-serve-t6to c3 has no limit and no family case, so every work criterion can pass while the plan criterion fails."
+    evidence: plan success criterion 3; work/workflow-serve-t6to c3.
+    direction: "Give the end-to-end bound, with a family-size case, to work/workflow-serve-t6to."
+  - id: f26
+    title: Plan sentences restate decisions and work criteria
+    severity: low
+    confidence: confirmed
+    pass: second
+    section: Consistency
+    failure_mode: "Objective sentence 3 restates decisions vcs-neutral-workflow-4lqm and tree-check-pcma, and plan criteria 2, 4, 6 and 7 copy work criteria, so the plan drifts when either changes."
+    evidence: "plan Objective and success criteria 2, 4, 6 and 7."
+    direction: State each observable outcome once in the plan and link the decision instead of its mechanism.
 ---
 
 # First pass, blind

@@ -19,6 +19,9 @@ sources:
   - id: layout
     resource: xonovex-platform@d9fe8af9:packages/runtime/plugin/plugin-workflow/skills/recording-handoff/references/layout.md
     title: Bundle layout and owners of each type
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: schema-evolution
 ---
 
 # Decision

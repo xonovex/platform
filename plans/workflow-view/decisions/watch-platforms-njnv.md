@@ -17,6 +17,9 @@ sources:
   - id: ci
     resource: xonovex-platform@d9fe8af9:.github/workflows/ci.yml
     title: CI workflow
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: change-detection
 ---
 
 # Decision

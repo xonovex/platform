@@ -9,6 +9,9 @@ state: settled
 depends_on:
   - decisions/web-delivery-gj26
   - decisions/derivation-placement-wigl
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: representation
 ---
 
 # Decision

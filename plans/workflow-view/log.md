@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Update**: Key migration of the workflow-view change, under the exception of its decision key-migrations-76c4: every document gained the keys that apply to its type, with values taken from its own body. [2026-11-26-recording-handoff-ti3v](/log/2026-11-26-recording-handoff-ti3v.md)
 * **Update**: The operator confirmed the thirteen written work item definitions after seeing them, so they are stable and verified by human:deorder. [2026-11-26-defining-work-items-5icj](/log/2026-11-26-defining-work-items-5icj.md)
 * **Update**: Defined the thirteen work items of the viewer for team platform after the operator approved the cut, with no work package because one team delivers one outcome in one repository. [2026-11-26-defining-work-items-lro2](/log/2026-11-26-defining-work-items-lro2.md)
 * **Creation**: Processed 33 items: 26 applied, 2 partly applied and 5 not applied, adding a key migration item, joining each validator rule to its library port and rewriting the plan's objective, variants and success criteria. [2026-11-26-revising-plan-zu72](/log/2026-11-26-revising-plan-zu72.md)

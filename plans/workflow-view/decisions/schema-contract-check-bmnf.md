@@ -15,6 +15,7 @@ sources:
   - id: cli-workflow
     resource: xonovex-platform@d9fe8af9:packages/tooling/cli/agent-cli-go/internal/workflow/workflow.go
     title: agent-cli workflow core
+answers: []
 ---
 
 # Decision

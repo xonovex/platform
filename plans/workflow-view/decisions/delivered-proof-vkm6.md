@@ -17,6 +17,7 @@ sources:
   - id: handoff
     resource: xonovex-platform@d9fe8af9:packages/runtime/plugin/plugin-workflow/skills/preparing-delivery/references/handoff.md
     title: Delivery handoff
+answers: []
 ---
 
 # Decision

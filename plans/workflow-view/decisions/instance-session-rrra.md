@@ -15,6 +15,9 @@ sources:
   - id: critique
     resource: /critiques/viewer-plan-round-two-terg.md
     title: Viewer plan, round two
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: view-home
 ---
 
 # Decision

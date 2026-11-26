@@ -19,6 +19,9 @@ sources:
   - id: tree-hash
     resource: xonovex-platform@d9fe8af9:packages/runtime/plugin/plugin-workflow/skills/validating-work-item/references/tree-hash.md
     title: Tree hash of a worktree
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: tree-check
 ---
 
 # Decision

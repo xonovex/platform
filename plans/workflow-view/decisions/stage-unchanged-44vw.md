@@ -16,6 +16,7 @@ sources:
   - id: progress-go
     resource: xonovex-platform@d9fe8af9:packages/library/shared-workflow-go/pkg/progress/progress.go
     title: Progress of a work item
+answers: []
 ---
 
 # Decision

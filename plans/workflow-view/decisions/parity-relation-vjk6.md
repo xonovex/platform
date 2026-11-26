@@ -15,6 +15,7 @@ sources:
   - id: parity-test
     resource: xonovex-platform@d9fe8af9:packages/library/shared-workflow-go/internal/parity/parity_integration_test.go
     title: Parity suite
+answers: []
 ---
 
 # Decision

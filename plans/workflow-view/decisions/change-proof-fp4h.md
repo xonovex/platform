@@ -16,6 +16,7 @@ sources:
   - id: critique
     resource: /critiques/viewer-plan-round-two-terg.md
     title: Viewer plan, round two
+answers: []
 ---
 
 # Decision

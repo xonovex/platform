@@ -17,6 +17,9 @@ sources:
   - id: oshost
     resource: xonovex-platform@d9fe8af9:packages/library/shared-launch-go/pkg/oshost/oshost.go
     title: Operating-system host
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: view-home
 ---
 
 # Decision

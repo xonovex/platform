@@ -16,6 +16,7 @@ sources:
   - id: tag-skill
     resource: xonovex-platform@d9fe8af9:.moon/tasks/tag-skill.yml
     title: Skill tasks
+answers: []
 ---
 
 # Decision

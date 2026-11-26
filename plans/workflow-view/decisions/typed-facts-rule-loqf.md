@@ -16,6 +16,9 @@ sources:
   - id: critique
     resource: /critiques/viewer-plan-round-one-phue.md
     title: Viewer plan, round one
+answers:
+  - research: research/whole-bundle-view-4hki
+    question: typed-facts
 ---
 
 # Decision
