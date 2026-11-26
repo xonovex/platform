@@ -38,7 +38,37 @@
 </table>
 {{- end}}
 
-{{define "dependencies"}}{{end}}
+{{define "dependencies" -}}
+<figure class="graph">
+<figcaption id="{{.ID}}-caption">{{.Caption}}</figcaption>
+<div class="graph-canvas" tabindex="0" role="group" aria-labelledby="{{.ID}}-caption">
+<svg role="img" aria-labelledby="{{.ID}}-caption" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" font-size="{{.FontSize}}">
+{{- range .Edges}}
+<path class="edge" d="{{.Path}}"/>
+<polygon class="head" points="{{.Head}}"/>
+{{- end}}
+{{- range .Nodes}}
+<g class="node tone-{{.Tone}}">
+<rect class="box" x="{{.Box.X}}" y="{{.Box.Y}}" width="{{.Box.Width}}" height="{{.Box.Height}}" rx="4"/>
+<rect class="bar" x="{{.Box.X}}" y="{{.Box.Y}}" width="{{.Bar}}" height="{{.Box.Height}}" rx="2"/>
+{{- range .Box.Title}}
+<text class="title" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
+{{- end}}
+{{- range .Box.Status}}
+<text class="state" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
+{{- end}}
+</g>
+{{- end}}
+</svg>
+</div>
+</figure>
+<h3 id="{{.ID}}-text">{{.Heading}}</h3>
+<ul class="list" aria-labelledby="{{.ID}}-text">
+{{- range .List}}
+<li>{{template "value" .Name}} {{template "value" .Status}}: {{if .DependsOn}}depends on {{template "values" .DependsOn}}{{else}}{{$.None}}{{end}}</li>
+{{- end}}
+</ul>
+{{- end}}
 
 {{define "blocks" -}}
 {{range .}}
@@ -84,8 +114,8 @@
 {{- with .Check}}
 {{template "check" .}}
 {{- end}}
-{{- if .Dependencies}}
-{{template "dependencies" .Dependencies}}
+{{- with .Graph}}
+{{template "dependencies" .}}
 {{- end}}
 </section>
 {{- end}}

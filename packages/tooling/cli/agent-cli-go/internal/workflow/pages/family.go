@@ -23,9 +23,9 @@ type block struct {
 	Folded   *folded
 	Diagrams []diagramEntry
 	Check    *checkView
-	// Dependencies holds the edges of the dependency graph that the block
-	// draws below its tables.
-	Dependencies []dependency
+	// Graph is the dependency graph that the block draws below its tables,
+	// with its text list.
+	Graph *graphView
 }
 
 // folded is a table that the page shows only when the person opens it: the
@@ -33,12 +33,6 @@ type block struct {
 type folded struct {
 	Summary string
 	Table   table
-}
-
-// dependency is one edge of the dependency graph of a page.
-type dependency struct {
-	From value
-	To   value
 }
 
 // body is the body of a document: Markdown rendered with its outline, or a
@@ -70,18 +64,22 @@ func (s site) familyPage() content {
 			dependsOn[c.Bundle] = c.DependsOn
 		}
 	}
-	var edges []dependency
+	deps := newDependencies("change-graph", "change", "changes")
+	for _, b := range s.bundles {
+		deps.node(b.Name, link(b.Name, b.overviewURL()), changeStatus(b))
+	}
 	changes := table{ID: "changes", Caption: "The changes in the order of the roadmap", Head: []string{"Change", "Read", "Furthest phase", "Needs you", "Depends on"}}
 	for _, b := range s.bundles {
 		var after []value
+		self := deps.node(b.Name, link(b.Name, b.overviewURL()), changeStatus(b))
 		for _, name := range dependsOn[b.Name] {
-			other, found := s.member(name)
-			if found {
-				after = append(after, link(other.Name, other.overviewURL()))
-				edges = append(edges, dependency{From: link(b.Name, b.overviewURL()), To: link(other.Name, other.overviewURL())})
-			} else {
-				after = append(after, code(name))
+			on := code(name)
+			status := word("no bundle", attention)
+			if other, found := s.member(name); found {
+				on, status = link(other.Name, other.overviewURL()), changeStatus(other)
 			}
+			after = append(after, on)
+			deps.depend(self, deps.node(name, on, status))
 		}
 		needsYou := text("not known")
 		if b.View != nil {
@@ -89,7 +87,13 @@ func (s site) familyPage() content {
 		}
 		changes.Rows = append(changes.Rows, row{Cells: [][]value{{link(b.Name, b.overviewURL())}, {readState(b.State())}, furthest(b), {needsYou}, after}})
 	}
-	page.Blocks = append(page.Blocks, block{ID: "changes-heading", Heading: "Changes", Tables: []table{changes}, Dependencies: edges})
+	changesBlock := block{ID: "changes-heading", Heading: "Changes", Tables: []table{changes}}
+	// Without a valid read of the roadmap the dependencies are not known, so
+	// the page draws no graph rather than one without edges.
+	if f.Roadmap != nil {
+		changesBlock.Graph = deps.view()
+	}
+	page.Blocks = append(page.Blocks, changesBlock)
 	if f.State() != snapshot.Valid || len(f.Findings) > 0 {
 		page.Blocks = append(page.Blocks, s.roadmapFindings(f))
 	}
@@ -112,17 +116,40 @@ func furthest(b *bundle) []value {
 	if b.View == nil {
 		return []value{text("no valid read")}
 	}
-	var last *snapshot.Phase
-	for i, p := range b.View.Phases {
-		if p.Status != snapshot.NotStarted {
-			last = &b.View.Phases[i]
-		}
-	}
-	if last == nil {
+	last, started := lastPhase(b)
+	if !started {
 		return []value{text("not started")}
 	}
 	noun := phaseFacts[last.Name]
 	return []value{b.phaseLink(last.Name), phaseStatus(last.Status), text(strconv.Itoa(last.Done) + " of " + count(last.Total, noun[0], noun[1]))}
+}
+
+// lastPhase is the last phase of a bundle with a valid read that has
+// started.
+func lastPhase(b *bundle) (snapshot.Phase, bool) {
+	var last snapshot.Phase
+	started := false
+	for _, p := range b.View.Phases {
+		if p.Status != snapshot.NotStarted {
+			last, started = p, true
+		}
+	}
+	return last, started
+}
+
+// changeStatus is the status of a change in the dependency graph of its
+// family: its furthest phase with the status of that phase, as one word.
+func changeStatus(b *bundle) value {
+	if b.View == nil {
+		return word("no valid read", risk)
+	}
+	last, started := lastPhase(b)
+	if !started {
+		return word("not started", neutral)
+	}
+	status := phaseStatus(last.Status)
+	status.Text = phaseLabels[last.Name] + ": " + status.Text
+	return status
 }
 
 func (s site) roadmapFindings(f *snapshot.Family) block {

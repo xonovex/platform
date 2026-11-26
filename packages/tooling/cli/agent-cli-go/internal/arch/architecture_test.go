@@ -27,8 +27,8 @@
 //     and tree-check ports, its server, its pages and its test inputs no disk,
 //     YAML, change detection or tree-check adapter; the Snapshot core and the
 //     ports do not reach back into the reader, nothing below the server reaches
-//     up into it, the server names no page renderer and the pages serve
-//     nothing.
+//     up into it, the server names no page renderer, the pages serve
+//     nothing and the graph layout of the pages writes no markup.
 //   - TestCommandLayerUsesOnlyItsEntryPoints: the cobra adapter reaches the
 //     application through the launch, plugin and workflow entry points, and names of
 //     any other package only what it prints or parses.
@@ -374,6 +374,7 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		"workflow/serve":          append([]string{modPath + "/internal/workflow/pages"}, workflowAdapters...),
 		"workflow/pages":          append([]string{"net", "net/http"}, workflowAdapters...),
 		"workflow/pages/markdown": append([]string{"net", "net/http", modPath + "/internal/workflow/serve"}, workflowAdapters...),
+		"workflow/pages/graph":    append([]string{"net", "net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/pages", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
 	} {
 		banned := append(append([]string{}, adapters...), extra...)
 		for _, imp := range dirImports(files, "internal/"+pkg) {

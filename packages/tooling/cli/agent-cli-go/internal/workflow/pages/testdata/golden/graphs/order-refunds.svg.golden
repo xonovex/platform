@@ -1,0 +1,28 @@
+<svg role="img" aria-labelledby="work-graph-caption" width="800" height="200" viewBox="0 0 800 200" font-size="14">
+<path class="edge" d="M664 76 C664 100 664 100 664 124"/>
+<polygon class="head" points="659,115 664,124 669,115"/>
+<g class="node tone-positive">
+<rect class="box" x="16" y="16" width="240" height="60" rx="4"/>
+<rect class="bar" x="16" y="16" width="6" height="60" rx="2"/>
+<text class="title" x="30" y="39">Refund API</text>
+<text class="state" x="30" y="61">delivery prepared</text>
+</g>
+<g class="node tone-positive">
+<rect class="box" x="280" y="16" width="240" height="60" rx="4"/>
+<rect class="bar" x="280" y="16" width="6" height="60" rx="2"/>
+<text class="title" x="294" y="39">Refund email</text>
+<text class="state" x="294" y="61">validated</text>
+</g>
+<g class="node tone-risk">
+<rect class="box" x="544" y="16" width="240" height="60" rx="4"/>
+<rect class="bar" x="544" y="16" width="6" height="60" rx="2"/>
+<text class="title" x="558" y="39">Refund ledger entry</text>
+<text class="state" x="558" y="61">failing</text>
+</g>
+<g class="node tone-neutral">
+<rect class="box" x="544" y="124" width="240" height="60" rx="4"/>
+<rect class="bar" x="544" y="124" width="6" height="60" rx="2"/>
+<text class="title" x="558" y="147">Refund report</text>
+<text class="state" x="558" y="169">waiting</text>
+</g>
+</svg>

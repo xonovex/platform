@@ -296,6 +296,83 @@ summary {
   background: #ffffff;
 }
 
+/* A dependency graph keeps the size its text is laid out for, so a wide one
+   scrolls in its own focusable frame instead of shrinking its text. */
+.graph {
+  margin: 1rem 0;
+}
+
+.graph figcaption {
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+
+.graph-canvas {
+  overflow-x: auto;
+}
+
+.graph-canvas:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.graph svg {
+  display: block;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.graph .edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.graph .head {
+  fill: var(--muted);
+}
+
+.graph .box {
+  fill: var(--background);
+  stroke: var(--muted);
+}
+
+.graph .bar {
+  fill: var(--muted);
+}
+
+.graph .title {
+  fill: var(--text);
+  font-weight: 600;
+}
+
+.graph .state {
+  fill: var(--muted);
+}
+
+.graph .tone-positive .box {
+  stroke: var(--positive);
+}
+
+.graph .tone-positive .bar {
+  fill: var(--positive);
+}
+
+.graph .tone-attention .box {
+  stroke: var(--attention);
+}
+
+.graph .tone-attention .bar {
+  fill: var(--attention);
+}
+
+.graph .tone-risk .box {
+  stroke: var(--risk);
+}
+
+.graph .tone-risk .bar {
+  fill: var(--risk);
+}
+
 .lfs-hint {
   border-left: 0.35rem solid var(--attention);
   background: var(--attention-fill);

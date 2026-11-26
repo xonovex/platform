@@ -81,7 +81,46 @@
 </tbody>
 </table>
 </details>
-
+<figure class="graph">
+<figcaption id="work-graph-caption">Dependency graph of 4 work items and 1 dependency. An arrow leads from a work item to each work item that depends on it.</figcaption>
+<div class="graph-canvas" tabindex="0" role="group" aria-labelledby="work-graph-caption">
+<svg role="img" aria-labelledby="work-graph-caption" width="800" height="200" viewBox="0 0 800 200" font-size="14">
+<path class="edge" d="M664 76 C664 100 664 100 664 124"/>
+<polygon class="head" points="659,115 664,124 669,115"/>
+<g class="node tone-positive">
+<rect class="box" x="16" y="16" width="240" height="60" rx="4"/>
+<rect class="bar" x="16" y="16" width="6" height="60" rx="2"/>
+<text class="title" x="30" y="39">Refund API</text>
+<text class="state" x="30" y="61">delivery prepared</text>
+</g>
+<g class="node tone-positive">
+<rect class="box" x="280" y="16" width="240" height="60" rx="4"/>
+<rect class="bar" x="280" y="16" width="6" height="60" rx="2"/>
+<text class="title" x="294" y="39">Refund email</text>
+<text class="state" x="294" y="61">validated</text>
+</g>
+<g class="node tone-risk">
+<rect class="box" x="544" y="16" width="240" height="60" rx="4"/>
+<rect class="bar" x="544" y="16" width="6" height="60" rx="2"/>
+<text class="title" x="558" y="39">Refund ledger entry</text>
+<text class="state" x="558" y="61">failing</text>
+</g>
+<g class="node tone-neutral">
+<rect class="box" x="544" y="124" width="240" height="60" rx="4"/>
+<rect class="bar" x="544" y="124" width="6" height="60" rx="2"/>
+<text class="title" x="558" y="147">Refund report</text>
+<text class="state" x="558" y="169">waiting</text>
+</g>
+</svg>
+</div>
+</figure>
+<h3 id="work-graph-text">The dependency graph as text</h3>
+<ul class="list" aria-labelledby="work-graph-text">
+<li><a href="/work/refund-api-k3ne">Refund API</a> <span class="status tone-positive">delivery prepared</span>: depends on no other work item</li>
+<li><a href="/work/refund-email-c5rt">Refund email</a> <span class="status tone-positive">validated</span>: depends on no other work item</li>
+<li><a href="/work/refund-ledger-q7wd">Refund ledger entry</a> <span class="status tone-risk">failing</span>: depends on no other work item</li>
+<li><a href="/work/refund-report-x4dn">Refund report</a> <span class="status tone-neutral">waiting</span>: depends on <a href="/work/refund-ledger-q7wd">Refund ledger entry</a></li>
+</ul>
 </section>
 <section aria-labelledby="implementation-notes">
 <h2 id="implementation-notes">Implementation notes</h2>

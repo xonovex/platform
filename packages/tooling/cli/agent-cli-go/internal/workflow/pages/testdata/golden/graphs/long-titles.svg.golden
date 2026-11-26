@@ -1,0 +1,35 @@
+<svg role="img" aria-labelledby="work-graph-caption" width="344" height="470" viewBox="0 0 344 470" font-size="14">
+<path class="edge" d="M168 148 C168 172 136 172 136 196"/>
+<polygon class="head" points="131,187 136,196 141,187"/>
+<path class="edge" d="M248 148 C248 172 280 172 280 196 C280 253 280 253 280 310 C280 334 248 334 248 358"/>
+<polygon class="head" points="243,349 248,358 253,349"/>
+<path class="edge" d="M136 310 C136 334 168 334 168 358"/>
+<polygon class="head" points="163,349 168,358 173,349"/>
+<g class="node tone-positive">
+<rect class="box" x="88" y="16" width="240" height="132" rx="4"/>
+<rect class="bar" x="88" y="16" width="6" height="132" rx="2"/>
+<text class="title" x="102" y="39">Typed bundle keys in the</text>
+<text class="title" x="102" y="57">skills and both checkers, with</text>
+<text class="title" x="102" y="75">the parity cases of every rule</text>
+<text class="title" x="102" y="93">that the recording-handoff</text>
+<text class="title" x="102" y="111">skill states</text>
+<text class="state" x="102" y="133">delivery prepared</text>
+</g>
+<g class="node tone-attention">
+<rect class="box" x="16" y="196" width="240" height="114" rx="4"/>
+<rect class="bar" x="16" y="196" width="6" height="114" rx="2"/>
+<text class="title" x="30" y="219">A title with a word wider than</text>
+<text class="title" x="30" y="237">its box:</text>
+<text class="title" x="30" y="255">Supercalifragilisticexpialidoci</text>
+<text class="title" x="30" y="273">ousandevenlonger</text>
+<text class="state" x="30" y="295">verified before its last change</text>
+</g>
+<g class="node tone-attention">
+<rect class="box" x="88" y="358" width="240" height="96" rx="4"/>
+<rect class="bar" x="88" y="358" width="6" height="96" rx="2"/>
+<text class="title" x="102" y="381">Überprüfung der</text>
+<text class="title" x="102" y="399">Abhängigkeiten zwischen den</text>
+<text class="title" x="102" y="417">Änderungen &amp; &lt;Werkzeugen&gt;</text>
+<text class="state" x="102" y="439">not in the bundle</text>
+</g>
+</svg>

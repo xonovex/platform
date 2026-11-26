@@ -108,7 +108,12 @@ const bundlePages = [
   "/log/2026-11-15-validating-work-item-66cz",
   "/notes/idea",
 ];
-const familyPages = ["/", "/payments-api/", "/payments-api/work/charge-k3ne"];
+const familyPages = [
+  "/",
+  "/payments-api/",
+  "/payments-api/work/",
+  "/payments-api/work/charge-k3ne",
+];
 
 describe("the pages of the workflow viewer", () => {
   let root: string;

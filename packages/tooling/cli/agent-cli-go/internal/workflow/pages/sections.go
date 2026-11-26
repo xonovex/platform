@@ -3,6 +3,7 @@ package pages
 import (
 	"strconv"
 
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
@@ -227,7 +228,12 @@ func (s site) workBlocks(b *bundle) []block {
 	head := []string{"Kind", "Team", "Readiness", "Stage", "Proof", "Next step", "Depends on", "Verified"}
 	current := s.listing(b, "work-list", "The current work items", head...)
 	old := s.listing(b, "deprecated-work", "The deprecated work items", head...)
-	var edges []dependency
+	deps := newDependencies("work-graph", "work item", "work items")
+	for _, w := range m.WorkItems {
+		if w.Header.Status != workflow.Deprecated {
+			deps.node(string(w.ID), b.link(w.ID), b.workStatus(w.ID))
+		}
+	}
 	for _, w := range m.WorkItems {
 		item, has := b.item(w.ID)
 		stageCell, proofCell, nextCell := []value{text("")}, []value{text("")}, []value{text("")}
@@ -240,12 +246,13 @@ func (s site) workBlocks(b *bundle) []block {
 			continue
 		}
 		current.add(w.Meta, cells...)
+		self := deps.node(string(w.ID), b.link(w.ID), b.workStatus(w.ID))
 		for _, on := range w.DependsOn {
-			edges = append(edges, dependency{From: b.link(w.ID), To: b.link(on)})
+			deps.depend(self, deps.node(string(on), b.link(on), b.workStatus(on)))
 		}
 	}
 	items := foldInto(tableBlock("work-items", "Work items", "The bundle has no current work item.", current.table), "Deprecated work items", old.table)
-	items.Dependencies = edges
+	items.Graph = deps.view()
 	notes := s.listing(b, "notes-list", "The implementation notes of the work items", "Work item", "Branch")
 	for _, n := range m.ImplementationNotes {
 		notes.add(n.Meta, []value{b.link(n.Work)}, []value{code(n.Branch)})
@@ -255,6 +262,24 @@ func (s site) workBlocks(b *bundle) []block {
 		items,
 		tableBlock("implementation-notes", "Implementation notes", "No work item has implementation notes.", notes.table),
 	}
+}
+
+// workStatus is the status of a work item in the dependency graph: its
+// readiness until it has implementation notes, then how far it has come; a
+// deprecated item or a package shows its lifecycle or its readiness, and a
+// dependency that names no work item of the bundle says so.
+func (b *bundle) workStatus(id workflow.ConceptID) value {
+	if item, has := b.item(id); has && item.Stage != progress.Defined {
+		return stage(item.Stage)
+	}
+	w, isWork := b.documents[id].typed.(workflow.WorkItem)
+	switch {
+	case !isWork:
+		return word("not in the bundle", attention)
+	case w.Header.Status == workflow.Deprecated:
+		return lifecycle(w.Header.Status)
+	}
+	return readiness(w.Readiness)
 }
 
 func (s site) validationBlocks(b *bundle, back string) []block {
