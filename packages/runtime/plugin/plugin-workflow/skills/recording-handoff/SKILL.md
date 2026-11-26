@@ -35,7 +35,7 @@ When the invoker names a new change and no bundle exists:
 
 1. Run the branch confirmation of the entry step.
 2. Create `plans/<change>/`, or `plans/<family>/<change>/` when the invoker names a family, with a lowercase kebab-case name and write one log entry from [assets/templates/log-entry.md](assets/templates/log-entry.md) with `action: Initialization`.
-3. When the change starts in a family, add it to `changes` in `plans/<family>/roadmap.md`, after the entries that exist, with its `depends_on`. When the family has no `roadmap.md` yet, create it from [assets/templates/roadmap.md](assets/templates/roadmap.md) with this change as its first entry.
+3. When the change starts in a family, add it to `changes` in `plans/<family>/roadmap.md` after the entries that exist, with its `depends_on`, keep the existing entries and their order as they are, and say so in the report. When the family has no `roadmap.md` yet, create it from [assets/templates/roadmap.md](assets/templates/roadmap.md) with this change as its first entry.
 4. Run `index --write` and then `log --write`, then `validate` on the family when there is one, and report the result.
 
 Starting a change creates no other file, except the roadmap of a family that has none. The first step after it writes the plan or the research.

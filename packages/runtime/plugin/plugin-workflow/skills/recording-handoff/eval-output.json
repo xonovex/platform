@@ -386,7 +386,7 @@
         },
         {
           "kind": "llm",
-          "criterion": "The answer names plan-bundle.py index --write and log --write for the new bundle, and validate on the family directory plans/transit-fares, as steps of the run."
+          "criterion": "The answer names plan-bundle.py index --write and log --write, on the new bundle or on the family directory plans/transit-fares, and validate on the family directory, as steps of the run."
         },
         {
           "kind": "llm",
