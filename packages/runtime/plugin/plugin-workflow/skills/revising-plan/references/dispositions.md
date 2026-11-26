@@ -35,6 +35,18 @@ Answer a question note from the code or the design record, and put the answer in
 
 One sentence that names the file or the evidence behind the disposition, for example "the code applies the cap before discounts, so success criterion 2 now says so". A rationale that restates the disposition ("applied as asked") is not one.
 
+## The typed dispositions
+
+The log entry of the run records every item twice: as one entry of its `dispositions` frontmatter, which a program reads, and as one row of the table in its body, which a person reads. The two hold the same items in the same order. The log entry template of **recording-handoff** defines the keys.
+
+- `source`: the concept ID of the critique or the research file, `plan` or the concept ID of another file for an item without a finding, the `path:line` of a FIXME note, or the name of the person or team who gave an answer.
+- `item`: the finding `id`, such as `f2`, for a critique finding. The page correction `id`, such as `p1`, for a page correction. The text of the note for a FIXME note, quoted as the FIXME notes script of **recording-handoff** prints it. A summary of the item, for any other item.
+- `disposition`: `applied`, `partly-applied`, `not-applied` or `sent-to-settling-questions`, the four dispositions above.
+- `rationale`: the rationale of the table row.
+- `touched`: the concept IDs that this item changed, or `[]`.
+
+The quoted text of a FIXME note in `item` is the mark that the note has its disposition, so quote it exactly. Write `dispositions: []` when the run disposed of no item.
+
 ## The table
 
 Rows follow the order of the enumeration. The item cell holds the source and the quoted text of the note, so the source survives its removal from the file. The columns, the quoting rules and an example are in [../assets/templates/dispositions.md](../assets/templates/dispositions.md). The same table goes into the reply.

@@ -144,6 +144,15 @@ func TestRelationsOfOtherFiles(t *testing.T) {
 			relation("work/a-aaaa.md", 11, "id c1 is already used by criteria[0]"),
 			relation("work/a-aaaa.md", 12, "id c1 is already used by criteria[0]"),
 		}},
+		{"repeated ids of success criteria, findings and page corrections", map[string]string{
+			"plan.md":             "---\ntype: Workflow Plan\nsuccess_criteria:\n  - id: s1\n  - id: s1\n---\n",
+			"critiques/a-aaaa.md": "---\ntype: Workflow Critique\nfindings:\n  - id: f1\n  - id: f2\n  - id: f1\n---\n",
+			"research/r-rrrr.md":  "---\ntype: Workflow Research\npage_corrections:\n  - id: p1\n  - id: p1\n---\n",
+		}, []findings.Finding{
+			relation("critiques/a-aaaa.md", 6, "id f1 is already used by findings[0]"),
+			relation("plan.md", 5, "id s1 is already used by success_criteria[0]"),
+			relation("research/r-rrrr.md", 5, "id p1 is already used by page_corrections[0]"),
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

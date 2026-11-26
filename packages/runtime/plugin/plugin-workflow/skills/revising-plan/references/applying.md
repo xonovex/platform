@@ -26,7 +26,7 @@ Announce each write in one line.
 
 Follow the shared decision template and write rules of **recording-handoff**.
 
-- The new file gets `supersedes` with the old concept ID. `depends_on` and `blocks` carry over, pointing at the current file of each decision.
+- The new file gets `supersedes` with the old concept ID. `depends_on` and `blocks` carry over, pointing at the current file of each decision. `answers` carries over each entry whose research file is still current, and is `[]` when none is.
 - `generated.by` is `revising-plan/<version>`. A decision the operator settled or confirmed in this session gets a `verified` entry for the operator, with the id from the invoker. A reopened decision that nobody confirmed has no `verified` entry; say in the reply that the owner may confirm it.
 - `# Decision` is one testable sentence in the form "When ..., the system shall ...", or for a reopened decision the question to settle. `# Reason` cites the note, the critique finding or the research file by its source. `# Options considered` keeps the options of the old file and what the item said about them.
 - Another decision file that names the old one in `depends_on` or `blocks` is not edited. Readers follow `superseded_by`.

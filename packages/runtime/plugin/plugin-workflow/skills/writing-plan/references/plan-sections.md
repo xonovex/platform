@@ -55,7 +55,7 @@ Describe what each variant does or will do, not why. A row that rests on an open
 
 ## Success criteria
 
-One bullet for each result a reader can observe by a stated means: a metric and its threshold, a request path and its response, a behavior in a named flow, a check that passes. Say the means in the bullet. Never name an implementation detail such as a class, a library or a table.
+One bullet for each result a reader can observe by a stated means: a metric and its threshold, a request path and its response, a behavior in a named flow, a check that passes. Say the means in the bullet. Never name an implementation detail such as a class, a library or a table. Repeat each bullet as one entry of `success_criteria` in the frontmatter, with the `id` `s` and its number. A close-out names a criterion by this `id`, so a later revision keeps each `id` with its criterion and gives a new criterion the next free number.
 
 - Good: "The invoice feed delivers 99% of invoices within 60 seconds of issue, measured on the delivery dashboard over one week."
 - Good: "A request for `GET /invoices?since=...` on the portal returns the same ids as the feed for the same period."

@@ -8,7 +8,8 @@
     "branch",
     "tasks",
     "decision_notes",
-    "checks"
+    "checks",
+    "self_check"
   ],
   "properties": {
     "type": {"const": "Workflow Implementation Notes"},
@@ -59,6 +60,17 @@
         "properties": {
           "command": {"type": "string", "minLength": 1},
           "result": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "self_check": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "result"],
+        "properties": {
+          "criterion": {"type": "string", "pattern": "^c[0-9]+$"},
+          "result": {"enum": ["met", "not-met", "not-checked"]}
         }
       }
     }

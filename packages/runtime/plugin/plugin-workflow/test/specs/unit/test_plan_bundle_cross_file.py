@@ -130,6 +130,198 @@ class WorkItems(unittest.TestCase):
         self.assertIn(("work/w-abcd.md", 12, "error", "id c1 is already used by criteria[0]"), found)
         self.assertIn(("work/w-abcd.md", 15, "error", "id s is already used by sources[0]"), found)
 
+    def test_unique_ids_of_the_typed_lists(self):
+        cases = (
+            ("plan.md", S.plan(extra="success_criteria:\n  - {id: s1, text: a}\n  - {id: s1, text: b}\n"), 9, "id s1 is already used by success_criteria[0]"),
+            ("critiques/c-abcd.md", critique("findings:\n  - {id: f1}\n  - {id: f2}\n  - {id: f1}\n"), 10, "id f1 is already used by findings[0]"),
+            ("research/r-abcd.md", research("page_corrections:\n  - {id: p1}\n  - {id: p1}\n"), 10, "id p1 is already used by page_corrections[0]"),
+        )
+        for path, text, line, message in cases:
+            with self.subTest(path):
+                self.assertEqual(cross({path: text}), [(path, line, "error", message)])
+
+
+def research(extra: str = "questions:\n  - {id: q-one, text: One}\n  - {id: q-two, text: Two}\n") -> str:
+    return S.doc(S.header("Workflow Research", "workflow/research/1", extra=f"subject: s\n{extra}"))
+
+
+def answering(research_id: str, question: str) -> str:
+    return S.decision(extra=f"answers:\n  - research: {research_id}\n    question: {question}\n")
+
+
+class Answers(unittest.TestCase):
+    def test_answer_of_a_current_research_question_passes(self):
+        files = {"research/r-abcd.md": research(), f"{OLD}.md": answering("research/r-abcd", "q-two")}
+        self.assertEqual(cross(files), [])
+
+    def test_empty_answers_and_unanswered_questions_pass(self):
+        files = {"research/r-abcd.md": research(), f"{OLD}.md": S.decision(extra="answers: []\n")}
+        self.assertEqual(cross(files), [])
+
+    def test_research_must_be_research_and_a_missing_file_is_left_to_the_schema(self):
+        files = {"work/w-abcd.md": S.work(), f"{OLD}.md": answering("research/gone-abcd", "q-one"), f"{NEW}.md": answering("work/w-abcd", "q-one")}
+        self.assertEqual(
+            cross(files),
+            [(f"{NEW}.md", 9, "error", "answers research does not resolve to a Workflow Research: work/w-abcd")],
+        )
+
+    def test_deprecated_research_is_not_current(self):
+        files = {"research/r-abcd.md": research("status: deprecated\nquestions:\n  - {id: q-one, text: One}\n"), f"{OLD}.md": answering("research/r-abcd", "q-one")}
+        self.assertEqual(cross(files), [(f"{OLD}.md", 9, "error", "answers research is deprecated: research/r-abcd")])
+
+    def test_corrected_research_is_not_current(self):
+        files = {
+            "research/r-abcd.md": research(),
+            "research/s-abcd.md": research("corrects: [research/r-abcd]\nquestions: []\n"),
+            f"{OLD}.md": answering("research/r-abcd", "q-one"),
+        }
+        self.assertEqual(
+            cross(files), [(f"{OLD}.md", 9, "error", "answers research is corrected by research/s-abcd: research/r-abcd")]
+        )
+
+    def test_question_must_be_a_question_of_the_file(self):
+        files = {"research/r-abcd.md": research(), f"{OLD}.md": answering("research/r-abcd", "q-three")}
+        self.assertEqual(
+            cross(files), [(f"{OLD}.md", 10, "error", "answers question is not a question of research/r-abcd: q-three")]
+        )
+
+    def test_entries_with_missing_or_mistyped_keys_are_left_to_the_schema(self):
+        extra = "answers:\n  - {question: q-one}\n  - {research: 7, question: q-one}\n  - {research: research/r-abcd}\n  - {research: research/r-abcd, question: 7}\n  - text\n"
+        files = {"research/r-abcd.md": research(), f"{OLD}.md": S.decision(extra=extra)}
+        self.assertEqual(cross(files), [])
+
+
+def critique(extra: str = "findings:\n  - {id: f1}\n") -> str:
+    return S.doc(S.header("Workflow Critique", "workflow/critique/1", extra=extra))
+
+
+def dispositions(source: str, item: str) -> str:
+    entry = f"skill: revising-plan\naction: Update\ndispositions:\n  - source: {source}\n    item: {item}\n"
+    return S.doc(S.header("Workflow Log Entry", "workflow/log-entry/1", "Entry", extra=entry), "\nRevised.\n")
+
+
+LOG = "log/2026-10-28-revising-plan-abcd.md"
+
+
+class Dispositions(unittest.TestCase):
+    def test_item_of_a_critique_finding_passes(self):
+        self.assertEqual(cross({"critiques/c-abcd.md": critique(), LOG: dispositions("critiques/c-abcd", "f1")}), [])
+
+    def test_item_must_be_a_finding_of_the_critique(self):
+        files = {"critiques/c-abcd.md": critique(), LOG: dispositions("critiques/c-abcd", "f2")}
+        self.assertEqual(cross(files), [(LOG, 11, "error", "dispositions item is not a finding of critiques/c-abcd: f2")])
+
+    def test_critique_without_findings_has_no_item(self):
+        files = {"critiques/c-abcd.md": critique("tags: [a]\n"), LOG: dispositions("critiques/c-abcd", "f1")}
+        self.assertEqual(cross(files), [(LOG, 11, "error", "dispositions item is not a finding of critiques/c-abcd: f1")])
+
+    def test_page_correction_must_exist_in_the_research_file(self):
+        corrections = "page_corrections:\n  - {id: p1, page: x, text: y}\n"
+        files = {"research/r-abcd.md": research(corrections)}
+        self.assertEqual(cross({**files, LOG: dispositions("research/r-abcd", "p1")}), [])
+        self.assertEqual(
+            cross({**files, LOG: dispositions("research/r-abcd", "p2")}),
+            [(LOG, 11, "error", "dispositions item is not a page correction of research/r-abcd: p2")],
+        )
+
+    def test_quoted_note_text_of_a_research_source_is_not_checked(self):
+        files = {"research/r-abcd.md": research(), LOG: dispositions("research/r-abcd", "'FIXME: reword p2'")}
+        self.assertEqual(cross(files), [])
+
+    def test_other_sources_are_not_checked(self):
+        files = {"work/w-abcd.md": S.work(), LOG: dispositions("work/w-abcd", "f9")}
+        self.assertEqual(cross(files), [])
+        for source in ("plan", "a.jansen", "critiques/gone-abcd", "plan.md:4"):
+            with self.subTest(source):
+                self.assertEqual(cross({LOG: dispositions(f"'{source}'", "f9")}), [])
+
+    def test_mistyped_entries_are_left_to_the_schema(self):
+        extra = "skill: revising-plan\naction: Update\ndispositions:\n  - {source: critiques/c-abcd}\n  - {item: f9}\n  - {source: 7, item: f9}\n  - {source: critiques/c-abcd, item: 7}\n"
+        entry = S.doc(S.header("Workflow Log Entry", "workflow/log-entry/1", "Entry", extra=extra), "\nRevised.\n")
+        self.assertEqual(cross({"critiques/c-abcd.md": critique(), LOG: entry}), [])
+
+
+def close_out(criteria: str, plan_id: str = "plan") -> str:
+    return S.doc(S.header("Workflow Close-out Record", "workflow/close-out/1", extra=f"plan: {plan_id}\ncriteria:\n{criteria}"))
+
+
+def plan_with(criteria: str) -> str:
+    return S.plan(extra=criteria)
+
+
+class CloseOut(unittest.TestCase):
+    PLAN = plan_with("success_criteria:\n  - {id: s1, text: a}\n")
+
+    def test_success_criterion_of_the_plan_passes(self):
+        files = {"plan.md": self.PLAN, "close-out.md": close_out("  - {criterion: a, success_criterion: s1}\n")}
+        self.assertEqual(cross(files), [])
+
+    def test_success_criterion_must_be_a_plan_criterion(self):
+        files = {"plan.md": self.PLAN, "close-out.md": close_out("  - {criterion: a, success_criterion: s1}\n  - {criterion: b, success_criterion: s2}\n")}
+        self.assertEqual(
+            cross(files),
+            [("close-out.md", 10, "error", "criteria success_criterion is not a success_criteria id of plan: s2")],
+        )
+
+    def test_plan_without_criteria_has_no_id(self):
+        files = {"plan.md": S.plan(), "close-out.md": close_out("  - {criterion: a, success_criterion: s1}\n")}
+        self.assertEqual(
+            cross(files),
+            [("close-out.md", 9, "error", "criteria success_criterion is not a success_criteria id of plan: s1")],
+        )
+
+    def test_missing_plan_and_mistyped_keys_are_left_to_the_schema(self):
+        self.assertEqual(cross({"close-out.md": close_out("  - {criterion: a, success_criterion: s1}\n")}), [])
+        files = {"plan.md": self.PLAN, "close-out.md": close_out("  - {criterion: a}\n  - {criterion: b, success_criterion: 7}\n  - c\n")}
+        self.assertEqual(cross(files), [])
+        self.assertEqual(cross({"plan.md": self.PLAN, "close-out.md": S.doc(S.header("Workflow Close-out Record", "workflow/close-out/1", extra="plan: [x]\ncriteria: 7\n"))}), [])
+
+
+def notes(self_check: str, work_id: str = "work/w-abcd") -> str:
+    return S.doc(S.header("Workflow Implementation Notes", "workflow/implementation-notes/1", extra=f"work: {work_id}\nself_check:\n{self_check}"))
+
+
+class SelfCheck(unittest.TestCase):
+    WORK = S.work(extra="criteria:\n  - {id: c1, text: a}\n")
+    PATH = "implementation/w-abcd/notes.md"
+
+    def test_criterion_of_the_work_item_passes(self):
+        files = {"work/w-abcd.md": self.WORK, self.PATH: notes("  - {criterion: c1, result: met}\n")}
+        self.assertEqual(cross(files), [])
+
+    def test_criterion_must_be_a_criterion_of_the_work_item(self):
+        files = {"work/w-abcd.md": self.WORK, self.PATH: notes("  - {criterion: c1, result: met}\n  - {criterion: c2, result: met}\n")}
+        self.assertEqual(
+            cross(files), [(self.PATH, 10, "error", "self_check criterion is not a criteria id of work/w-abcd: c2")]
+        )
+
+    def test_missing_work_item_and_mistyped_keys_are_left_to_the_schema(self):
+        self.assertEqual(cross({self.PATH: notes("  - {criterion: c1, result: met}\n")}), [])
+        files = {"work/w-abcd.md": self.WORK, self.PATH: notes("  - {result: met}\n  - {criterion: 7}\n  - x\n")}
+        self.assertEqual(cross(files), [])
+
+
+class InlineCommentDecision(unittest.TestCase):
+    PATH = "deliveries/w-abcd/comments/abcd.md"
+
+    def comment(self, target: str) -> str:
+        return S.doc(S.header("Workflow Inline Comment", "workflow/inline-comment/1", extra=f"label: decision\ndecision: {target}\n"))
+
+    def test_decision_resolves_to_a_decision(self):
+        self.assertEqual(cross({self.PATH: self.comment(OLD), f"{OLD}.md": S.decision()}), [])
+
+    def test_decision_naming_another_type_is_reported(self):
+        files = {self.PATH: self.comment("work/w-abcd"), "work/w-abcd.md": S.work()}
+        self.assertEqual(
+            cross(files), [(self.PATH, 8, "error", "decision does not resolve to a Workflow Decision: work/w-abcd")]
+        )
+
+
+class UnansweredQuestions(unittest.TestCase):
+    def test_research_question_without_a_decision_is_no_finding(self):
+        self.assertEqual(cross({"research/r-abcd.md": research()}), [])
+        self.assertEqual(cross({"research/r-abcd.md": research(), f"{OLD}.md": S.decision(extra="answers: []\n")}), [])
+
 
 class Footnotes(unittest.TestCase):
     def file(self, sources: str, body: str) -> dict[str, str]:

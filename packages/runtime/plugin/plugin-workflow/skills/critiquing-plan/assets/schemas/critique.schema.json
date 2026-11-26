@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "required": ["type", "schema", "plan", "lenses", "blind"],
+  "required": ["type", "schema", "plan", "lenses", "blind", "findings"],
   "properties": {
     "type": {"const": "Workflow Critique"},
     "schema": {"const": "workflow/critique/1"},
@@ -16,7 +16,82 @@
         "enum": ["red-team", "pre-mortem", "falsify", "steelman"]
       }
     },
-    "blind": {"type": "boolean"}
+    "blind": {"type": "boolean"},
+    "findings": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/finding"}
+    }
   },
-  "allOf": [{"$ref": "workflow/common#/$defs/header"}]
+  "allOf": [
+    {"$ref": "workflow/common#/$defs/header"},
+    {
+      "$comment": "A critique without a second pass has only first-pass findings and no review; otherwise every first-pass finding has a review and no second-pass finding has one.",
+      "oneOf": [
+        {
+          "required": ["findings"],
+          "properties": {
+            "findings": {
+              "minItems": 1,
+              "items": {
+                "properties": {
+                  "pass": {"const": "first"},
+                  "review": {"$ref": "workflow/common#/$defs/absent"}
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "findings": {
+              "items": {
+                "oneOf": [
+                  {
+                    "required": ["review"],
+                    "properties": {
+                      "pass": {"const": "first"}
+                    }
+                  },
+                  {
+                    "properties": {
+                      "pass": {"const": "second"},
+                      "review": {"$ref": "workflow/common#/$defs/absent"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "severity",
+        "confidence",
+        "pass",
+        "section",
+        "failure_mode",
+        "evidence",
+        "direction"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^f[0-9]+$"},
+        "title": {"type": "string", "minLength": 1},
+        "severity": {"enum": ["high", "medium", "low"]},
+        "confidence": {"enum": ["confirmed", "likely", "possible"]},
+        "pass": {"enum": ["first", "second"]},
+        "review": {"enum": ["confirmed", "changed", "refuted"]},
+        "section": {"type": "string", "minLength": 1},
+        "failure_mode": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1},
+        "direction": {"type": "string", "minLength": 1}
+      }
+    }
+  }
 }

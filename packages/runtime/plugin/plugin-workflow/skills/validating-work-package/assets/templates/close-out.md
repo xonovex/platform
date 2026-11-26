@@ -12,16 +12,37 @@ generated: {by: validating-work-package/<version>, at: <timestamp>}
 plan: plan
 package: work/<slug>-<suffix>
 result: partly-met
+source: independent
 criteria:
   - criterion: "<Success criterion of the plan, in its own words>"
+    success_criterion: s1
     status: met
     evidence: "<The command or check, its output and the revision checked, re-derived in this run>"
   - criterion: "<Success criterion of the plan>"
+    success_criterion: s2
     status: gated
+    gate: <The gate, or the delivery prepared and not applied>
+    owner: <Who passes the gate>
     evidence: "<The gate and who passes it>"
   - criterion: "<Success criterion of the plan>"
+    success_criterion: s3
     status: open
+    gate: <The missing work, such as work/<slug>-<suffix>>
+    owner: <Who does the missing work>
     evidence: "<The owner and the work that is missing>"
+blockers:
+  - name: <Blocker name, as in its heading>
+    kind: <human-gate, design-gate or residue>
+    owner: <Who>
+    gates:
+      - <What waits on it, such as s2 or work/<slug>-<suffix>>
+register:
+  - question: <The question of the register entry>
+    owner: <Who>
+    recommendation: <One option and the reason>
+    recorded: false
+seeds:
+  - title: <Seed name, as in its heading>
 sources:
   - id: <source-id>
     resource: <repository-name>@<commit>:<path>
@@ -107,7 +128,11 @@ sources:
 - Quoting: a value with a colon followed by a space, a quote or a leading special character is written in single quotes (double an apostrophe inside); the criterion and evidence placeholders above are quoted for that reason (the block shows the quotes the formatter writes, and either form parses).
 - `plan`: the concept ID of the plan, `plan`. `package`: the concept ID of the work package file. The key is optional: delete the `package` line when no package file exists, which is the case when the plan's work items have no `parent`; the package is then the plan's work items that are not `deprecated`.
 - `result`: `met` only when every entry of `criteria` is `met`; `not-met` when none is; otherwise `partly-met`.
-- `criteria`: one entry for every success criterion of the plan, in the plan's order. `status` is `met`, `gated` or `open`, and `evidence` says why in one or two sentences.
+- `source`: `independent` when a fresh read-only context that implemented none of the work made the assessment, `self-check` when the context that did the work made it. It says the same as `# Independence`.
+- `criteria`: one entry for every success criterion of the plan, in the plan's order. `success_criterion` is the `id` of that criterion in the plan's `success_criteria`. `status` is `met`, `gated` or `open`, and `evidence` says why in one or two sentences. A `gated` or `open` entry also has `gate`, what stands between the criterion and met, and `owner`, who removes it, as in the tables of `# Status`. Delete `gate` and `owner` on a `met` entry.
+- `blockers`: one entry for each blocker of `# Blockers and gates`, in the same order. `kind` is `human-gate` for a human or external gate, `design-gate` or `residue`. `gates` lists what waits on the blocker, at least one item. Write `blockers: []` when nothing blocks the plan.
+- `register`: one entry for each entry of `# Decision register`, in the same order. `recorded` is `true` when a decision file holds the question, in state `open`, `paused` or `partly-settled`, and `false` when no decision file holds it. Write `register: []` when the register is empty.
+- `seeds`: one entry for each seed of `# Follow-up seeds`, with its name as `title`. Write `seeds: []` when the plan is met and no open point needs work.
 - `sources`: one entry for each cited file at the commit it was read at. Delete the key and the footnote lines when nothing is cited. For a file read in an uncommitted worktree the commit part is `tree-<hash>`, the worktree tree hash, for example `project@tree-42253ca2427219e9fd1f8d08ca50cb0e95d11791:src/greeting.mjs`. A source cited whole, not by lines, needs no line range in its footnote.
 - `# Independence`: always include it.
 - `# Integration`, `# Blockers and gates`, `# Open points and residue`: always include them. Write "None." under a heading with nothing to report.

@@ -15,7 +15,10 @@
 | Key | Holds |
 | --- | --- |
 | `work` | Concept ID of the work file, `work/<slug>-<suffix>`. |
-| `worktree_hash` | The tree hash taken at the worktree root before the first check, as the command prints it. |
+| `worktree_hash_method` | `git` when the tree hash was taken with git, `none` when no version control serves the work. |
+| `worktree_hash` | The tree hash taken at the worktree root before the first check, as the command prints it. Present only when `worktree_hash_method` is `git`. |
+| `change_hash_method` | `git` when the change hash was taken with git, `none` when no version control serves the work or the diff is empty. |
+| `change_hash` | The patch identifier of the diff the tree hash stands for, 40 lowercase hexadecimal characters. Present only when `change_hash_method` is `git`. |
 | `source` | `independent` when a context that did not build the work ran the checks, else `self-check`. |
 | `results` | A required list with one `{ criterion, result, evidence }` for each criterion of the work file. |
 
@@ -25,7 +28,7 @@
 
 In this order:
 
-1. `# Result`: one line with the counts by result, the first 12 characters of the hash, the source, then the diff stat the hash stands for.
+1. `# Result`: one line with the counts by result, the first 12 characters of the hash, the source, then the diff stat the hash stands for. Without a tree hash, the line says that freshness cannot be checked.
 2. `# Criteria`: one `##` section for each criterion, named by its id and text, with `Command`, `Observed` and `Limits`.
 3. `# Could not check`: what was not verified and why, or the sentence "Nothing was left unchecked."
 
@@ -39,7 +42,7 @@ In this order:
 
 ## A rerun
 
-The next run of this skill for the same work item replaces the file, because git keeps its history. Rewrite the whole file from the new run: a new hash, new results, new evidence. Update `generated.at` and preserve unknown frontmatter keys. Do not keep results of the earlier run, since they describe other content.
+The next run of this skill for the same work item replaces the file, because git keeps its history. Rewrite the whole file from the new run: new hashes, new results, new evidence. Update `generated.at` and preserve unknown frontmatter keys. Do not keep results of the earlier run, since they describe other content.
 
 ## Who reads the verdict
 

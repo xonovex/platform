@@ -15,7 +15,7 @@ The checks decide whether the work is done, and the supervisor runs them. A work
 2. The repository's own format, lint, type and test checks for what changed, found in its instructions or its build files. Compare a failure with the state before your edits so a new failure is not mistaken for an old one.
 3. For a criterion with a visible result, open the artifact behind the assertion: the screenshot, the rendered page, the output file. An assertion can pass while the capture shows an empty panel.
 
-Record each command exactly as run and its outcome in the `checks` list of the notes. A command you could not run (a missing tool, an unreachable service) is recorded with that as its result, and the criterion that depended on it is `blocked`.
+Record each command exactly as run and its outcome in the `checks` list of the notes. A command you could not run (a missing tool, an unreachable service) is recorded with that as its result, and the criterion that depended on it is `not-checked`.
 
 ## Reading the results
 

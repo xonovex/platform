@@ -8,7 +8,64 @@
     "action": {"enum": ["Creation", "Update", "Deprecation", "Initialization"]},
     "authorization": {"type": "string", "minLength": 1},
     "account": {"type": "string", "minLength": 1},
-    "touched": {"$ref": "common.schema.json#/$defs/conceptIds"}
+    "touched": {"$ref": "common.schema.json#/$defs/conceptIds"},
+    "dispositions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/disposition"}
+    }
   },
-  "allOf": [{"$ref": "common.schema.json#/$defs/header"}]
+  "allOf": [
+    {"$ref": "common.schema.json#/$defs/header"},
+    {
+      "oneOf": [
+        {
+          "required": ["dispositions"],
+          "properties": {
+            "skill": {"const": "revising-plan"}
+          }
+        },
+        {
+          "properties": {
+            "skill": {"$ref": "#/$defs/otherSkill"},
+            "dispositions": {"$ref": "common.schema.json#/$defs/absent"}
+          }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "otherSkill": {
+      "$comment": "Any value matches the empty shape, so oneOf passes only when the value is not revising-plan.",
+      "oneOf": [{"const": "revising-plan"}, {}]
+    },
+    "disposition": {
+      "type": "object",
+      "required": ["source", "item", "disposition", "rationale", "touched"],
+      "properties": {
+        "source": {
+          "$comment": "A value in concept form must resolve; a value with any other character, such as a team name or a path:line, is free text.",
+          "oneOf": [
+            {
+              "allOf": [
+                {"$ref": "common.schema.json#/$defs/conceptId"},
+                {"x-concept": ""}
+              ]
+            },
+            {"type": "string", "pattern": "[^a-z0-9/-]|^[/-]|//|/-|/$"}
+          ]
+        },
+        "item": {"type": "string", "minLength": 1},
+        "disposition": {
+          "enum": [
+            "applied",
+            "partly-applied",
+            "not-applied",
+            "sent-to-settling-questions"
+          ]
+        },
+        "rationale": {"type": "string", "minLength": 1},
+        "touched": {"$ref": "common.schema.json#/$defs/conceptIds"}
+      }
+    }
+  }
 }

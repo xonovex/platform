@@ -32,6 +32,18 @@ A concept ID is the file path without `.md`. A file is never moved or renamed, b
 - `touched` lists the concept files the run created or changed and never the log entry itself. Omit the key when the list is empty.
 - A string value that contains a colon followed by a space, a quote, or a leading special character is written in single quotes in the frontmatter, as in `authorization: 'The invoker said: go ahead'`.
 
+## FIXME notes
+
+A FIXME note is a request a person leaves in a bundle file for the next revision. Every skill and tool that looks for notes uses this one rule:
+
+- The note is in the body of a Markdown file of the bundle outside `log/`. The frontmatter and the generated `index.md` and `log.md` files hold no notes.
+- An HTML comment whose text starts with `FIXME`, after optional white space, is one note, even when it spans several lines.
+- A line whose text starts with `FIXME:`, after optional indentation and an optional list marker such as `-` or `1.`, is one note.
+- Text inside a fenced code block or inline code is never a note.
+- Any other mention of the word, such as `FIXME` in the middle of a sentence or struck text, is not a note.
+
+`uv run scripts/plan-bundle.py fixme <bundle-dir>` lists exactly these notes, one `path:line: text` line each, in path and line order. `--format json` gives the same list as JSON. Run it instead of a text search, which also finds every mention that is not a note.
+
 ## Every edit
 
 - Preserve unknown frontmatter keys.

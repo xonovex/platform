@@ -15,6 +15,7 @@ line: <line number>
 side: right
 marker: <stable-kebab-case-key>
 label: decision
+decision: decisions/<slug>-<suffix>
 ---
 
 <The reason, in one to three sentences, with the decision ID when the label is decision.>
@@ -25,6 +26,7 @@ label: decision
 - `path` and `line`: the location in the current tree of the worktree. `side` is `right` for added or changed code and `left` for removed code.
 - `marker`: a stable kebab-case key built from the topic, such as `retry-limit-source`. A rerun finds the file with the same marker and updates it, so never change a marker and never write two files with one marker.
 - `label`: `decision` when the comment cites a decision, `note` for any other reason worth a reviewer's time.
+- `decision`: the concept ID of the decision the comment cites, taken from the `decision` of its `decision_notes` entry. It is required when `label` is `decision`. Delete it when `label` is `note`.
 - Body: state why the code is the way it is. Never restate what the code does and never say that the code is correct or safe.
 - `generated.by` is `preparing-delivery/<version>`, with `<version>` read from the `version` field of the `plugin.json` of the plugin that ships this skill. `generated.at` is the output of `date -u +%Y-%m-%dT%H:%M:%SZ`; never invent or copy a time. The skill wrote the file, so leave out `verified`.
 - A frontmatter value with a colon followed by a space, a quote or a leading special character is written in single quotes.

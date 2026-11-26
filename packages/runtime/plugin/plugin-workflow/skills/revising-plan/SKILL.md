@@ -11,7 +11,7 @@ Purpose: apply what is waiting to the plan and the work files so the operator se
 
 ## Essentials
 
-- Three kinds of item wait: `FIXME` notes in the plan or other files, critique findings and research corrections. [references/inputs.md](references/inputs.md) says how to find each.
+- Four kinds of item wait: `FIXME` notes in the plan or other files, critique findings, the page corrections of a research file and research corrections. [references/inputs.md](references/inputs.md) says how to find each.
 - Every item gets one disposition with a rationale: applied, partly applied, not applied with a reason, or sent to **settling-questions**. Nothing is dropped silently, and the original text of each note is kept in the run's log entry.
 - An item that changes a decision becomes a new decision file that supersedes the old one, and the old file gets `status: deprecated` and `superseded_by` and nothing else. The operator's answer settles a decision; evidence only reopens one. A question that is new or still open goes to **settling-questions** and is never decided here.
 - Work files are edited in place when the decisions they wait on change. `plan.md` is edited outside its generated block. Only this skill and **writing-plan** change `plan.md`.
@@ -20,10 +20,10 @@ Purpose: apply what is waiting to the plan and the work files so the operator se
 ## Procedure
 
 1. **Run the entry step** of **recording-handoff**. The run writes to the plan directory's repository, so confirm that branch. Preconditions: `plan.md` exists and at least one item is waiting. When nothing waits, say so and stop.
-2. **Enumerate every item** from the three inputs before editing anything, with its source: the file and line, or the concept ID and the finding number. See [references/inputs.md](references/inputs.md).
+2. **Enumerate every item** from the four inputs before editing anything, with its source: the file and line, or the concept ID and the finding or page correction `id`. See [references/inputs.md](references/inputs.md).
 3. **Give each item a disposition** and a one-sentence rationale. A note that is a question gets its answer from the code or the design record, not a guess. A conflict the evidence cannot resolve is sent to **settling-questions**, never averaged away. See [references/dispositions.md](references/dispositions.md).
 4. **Apply** in the order of [references/applying.md](references/applying.md): new decision files and the deprecation of the old ones, then the work files and `plan.md` as [references/work-and-plan.md](references/work-and-plan.md) says. Announce each write in one line.
-5. **Record the run.** Write one `Workflow Log Entry` (`action: Update`, or `Creation` when the run wrote a decision) whose body is a one-sentence summary and the table from [assets/templates/dispositions.md](assets/templates/dispositions.md), then remove the resolved `FIXME` notes from the files they were in.
+5. **Record the run.** Write one `Workflow Log Entry` (`action: Update`, or `Creation` when the run wrote a decision) with one typed entry of `dispositions` for each item and a body of a one-sentence summary and the table from [assets/templates/dispositions.md](assets/templates/dispositions.md), then remove the resolved `FIXME` notes from the files they were in.
 6. **Propagate and verify** with [references/propagation.md](references/propagation.md): search for old labels, regenerate the plan summary block and the indexes, validate the bundle, run the project's prose check on the files you edited.
 7. **Report inline**, result first: the table of dispositions, what was not verified, what stays for other owners, and the next steps (**settling-questions** for the items sent on, **critiquing-plan** on the revised plan, **illustrating-plan** for a diagram the change made stale). Stop.
 
@@ -47,10 +47,10 @@ Purpose: apply what is waiting to the plan and the work files so the operator se
 
 ## Done when
 
-- Every enumerated item has a row in the dispositions table with a rationale, and the quoted text of each note is in it.
+- Every enumerated item has a row in the dispositions table and an entry in the log entry's `dispositions`, each with a rationale, and the quoted text of each note is in both.
 - Each changed decision is a new file, and each old one has only `status` and `superseded_by` added.
 - No work file waits on a settled decision or is ready while it waits on an open one.
-- `rg FIXME` finds no note this run resolved, the plan summary block and the indexes are current, and the bundle validates with no error.
+- The FIXME notes script of **recording-handoff** lists no note this run resolved, except a note in an append-only file, the plan summary block and the indexes are current, and the bundle validates with no error.
 
 ## Progressive Disclosure
 

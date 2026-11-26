@@ -66,3 +66,4 @@ When the script is not available, for example a machine without Python or `uv`, 
 - Check the files the step reads by hand against [frontmatter.md](frontmatter.md) and the schemas in `assets/schemas/`: the common header, the type's required keys, timestamps with offsets, concept IDs that resolve, the file name pattern. Report what you find in the same `path:line: severity: message` form.
 - Leave `index.md` and `log.md` untouched and report them as not regenerated. Read the directory and the frontmatter of the files directly instead of the index.
 - Never write a generated file by hand to make a check pass.
+- Find the FIXME notes by reading each file against the rule in [ids-and-write-rules.md](ids-and-write-rules.md), never by a plain text search.

@@ -24,6 +24,7 @@ class Arguments(unittest.TestCase):
         )
         self.assertEqual(pb.parse_arguments(["index", "--write", "b", "--write"]), pb.Options("index", "b", (), "text", "write"))
         self.assertEqual(pb.parse_arguments(["log", "b", "--check"]), pb.Options("log", "b", (), "text", "check"))
+        self.assertEqual(pb.parse_arguments(["fixme", "b", "--format", "json"]), pb.Options("fixme", "b", (), "json", None))
 
     def test_help(self):
         self.assertEqual(pb.parse_arguments(["bogus", "-h"]), pb.HelpRequest())
@@ -42,6 +43,8 @@ class Arguments(unittest.TestCase):
             ("index", "b", "--check", "--write"): "use --check or --write, not both",
             ("index", "b", "-x"): "unknown option: -x",
             ("log", "b"): "log needs --check or --write",
+            ("fixme", "b", "--write"): "--write applies only to index and log",
+            ("fixme", "b", "--schemas", "x"): "--schemas applies only to validate",
         }
         for argv, message in cases.items():
             with self.subTest(argv=argv):
@@ -175,6 +178,116 @@ class Report(unittest.TestCase):
     def test_finish_removes_duplicates_and_sorts(self):
         found = [pb.warning("b", 1, "w"), pb.error("a", 2, "e"), pb.error("a", 2, "e"), pb.error("a", 1, "z"), pb.warning("a", 1, "a")]
         self.assertEqual(pb.finish(found), (pb.error("a", 1, "z"), pb.warning("a", 1, "a"), pb.error("a", 2, "e"), pb.warning("b", 1, "w")))
+
+
+def notes(files: dict[str, str]) -> list[tuple[str, int, str]]:
+    return [(note.path, note.line, note.text) for note in pb.fixme_notes(files.items())]
+
+
+def body(text: str) -> str:
+    return S.plan(body=text)
+
+
+class FixmeNotes(unittest.TestCase):
+    def test_html_comment_that_starts_with_fixme(self):
+        found = notes({"plan.md": body("A.\n\n<!-- FIXME reword this -->\n<!--FIXME: tight-->\n<!--   \n  FIXME: wide\n-->\n")})
+        self.assertEqual(
+            found,
+            [("plan.md", 10, "FIXME reword this"), ("plan.md", 11, "FIXME: tight"), ("plan.md", 13, "FIXME: wide")],
+        )
+
+    def test_comment_that_does_not_start_with_fixme_is_no_note(self):
+        found = notes({"plan.md": body("<!-- see FIXME: later -->\n<!--\nnote\nFIXME: inside\n-->\n<!-- fixme -->\n")})
+        self.assertEqual(found, [])
+
+    def test_line_that_starts_with_fixme_and_a_colon(self):
+        text = "FIXME: bare\n  FIXME: indented\n- FIXME: dash\n* FIXME: star\n+ FIXME: plus\n1. FIXME: ordered\n   -   FIXME: spaced  \n"
+        self.assertEqual(
+            notes({"plan.md": body(text)}),
+            [
+                ("plan.md", 8, "FIXME: bare"),
+                ("plan.md", 9, "FIXME: indented"),
+                ("plan.md", 10, "FIXME: dash"),
+                ("plan.md", 11, "FIXME: star"),
+                ("plan.md", 12, "FIXME: plus"),
+                ("plan.md", 13, "FIXME: ordered"),
+                ("plan.md", 14, "FIXME: spaced"),
+            ],
+        )
+
+    def test_note_text_is_as_written(self):
+        self.assertEqual(notes({"plan.md": body("- FIXME: use `code` and <b>tags</b>\n")}), [("plan.md", 8, "FIXME: use `code` and <b>tags</b>")])
+        self.assertEqual(notes({"plan.md": body("<!-- FIXME: use `code` -->\n")}), [("plan.md", 8, "FIXME: use `code`")])
+
+    def test_fenced_code_is_no_note(self):
+        text = "```\nFIXME: in a fence\n<!-- FIXME in a fence -->\n```\n~~~md\n- FIXME: tilde\n~~~\nFIXME: after\n"
+        self.assertEqual(notes({"plan.md": body(text)}), [("plan.md", 15, "FIXME: after")])
+
+    def test_inline_code_is_no_note(self):
+        found = notes({"plan.md": body("Write `<!-- FIXME x -->` or `FIXME: x` here.\n`FIXME: y`\n")})
+        self.assertEqual(found, [])
+
+    def test_mention_in_prose_is_no_note(self):
+        text = "A sentence with FIXME: inside.\nFIXME without a colon.\nFIXMEs: plural.\nfixme: lower.\n- item FIXME: late\n"
+        self.assertEqual(notes({"plan.md": body(text)}), [])
+
+    def test_frontmatter_is_not_scanned(self):
+        text = S.doc(S.header("Workflow Plan", "workflow/plan/1", extra="tags:\n  - FIXME: key\n"), "FIXME: body\n")
+        self.assertEqual(notes({"plan.md": text}), [("plan.md", 10, "FIXME: body")])
+
+    def test_file_without_frontmatter_counts_from_line_one(self):
+        self.assertEqual(notes({"notes.md": "FIXME: first\r\nline\r\n"}), [("notes.md", 1, "FIXME: first")])
+
+    def test_log_directory_and_generated_files_are_left_out(self):
+        files = {
+            "log/2026-10-28-writing-plan-abcd.md": S.log_entry("FIXME: in the log\n"),
+            "log.md": "FIXME: generated\n",
+            "work/index.md": "FIXME: generated\n",
+            "work/log/x.md": "FIXME: deeper\n",
+            "work/w-abcd.md": S.work(),
+        }
+        self.assertEqual(notes(files), [("work/log/x.md", 1, "FIXME: deeper")])
+
+    def test_notes_are_sorted_by_path_and_line(self):
+        files = {
+            "work/b-abcd.md": body("FIXME: b\n"),
+            "plan.md": body("<!-- FIXME: second -->\nFIXME: third\n"),
+            "decisions/a-abcd.md": body("FIXME: a\n"),
+        }
+        self.assertEqual(
+            [(path, line) for path, line, _ in notes(files)],
+            [("decisions/a-abcd.md", 8), ("plan.md", 8), ("plan.md", 9), ("work/b-abcd.md", 8)],
+        )
+
+    def test_comment_note_at_the_end_of_a_note_line_is_a_second_note(self):
+        self.assertEqual(
+            [text for _, _, text in notes({"plan.md": body("FIXME: a <!-- FIXME b -->\n")})],
+            ["FIXME: a <!-- FIXME b -->", "FIXME b"],
+        )
+
+
+class FixmeReport(unittest.TestCase):
+    NOTES = (pb.FixmeNote("plan.md", 9, "FIXME: a"), pb.FixmeNote("work/w-abcd.md", 3, "FIXME one\nline two"))
+
+    def test_text_is_one_line_for_each_note(self):
+        self.assertEqual(pb.render_fixme(self.NOTES, "text"), "plan.md:9: FIXME: a\nwork/w-abcd.md:3: FIXME one line two\n")
+        self.assertEqual(pb.render_fixme((), "text"), "")
+
+    def test_json_keeps_the_text_exact(self):
+        report = json.loads(pb.render_fixme(self.NOTES, "json"))
+        self.assertEqual(report["summary"], {"notes": 2})
+        self.assertEqual(report["notes"][1], {"path": "work/w-abcd.md", "line": 3, "text": "FIXME one\nline two"})
+        self.assertNotIn("bundles", report)
+
+    def test_family_report(self):
+        self.assertEqual(
+            pb.render_fixme((), "text", ("plans", ())), "plans is a family without bundles: no child directory holds log/\n"
+        )
+        self.assertEqual(json.loads(pb.render_fixme(self.NOTES, "json", ("plans", ("a",))))["bundles"], ["a"])
+
+    def test_sort_notes_orders_family_paths(self):
+        found = (pb.FixmeNote("b/plan.md", 1, "x"), pb.FixmeNote("a/work/w.md", 2, "x"), pb.FixmeNote("a/plan.md", 5, "x"))
+        self.assertEqual([(n.path, n.line) for n in pb.sort_notes(found)], [("a/plan.md", 5), ("a/work/w.md", 2), ("b/plan.md", 1)])
 
 
 class Helpers(unittest.TestCase):

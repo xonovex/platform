@@ -1,14 +1,25 @@
 {
   "type": "object",
-  "required": ["type", "schema", "work", "worktree_hash", "source", "results"],
+  "required": [
+    "type",
+    "schema",
+    "work",
+    "worktree_hash_method",
+    "change_hash_method",
+    "source",
+    "results"
+  ],
   "properties": {
     "type": {"const": "Workflow Verdict"},
     "schema": {"const": "workflow/verdict/1"},
     "work": {"$ref": "workflow/common#/$defs/workId"},
+    "worktree_hash_method": {"enum": ["git", "none"]},
     "worktree_hash": {
       "type": "string",
       "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
     },
+    "change_hash_method": {"enum": ["git", "none"]},
+    "change_hash": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "source": {"type": "string", "enum": ["independent", "self-check"]},
     "results": {
       "type": "array",
@@ -24,5 +35,39 @@
       }
     }
   },
-  "allOf": [{"$ref": "workflow/common#/$defs/header"}]
+  "allOf": [
+    {"$ref": "workflow/common#/$defs/header"},
+    {
+      "oneOf": [
+        {
+          "required": ["worktree_hash"],
+          "properties": {
+            "worktree_hash_method": {"const": "git"}
+          }
+        },
+        {
+          "properties": {
+            "worktree_hash_method": {"const": "none"},
+            "worktree_hash": {"$ref": "workflow/common#/$defs/absent"}
+          }
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "required": ["change_hash"],
+          "properties": {
+            "change_hash_method": {"const": "git"}
+          }
+        },
+        {
+          "properties": {
+            "change_hash_method": {"const": "none"},
+            "change_hash": {"$ref": "workflow/common#/$defs/absent"}
+          }
+        }
+      ]
+    }
+  ]
 }

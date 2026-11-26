@@ -23,6 +23,9 @@ decision_notes:
 checks:
   - command: <Command as run>
     result: <Outcome in one line, such as "passed, 219 tests" or "failed, 2 tests">
+self_check:
+  - criterion: c1
+    result: <met, not-met or not-checked>
 ---
 
 # Summary
@@ -33,9 +36,9 @@ checks:
 
 <!-- Every row is the implementer's own evidence. It is a self-check and is never shown as validated. -->
 
-| Criterion | Evidence                                 | State                   |
-| --------- | ---------------------------------------- | ----------------------- |
-| `c1`      | <Command or observation that was re-run> | <met, not met, blocked> |
+| Criterion | Evidence                                 | State                       |
+| --------- | ---------------------------------------- | --------------------------- |
+| `c1`      | <Command or observation that was re-run> | <met, not met, not checked> |
 
 <!-- Include "Open points" when anything is unmet, deviates from the work item or needs a person. -->
 
@@ -53,4 +56,5 @@ checks:
 - `tasks`: one entry for each task, in the order they ran. `id` is kebab-case and unique in the file. `concern` names what the task owns, such as `request-validation` or `app-total`.
 - `decision_notes`: one entry only where a decision shaped code that the code itself cannot explain. `decision` is the decision's concept ID. `location` is `path:line` relative to the work repository's root, checked against the final state of the files. Write `decision_notes: []` when no decision shaped the code.
 - `checks`: every command the criteria name and every other check you ran, with the outcome as observed. Write the commands you ran yourself, not the ones a worker reported.
+- `self_check`: one entry for each row of `# Self-check against the criteria`, with the same state: `met`, `not-met` or `not-checked`.
 - `# Self-check against the criteria`: one row for each criterion of the work file. The state `met` needs evidence you re-ran. Never write `validated` or `passed`; a fresh validation is another step.

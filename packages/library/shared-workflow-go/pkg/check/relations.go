@@ -55,8 +55,9 @@ func fail(d okf.Document, at string, message string) findings.Finding {
 // Relations checks the rules between files that the typed model relies on: no
 // relation refers to its own file, supersession is recorded on both sides,
 // readiness agrees with waits_on, parent and decision point at the right type,
-// entry ids are unique in a file, footnotes match the sources, every file lives
-// at its place, and depends_on has no cycle. Whether the generated index and
+// entry ids are unique in a file, an answer, a disposition, a close-out
+// criterion and a self-check result name an entry of the file they point at,
+// footnotes match the sources, every file lives at its place, and depends_on has no cycle. Whether the generated index and
 // log files are current is a check of the writer, not of the model.
 func Relations(bundle okf.Bundle) []findings.Finding {
 	var out []findings.Finding
@@ -75,8 +76,15 @@ func Relations(bundle okf.Bundle) []findings.Finding {
 		switch d.Type() {
 		case Decision:
 			out = append(out, decisionFindings(bundle, d)...)
+			out = append(out, answersFindings(bundle, d)...)
 		case WorkItem:
 			out = append(out, workFindings(bundle, d)...)
+		case LogEntry:
+			out = append(out, dispositionFindings(bundle, d)...)
+		case CloseOut:
+			out = append(out, closeOutFindings(bundle, d)...)
+		case ImplementationNotes:
+			out = append(out, selfCheckFindings(bundle, d)...)
 		}
 		out = append(out, decisionTargetFindings(bundle, d)...)
 		out = append(out, uniqueIDFindings(d)...)
@@ -160,9 +168,12 @@ func decisionTargetFindings(bundle okf.Bundle, d okf.Document) []findings.Findin
 	return out
 }
 
+// uniqueIDKeys are the keys whose entries carry an id that is unique in a file.
+var uniqueIDKeys = []string{"sources", "criteria", "success_criteria", "findings", "page_corrections"}
+
 func uniqueIDFindings(d okf.Document) []findings.Finding {
 	var out []findings.Finding
-	for _, key := range []string{"sources", "criteria"} {
+	for _, key := range uniqueIDKeys {
 		entries, _ := d.Data[key].([]any)
 		seen := map[string]int{}
 		for i, entry := range entries {

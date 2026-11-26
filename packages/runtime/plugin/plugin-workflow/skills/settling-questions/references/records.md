@@ -25,6 +25,7 @@ One `Workflow Decision` file for each recorded answer, at `decisions/<slug>-<suf
 - `verified` names the operator as `human:<id>` when their answer produced the record. Take the id from the invoker and ask once when it is unknown; never invent one. Leave the key out only for a record nobody answered.
 - `owner` names the person or team that settles an open, paused or partly settled question.
 - `depends_on` lists earlier decisions this one rests on; `blocks` lists existing decisions that wait on this one.
+- `answers` lists each research question this decision answers, as `{ research, question }`: the concept ID of the research file, such as `research/<slug>-<suffix>`, and the `id` of the question in its `questions`. The research file must be current, neither deprecated nor corrected by a later file. A decision that answers a paused or open decision file keeps the `answers` of that file. Write `answers: []` when no research file asks the question, such as a question found by questioning.
 - `sources` cites the research file as `/research/<slug>-<suffix>.md` and any code or page the reason rests on, with footnotes keyed to the ids. Quote no sensitive finding.
 - `# Options considered` lists every lettered option with gains and costs, including the operator's own and the ones excluded, with the reason. `# Holds either way` lists the rules that hold under every option, once.
 

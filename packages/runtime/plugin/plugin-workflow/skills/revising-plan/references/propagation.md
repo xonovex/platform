@@ -6,8 +6,10 @@ Before reporting, search every file that could restate the changed claim: old de
 
 ```bash
 rg -n '<old decision id or title>' plans/<change> --glob '*.md' --glob '!log/**'
-rg -n 'FIXME' plans/<change> --glob '*.md' --glob '!log/**'
+uv run scripts/plan-bundle.py fixme plans/<change>
 ```
+
+The second command is the FIXME notes script of **recording-handoff**. It lists no note that this run resolved, except a note in an append-only file.
 
 A hit in an append-only file is correct and stays. A hit in the plan, a work file or a derived page is stale: fix it in this run.
 

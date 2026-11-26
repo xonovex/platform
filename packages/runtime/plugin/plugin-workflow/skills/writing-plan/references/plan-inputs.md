@@ -24,5 +24,6 @@ Start from the shared plan template in **recording-handoff** and fill the common
 | `repositories` | `{ name, resource }` with the name from the project's repository map; include when the change writes to a repository |
 | `skills_to_consult` | The union described above; leave the key out when empty |
 | `sources` | One entry for each research file the plan relies on, with `id`, `title` and a bundle-relative `resource` like `/research/x` |
+| `success_criteria` | One `{ id, text }` for each bullet of `# Success criteria`, in the same order and with the same text; `id` is `s1`, `s2` and so on |
 
 The `title` names the change as a short noun phrase, and the `description` is one sentence that states what the change delivers.

@@ -7,6 +7,7 @@ One file per work item records what the run did and why the code looks as it doe
 - Path and keys
 - Decision notes
 - Checks
+- Self-check
 
 ## Path and keys
 
@@ -20,6 +21,7 @@ One file per work item records what the run did and why the code looks as it doe
 | `tasks` | One `{ id, concern, summary }` for each task, in the order they ran. |
 | `decision_notes` | One `{ decision, location, note }` for each place a decision shaped code. May be empty. |
 | `checks` | One `{ command, result }` for each check you ran. |
+| `self_check` | One `{ criterion, result }` for each criterion of the work file, as the self-check table of the body states it. May be empty. |
 
 ## Decision notes
 
@@ -34,5 +36,9 @@ Record a note only where a decision shaped code that the code cannot explain by 
 ## Checks
 
 List the commands the criteria name first, then the others. The `result` is what you observed, in one line. Do not copy output beyond that. A secret that appears in output stays out of the file; name the place, never the value.
+
+## Self-check
+
+`self_check` repeats the self-check table of the body, one entry for each criterion of the work file, in its order. `criterion` is the criterion's `id`, such as `c1`, and must be a `criteria[].id` of the work file. `result` is `met` when you re-ran its verification after the last edit, `not-met` when the check ran and the criterion falls short, and `not-checked` when the check could not run. Write `self_check: []` only when the run stopped before any criterion could be checked. The key is a self-check like the table, never a validation.
 
 [closing-the-run.md](closing-the-run.md) says how the file is written and how a rerun edits it.

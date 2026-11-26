@@ -18,7 +18,25 @@
     "line": {"type": "integer"},
     "side": {"enum": ["left", "right"]},
     "marker": {"$ref": "workflow/common#/$defs/kebabName"},
-    "label": {"enum": ["decision", "note"]}
+    "label": {"enum": ["decision", "note"]},
+    "decision": {"$ref": "workflow/common#/$defs/decisionId"}
   },
-  "allOf": [{"$ref": "workflow/common#/$defs/header"}]
+  "allOf": [
+    {"$ref": "workflow/common#/$defs/header"},
+    {
+      "oneOf": [
+        {
+          "required": ["decision"],
+          "properties": {
+            "label": {"const": "decision"}
+          }
+        },
+        {
+          "properties": {
+            "label": {"const": "note"}
+          }
+        }
+      ]
+    }
+  ]
 }

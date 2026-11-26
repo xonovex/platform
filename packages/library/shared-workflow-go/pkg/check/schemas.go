@@ -18,8 +18,13 @@ import (
 
 // The Workflow types the relation rules name.
 const (
-	Decision = "Workflow Decision"
-	WorkItem = "Workflow Work Item"
+	Decision            = "Workflow Decision"
+	WorkItem            = "Workflow Work Item"
+	Research            = "Workflow Research"
+	Critique            = "Workflow Critique"
+	LogEntry            = "Workflow Log Entry"
+	CloseOut            = "Workflow Close-out Record"
+	ImplementationNotes = "Workflow Implementation Notes"
 )
 
 var schemaName = regexp.MustCompile(`^workflow/[a-z0-9]+(?:-[a-z0-9]+)*/[0-9]+$`)

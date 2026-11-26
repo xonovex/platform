@@ -3,9 +3,9 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Validate a plan bundle and generate its index.md and log.md files.
+"""Validate a plan bundle, generate its index.md and log.md files and list its FIXME notes.
 
-Usage: uv run plan-bundle.py <validate|index|log> <bundle-dir> [options]
+Usage: uv run plan-bundle.py <validate|index|log|fixme> <bundle-dir> [options]
 
 The core takes the files of a bundle and the schemas as values in memory and returns findings and
 generated text. Only the functions in the file system edge at the end read directories, read and
@@ -37,6 +37,11 @@ UNINDEXED_DIRECTORIES = frozenset({"diagrams"})
 
 DECISION = "Workflow Decision"
 WORK_ITEM = "Workflow Work Item"
+RESEARCH = "Workflow Research"
+CRITIQUE = "Workflow Critique"
+LOG_ENTRY = "Workflow Log Entry"
+CLOSE_OUT = "Workflow Close-out Record"
+IMPLEMENTATION_NOTES = "Workflow Implementation Notes"
 
 # The white space of ECMAScript, so trimming and collapsing match the Node validator byte for byte.
 JS_WHITESPACE = (
@@ -2048,15 +2053,15 @@ def _is_suffix(name: str) -> bool:
 
 LOCATIONS = (
     Location("Workflow Plan", "plan.md", re.compile(""), _named("plan"), ""),
-    Location("Workflow Close-out Record", "close-out.md", re.compile(""), _named("close-out"), ""),
-    Location("Workflow Research", "research/", re.compile("research"), is_slug_suffix, SLUG_SUFFIX_RULE),
+    Location(CLOSE_OUT, "close-out.md", re.compile(""), _named("close-out"), ""),
+    Location(RESEARCH, "research/", re.compile("research"), is_slug_suffix, SLUG_SUFFIX_RULE),
     Location(DECISION, "decisions/", re.compile("decisions"), is_slug_suffix, SLUG_SUFFIX_RULE),
-    Location("Workflow Critique", "critiques/", re.compile("critiques"), is_slug_suffix, SLUG_SUFFIX_RULE),
+    Location(CRITIQUE, "critiques/", re.compile("critiques"), is_slug_suffix, SLUG_SUFFIX_RULE),
     Location(WORK_ITEM, "work/", re.compile("work"), is_slug_suffix, SLUG_SUFFIX_RULE),
     Location("Workflow Verdict", "verdicts/", re.compile("verdicts"), is_slug_suffix, SLUG_SUFFIX_RULE),
-    Location("Workflow Log Entry", "log/", re.compile("log"), is_log_name, "<YYYY-MM-DD>-<skill>-<suffix>"),
+    Location(LOG_ENTRY, "log/", re.compile("log"), is_log_name, "<YYYY-MM-DD>-<skill>-<suffix>"),
     Location(
-        "Workflow Implementation Notes",
+        IMPLEMENTATION_NOTES,
         "implementation/<work-id>/notes.md",
         re.compile("implementation/[^/]+"),
         _named("notes"),
@@ -2170,6 +2175,131 @@ def work_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
     return tuple(findings)
 
 
+_PAGE_CORRECTION = re.compile(r"p[0-9]+")
+
+
+def _entries(file: BundleFile, key: str) -> tuple[tuple[int, dict[str, YamlValue]], ...]:
+    value = None if file.data is None else file.data.get(key)
+    if not isinstance(value, list):
+        return ()
+    return tuple((index, entry) for index, entry in enumerate(value) if isinstance(entry, dict))
+
+
+def _entry_ids(file: BundleFile, key: str) -> frozenset[str]:
+    ids = (entry.get("id") for _, entry in _entries(file, key))
+    return frozenset(entry_id for entry_id in ids if isinstance(entry_id, str))
+
+
+def _corrected_by(bundle: Bundle, research_id: str) -> str | None:
+    for _, other in sorted(bundle.concepts.items()):
+        if other.data is not None and type_of(other) == RESEARCH and _lists_id(other.data.get("corrects"), research_id):
+            return other.id
+    return None
+
+
+def answers_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
+    """Checks that each answers entry names a question of a current research file.
+
+    A research file that does not exist is the schema's finding through x-concept. A research
+    question that no decision answers is no finding: the state between research and
+    settling is valid.
+    """
+    findings: list[Finding] = []
+    for index, entry in _entries(file, "answers"):
+        research = entry.get("research")
+        question = entry.get("question")
+        if not isinstance(research, str):
+            continue
+        line = line_of(file, f"/answers/{index}/research")
+        target = bundle.concepts.get(research)
+        if target is None or target.data is None:
+            continue
+        if type_of(target) != RESEARCH:
+            findings.append(error(file.path, line, f"answers research does not resolve to a {RESEARCH}: {research}"))
+            continue
+        corrector = _corrected_by(bundle, research)
+        if target.data.get("status") == "deprecated":
+            findings.append(error(file.path, line, f"answers research is deprecated: {research}"))
+        elif corrector is not None:
+            findings.append(error(file.path, line, f"answers research is corrected by {corrector}: {research}"))
+        elif isinstance(question, str) and question not in _entry_ids(target, "questions"):
+            findings.append(
+                error(
+                    file.path,
+                    line_of(file, f"/answers/{index}/question"),
+                    f"answers question is not a question of {research}: {question}",
+                )
+            )
+    return tuple(findings)
+
+
+def disposition_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
+    """Checks the item of a disposition against the critique or research file it names as source.
+
+    A source that is free text, or a concept that does not exist, is left to the schema.
+    """
+    findings: list[Finding] = []
+    for index, entry in _entries(file, "dispositions"):
+        source = entry.get("source")
+        item = entry.get("item")
+        if not isinstance(source, str) or not isinstance(item, str):
+            continue
+        target = bundle.concepts.get(source)
+        if target is None or target.data is None:
+            continue
+        line = line_of(file, f"/dispositions/{index}/item")
+        kind = type_of(target)
+        if kind == CRITIQUE and item not in _entry_ids(target, "findings"):
+            findings.append(error(file.path, line, f"dispositions item is not a finding of {source}: {item}"))
+        elif (
+            kind == RESEARCH
+            and _PAGE_CORRECTION.fullmatch(item) is not None
+            and item not in _entry_ids(target, "page_corrections")
+        ):
+            findings.append(error(file.path, line, f"dispositions item is not a page correction of {source}: {item}"))
+    return tuple(findings)
+
+
+def close_out_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
+    findings: list[Finding] = []
+    plan_id = None if file.data is None else file.data.get("plan")
+    target = bundle.concepts.get(plan_id) if isinstance(plan_id, str) else None
+    if not isinstance(plan_id, str) or target is None or target.data is None:
+        return ()
+    ids = _entry_ids(target, "success_criteria")
+    for index, entry in _entries(file, "criteria"):
+        criterion = entry.get("success_criterion")
+        if isinstance(criterion, str) and criterion not in ids:
+            findings.append(
+                error(
+                    file.path,
+                    line_of(file, f"/criteria/{index}/success_criterion"),
+                    f"criteria success_criterion is not a success_criteria id of {plan_id}: {criterion}",
+                )
+            )
+    return tuple(findings)
+
+
+def self_check_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
+    findings: list[Finding] = []
+    work_id = None if file.data is None else file.data.get("work")
+    target = bundle.concepts.get(work_id) if isinstance(work_id, str) else None
+    if not isinstance(work_id, str) or target is None or target.data is None:
+        return ()
+    ids = _entry_ids(target, "criteria")
+    for index, entry in _entries(file, "self_check"):
+        criterion = entry.get("criterion")
+        if isinstance(criterion, str) and criterion not in ids:
+            findings.append(
+                error(
+                    file.path,
+                    line_of(file, f"/self_check/{index}/criterion"),
+                    f"self_check criterion is not a criteria id of {work_id}: {criterion}",
+                )
+            )
+    return tuple(findings)
+
+
 def target_type_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
     findings: list[Finding] = []
     for key, kind in (("decision", DECISION),):
@@ -2186,9 +2316,12 @@ def target_type_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...
     return tuple(findings)
 
 
+UNIQUE_ID_KEYS = ("sources", "criteria", "success_criteria", "findings", "page_corrections")
+
+
 def unique_id_findings(file: BundleFile) -> tuple[Finding, ...]:
     findings: list[Finding] = []
-    for key in ("sources", "criteria"):
+    for key in UNIQUE_ID_KEYS:
         entries = None if file.data is None else file.data.get(key)
         if not isinstance(entries, list):
             continue
@@ -2346,8 +2479,15 @@ def cross_file_findings(bundle: Bundle) -> tuple[Finding, ...]:
         kind = type_of(file)
         if kind == DECISION:
             findings.extend(decision_findings(bundle, file))
+            findings.extend(answers_findings(bundle, file))
         if kind == WORK_ITEM:
             findings.extend(work_findings(bundle, file))
+        if kind == LOG_ENTRY:
+            findings.extend(disposition_findings(bundle, file))
+        if kind == CLOSE_OUT:
+            findings.extend(close_out_findings(bundle, file))
+        if kind == IMPLEMENTATION_NOTES:
+            findings.extend(self_check_findings(bundle, file))
         findings.extend(target_type_findings(bundle, file))
         findings.extend(unique_id_findings(file))
         findings.extend(footnote_findings(file))
@@ -2788,6 +2928,79 @@ def validate_bundle(bundle: Bundle, registry: SchemaRegistry) -> tuple[Finding, 
 
 
 # ---------------------------------------------------------------------------
+# FIXME notes
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FixmeNote:
+    path: str
+    line: int
+    text: str
+
+
+_HTML_COMMENT = re.compile(r"<!--(.*?)-->", re.DOTALL)
+_COMMENT_NOTE = re.compile(f"[{_WS}]*(FIXME)")
+_LINE_NOTE = re.compile(r"[ \t]*(?:(?:[-*+]|[0-9]+\.)[ \t]+)?(FIXME:.*)")
+_COMMENT_MASK = "\0"
+
+
+def _aligned_prose(body: str) -> str:
+    """Blanks code like prose_lines, but keeps every line as long as the original, so offsets match."""
+    original = body.split("\n")
+    return "\n".join(
+        blanked if len(blanked) == len(line) else " " * len(line)
+        for blanked, line in zip(prose_lines(body), original, strict=True)
+    )
+
+
+def file_fixme_notes(path: str, text: str) -> tuple[FixmeNote, ...]:
+    """Finds the FIXME notes in the body of one file; the frontmatter is data, not prose.
+
+    A note is an HTML comment whose text starts with FIXME, or a line that starts with FIXME: after
+    an optional list marker. A comment is one unit: a line inside it is never a second note.
+    """
+    block = split_frontmatter(text)
+    body = block.body if block.kind == "present" else _LINE_BREAK.sub("\n", text)
+    first_line = block.body_line if block.kind == "present" else 1
+    prose = _aligned_prose(body)
+    found: list[tuple[int, int, str]] = []
+    masked = prose
+    for comment in _HTML_COMMENT.finditer(prose):
+        masked = masked[: comment.start()] + re.sub("[^\n]", _COMMENT_MASK, comment.group(0)) + masked[comment.end() :]
+        lead = _COMMENT_NOTE.match(comment.group(1))
+        if lead is not None:
+            start = comment.start(1) + lead.start(1)
+            found.append((start, first_line + body.count("\n", 0, start), js_trim_end(body[start : comment.end(1)])))
+    offset = 0
+    for index, line in enumerate(masked.split("\n")):
+        note = _LINE_NOTE.match(line)
+        if note is not None:
+            start = offset + note.start(1)
+            found.append((start, first_line + index, js_trim_end(body[start : offset + len(line)])))
+        offset += len(line) + 1
+    return tuple(FixmeNote(path, line, note) for _, line, note in sorted(found))
+
+
+def sort_notes(notes: Iterable[FixmeNote]) -> tuple[FixmeNote, ...]:
+    return tuple(sorted(notes, key=lambda note: (text_key(note.path), note.line)))
+
+
+def fixme_notes(files: Iterable[tuple[str, str]]) -> tuple[FixmeNote, ...]:
+    """Lists the notes of the Markdown files of a bundle outside log/ in path and line order.
+
+    The generated index.md and log.md files are left out: a run of their commands would erase a
+    note written in them.
+    """
+    notes: list[FixmeNote] = []
+    for path, text in files:
+        if path.startswith("log/") or path.rsplit("/", 1)[-1] in RESERVED_NAMES:
+            continue
+        notes.extend(file_fixme_notes(path, text))
+    return sort_notes(notes)
+
+
+# ---------------------------------------------------------------------------
 # Command line core
 # ---------------------------------------------------------------------------
 
@@ -2797,6 +3010,7 @@ Commands:
   validate  check Open Knowledge Format conformance, Workflow schemas and cross-file rules
   index     generate index.md in the bundle directories
   log       generate log.md from the entries in log/
+  fixme     list the FIXME notes of the Markdown files outside log/, one path:line: text line each
 
 Options:
   --check             report stale or missing generated files (index, log)
@@ -2811,7 +3025,7 @@ each child directory that holds log/.
 Exit status: 0 clean or warnings only, 1 errors, 2 usage error.
 """
 
-type Command = Literal["validate", "index", "log"]
+type Command = Literal["validate", "index", "log", "fixme"]
 type Mode = Literal["check", "write"]
 
 
@@ -2839,7 +3053,7 @@ def parse_arguments(argv: Sequence[str]) -> Options | HelpRequest | UsageError:
         return HelpRequest()
     command = argv[0] if argv else None
     rest = argv[1:]
-    if command not in ("validate", "index", "log"):
+    if command not in ("validate", "index", "log", "fixme"):
         return UsageError("missing command" if command is None else f"unknown command: {command}")
     positional: list[str] = []
     schemas: list[str] = []
@@ -2862,7 +3076,7 @@ def parse_arguments(argv: Sequence[str]) -> Options | HelpRequest | UsageError:
             else:
                 return UsageError(f"--format is text or json, not {value}")
         elif argument in ("--check", "--write"):
-            if command == "validate":
+            if command in ("validate", "fixme"):
                 return UsageError(f"{argument} applies only to index and log")
             requested: Mode = "check" if argument == "--check" else "write"
             if mode is not None and mode != requested:
@@ -2877,7 +3091,7 @@ def parse_arguments(argv: Sequence[str]) -> Options | HelpRequest | UsageError:
         return UsageError("missing bundle directory")
     if len(positional) > 1:
         return UsageError(f"unexpected argument: {positional[1]}")
-    if command != "validate" and mode is None:
+    if command in ("index", "log") and mode is None:
         return UsageError(f"{command} needs --check or --write")
     return Options(command, positional[0], tuple(schemas), output, mode)  # type: ignore[arg-type]
 
@@ -2952,6 +3166,7 @@ def plural(count: int, noun: str) -> str:
 
 
 _LONE_SURROGATE = re.compile("[\ud800-\udfff]")
+_LINE_GAP = re.compile(r"[ \t]*\n[ \t]*")
 
 
 def render_report(
@@ -2992,6 +3207,26 @@ def render_report(
     summary = f"{plural(len(findings), 'finding')}: {plural(errors, 'error')}, {plural(warnings, 'warning')}"
     lines.append(summary if written is None else f"{summary}; wrote {plural(len(written), 'file')}")
     return "\n".join(lines) + "\n"
+
+
+def render_fixme(
+    notes: Sequence[FixmeNote],
+    output: Literal["text", "json"],
+    family: tuple[str, tuple[str, ...]] | None = None,
+) -> str:
+    """Renders the notes; a note that spans lines is one line in text output and exact in JSON."""
+    if output == "json":
+        report: dict[str, object] = {
+            "notes": [{"path": note.path, "line": note.line, "text": note.text} for note in notes],
+            "summary": {"notes": len(notes)},
+        }
+        if family is not None:
+            report["bundles"] = list(family[1])
+        text = json.dumps(report, indent=2, ensure_ascii=False)
+        return _LONE_SURROGATE.sub(lambda m: f"\\u{ord(m.group(0)):04x}", text) + "\n"
+    if family is not None and not family[1]:
+        return f"{family[0]} is a family without bundles: no child directory holds log/\n"
+    return "".join(f"{note.path}:{note.line}: {_LINE_GAP.sub(' ', note.text)}\n" for note in notes)
 
 
 def exit_status(findings: Iterable[Finding]) -> int:
@@ -3126,6 +3361,15 @@ def main(argv: Sequence[str]) -> int:
         registry = build_schema_registry(read_schema_sources(schema_directories, default_schema_directories(skills)))
     members = family_members(read_listing(root))
     targets = (("", root),) if members is None else tuple((name, os.path.join(root, name)) for name in members)
+    family = None if members is None else (parsed.bundle, members)
+    if parsed.command == "fixme":
+        notes = [
+            note if member == "" else replace(note, path=f"{member}/{note.path}")
+            for member, path in targets
+            for note in fixme_notes(read_bundle_source(path).files)
+        ]
+        _emit(sys.stdout, render_fixme(sort_notes(notes), parsed.format, family))
+        return 0
     findings: list[Finding] = []
     written: list[str] = []
     writing = False
@@ -3138,7 +3382,6 @@ def main(argv: Sequence[str]) -> int:
     if members is not None and parsed.mode == "write":
         writing = True
     result = finish(findings)
-    family = None if members is None else (parsed.bundle, members)
     _emit(sys.stdout, render_report(result, written if writing else None, parsed.format, cwd, family))
     return exit_status(result)
 

@@ -23,6 +23,6 @@ The body is short and plain, under about 3,500 characters, in the description st
 
 ## Inline comments
 
-Keys beyond the header: `work`, `path`, `line`, `side` (`left` for removed code, `right` for added or changed code), `marker` (a stable kebab-case key) and `label` (`decision` or `note`). The file name is a random four-character suffix that uses only the characters `a-z` and `2-7`, so `0`, `1`, `8` and `9` are never used.
+Keys beyond the header: `work`, `path`, `line`, `side` (`left` for removed code, `right` for added or changed code), `marker` (a stable kebab-case key), `label` (`decision` or `note`) and, when `label` is `decision`, `decision` (the concept ID of the cited decision). The file name is a random four-character suffix that uses only the characters `a-z` and `2-7`, so `0`, `1`, `8` and `9` are never used.
 
 A comment exists only where a decision shaped code that a reviewer cannot understand from the code alone. The source is a `decision_notes` entry of the implementation notes, whose `location` gives the path and line. Check the line in the current tree before using it. The body gives the reason in one to three sentences and cites the decision ID for a `decision` label. A comment never restates what the code does and never says the code is correct, safe or complete.

@@ -22,7 +22,11 @@ The common header, the timestamps and the version in `generated.by` follow the f
 | `plan` | yes | The concept ID of the plan, `plan` |
 | `package` | no | The concept ID of the work package file, such as `work/fare-capping-k3m7`; leave the key out when no package file exists |
 | `result` | yes | `met`, `partly-met` or `not-met` |
-| `criteria` | yes | One entry for each success criterion of the plan: `criterion`, `status` (`met`, `gated` or `open`) and `evidence` |
+| `source` | yes | `independent` or `self-check`, as `# Independence` says |
+| `criteria` | yes | One entry for each success criterion of the plan: `criterion`, `success_criterion` (the criterion's `id` in the plan's `success_criteria`), `status` (`met`, `gated` or `open`) and `evidence`; a `gated` or `open` entry also has `gate` and `owner` |
+| `blockers` | yes | A list, possibly empty, of `{ name, kind, owner, gates }`, one for each blocker of `# Blockers and gates`; `kind` is `human-gate`, `design-gate` or `residue`, and `gates` lists what waits on it |
+| `register` | yes | A list, possibly empty, of `{ question, owner, recommendation, recorded }`, one for each entry of `# Decision register`; `recorded` is `true` when a decision file holds the question |
+| `seeds` | yes | A list, possibly empty, of `{ title }`, one for each seed of `# Follow-up seeds` |
 | `sources` | no | One entry for each cited file at a commit, each with an `id` |
 
 `generated.by` is `validating-work-package/<version>`. The skill wrote the file, so it carries no `verified` entry and no `human:` actor. A `criterion` or an `evidence` value often holds a colon followed by a space, so quote it as the frontmatter rules of **recording-handoff** require.

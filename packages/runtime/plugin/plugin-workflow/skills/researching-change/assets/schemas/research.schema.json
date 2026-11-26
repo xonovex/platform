@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "required": ["type", "schema", "subject", "questions"],
+  "required": ["type", "schema", "subject", "questions", "page_corrections"],
   "properties": {
     "type": {"const": "Workflow Research"},
     "schema": {"const": "workflow/research/1"},
@@ -30,6 +30,18 @@
           {"$ref": "workflow/common#/$defs/conceptId"},
           {"x-concept": "research/"}
         ]
+      }
+    },
+    "page_corrections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "page", "text"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^p[0-9]+$"},
+          "page": {"type": "string", "minLength": 1},
+          "text": {"type": "string", "minLength": 1}
+        }
       }
     },
     "skills_to_consult": {"$ref": "workflow/common#/$defs/skillNames"}

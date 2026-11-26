@@ -37,7 +37,7 @@ A verdict records the hash of the content it checked. A verdict about earlier co
 
 1. Compute the current hash.
 2. Read `verdicts/<work-id>.md`. When it is missing, `verdict` is `none` and `verdict_matches` is `false`.
-3. Compare the verdict's `worktree_hash` with the current hash as plain strings. Equal: `verdict_matches` is `true`. Different: `false`.
+3. Compare the verdict's `worktree_hash` with the current hash as plain strings. Equal: `verdict_matches` is `true`. Different: `false`. A verdict with `worktree_hash_method: none` has no hash, so `verdict_matches` is `false`.
 4. Only when `verdict_matches` is `true` may the description mark a criterion. A criterion is `met` when the verdict has a result `pass` for its `id`, and `missing` when the result is `fail` or `blocked` or when none is present.
 
 Never copy marks from a verdict that does not match, never adjust a hash to make it match, and never mark a criterion from the implementation notes.

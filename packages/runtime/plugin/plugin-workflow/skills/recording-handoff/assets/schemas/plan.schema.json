@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "required": ["type", "schema"],
+  "required": ["type", "schema", "success_criteria"],
   "properties": {
     "type": {"const": "Workflow Plan"},
     "schema": {"const": "workflow/plan/1"},
@@ -17,6 +17,17 @@
         "properties": {
           "name": {"type": "string", "minLength": 1},
           "resource": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "success_criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^s[0-9]+$"},
+          "text": {"type": "string", "minLength": 1}
         }
       }
     },

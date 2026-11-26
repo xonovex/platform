@@ -49,6 +49,7 @@ Starting a change creates no other file. The first step after it writes the plan
 
 - `scripts/plan-bundle.py validate <bundle-dir>`: three layers of checks (conformance, schemas, cross-file). Exit 0 clean, 1 findings with errors, 2 usage error.
 - `scripts/plan-bundle.py index <bundle-dir> --check|--write` and `log <bundle-dir> --check|--write`: the only writers of `index.md` and `log.md`. The output is deterministic. Given a family directory, each command runs on every bundle of the family.
+- `scripts/plan-bundle.py fixme <bundle-dir>`: lists the FIXME notes of the bundle, one `path:line: text` line each, by the rule in [references/ids-and-write-rules.md](references/ids-and-write-rules.md).
 - Options: `--schemas <dir>` (repeatable) for extra schema directories, and `--format text|json`. Python 3.12 or later with the standard library only; run it with `uv run`. [references/validator.md](references/validator.md) has the output format and the fallback.
 
 ## Gotchas
@@ -70,7 +71,7 @@ Starting a change creates no other file. The first step after it writes the plan
 - Read [references/entry-step.md](references/entry-step.md) - Load when starting any step, to report the branch, the findings and a missing precondition correctly.
 - Read [references/layout.md](references/layout.md) - Load when you need the directory layout, the family level, the owner and schema of each type, or who may edit which file.
 - Read [references/frontmatter.md](references/frontmatter.md) - Load when writing or editing frontmatter: the common header, actors, timestamps, sources, relation keys, status.
-- Read [references/ids-and-write-rules.md](references/ids-and-write-rules.md) - Load when naming a file, deriving a slug, deciding whether a file may be edited, or superseding a decision.
+- Read [references/ids-and-write-rules.md](references/ids-and-write-rules.md) - Load when naming a file, deriving a slug, deciding whether a file may be edited, superseding a decision, or finding the FIXME notes of a bundle.
 - Read [references/generated-files.md](references/generated-files.md) - Load when an index or the log looks stale, or when you need the grouping and ordering the generator applies.
 - Read [references/validator.md](references/validator.md) - Load when running the script, reading its findings, or working without it.
 - Read [references/settings.md](references/settings.md) - Load when reading or setting up the project's `Workflow` settings, or when a step needs the plans directory, repositories, delivery mode or phase skills.

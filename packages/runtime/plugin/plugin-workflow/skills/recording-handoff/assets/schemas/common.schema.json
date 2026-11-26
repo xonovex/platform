@@ -77,6 +77,13 @@
     "workId": {
       "allOf": [{"$ref": "#/$defs/conceptId"}, {"x-concept": "work/"}]
     },
+    "researchId": {
+      "allOf": [{"$ref": "#/$defs/conceptId"}, {"x-concept": "research/"}]
+    },
+    "absent": {
+      "$comment": "Every value matches both empty shapes, so oneOf fails on any value; a property with this schema must be left out.",
+      "oneOf": [{}, {}]
+    },
     "workIds": {
       "type": "array",
       "uniqueItems": true,

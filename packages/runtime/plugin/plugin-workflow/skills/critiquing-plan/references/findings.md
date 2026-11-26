@@ -53,7 +53,16 @@ The common header is described by **recording-handoff**. The keys this type adds
 | `plan` | yes | The concept ID of the plan, `plan` |
 | `lenses` | yes | A non-empty list of `red-team`, `pre-mortem`, `falsify` and `steelman` |
 | `blind` | yes | `true` only when the first-pass reviewer received nothing but the plan and criteria |
+| `findings` | yes | A list, possibly empty, with one entry for each numbered finding of the body: `id`, `title`, `severity`, `confidence`, `pass`, `review`, `section`, `failure_mode`, `evidence` and `direction` |
 | `sources` | no | One entry for each cited decision, file at a commit or web page, each with an `id` |
+
+Each `findings` entry repeats one finding of the body, so a reader of the frontmatter needs no body text:
+
+- `id` is `f` and the number of the finding in the body, unique in the file: the first-pass finding 1 is `f1`, and a new finding 4 of the second pass is `f4`. revising-plan names a finding by this `id`.
+- `severity` and `confidence` take the values of the tables above. `section`, `failure_mode`, `evidence` and `direction` hold the text of the finding's fields, and `title` its short title.
+- `pass` is `first` for a finding of the blind pass and `second` for a new finding of the second pass.
+- `review` is the second-pass verdict of a first-pass finding: `confirmed`, `changed` or `refuted`. A changed finding keeps its first-pass values in the other keys, and the verdict line in the body says what changed. A second-pass finding has no `review`.
+- A critique whose run stopped before the second pass has only first-pass findings, and none of them has `review`. Every other critique gives every first-pass finding a `review`.
 
 `generated.by` is `critiquing-plan/<version>`. The skill wrote the file, so it carries no `verified` entry and no `human:` actor.
 

@@ -101,13 +101,16 @@ A key that a schema does not name is valid. Keep it, with its value and its posi
 
 ## Rules the schemas cannot express
 
-The schema vocabulary has no conditionals on absent keys, no `not` and no object-value checks. These rules hold anyway, and the validator checks them in code:
+The schema vocabulary has no `if`, no `not` and no checks across files. A key that applies only in some cases is a `oneOf` of shapes keyed by a `const` value of the same document. A shape marks a key that must be left out with `common.schema.json#/$defs/absent`, which fails on every value with "matches more than one allowed shape". These rules hold anyway, and the validator checks them in code:
 
 - `superseded_by` is present only when `status` is `deprecated`. The schema covers the other direction: `deprecated` requires `superseded_by`.
 - A deprecated decision's `superseded_by` target lists it in `supersedes`.
 - No relation key refers to its own file, and `depends_on` between work files has no cycle.
 - `parent` points at a file of kind `work-package`. `decision` points at a Workflow Decision. A resolving path is not enough.
-- `criteria[].id` is unique in the file, and `source` ids are unique in the file.
+- The `id` values of `sources`, `criteria`, `success_criteria`, `findings` and `page_corrections` are each unique in the file.
+- Each entry of a decision's `answers` names a research file that exists, is not deprecated and is not in the `corrects` of another research file, and a `question` that is an `id` of that file's `questions`. A research question that no decision answers is not a finding.
+- A disposition whose `source` is a critique names a finding `id` of that critique in `item`. A disposition whose `source` is a research file and whose `item` has the form `p<n>` names a page correction `id` of that file.
+- A close-out's `success_criterion` is a `success_criteria` id of the plan it names, and an implementation notes `self_check[].criterion` is a `criteria` id of the work item it names.
 - Every footnote label used in the body matches a source `id`, and every source cited has a footnote definition.
 - `readiness: ready` carries no `waits_on`.
 - The file name matches `<slug>-<suffix>`, the directory matches the type, and `schema` names the integer the type schema declares.

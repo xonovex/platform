@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "required": ["type", "schema", "state"],
+  "required": ["type", "schema", "state", "answers"],
   "properties": {
     "type": {"const": "Workflow Decision"},
     "schema": {"const": "workflow/decision/1"},
@@ -9,7 +9,18 @@
     "depends_on": {"$ref": "common.schema.json#/$defs/decisionIds"},
     "blocks": {"$ref": "common.schema.json#/$defs/decisionIds"},
     "supersedes": {"$ref": "common.schema.json#/$defs/decisionIds"},
-    "superseded_by": {"$ref": "common.schema.json#/$defs/decisionId"}
+    "superseded_by": {"$ref": "common.schema.json#/$defs/decisionId"},
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["research", "question"],
+        "properties": {
+          "research": {"$ref": "common.schema.json#/$defs/researchId"},
+          "question": {"$ref": "common.schema.json#/$defs/kebabName"}
+        }
+      }
+    }
   },
   "allOf": [
     {"$ref": "common.schema.json#/$defs/header"},

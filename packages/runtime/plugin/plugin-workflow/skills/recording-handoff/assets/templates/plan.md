@@ -19,6 +19,9 @@ skills_to_consult:
   - <installed-skill-name>
 tags:
   - <tag>
+success_criteria:
+  - id: s1
+    text: <Observable result that shows the change is done, as in the Success criteria section>
 ---
 
 # Objective
@@ -37,7 +40,7 @@ Out of scope:
 
 # Success criteria
 
-- <Observable result that shows the change is done>
+- <Observable result that shows the change is done, the same text as `s1`>
 
 <!-- generated:begin -->
 
@@ -59,6 +62,7 @@ Out of scope:
 - `owners`: include when named people or teams answer for the change.
 - `repositories`: include when the change writes to a repository. `name` is the key in the project's repository map.
 - `skills_to_consult`: include when this plan needs skills beyond the project's phase map.
+- `success_criteria`: one entry for each item of `# Success criteria`, in the same order and with the same text. `id` is `s` and a number, unique in the file, and never reused for another criterion when the plan changes. Write `success_criteria: []` while the plan has no criteria.
 - Scope: keep both lists even when one holds a single line, so a reader sees what is excluded.
 - The block between the `generated` markers lists decisions and work by link, one line each. Rewrite it whenever a decision or work file is added or its title changes. Never copy decision text or work item definitions into the plan.
 - Write a `title`, `description` or other string value in single quotes when it contains a colon followed by a space, a quote or a leading special character.
