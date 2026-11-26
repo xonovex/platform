@@ -6,6 +6,7 @@
 * [library-derivations-grhm](library-derivations-grhm/) - Library derivations of the skills' rules
 * [library-parity-tz4d](library-parity-tz4d/) - Typed model and key contract
 * [skill-eval-baselines-g2wf](skill-eval-baselines-g2wf/) - Evaluation baselines of the changed skills
+* [tree-check-port-3txn](tree-check-port-3txn/) - Tree check port with a git adapter
 * [typed-bundle-keys-tx6x](typed-bundle-keys-tx6x/) - Typed bundle keys in the skills and both checkers
 * [typed-roadmap-okbb](typed-roadmap-okbb/) - Typed family roadmap
 * [vcs-neutral-skills-k3ir](vcs-neutral-skills-k3ir/) - Version-control operations in the workflow skills
