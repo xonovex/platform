@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Implemented work/skill-eval-baselines-g2wf on main in commits de77aae5 and d97e87d9; criterion c2 is not met, because two invocations spent beyond their caps. [2026-11-26-implementing-work-item-fgdu](/log/2026-11-26-implementing-work-item-fgdu.md)
 * **Update**: Key migration of the workflow-view change, under the exception of its decision key-migrations-76c4: a verdict made before the change hash existed records change_hash_method none, as decision unserved-operations-rfr2 defines for a verdict made without a method. [2026-11-26-recording-handoff-rtdn](/log/2026-11-26-recording-handoff-rtdn.md)
 * **Creation**: Validated work/key-migration-672g at tree a585e1b33dff in a fresh read-only context: c1, c2 and c3 pass, c4 is blocked on the review by team platform. [2026-11-26-validating-work-item-bvs4](/log/2026-11-26-validating-work-item-bvs4.md)
 * **Creation**: Implemented work/key-migration-672g on branch xonovex-platform/feature/key-migration-672g and fast-forwarded main to its two commits; criterion c4 waits on the reviewer's comparison. [2026-11-26-implementing-work-item-k2zy](/log/2026-11-26-implementing-work-item-k2zy.md)
