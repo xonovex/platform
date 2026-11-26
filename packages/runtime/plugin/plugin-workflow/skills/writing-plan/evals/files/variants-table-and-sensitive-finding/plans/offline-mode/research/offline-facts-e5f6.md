@@ -15,6 +15,7 @@ sources:
   - id: w
     resource: shop-web@5d6e7f8:src/list.ts
     title: Web list view
+page_corrections: []
 ---
 
 # Bottom line

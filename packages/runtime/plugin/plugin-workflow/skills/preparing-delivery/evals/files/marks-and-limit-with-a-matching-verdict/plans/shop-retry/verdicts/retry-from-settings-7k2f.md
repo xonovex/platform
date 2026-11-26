@@ -14,6 +14,7 @@ results:
   - criterion: c2
     result: fail
     evidence: limit is still a constant in one path
+worktree_hash_method: git
 ---
 
 Verdict.

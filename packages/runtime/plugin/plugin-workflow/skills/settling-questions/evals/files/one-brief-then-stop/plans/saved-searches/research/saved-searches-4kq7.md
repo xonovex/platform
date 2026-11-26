@@ -12,6 +12,7 @@ questions:
     text: Does the app notify when a saved search has new results?
   - id: search-limit
     text: How many saved searches may one user keep?
+page_corrections: []
 ---
 
 # Bottom line

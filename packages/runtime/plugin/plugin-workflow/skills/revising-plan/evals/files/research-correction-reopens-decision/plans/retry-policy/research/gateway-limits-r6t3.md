@@ -8,6 +8,7 @@ subject: How much load the payment gateway accepts before it sheds requests
 kind: investigation
 corrects:
   - research/gateway-limits-q4w2
+page_corrections: []
 ---
 
 # Bottom line

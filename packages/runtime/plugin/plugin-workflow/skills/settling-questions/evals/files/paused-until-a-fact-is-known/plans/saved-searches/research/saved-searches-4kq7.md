@@ -8,6 +8,7 @@ subject: saved-searches
 questions:
   - id: notify-on-new-results
     text: Does the app notify when a saved search has new results?
+page_corrections: []
 ---
 
 # Bottom line

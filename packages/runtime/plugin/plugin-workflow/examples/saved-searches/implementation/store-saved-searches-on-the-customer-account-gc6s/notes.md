@@ -26,6 +26,13 @@ checks:
     result: passed, 3 tests
   - command: node --test
     result: passed, 4 tests
+self_check:
+  - criterion: c1
+    result: met
+  - criterion: c2
+    result: met
+  - criterion: c3
+    result: met
 ---
 
 # Summary

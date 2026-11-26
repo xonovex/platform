@@ -13,6 +13,9 @@ sources:
   - id: search-options
     resource: /research/saved-search-options-ovwb.md
     title: Saved search options
+answers:
+  - research: research/saved-search-options-ovwb
+    question: storage-location
 ---
 
 # Decision

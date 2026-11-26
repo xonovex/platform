@@ -10,6 +10,7 @@ sources:
   - id: page
     resource: shop-web@9d8e7f1:src/page.ts
     title: Page loader
+page_corrections: []
 ---
 
 # Bottom line

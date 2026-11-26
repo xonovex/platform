@@ -10,6 +10,7 @@ sources:
   - id: gateway-limits
     resource: /research/gateway-limits-q4w2.md
     title: Research on the gateway limits
+answers: []
 ---
 
 # Decision

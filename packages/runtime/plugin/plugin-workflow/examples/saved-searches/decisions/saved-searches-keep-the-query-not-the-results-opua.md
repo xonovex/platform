@@ -7,6 +7,9 @@ generated: {by: settling-questions/0.1.1, at: 2026-10-28T09:02:54Z}
 verified: {by: human:a.jansen, at: 2026-10-28T09:02:54Z}
 state: settled
 owner: Search team
+answers:
+  - research: research/saved-search-options-ovwb
+    question: what-is-stored
 ---
 
 # Decision

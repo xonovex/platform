@@ -17,6 +17,7 @@ results:
   - criterion: c3
     result: pass
     evidence: 'The same command ran the test "rejects the 21st saved search of one customer" and it passed.'
+worktree_hash_method: git
 ---
 
 # Result

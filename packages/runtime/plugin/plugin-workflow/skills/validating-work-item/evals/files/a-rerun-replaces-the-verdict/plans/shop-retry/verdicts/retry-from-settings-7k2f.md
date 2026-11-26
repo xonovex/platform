@@ -14,6 +14,7 @@ results:
   - criterion: c2
     result: pass
     evidence: "src/retry.js:11 reads settings.retryLimit"
+worktree_hash_method: git
 ---
 
 # Result

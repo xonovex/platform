@@ -8,6 +8,16 @@ plan: plan
 lenses:
   - red-team
 blind: true
+findings:
+  - id: f1
+    title: Retries may charge twice
+    severity: high
+    confidence: likely
+    pass: first
+    section: "# Success criteria"
+    failure_mode: "A retried payment that reached the gateway the first time is charged twice, because the plan never says whether the retry reuses the idempotency key."
+    evidence: The plan and the decisions say nothing about idempotency keys.
+    direction: Decide whether a retry reuses the idempotency key of the first attempt.
 ---
 
 # First pass, blind

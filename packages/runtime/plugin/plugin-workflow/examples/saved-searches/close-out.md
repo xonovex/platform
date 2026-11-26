@@ -10,15 +10,23 @@ result: partly-met
 criteria:
   - criterion: "A signed-in customer who saves a search sees it in the saved searches list of the account menu, checked on the staging shop with a test customer."
     status: open
+    success_criterion: s1
+    gate: work/open-a-saved-search-from-the-account-menu-66en
+    owner: Search team
     evidence: "The Search team owns the menu item, which is not built yet; it is tracked as work/open-a-saved-search-from-the-account-menu-66en."
   - criterion: "Opening a saved search shows the product list for the stored query and filters with current prices and stock, checked by comparing the page with a fresh search for the same query."
     status: open
+    success_criterion: s2
+    gate: work/open-a-saved-search-from-the-account-menu-66en
+    owner: Search team
     evidence: "The Search team owns the menu item, which is not built yet; it is tracked as work/open-a-saved-search-from-the-account-menu-66en."
   - criterion: "A request to save a search without a signed-in customer returns status 401 and stores nothing, checked by the Accounts service tests."
     status: met
+    success_criterion: s3
     evidence: "node --test test/saved-searches.test.mjs passed 3 tests in this run at tree 498f2cd02f7a, including the test for status 401."
   - criterion: "The 21st saved search of one customer is rejected with status 409, checked by the Accounts service tests."
     status: met
+    success_criterion: s4
     evidence: "The same run passed the test that saves 20 searches and gets status 409 for the 21st."
 sources:
   - id: saved-search-store
@@ -27,6 +35,11 @@ sources:
   - id: saved-search-tests
     resource: web-shop@tree-498f2cd02f7ac717e9f2c1c5cffa4f509e34a8e4:test/saved-searches.test.mjs
     title: Saved search tests
+source: self-check
+blockers: []
+register: []
+seeds:
+  - title: Saved search count badge
 ---
 
 # Independence

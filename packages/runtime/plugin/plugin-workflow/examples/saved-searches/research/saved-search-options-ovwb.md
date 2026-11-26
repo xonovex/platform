@@ -21,6 +21,7 @@ sources:
   - id: session
     resource: web-shop@a9a7d3e2b712:src/accounts/session.mjs
     title: Account session
+page_corrections: []
 ---
 
 # Bottom line

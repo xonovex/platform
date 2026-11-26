@@ -11,6 +11,7 @@ results:
   - criterion: c1
     result: pass
     evidence: checks/app-total.sh printed the capped total
+worktree_hash_method: git
 ---
 
 Verdict.

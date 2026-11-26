@@ -9,6 +9,9 @@ owners:
 repositories:
   - name: pricing-service
     resource: https://git.example.org/pricing-service
+success_criteria:
+  - id: s1
+    text: The capped total is correct for every rider.
 ---
 
 # Objective

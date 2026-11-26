@@ -6,6 +6,7 @@ description: Which fields the reminder message carries.
 generated: {by: settling-questions/0.1.0, at: 2026-10-20T10:00:00+02:00}
 state: open
 owner: sender team
+answers: []
 ---
 
 # Decision

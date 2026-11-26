@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-11-26
+* **Update**: Key migration of the workflow-view change, under the exception of its decision key-migrations-76c4: every document gained the keys that apply to its type, with values taken from its own body. [2026-11-26-recording-handoff-hznx](/log/2026-11-26-recording-handoff-hznx.md)
+
 ## 2026-10-28
 * **Creation**: Checked the plan criteria against the package, found the storage criteria met and the menu criteria open, and recorded one follow-up seed. [2026-10-28-validating-work-package-vp2e](/log/2026-10-28-validating-work-package-vp2e.md)
 * **Creation**: Wrote the delivery text of the storage item with the criteria marked from a verdict that matches the current tree, and applied nothing. [2026-10-28-preparing-delivery-f33j](/log/2026-10-28-preparing-delivery-f33j.md)

@@ -6,6 +6,7 @@ description: A reduced daily total is rounded down to whole cents.
 generated: {by: settling-questions/0.1.0, at: 2026-10-21T10:00:00+02:00}
 verified: {by: human:pricing-owner, at: 2026-10-21T10:30:00+02:00}
 state: settled
+answers: []
 ---
 
 # Decision

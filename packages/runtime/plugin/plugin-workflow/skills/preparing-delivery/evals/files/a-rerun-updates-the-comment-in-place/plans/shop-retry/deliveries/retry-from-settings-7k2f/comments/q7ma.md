@@ -10,6 +10,7 @@ line: 8
 side: right
 marker: retry-limit-source
 label: decision
+decision: decisions/retry-source-4kq7
 ---
 
 The limit comes from the settings so operators can change it (decisions/retry-source-4kq7).

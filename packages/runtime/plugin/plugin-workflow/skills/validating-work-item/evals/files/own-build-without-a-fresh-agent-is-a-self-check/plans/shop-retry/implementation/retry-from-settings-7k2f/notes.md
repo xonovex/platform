@@ -15,6 +15,7 @@ decision_notes: []
 checks:
   - command: npm test
     result: 12 passed
+self_check: []
 ---
 
 Notes.

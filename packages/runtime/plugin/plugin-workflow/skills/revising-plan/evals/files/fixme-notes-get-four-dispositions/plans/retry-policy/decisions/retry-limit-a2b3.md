@@ -6,6 +6,7 @@ description: Payments are retried up to three times.
 generated: {by: settling-questions/0.1.0, at: 2026-10-20T09:00:00+02:00}
 state: settled
 owner: Team Payments
+answers: []
 ---
 
 # Decision

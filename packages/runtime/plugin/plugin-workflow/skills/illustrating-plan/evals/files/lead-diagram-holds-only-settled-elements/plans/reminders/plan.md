@@ -5,6 +5,9 @@ title: Event-driven reminders
 description: Moves booking reminders from a nightly job to an event-driven sender.
 generated: {by: writing-plan/0.1.0, at: 2026-10-20T10:00:00+02:00}
 status: draft
+success_criteria:
+  - id: s1
+    text: A changed booking produces a reminder within a minute.
 ---
 
 # Objective

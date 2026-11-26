@@ -9,6 +9,36 @@ lenses:
   - red-team
   - pre-mortem
 blind: true
+findings:
+  - id: f1
+    title: Success criterion cannot be observed
+    severity: high
+    confidence: confirmed
+    pass: first
+    review: confirmed
+    section: "# Success criteria"
+    failure_mode: "The only criterion reads \"Saved searches work for customers\", so a team can call the change done with no check that could fail."
+    evidence: The sentence in the criteria section of the draft plan.
+    direction: Name each result with the request or page that shows it.
+  - id: f2
+    title: No limit on saved searches
+    severity: medium
+    confidence: likely
+    pass: first
+    review: changed
+    section: "# Scope"
+    failure_mode: A script that saves searches in a loop fills the store for one customer and slows the account page for everyone.
+    evidence: The scope lists saving and opening but says nothing about a maximum.
+    direction: State a limit for each customer and the response when it is reached.
+  - id: f3
+    title: The storage item waits on an open decision
+    severity: low
+    confidence: confirmed
+    pass: second
+    section: "# Scope"
+    failure_mode: "The first work item cannot start until `decisions/where-saved-searches-are-stored-anxr` is settled, and nothing in the plan schedules that."
+    evidence: "`decisions/where-saved-searches-are-stored-anxr` has state open."
+    direction: Settle the decision with the Accounts team before the plan is revised.
 ---
 
 # First pass, blind

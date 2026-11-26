@@ -8,6 +8,9 @@ status: deprecated
 state: open
 owner: Accounts team
 superseded_by: decisions/the-accounts-service-stores-saved-searches-vbhx
+answers:
+  - research: research/saved-search-options-ovwb
+    question: storage-location
 ---
 
 # Decision

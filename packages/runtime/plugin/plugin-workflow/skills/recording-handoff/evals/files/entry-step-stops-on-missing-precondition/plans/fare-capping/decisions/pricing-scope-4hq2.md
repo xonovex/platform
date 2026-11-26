@@ -5,6 +5,7 @@ title: Pricing scope
 description: Should the cap apply to night fares?
 generated: {by: settling-questions/0.1.0, at: 2026-10-01T09:30:00+01:00}
 state: open
+answers: []
 ---
 
 # Decision

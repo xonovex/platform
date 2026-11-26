@@ -11,6 +11,9 @@ repositories:
       resource: https://git.example.org/billing/billing-service,
     }
   - {name: portal-app, resource: https://git.example.org/portal/portal-app}
+success_criteria:
+  - id: s1
+    text: An invoice issued in the test environment is visible in the portal within 60 seconds.
 ---
 
 # Objective

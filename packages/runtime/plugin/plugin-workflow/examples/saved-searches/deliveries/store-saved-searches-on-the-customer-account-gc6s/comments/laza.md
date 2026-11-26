@@ -10,6 +10,7 @@ line: 4
 side: right
 marker: limit-per-customer
 label: decision
+decision: decisions/the-accounts-service-stores-saved-searches-vbhx
 ---
 
 The Accounts team asked for at most 20 saved searches for each customer, see `decisions/the-accounts-service-stores-saved-searches-vbhx`. Change the number only through a new decision.

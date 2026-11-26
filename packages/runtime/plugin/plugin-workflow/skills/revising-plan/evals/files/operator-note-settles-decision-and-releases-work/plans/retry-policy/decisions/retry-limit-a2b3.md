@@ -6,6 +6,7 @@ description: The number of attempts for a transient payment failure is still to 
 generated: {by: settling-questions/0.1.0, at: 2026-10-20T09:00:00+02:00}
 state: open
 owner: Team Payments
+answers: []
 ---
 
 # Decision

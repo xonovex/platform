@@ -6,6 +6,7 @@ description: Who starts a reminder, the booking service or a scheduler.
 generated: {by: settling-questions/0.1.0, at: 2026-10-20T10:00:00+02:00}
 state: open
 owner: booking team
+answers: []
 ---
 
 # Decision

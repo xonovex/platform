@@ -6,6 +6,7 @@ description: How long the nightly export stays is not settled.
 generated: {by: settling-questions/0.1.0, at: 2026-10-22T09:00:00+02:00}
 state: open
 owner: Finance
+answers: []
 ---
 
 # Decision

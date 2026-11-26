@@ -11,6 +11,7 @@ results:
   - criterion: c1
     result: pass
     evidence: checks/pricing-rule.sh printed the daily price for three trips
+worktree_hash_method: git
 ---
 
 Verdict.

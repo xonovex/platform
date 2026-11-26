@@ -19,6 +19,15 @@ sources:
 tags:
   - search
   - accounts
+success_criteria:
+  - id: s1
+    text: "A signed-in customer who saves a search sees it in the saved searches list of the account menu, checked on the staging shop with a test customer."
+  - id: s2
+    text: "Opening a saved search shows the product list for the stored query and filters with current prices and stock, checked by comparing the page with a fresh search for the same query."
+  - id: s3
+    text: "A request to save a search without a signed-in customer returns status 401 and stores nothing, checked by the Accounts service tests."
+  - id: s4
+    text: "The 21st saved search of one customer is rejected with status 409, checked by the Accounts service tests."
 ---
 
 # Objective

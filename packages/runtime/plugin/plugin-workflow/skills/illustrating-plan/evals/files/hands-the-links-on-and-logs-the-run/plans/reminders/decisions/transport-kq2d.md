@@ -6,6 +6,7 @@ description: Reminders travel over a message queue.
 generated: {by: settling-questions/0.1.0, at: 2026-10-20T10:00:00+02:00}
 verified: {by: human:ana, at: 2026-10-20T10:30:00+02:00}
 state: settled
+answers: []
 ---
 
 # Decision

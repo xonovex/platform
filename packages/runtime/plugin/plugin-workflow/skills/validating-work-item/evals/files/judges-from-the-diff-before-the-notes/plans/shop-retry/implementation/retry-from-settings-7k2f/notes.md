@@ -15,6 +15,7 @@ decision_notes: []
 checks:
   - command: npm test
     result: all criteria met, c2 included
+self_check: []
 ---
 
 Notes.

@@ -14,6 +14,7 @@ results:
   - criterion: c2
     result: pass
     evidence: settings test green
+worktree_hash_method: git
 ---
 
 Verdict.

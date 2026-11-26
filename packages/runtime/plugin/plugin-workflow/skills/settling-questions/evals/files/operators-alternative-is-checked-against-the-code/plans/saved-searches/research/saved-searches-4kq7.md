@@ -8,6 +8,7 @@ subject: saved-searches
 questions:
   - id: storage-location
     text: Do saved searches live on the device or in the account?
+page_corrections: []
 ---
 
 # Bottom line

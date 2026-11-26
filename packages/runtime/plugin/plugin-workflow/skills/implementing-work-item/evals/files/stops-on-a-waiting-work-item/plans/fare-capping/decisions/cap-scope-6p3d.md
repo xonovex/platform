@@ -6,6 +6,7 @@ description: Whether night fares count toward the daily cap is not decided.
 generated: {by: settling-questions/0.1.0, at: 2026-10-21T11:00:00+02:00}
 state: open
 owner: Pricing team
+answers: []
 ---
 
 # Decision

@@ -6,6 +6,7 @@ description: The daily cap applies to the undiscounted fares.
 generated: {by: settling-questions/0.1.0, at: 2026-10-20T11:00:00+02:00}
 verified: {by: human:alex, at: 2026-10-20T11:05:00+02:00}
 state: settled
+answers: []
 ---
 
 # Decision

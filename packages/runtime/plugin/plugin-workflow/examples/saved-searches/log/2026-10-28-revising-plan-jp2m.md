@@ -8,6 +8,7 @@ skill: revising-plan
 action: Update
 touched:
   - plan
+dispositions: []
 ---
 
 Embedded the lead diagram under the objective and set the plan to stable after a.jansen confirmed it.

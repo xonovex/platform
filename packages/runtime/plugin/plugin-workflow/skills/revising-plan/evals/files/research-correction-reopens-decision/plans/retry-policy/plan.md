@@ -5,6 +5,9 @@ title: Retry policy for the payment client
 description: Payments are retried safely after a transient failure.
 generated: {by: writing-plan/0.1.0, at: 2026-10-20T09:00:00+02:00}
 status: draft
+success_criteria:
+  - id: s1
+    text: A payment that fails twice with a transient error succeeds on the third attempt in the staging environment
 ---
 
 # Objective
