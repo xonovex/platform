@@ -461,6 +461,19 @@
       "pull_requests": []
     },
     {
+      "path": "skills/implementing-work-item/evals/files/works-in-a-plain-directory-without-version-control/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/capped-total-api-7k2f",
+          "criteria": ["c1", "c2", "c3", "c4"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
       "path": "skills/preparing-delivery/evals/files/trunk-mode-writes-only-a-commit-message/plans/shop-retry",
       "items": [
         {
@@ -687,6 +700,19 @@
     {
       "path": "skills/settling-questions/evals/files/settled-answer-becomes-a-claim-in-a-file/plans/saved-searches",
       "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-item/evals/files/a-directory-without-version-control-records-none/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "defined"
+        }
+      ],
       "notes": [],
       "verdicts": [],
       "pull_requests": []
