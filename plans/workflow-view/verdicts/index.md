@@ -1,5 +1,6 @@
 # Verdicts
 
+* [Verdict for the workflow server](workflow-serve-t6to.md) - The server listens on the loopback address only, admits only the browser of each instance, delivers a change within two seconds on Linux, sends no referrer and answers a tree check on a GET, and serves diagrams inert; every criterion passes, with macOS not run as the operator accepted.
 * [Verdict for the tree check port](tree-check-port-3txn.md) - The git adapter gives the validator's hash and writes nothing to the repository, another method or none reports its reason, and a rebased delivery is found by its change hash; every criterion passes.
 * [Verdict for the version-control-neutral skills](vcs-neutral-skills-k3ir.md) - The repository check, the hash methods, the git method and the manifests pass, and the evaluation comparison and the case of a verdict without version control fail.
 * [Verdict for the change detection port](change-detection-wga3.md) - The watching adapter reports new subdirectories and renames within two seconds on Linux, polling takes over when watching fails, and Windows selects polling once a second; every criterion passes, with the slow gate run on Linux only.

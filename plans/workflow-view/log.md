@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Wrote the verdict of work/workflow-serve-t6to: c1 to c5 pass, the macOS part of c3 not run as accepted. [2026-11-26-validating-work-item-c5zu](/log/2026-11-26-validating-work-item-c5zu.md)
 * **Creation**: Implemented work/workflow-serve-t6to in commit a6a0db64; every gate passes on Linux and every criterion is self-checked as met. [2026-11-26-implementing-work-item-52gl](/log/2026-11-26-implementing-work-item-52gl.md)
 * **Creation**: Wrote the verdict of work/tree-check-port-3txn: c1 to c4 pass. [2026-11-26-validating-work-item-o3wo](/log/2026-11-26-validating-work-item-o3wo.md)
 * **Creation**: Implemented work/tree-check-port-3txn in commit b94e03e7; every gate passes and every criterion is self-checked as met. [2026-11-26-implementing-work-item-mubp](/log/2026-11-26-implementing-work-item-mubp.md)
