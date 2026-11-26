@@ -139,6 +139,8 @@ tasks:
       - go.sum
       # The workflow scenarios install and read the workflow plugin.
       - /packages/runtime/plugin/plugin-workflow/**/*
+      # The tree check tests run the hash routines of this reference.
+      - /packages/runtime/plugin/plugin-core/skills/using-git/references/workflow-operations.md
     options:
       cache: false
       runInCI: false

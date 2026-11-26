@@ -75,17 +75,54 @@ func gitIn(t *testing.T, dir string, args ...string) string {
 	return run(t, dir, "git", args...)
 }
 
-// validatorHash is the content hash routine of the using-git skill, as the
-// validator runs it at the worktree root.
-func validatorHash(t *testing.T, worktree string) string {
+// operations is the reference of the using-git skill that serves the
+// version-control operations of the workflow skills for git.
+var operations = filepath.Join("..", "..", "..", "..", "..", "..", "..", "runtime", "plugin", "plugin-core", "skills", "using-git", "references", "workflow-operations.md")
+
+// referenceCommand returns the command of an operation of the reference: the
+// one line of the one fenced block under the heading of the operation. The
+// tests run the command as the reference gives it, so a change to the
+// reference changes what they run; a section of another shape fails the test.
+func referenceCommand(t *testing.T, operation string) string {
 	t.Helper()
-	return run(t, worktree, "sh", "-c", `(export GIT_INDEX_FILE="$(mktemp -d)/index"; git add -A && git write-tree)`)
+	data, err := os.ReadFile(operations)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var blocks [][]string
+	inSection, inBlock := false, false
+	for _, line := range strings.Split(string(data), "\n") {
+		switch {
+		case inBlock && line == "```":
+			inBlock = false
+		case inBlock:
+			blocks[len(blocks)-1] = append(blocks[len(blocks)-1], line)
+		case strings.HasPrefix(line, "## "):
+			inSection = line == "## "+operation
+		case inSection && strings.HasPrefix(line, "```"):
+			inBlock = true
+			blocks = append(blocks, nil)
+		}
+	}
+	if len(blocks) != 1 || len(blocks[0]) != 1 {
+		t.Fatalf("%s: the section %q holds %d fenced blocks %q; want one block of one command", operations, operation, len(blocks), blocks)
+	}
+	return blocks[0][0]
 }
 
-// validatorChange is the change hash routine of the using-git skill.
+// validatorHash runs the content hash routine of the reference at the
+// worktree root, as the validator does.
+func validatorHash(t *testing.T, worktree string) string {
+	t.Helper()
+	return run(t, worktree, "sh", "-c", referenceCommand(t, "content hash"))
+}
+
+// validatorChange runs the change hash routine of the reference and returns
+// its first field.
 func validatorChange(t *testing.T, worktree, base, tip string) string {
 	t.Helper()
-	out := run(t, worktree, "sh", "-c", `git diff --binary "$0" "$1" | git patch-id --stable`, base, tip)
+	command := strings.NewReplacer("<worktree>", `"$0"`, "<base>", `"$1"`, "<tip>", `"$2"`).Replace(referenceCommand(t, "change hash"))
+	out := run(t, worktree, "sh", "-c", command, worktree, base, tip)
 	id, _, _ := strings.Cut(out, " ")
 	return id
 }
