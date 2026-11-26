@@ -1,5 +1,6 @@
 # Log entries
 
+* [Implement the typed bundle keys](2026-11-26-implementing-work-item-asbx.md) - Typed and required the bundle keys, enforced the new rules in both checkers, ran the comparison of the ten changed skills and corrected a note of the evaluation baselines.
 * [Validate the evaluation baselines](2026-11-26-validating-work-item-ay5l.md) - An independent validator passed c1 and failed c2 of the evaluation baselines.
 * [Implement the evaluation baselines](2026-11-26-implementing-work-item-fgdu.md) - Recorded the 26 evaluation baselines on Sonnet 5.5, added the run budget flag of agent-eval and wrote the implementation notes.
 * [Key migration for the change hash of verdicts](2026-11-26-recording-handoff-rtdn.md) - Added the change hash method of decision change-proof-fp4h of the workflow-view change to every verdict of this bundle, with no body and no existing key changed.

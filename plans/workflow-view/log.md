@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Implemented work/typed-bundle-keys-tx6x in commit 1a009692 on main; criterion c6 is not met, because eight comparisons show a drop beyond the tolerance. The decision note of the evaluation baselines on the inputs digest now says that the digest covered the skill text only from commit ab7beb82 on. [2026-11-26-implementing-work-item-asbx](/log/2026-11-26-implementing-work-item-asbx.md)
 * **Creation**: Validated work/skill-eval-baselines-g2wf against tree d4d0d1a69ae6 in a fresh read-only context: c1 pass, c2 fail. [2026-11-26-validating-work-item-ay5l](/log/2026-11-26-validating-work-item-ay5l.md)
 * **Creation**: Implemented work/skill-eval-baselines-g2wf on main in commits de77aae5 and d97e87d9; criterion c2 is not met, because two invocations spent beyond their caps. [2026-11-26-implementing-work-item-fgdu](/log/2026-11-26-implementing-work-item-fgdu.md)
 * **Update**: Key migration of the workflow-view change, under the exception of its decision key-migrations-76c4: a verdict made before the change hash existed records change_hash_method none, as decision unserved-operations-rfr2 defines for a verdict made without a method. [2026-11-26-recording-handoff-rtdn](/log/2026-11-26-recording-handoff-rtdn.md)

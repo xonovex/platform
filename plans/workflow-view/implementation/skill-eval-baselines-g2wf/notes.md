@@ -26,7 +26,7 @@ decision_notes:
     note: The ceiling of the run budget flag exists so that the output evaluations of the long workflow skills complete on Sonnet 5.5; the comparison after the skill change must pass the same flag for those four skills.
   - decision: decisions/migrate-before-baseline-k3ms
     location: plans/workflow-view/evaluations/output-writing-plan.json:5
-    note: Each baseline names the inputs digest of its run, so a comparison on other fixtures or another skill text is visible as a different digest.
+    note: Each baseline names the inputs digest of its run; that digest covers the eval cases and fixtures, and the skill text only from commit ab7beb82 on, so these baselines do not record which skill text they measured.
 checks:
   - command: agent-eval baseline compare <results.json> --file evaluations/<protocol>-<skill>.json, for each of the 26 runs
     result: no regression in any of the 26
