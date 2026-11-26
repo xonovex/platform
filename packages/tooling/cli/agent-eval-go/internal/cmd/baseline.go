@@ -17,22 +17,22 @@ import (
 const DefaultBaselineFile = ".agent-eval/baseline.json"
 
 func newBaselineCommand(deps Dependencies) *cobra.Command {
-	root := &cobra.Command{Use: "baseline", Short: "Record the pass rate of each case and compare a later run with it"}
+	root := &cobra.Command{Use: "baseline", Short: "Record the trials of the arm under test and compare a later run with them"}
 	var file string
 	var tolerance float64
 	record := &cobra.Command{
-		Use:   "record <results.json>",
-		Short: "Record the pass rate of each case of a finished run as the baseline",
-		Args:  cobra.ExactArgs(1),
+		Use:   "record <results.json>...",
+		Short: "Record the trials of one or more complete runs of the same inputs as the baseline",
+		Args:  cobra.MinimumNArgs(1),
 		RunE: func(c *cobra.Command, args []string) error {
-			results, err := deps.reader().Results(resolvePath(deps.Dir, args[0]))
+			run, err := collect(deps, args)
 			if err != nil {
 				return err
 			}
-			if results.Status != model.Complete {
-				return fmt.Errorf("run %s is %s: only a complete run makes a baseline", results.RunID, results.Status)
+			b, err := baseline.Record(run, tolerance, deps.Now().UTC().Format(time.RFC3339))
+			if err != nil {
+				return err
 			}
-			b := baseline.Record(results, tolerance, deps.Now().UTC().Format(time.RFC3339))
 			target := resolvePath(deps.Dir, file)
 			if err := (baseline.Store{FS: deps.FS, Reader: deps.reader()}).Save(target, b); err != nil {
 				return err
@@ -41,18 +41,15 @@ func newBaselineCommand(deps Dependencies) *cobra.Command {
 			return err
 		},
 	}
-	record.Flags().Float64Var(&tolerance, "tolerance", baseline.DefaultTolerance, "pass-rate drop that counts as a regression")
+	record.Flags().Float64Var(&tolerance, "tolerance", baseline.DefaultTolerance, "drop of the pooled pass rate that the lower bound may reach before the run regresses")
 	compare := &cobra.Command{
-		Use:   "compare <results.json>",
-		Short: "Compare a finished run with the baseline; exit 1 on a regression",
-		Args:  cobra.ExactArgs(1),
+		Use:   "compare <results.json>...",
+		Short: "Compare one or more complete runs of the same inputs with the baseline; exit 1 on a regression",
+		Args:  cobra.MinimumNArgs(1),
 		RunE: func(c *cobra.Command, args []string) error {
-			results, err := deps.reader().Results(resolvePath(deps.Dir, args[0]))
+			run, err := collect(deps, args)
 			if err != nil {
 				return err
-			}
-			if results.Status != model.Complete {
-				return fmt.Errorf("run %s is %s: only a complete run can be compared", results.RunID, results.Status)
 			}
 			base, found, err := (baseline.Store{FS: deps.FS, Reader: deps.reader()}).Load(resolvePath(deps.Dir, file))
 			if err != nil {
@@ -61,24 +58,11 @@ func newBaselineCommand(deps Dependencies) *cobra.Command {
 			if !found {
 				return fmt.Errorf("no baseline in %s: run baseline record first", file)
 			}
-			cmp := baseline.Compare(base, results)
-			var lines strings.Builder
-			for _, d := range cmp.Regressions {
-				fmt.Fprintf(&lines, "regressed %s: %.2f -> %.2f\n", d.Key, d.Baseline, d.Current)
+			cmp, err := baseline.Compare(base, run)
+			if err != nil {
+				return err
 			}
-			for _, d := range cmp.Improvements {
-				fmt.Fprintf(&lines, "improved  %s: %.2f -> %.2f\n", d.Key, d.Baseline, d.Current)
-			}
-			for _, key := range cmp.Missing {
-				fmt.Fprintf(&lines, "missing   %s\n", key)
-			}
-			for _, key := range cmp.Added {
-				fmt.Fprintf(&lines, "new       %s\n", key)
-			}
-			if !cmp.Regressed() {
-				lines.WriteString("no regression against the baseline\n")
-			}
-			if _, err := io.WriteString(c.OutOrStdout(), lines.String()); err != nil {
+			if _, err := io.WriteString(c.OutOrStdout(), strings.Join(cmp.Lines(), "\n")+"\n"); err != nil {
 				return err
 			}
 			if cmp.Regressed() {
@@ -90,4 +74,24 @@ func newBaselineCommand(deps Dependencies) *cobra.Command {
 	root.PersistentFlags().StringVar(&file, "file", DefaultBaselineFile, "baseline file")
 	root.AddCommand(record, compare)
 	return root
+}
+
+// collect reads the results files and pools their arm under test. A file named
+// twice would count its trials twice, so it is an error.
+func collect(deps Dependencies, args []string) (baseline.Run, error) {
+	results := make([]model.Results, 0, len(args))
+	seen := map[string]bool{}
+	for _, arg := range args {
+		file := resolvePath(deps.Dir, arg)
+		if seen[file] {
+			return baseline.Run{}, fmt.Errorf("results file %s is named twice", file)
+		}
+		seen[file] = true
+		r, err := deps.reader().Results(file)
+		if err != nil {
+			return baseline.Run{}, err
+		}
+		results = append(results, r)
+	}
+	return baseline.Collect(results...)
 }

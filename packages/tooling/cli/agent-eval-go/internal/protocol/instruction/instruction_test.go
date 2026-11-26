@@ -73,7 +73,8 @@ func TestARuleThatChangesBehaviorPasses(t *testing.T) {
 		t.Fatalf("%+v", v)
 	}
 	absent := cases[1]
-	if absent.ControlScore == nil || *absent.ControlScore != 0 || *absent.Score != 1 || len(absent.Predicates) != 1 {
+	if absent.ControlScore == nil || *absent.ControlScore != 0 || *absent.Score != 1 || len(absent.Predicates) != 1 ||
+		*absent.Trials != (model.Trials{Passed: 1, Total: 1}) {
 		t.Fatalf("the present predicates score the control: %+v", absent)
 	}
 	var present, removed, ablated string

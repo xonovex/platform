@@ -67,6 +67,11 @@
           "$ref": "common.schema.json#/$defs/ratio"
         },
         "runs": {"$ref": "common.schema.json#/$defs/positiveCount"},
+        "trials": {"$ref": "#/$defs/trials"},
+        "loadedRuns": {
+          "description": "How many of the runs loaded the target skill, on a case whose runs offer it.",
+          "$ref": "common.schema.json#/$defs/count"
+        },
         "selected": {
           "description": "How each run ended: the target skill, a named competitor, the output limit or nothing.",
           "type": "array",
@@ -96,6 +101,17 @@
         "required": ["outcome"]
       },
       "then": {"required": ["error"]},
+      "else": {"required": ["trials"]},
+      "additionalProperties": false
+    },
+    "trials": {
+      "description": "The checks of a case: each query run of a trigger or routing case, or each predicate of each run of a case that has predicates.",
+      "type": "object",
+      "properties": {
+        "passed": {"$ref": "common.schema.json#/$defs/count"},
+        "total": {"$ref": "common.schema.json#/$defs/count"}
+      },
+      "required": ["passed", "total"],
       "additionalProperties": false
     }
   }

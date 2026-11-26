@@ -42,7 +42,7 @@ func unit(c *counter, id string, runs int, fail error) protocol.Unit {
 		if fail != nil {
 			return model.CaseResult{}, fail
 		}
-		return model.CaseResult{ID: id, Outcome: model.Passed, Usage: &model.Usage{CostUSD: 0.01}}, nil
+		return model.CaseResult{ID: id, Outcome: model.Passed, Trials: &model.Trials{Passed: 1, Total: 1}, Usage: &model.Usage{CostUSD: 0.01}}, nil
 	}}
 }
 

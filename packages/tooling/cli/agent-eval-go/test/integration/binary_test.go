@@ -163,8 +163,31 @@ func TestTriggerPassesThroughARealProcessAndKeepsItsResults(t *testing.T) {
 	if rec := w.run(t, "baseline", "record", runs[0]); rec.code != 0 {
 		t.Fatalf("%d\n%s%s", rec.code, rec.stdout, rec.stderr)
 	}
-	if cmp := w.run(t, "baseline", "compare", runs[0]); cmp.code != 0 || !strings.Contains(cmp.stdout, "no regression") {
+	// One run of two queries bounds the difference far below the tolerance.
+	if cmp := w.run(t, "baseline", "compare", runs[0]); cmp.code != 1 || !strings.Contains(cmp.stdout, "more runs of each case narrow the bound") {
 		t.Fatalf("%d\n%s", cmp.code, cmp.stdout)
+	}
+}
+
+func TestTheBaselinePoolsRunsOfSeveralResultsDirectories(t *testing.T) {
+	w := newWorkspace(t)
+	var files []string
+	for _, dir := range []string{"r1", "r2", "r3", "r4", "r5"} {
+		if got := w.run(t, "trigger", "alpha", "--runs", "3", "--results-dir", dir); got.code != 0 {
+			t.Fatalf("%d\n%s\n%s", got.code, got.stdout, got.stderr)
+		}
+		found, err := filepath.Glob(filepath.Join(w.root, "work", dir, "*/results.json"))
+		if err != nil || len(found) != 1 {
+			t.Fatalf("one checkpoint in %s: %v %v", dir, found, err)
+		}
+		files = append(files, found[0])
+	}
+	if rec := w.run(t, append([]string{"baseline", "record"}, files...)...); rec.code != 0 {
+		t.Fatalf("%d\n%s%s", rec.code, rec.stdout, rec.stderr)
+	}
+	cmp := w.run(t, append([]string{"baseline", "compare"}, files...)...)
+	if cmp.code != 0 || !strings.Contains(cmp.stdout, "current:  30/30 passed") || !strings.Contains(cmp.stdout, "no regression") {
+		t.Fatalf("%d\n%s%s", cmp.code, cmp.stdout, cmp.stderr)
 	}
 }
 

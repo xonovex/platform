@@ -1,7 +1,8 @@
 // Package output is the protocol that measures whether a skill improves the
 // answer to a prompt. Each case runs with the skill and without it, a judge
 // grades both answers against the case's expectations, and a tier gate compares
-// the two pass rates over the required cases.
+// the two pass rates over the required cases. A run of the arm with the skill
+// only measures its trials for a baseline and gives no tier verdict.
 package output
 
 import (
@@ -73,7 +74,7 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 			calls = 2
 		}
 		plan.Inputs = append(plan.Inputs, c.ID, c.Text, string(c.Gate), fmt.Sprint(c.Expect), fmt.Sprint(c.Fixtures))
-		for _, arm := range []model.Condition{model.Present, model.Absent} {
+		for _, arm := range arms(s) {
 			c, arm := c, arm
 			plan.Units = append(plan.Units, protocol.Unit{
 				ID: c.ID, Condition: arm, ModelRuns: s.Runs * calls,
@@ -83,9 +84,19 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 			})
 		}
 	}
-	plan.Inputs = append(plan.Inputs, skill.Digest, string(tier), fmt.Sprint(s.Runs, s.Harness, s.Model, s.JudgeModel, s.Effort, s.RunBudgetUSD, spec))
+	plan.Inputs = append(plan.Inputs, skill.Digest, string(tier), fmt.Sprint(s.Runs, s.Harness, s.Model, s.JudgeModel, s.Effort, s.RunBudgetUSD, s.WithSkillOnly, spec))
 	plan.Decide = func(cases []model.CaseResult) protocol.Verdict { return decide(cases, gates, policy, s.MinimumWinRate) }
+	if s.WithSkillOnly {
+		plan.Decide = measure
+	}
 	return plan, nil
+}
+
+func arms(s settings.Settings) []model.Condition {
+	if s.WithSkillOnly {
+		return []model.Condition{model.Present}
+	}
+	return []model.Condition{model.Present, model.Absent}
 }
 
 func judgeSpec(doc model.OutputEval, s settings.Settings) judge.Spec {
@@ -126,16 +137,15 @@ func runCase(ctx context.Context, in protocol.Input, skill string, offer []harne
 		return model.CaseResult{}, err
 	}
 	score := predicate.Score(trial.Predicates)
+	trials := model.SumTrials(trial.Trials)
 	result := model.CaseResult{
-		ID: c.ID, Condition: arm, Outcome: protocol.OutcomeOf(trial.Predicates), Score: &score, Runs: s.Runs,
+		ID: c.ID, Condition: arm, Outcome: protocol.OutcomeOf(trial.Predicates), Score: &score, Runs: s.Runs, Trials: &trials,
 		DurationMs: trial.DurationMs, Usage: protocol.UsagePtr(trial.Usage), Predicates: trial.Predicates,
 	}
 	if arm == model.Present {
-		loaded := true
-		for _, obs := range trial.Observations {
-			loaded = loaded && obs.TargetInvoked
-		}
-		result.SkillTriggered = &loaded
+		runs := protocol.LoadedRuns(trial.Observations)
+		loaded := runs == len(trial.Observations)
+		result.SkillTriggered, result.LoadedRuns = &loaded, &runs
 		if !loaded {
 			result.Outcome = model.Failed
 			result.Error = "the skill was not loaded in every with-skill run"
@@ -202,4 +212,27 @@ func decide(cases []model.CaseResult, gates map[string]model.Gate, policy Policy
 		}
 	}
 	return protocol.Verdict{Pass: pass, Lines: lines}
+}
+
+// measure reports a run of the arm with the skill only. The tier gate needs the
+// arm without the skill, so the run is undecided: it reports the trials that a
+// baseline records and compares, and the cases that failed.
+func measure(cases []model.CaseResult) protocol.Verdict {
+	var trials model.Trials
+	loaded, runs := 0, 0
+	for _, c := range cases {
+		if c.Trials != nil {
+			trials = trials.Add(*c.Trials)
+		}
+		if c.LoadedRuns != nil {
+			loaded += *c.LoadedRuns
+		}
+		runs += c.Runs
+	}
+	lines := []string{
+		"with the skill only: no tier verdict, because the run has no arm without the skill; compare it with a baseline",
+		fmt.Sprintf("with the skill: %d of %d assertion runs passed", trials.Passed, trials.Total),
+		fmt.Sprintf("skill loaded: %d of %d runs", loaded, runs),
+	}
+	return protocol.Verdict{Undecided: true, Lines: append(lines, protocol.Failures(cases)...)}
 }

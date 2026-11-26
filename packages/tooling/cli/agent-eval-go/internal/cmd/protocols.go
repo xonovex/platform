@@ -50,13 +50,16 @@ type options struct {
 	runs, batchSize, concurrency, maxModelRuns      int
 	threshold, maxCostUSD, runBudgetUSD             float64
 	resultsDir, format                              string
-	resume, dryRun                                  bool
+	resume, dryRun, withSkillOnly                   bool
 	pluginDirs                                      []string
 	sandbox                                         sandboxOptions
 }
 
-func (o *options) bind(c *cobra.Command) {
+func (o *options) bind(c *cobra.Command, protocol model.Protocol) {
 	f := c.Flags()
+	if protocol == model.Output {
+		f.BoolVar(&o.withSkillOnly, "with-skill-only", false, "run only the arm with the skill: no tier verdict, the trials for baseline record and compare")
+	}
 	bindConfig(c, &o.project, &o.approveDigest)
 	f.StringVar(&o.profile, "profile", "", "profile of the eval section to run with")
 	f.StringVar(&o.harness, "harness", "", "agent harness: claude or codex (env SKILL_EVAL_HARNESS)")
@@ -86,6 +89,9 @@ func (o *options) flags(c *cobra.Command) settings.Flags {
 	if c.Flags().Changed("threshold") {
 		f.Threshold = &o.threshold
 	}
+	if c.Flags().Changed("with-skill-only") {
+		f.WithSkillOnly = &o.withSkillOnly
+	}
 	return f
 }
 
@@ -112,7 +118,7 @@ func newProtocolCommands(deps Dependencies) []*cobra.Command {
 			Use: spec.use, Short: spec.short, Args: spec.args,
 			RunE: func(c *cobra.Command, args []string) error { return runProtocol(c, deps, spec, o, args) },
 		}
-		o.bind(c)
+		o.bind(c, spec.name)
 		commands[i] = c
 	}
 	return commands

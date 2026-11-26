@@ -17,11 +17,18 @@ func rep(status model.Status, pass bool) run.Report {
 	return run.Report{
 		Results: model.Results{
 			Protocol: model.Trigger, RunID: "trigger-x-1", Profile: "p", Status: status, Stop: model.StopBudget,
-			Cases: []model.CaseResult{{ID: "q", Outcome: model.Passed, Score: &s}, {ID: "c", Condition: model.Absent, Outcome: model.Failed}},
+			Cases: []model.CaseResult{{ID: "q", Outcome: model.Passed, Score: &s, Trials: &model.Trials{Passed: 1, Total: 2}}, {ID: "c", Condition: model.Absent, Outcome: model.Failed}},
 			Usage: &model.Usage{InputTokens: 1, OutputTokens: 2, CostUSD: 0.5},
 		},
 		Verdict: protocol.Verdict{Pass: pass, Lines: []string{"line one"}}, Planned: 4, Pending: 2, ModelRuns: 6,
 	}
+}
+
+// undecided is a complete run that measures without a verdict.
+func undecided() run.Report {
+	r := rep(model.Complete, false)
+	r.Verdict.Undecided = true
+	return r
 }
 
 func TestExitCodes(t *testing.T) {
@@ -34,6 +41,7 @@ func TestExitCodes(t *testing.T) {
 		"invalid":    {rep(model.Invalid, false), findings.ExitUsage},
 		"incomplete": {rep(model.Incomplete, false), findings.ExitIncomplete},
 		"dry":        {run.Report{Dry: true}, findings.ExitClean},
+		"undecided":  {undecided(), findings.ExitClean},
 	} {
 		if got := report.ExitCode(tc.r); got != tc.want {
 			t.Errorf("%s: %d", name, got)
@@ -51,13 +59,16 @@ func text(t *testing.T, r run.Report) string {
 
 func TestTextForEachStatus(t *testing.T) {
 	pass := text(t, rep(model.Complete, true))
-	for _, want := range []string{"trigger trigger-x-1 (p): PASS", "passed   q score 0.50", "failed   c@absent", "line one", "usage: 1 input tokens, 2 output tokens, $0.5000"} {
+	for _, want := range []string{"trigger trigger-x-1 (p): PASS", "passed   q score 0.50, 1/2 trials passed", "failed   c@absent", "line one", "usage: 1 input tokens, 2 output tokens, $0.5000"} {
 		if !strings.Contains(pass, want) {
 			t.Errorf("missing %q in\n%s", want, pass)
 		}
 	}
 	if !strings.Contains(text(t, rep(model.Complete, false)), "FAIL") {
 		t.Fatal("fail")
+	}
+	if got := text(t, undecided()); !strings.Contains(got, ": MEASURED") || strings.Contains(got, "PASS") || strings.Contains(got, "FAIL") {
+		t.Fatal(got)
 	}
 	if !strings.Contains(text(t, rep(model.Incomplete, false)), "budget limit reached with 2 units left; run again with --resume") {
 		t.Fatal("incomplete")
@@ -74,6 +85,9 @@ func TestJSON(t *testing.T) {
 	out, err := report.Render(rep(model.Complete, true), contractreport.JSON)
 	if err != nil || !strings.Contains(string(out), `"pass": true`) || !strings.Contains(string(out), `"modelRuns": 6`) {
 		t.Fatalf("%v %s", err, out)
+	}
+	if measured, _ := report.Render(undecided(), contractreport.JSON); strings.Contains(string(measured), `"pass"`) {
+		t.Fatalf("an undecided run has no pass member: %s", measured)
 	}
 	partial, _ := report.Render(rep(model.Incomplete, false), contractreport.JSON)
 	if strings.Contains(string(partial), `"pass"`) {

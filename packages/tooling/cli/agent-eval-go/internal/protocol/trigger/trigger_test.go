@@ -66,6 +66,12 @@ func TestPlanAndRun(t *testing.T) {
 	if no.Outcome != model.Passed || *no.SkillTriggered {
 		t.Fatalf("%+v", no)
 	}
+	// A run of a query that should load the skill passes when it loaded it; a run
+	// of one that should not passes when it left it.
+	if *yes.Trials != (model.Trials{Passed: 2, Total: 3}) || *yes.LoadedRuns != 2 ||
+		*no.Trials != (model.Trials{Passed: 3, Total: 3}) || *no.LoadedRuns != 0 {
+		t.Fatalf("%+v %+v", yes, no)
+	}
 	calls := exec.Calls()
 	if calls[0].Role != harness.RoleTrigger || calls[0].Target != "alpha" || len(calls[0].Offer) != 1 ||
 		len(calls[0].Offer[0].SkillDirs) != 1 || calls[0].Offer[0].SkillDirs[0] != "/p/core/skills/alpha" {

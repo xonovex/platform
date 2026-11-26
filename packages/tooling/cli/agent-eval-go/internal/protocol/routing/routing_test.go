@@ -56,7 +56,8 @@ func TestScenarioOffersAllCandidatesAndWantsThePositive(t *testing.T) {
 		t.Fatalf("%v %+v", err, plan)
 	}
 	res := protocoltest.RunAll(t, plan)[0]
-	if res.Err != nil || res.Result.Outcome != model.Passed || !*res.Result.SkillTriggered || len(res.Result.Selected) != 2 {
+	if res.Err != nil || res.Result.Outcome != model.Passed || !*res.Result.SkillTriggered || len(res.Result.Selected) != 2 ||
+		*res.Result.Trials != (model.Trials{Passed: 2, Total: 2}) || *res.Result.LoadedRuns != 2 {
 		t.Fatalf("%+v", res)
 	}
 	call := exec.Calls()[0]

@@ -19,7 +19,7 @@ func Formats() []contractreport.Format {
 }
 
 // ExitCode maps a report to the process exit code. A dry run plans work and
-// passes.
+// passes, and an undecided run measured what it was asked to and fails nothing.
 func ExitCode(r run.Report) int {
 	if r.Dry {
 		return findings.ExitClean
@@ -30,7 +30,7 @@ func ExitCode(r run.Report) int {
 	case model.Incomplete:
 		return findings.ExitIncomplete
 	}
-	if r.Verdict.Pass {
+	if r.Verdict.Pass || r.Verdict.Undecided {
 		return findings.ExitClean
 	}
 	return findings.ExitFindings
@@ -55,7 +55,7 @@ func Render(r run.Report, format contractreport.Format) ([]byte, error) {
 			Results: r.Results, Verdict: r.Verdict.Lines, Planned: r.Planned, Pending: r.Pending,
 			ModelRuns: r.ModelRuns, Resumed: r.Resumed, Dry: r.Dry,
 		}
-		if r.Results.Status == model.Complete && !r.Dry {
+		if r.Results.Status == model.Complete && !r.Dry && !r.Verdict.Undecided {
 			pass := r.Verdict.Pass
 			doc.Pass = &pass
 		}
@@ -75,7 +75,7 @@ func renderText(r run.Report) string {
 	fmt.Fprintf(&b, "%s %s (%s): %s\n", res.Protocol, res.RunID, res.Profile, status(r))
 	fmt.Fprintf(&b, "model: %s, judge model: %s\n", res.Model, res.JudgeModel)
 	for _, c := range res.Cases {
-		fmt.Fprintf(&b, "  %-8s %s%s\n", c.Outcome, c.Key(), score(c))
+		fmt.Fprintf(&b, "  %-8s %s%s%s\n", c.Outcome, c.Key(), score(c), trials(c))
 	}
 	for _, line := range r.Verdict.Lines {
 		fmt.Fprintf(&b, "%s\n", line)
@@ -95,6 +95,9 @@ func renderText(r run.Report) string {
 func status(r run.Report) string {
 	switch r.Results.Status {
 	case model.Complete:
+		if r.Verdict.Undecided {
+			return "MEASURED"
+		}
 		if r.Verdict.Pass {
 			return "PASS"
 		}
@@ -103,6 +106,13 @@ func status(r run.Report) string {
 		return "INCOMPLETE"
 	}
 	return "INVALID"
+}
+
+func trials(c model.CaseResult) string {
+	if c.Trials == nil {
+		return ""
+	}
+	return fmt.Sprintf(", %d/%d trials passed", c.Trials.Passed, c.Trials.Total)
 }
 
 func score(c model.CaseResult) string {

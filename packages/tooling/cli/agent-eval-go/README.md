@@ -16,10 +16,10 @@ npm install -g @xonovex/agent-eval-go
 | --- | --- |
 | `agent-eval trigger <skill>` | Whether the skill loads for the queries that should load it, and not for the others |
 | `agent-eval routing [plugin]` | Whether the model picks the right skill when several are on offer |
-| `agent-eval output <skill>` | Whether the answers with the skill beat the answers without it, by tier |
+| `agent-eval output <skill>` | Whether the answers with the skill beat the answers without it, by tier; with `--with-skill-only`, the trials of the arm with the skill for a baseline |
 | `agent-eval instruction <eval.json>` | Whether a rule of an instruction file changes behavior, by comparing present, absent and ablated runs |
 | `agent-eval orchestration <flow.json>` | Whether a flow of agents, each running one step, meets its predicates within its budget |
-| `agent-eval baseline record\|compare <results.json>` | Records the pass rate of each case, and fails a later run that dropped by more than the tolerance |
+| `agent-eval baseline record\|compare <results.json>...` | Records the trials of the arm under test, and fails a later run whose pooled pass rate may have dropped by the tolerance or more |
 | `agent-eval cost` | Sums what the recorded runs cost |
 | `agent-eval migrate <path>...` | Converts `evals.json` and `eval-queries.json` into `eval-output.json` and `eval-trigger.json` |
 | `agent-eval config show [--sources]` | Prints the merged eval section, and with `--sources` the layer and the file of each value |
@@ -35,6 +35,7 @@ npm install -g @xonovex/agent-eval-go
 | `--harness claude\|codex` | Agent harness, from `SKILL_EVAL_HARNESS` or the profile by default |
 | `--model`, `--judge-model` | Models that answer and that grade. Without them, a profile model or the variables `CLAUDE_MODEL`, `JUDGE_MODEL`, `CODEX_MODEL` and `CODEX_JUDGE_MODEL`, the run names no model and the harness uses its own default; the report and the results say `harness default` |
 | `--runs N` | Runs per query or arm, at most 3 |
+| `--with-skill-only` | `output` only: runs the arm with the skill and starts no run without it. The run reports `MEASURED`, exits 0 when it completes, and gives no tier verdict, because the lift and the win rate need the other arm. It reports the passed assertion runs and the runs that loaded the skill, for `baseline record` and `baseline compare`. `protocols.output.withSkillOnly` in the eval section sets it |
 | `--concurrency N` | Parallel model runs, at most 2 |
 | `--max-model-runs N`, `--max-cost-usd USD` | Budget of one invocation, up to the managed cap; the eval section, else 24 runs and 2 US dollars, by default |
 | `--run-budget-usd USD` | Spend one trigger, generation or agent run may reach, at most 1 US dollar; by default 0.05 for a trigger run, 0.10 for a generation run and 0.25 for an agent run. The judge keeps 0.10 |
@@ -49,7 +50,15 @@ npm install -g @xonovex/agent-eval-go
 | `--sandbox-init-command`, `--sandbox-nix-package`, `--sandbox-allow-host`, `--sandbox-credential`, `--sandbox-env` | Items the sandbox adds to the lists of the files (repeatable) |
 | `--sandbox-require pinned-provision\|host-tools-unreachable\|egress-restricted\|kernel-isolation` | Guarantee the sandbox must give, or the run stops (repeatable) |
 
-The exit status is 0 on a pass, 1 on a fail, 2 when the input is invalid or an infrastructure fault voided the run, and 3 when a budget stopped the run with work left.
+The exit status is 0 on a pass or on a complete run with `--with-skill-only`, 1 on a fail, 2 when the input is invalid or an infrastructure fault voided the run, and 3 when a budget stopped the run with work left.
+
+### Baselines
+
+`agent-eval baseline record <results.json>...` writes the trials of the arm under test of one or more complete runs to `.agent-eval/baseline.json`, or to `--file`. `agent-eval baseline compare <results.json>...` compares one or more complete runs with it and exits 1 on a regression. Each case result records its trials: a trigger or routing case counts each query run, and a run passes when it did what the query expects; an output, instruction or orchestration case counts each predicate of each run. A case that offers the skill also records how many runs loaded it. The arm under test is every case of a protocol without arms, and the arm with the skill or the rule otherwise; the arm without the skill never reads the skill text, so neither command counts it.
+
+The comparison pools the trials of every case in both the baseline and the run. With p1 the pooled pass rate of the run and p0 that of the baseline, it takes the one-sided 95 percent lower bound of p1 - p0 from the Newcombe hybrid score interval (Newcombe 1998, method 10) with Wilson intervals at z = 1.6448536. The run regresses when that bound is at or below minus the tolerance of the baseline (`--tolerance` of `record`, 0.1 by default), when a baseline case is missing from the run, or when the two share no trial. A case of the run that the baseline lacks is listed and not pooled. The report shows the pooled counts of both sides, the difference, the bound, the tolerance, the share of runs that loaded the skill, the cases whose pass rate changed, and the missing and added cases; the per-case changes inform and do not decide.
+
+A small sample cannot show that a run is not worse: with every trial passed on both sides, the bound is -z²/(n + z²), so it stays above -0.1 only from 25 trials a side. The runs cap is 3, so pool several invocations: run each one with the same settings and its own `--results-dir`, and name every results file to `record` and to `compare`. The files of one side must share the protocol, the profile and the inputs digest. A baseline without trial counts does not match the schema; record it again.
 
 ## Configuration
 

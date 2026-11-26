@@ -80,6 +80,13 @@ func runQuery(ctx context.Context, in protocol.Input, skill string, offer []harn
 	rate := float64(hits) / float64(s.Runs)
 	triggered := rate >= s.Threshold
 	result.Score, result.SkillTriggered, result.Usage = &rate, &triggered, protocol.UsagePtr(usage)
+	// A run passes when it did what the query expects: it loaded the skill for
+	// a query that should load it, and left it for one that should not.
+	passed := hits
+	if !q.ShouldTrigger {
+		passed = s.Runs - hits
+	}
+	result.Trials, result.LoadedRuns = &model.Trials{Passed: passed, Total: s.Runs}, &hits
 	result.Outcome = model.Failed
 	if triggered == q.ShouldTrigger {
 		result.Outcome = model.Passed

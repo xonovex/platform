@@ -78,6 +78,9 @@ type Flags struct {
 	// RunBudgetUSD replaces the per-run budget of the trigger, generation and
 	// agent roles.
 	RunBudgetUSD float64
+	// WithSkillOnly is nil when the command line leaves the choice of arms to
+	// the project.
+	WithSkillOnly *bool
 }
 
 // Settings are the resolved values of one invocation of one protocol.
@@ -97,7 +100,9 @@ type Settings struct {
 	Concurrency    int
 	MinimumLift    float64
 	MinimumWinRate float64
-	Split          model.Split
+	// WithSkillOnly runs only the arm of the output eval that has the skill.
+	WithSkillOnly bool
+	Split         model.Split
 	// RunBudgetUSD is the per-run budget the command line chose, or zero for the
 	// budget of each role.
 	RunBudgetUSD float64
@@ -184,7 +189,10 @@ func (s *Settings) protocol(p model.ProtocolSettings, protocol model.Protocol, f
 	case model.Output:
 		s.MinimumWinRate = 0
 		if o := p.Output; o != nil {
-			s.Runs, s.MinimumWinRate = pick(o.Runs, s.Runs), ptr(o.MinimumWinRate, 0)
+			s.Runs, s.MinimumWinRate, s.WithSkillOnly = pick(o.Runs, s.Runs), ptr(o.MinimumWinRate, 0), o.WithSkillOnly
+		}
+		if flags.WithSkillOnly != nil {
+			s.WithSkillOnly = *flags.WithSkillOnly
 		}
 	case model.Instruction:
 		if i := p.Instruction; i != nil {

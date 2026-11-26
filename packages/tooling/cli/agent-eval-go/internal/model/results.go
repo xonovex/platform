@@ -37,14 +37,40 @@ type PredicateResult struct {
 	Detail string `json:"detail,omitempty"`
 }
 
+// Trials counts the checks of a case: each query run of a trigger or routing
+// case, or each predicate of each run of a case that has predicates.
+type Trials struct {
+	Passed int `json:"passed"`
+	Total  int `json:"total"`
+}
+
+// Add returns the sum of two counts.
+func (t Trials) Add(o Trials) Trials {
+	return Trials{Passed: t.Passed + o.Passed, Total: t.Total + o.Total}
+}
+
+// SumTrials adds the counts.
+func SumTrials(trials []Trials) Trials {
+	var sum Trials
+	for _, t := range trials {
+		sum = sum.Add(t)
+	}
+	return sum
+}
+
 // CaseResult is the record of one finished case.
 type CaseResult struct {
-	ID             string            `json:"id"`
-	Condition      Condition         `json:"condition,omitempty"`
-	Outcome        Outcome           `json:"outcome"`
-	Score          *float64          `json:"score,omitempty"`
-	ControlScore   *float64          `json:"controlScore,omitempty"`
-	Runs           int               `json:"runs,omitempty"`
+	ID           string    `json:"id"`
+	Condition    Condition `json:"condition,omitempty"`
+	Outcome      Outcome   `json:"outcome"`
+	Score        *float64  `json:"score,omitempty"`
+	ControlScore *float64  `json:"controlScore,omitempty"`
+	Runs         int       `json:"runs,omitempty"`
+	// Trials is set on every case that is not errored.
+	Trials *Trials `json:"trials,omitempty"`
+	// LoadedRuns counts the runs that loaded the target skill, on a case whose
+	// runs offer it.
+	LoadedRuns     *int              `json:"loadedRuns,omitempty"`
 	Selected       []string          `json:"selected,omitempty"`
 	SkillTriggered *bool             `json:"skillTriggered,omitempty"`
 	DurationMs     int64             `json:"durationMs,omitempty"`
@@ -94,15 +120,16 @@ func (r Results) Done() map[string]CaseResult {
 	return done
 }
 
-// BaselineCase is the pass rate recorded for one case.
+// BaselineCase is the trial count recorded for one case.
 type BaselineCase struct {
-	ID        string    `json:"id"`
-	Condition Condition `json:"condition,omitempty"`
-	PassRate  float64   `json:"passRate"`
-	Runs      int       `json:"runs"`
+	ID         string    `json:"id"`
+	Condition  Condition `json:"condition,omitempty"`
+	Runs       int       `json:"runs"`
+	Trials     Trials    `json:"trials"`
+	LoadedRuns *int      `json:"loadedRuns,omitempty"`
 }
 
-// Baseline holds the pass rates that a later run is compared with.
+// Baseline holds the trial counts that a later run is compared with.
 type Baseline struct {
 	Schema       string         `json:"$schema,omitempty"`
 	Version      int            `json:"version"`

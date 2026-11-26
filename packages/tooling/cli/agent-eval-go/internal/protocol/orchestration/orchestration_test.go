@@ -50,7 +50,8 @@ func TestStepsRunInDependencyOrderWithPriorResults(t *testing.T) {
 		t.Fatalf("%v %+v", err, plan)
 	}
 	res := protocoltest.RunAll(t, plan)[0]
-	if res.Err != nil || res.Result.Outcome != model.Passed || len(res.Result.Predicates) != 2 || *res.Result.Score != 1 || res.Result.Usage.CostUSD != 0.02 {
+	if res.Err != nil || res.Result.Outcome != model.Passed || len(res.Result.Predicates) != 2 || *res.Result.Score != 1 || res.Result.Usage.CostUSD != 0.02 ||
+		*res.Result.Trials != (model.Trials{Passed: 2, Total: 2}) {
 		t.Fatalf("%+v", res)
 	}
 	calls := exec.Calls()
@@ -100,7 +101,8 @@ func TestSeveralRunsMakeSeveralUnits(t *testing.T) {
 func TestFlowBudgetStopsTheFlow(t *testing.T) {
 	plan, _ := orchestration.New().Plan(input(t, agents(), flow(`"budget":{"maxModelRuns":1},`)))
 	res := protocoltest.RunAll(t, plan)[0].Result
-	if res.Outcome != model.Failed || !strings.Contains(res.Error, "2 model runs of 1") {
+	// The flow stops before the review step, so its expectation is a failed trial.
+	if res.Outcome != model.Failed || !strings.Contains(res.Error, "2 model runs of 1") || *res.Trials != (model.Trials{Passed: 1, Total: 2}) {
 		t.Fatalf("%+v", res)
 	}
 	plan, _ = orchestration.New().Plan(input(t, agents(), flow(`"budget":{"maxCostUsd":0.005},`)))

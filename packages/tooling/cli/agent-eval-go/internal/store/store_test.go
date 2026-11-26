@@ -52,7 +52,7 @@ func TestSaveThenLoad(t *testing.T) {
 	r := model.Results{
 		Version: 1, RunID: "trigger-x-aaaaaaaa", Protocol: model.Trigger, Profile: "default",
 		InputsDigest: store.Digest("d"), StartedAt: "2026-11-20T10:00:00Z", Status: model.Incomplete,
-		Cases: []model.CaseResult{{ID: "q1", Outcome: model.Passed}},
+		Cases: []model.CaseResult{{ID: "q1", Outcome: model.Passed, Trials: &model.Trials{Passed: 1, Total: 1}}},
 	}
 	if err := s.Save(r); err != nil {
 		t.Fatal(err)

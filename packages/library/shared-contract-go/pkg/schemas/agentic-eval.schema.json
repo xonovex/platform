@@ -65,7 +65,11 @@
           "type": "object",
           "properties": {
             "runs": {"$ref": "common.schema.json#/$defs/positiveCount"},
-            "minimumWinRate": {"$ref": "common.schema.json#/$defs/ratio"}
+            "minimumWinRate": {"$ref": "common.schema.json#/$defs/ratio"},
+            "withSkillOnly": {
+              "description": "Run only the arm with the skill. The run then measures the trials for a baseline and gives no tier verdict.",
+              "type": "boolean"
+            }
           },
           "additionalProperties": false
         },

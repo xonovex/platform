@@ -128,11 +128,28 @@ func execute(ctx context.Context, in protocol.Input, doc model.OrchestrationEval
 	}
 	score := predicate.Score(result.Predicates)
 	result.Score, result.Usage = &score, protocol.UsagePtr(usage)
+	result.Trials = trials(steps, result.Predicates)
 	result.Outcome = protocol.OutcomeOf(result.Predicates)
 	if failure != "" {
 		result.Outcome, result.Error = model.Failed, failure
 	}
 	return result, nil
+}
+
+// trials counts every expectation of the flow as one trial. An expectation of a
+// step that a budget or a timeout kept from running is a failed trial, so a
+// flow that stops early cannot raise its pass rate.
+func trials(steps []model.Step, results []model.PredicateResult) *model.Trials {
+	var t model.Trials
+	for _, step := range steps {
+		t.Total += len(step.Expect)
+	}
+	for _, r := range results {
+		if r.Passed {
+			t.Passed++
+		}
+	}
+	return &t
 }
 
 // budgetFailure reports the flow budget that the next step would break.

@@ -89,6 +89,21 @@ func TestAggregateAppliesThresholds(t *testing.T) {
 	}
 }
 
+func TestTallyCountsEachPredicateOfEachRun(t *testing.T) {
+	runs := [][]predicate.Verdict{
+		{{Passed: true}, {Passed: false}},
+		{{Passed: true}, {Passed: true}},
+		{{Passed: false}, {Passed: false}},
+	}
+	got := predicate.Tally(2, runs)
+	if len(got) != 2 || got[0] != (model.Trials{Passed: 2, Total: 3}) || got[1] != (model.Trials{Passed: 1, Total: 3}) {
+		t.Fatalf("%+v", got)
+	}
+	if none := predicate.Tally(1, nil); none[0] != (model.Trials{}) {
+		t.Fatalf("no run is no trial: %+v", none)
+	}
+}
+
 func TestScore(t *testing.T) {
 	if predicate.Score(nil) != 1 || !predicate.AllPassed(nil) {
 		t.Fatal("empty passes")

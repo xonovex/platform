@@ -40,8 +40,11 @@ type Trial struct {
 type TrialResult struct {
 	Observations []harness.Observation
 	Predicates   []model.PredicateResult
-	Usage        model.Usage
-	DurationMs   int64
+	// Trials counts the passed runs of each predicate, in the order of the
+	// predicates.
+	Trials     []model.Trials
+	Usage      model.Usage
+	DurationMs int64
 }
 
 // RunTrial runs the request the given number of times, evaluates the predicates
@@ -65,7 +68,19 @@ func RunTrial(ctx context.Context, env Env, t Trial) (TrialResult, error) {
 		verdicts = append(verdicts, got)
 	}
 	out.Predicates = predicate.Aggregate(t.Predicates, verdicts)
+	out.Trials = predicate.Tally(len(t.Predicates), verdicts)
 	return out, nil
+}
+
+// LoadedRuns counts the observations that loaded the target skill.
+func LoadedRuns(observations []harness.Observation) int {
+	loaded := 0
+	for _, obs := range observations {
+		if obs.TargetInvoked {
+			loaded++
+		}
+	}
+	return loaded
 }
 
 // HasKind reports whether any predicate has the kind.

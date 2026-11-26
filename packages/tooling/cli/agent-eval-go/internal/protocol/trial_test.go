@@ -55,7 +55,8 @@ func TestRunTrialAggregatesRuns(t *testing.T) {
 	ps := []model.Predicate{{Kind: model.KindSession, Event: "command", Match: "ls"}}
 	res, err := protocol.RunTrial(context.Background(), env(e), protocol.Trial{Runs: 2, Predicates: ps, Judge: judge.Spec{}})
 	if err != nil || e.runs != 2 || len(res.Observations) != 2 || res.Usage.CostUSD != 0.02 || res.DurationMs != 10 ||
-		len(res.Predicates) != 1 || !res.Predicates[0].Passed || protocol.OutcomeOf(res.Predicates) != model.Passed {
+		len(res.Predicates) != 1 || !res.Predicates[0].Passed || protocol.OutcomeOf(res.Predicates) != model.Passed ||
+		len(res.Trials) != 1 || res.Trials[0] != (model.Trials{Passed: 2, Total: 2}) {
 		t.Fatalf("%v %+v", err, res)
 	}
 	miss := []model.Predicate{{Kind: model.KindSession, Event: "command", Match: "rm"}}
@@ -72,6 +73,13 @@ func TestRunTrialFaults(t *testing.T) {
 	bad := []model.Predicate{{Kind: "nope"}}
 	if _, err := protocol.RunTrial(context.Background(), env(&exec{}), protocol.Trial{Runs: 1, Predicates: bad}); err == nil {
 		t.Fatal("predicate fault")
+	}
+}
+
+func TestLoadedRunsCountsTheRunsThatLoadedTheTarget(t *testing.T) {
+	obs := []harness.Observation{{TargetInvoked: true}, {}, {TargetInvoked: true}}
+	if got := protocol.LoadedRuns(obs); got != 2 || protocol.LoadedRuns(nil) != 0 {
+		t.Fatalf("%d", got)
 	}
 }
 

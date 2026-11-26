@@ -130,8 +130,54 @@ func TestGatePassesWhenTheSkillHelps(t *testing.T) {
 			present = c
 		}
 	}
-	if present.SkillTriggered == nil || !*present.SkillTriggered || len(present.Predicates) != 2 || present.Usage == nil {
+	if present.SkillTriggered == nil || !*present.SkillTriggered || len(present.Predicates) != 2 || present.Usage == nil ||
+		*present.Trials != (model.Trials{Passed: 2, Total: 2}) || *present.LoadedRuns != 1 {
 		t.Fatalf("%+v", present)
+	}
+	for _, c := range cases {
+		if c.Condition == model.Absent && (c.LoadedRuns != nil || c.Trials == nil) {
+			t.Fatalf("the arm without the skill records its trials and no loading: %+v", c)
+		}
+	}
+}
+
+func TestWithTheSkillOnlyStartsNoRunWithoutTheSkill(t *testing.T) {
+	exec := answer(true, true)
+	in := input(t, exec, "")
+	in.Settings.Runs = 3
+	in.Settings.WithSkillOnly = true
+	plan, err := output.New().Plan(in)
+	if err != nil || len(plan.Units) != 2 || plan.Units[0].Key() != "one@present" || plan.Units[1].Key() != "two@present" {
+		t.Fatalf("%v %+v", err, plan.Units)
+	}
+	cases := run(t, plan)
+	arms := map[bool]int{}
+	for _, c := range exec.Calls() {
+		if c.Role == harness.RoleGenerate {
+			arms[c.WithSkill]++
+		}
+	}
+	if arms[true] != 6 || arms[false] != 0 {
+		t.Fatalf("three runs of each case with the skill and none without it: %v", arms)
+	}
+	// Case one has two assertions and case two one, at three runs each.
+	v := plan.Decide(cases)
+	if !v.Undecided || v.Pass || !contains(v.Lines, "with the skill: 9 of 9 assertion runs passed") || !contains(v.Lines, "skill loaded: 6 of 6 runs") ||
+		!strings.Contains(v.Lines[0], "no tier verdict") {
+		t.Fatalf("%+v", v)
+	}
+	bothIn := input(t, answer(true, true), "")
+	bothIn.Settings.Runs = 3
+	both, _ := output.New().Plan(bothIn)
+	if strings.Join(both.Inputs, "\x00") == strings.Join(plan.Inputs, "\x00") {
+		t.Fatal("a run of one arm has other inputs than a run of both")
+	}
+	notLoaded := input(t, answer(false, false), "")
+	notLoaded.Settings.WithSkillOnly = true
+	failing, _ := output.New().Plan(notLoaded)
+	v = failing.Decide(run(t, failing))
+	if !v.Undecided || !contains(v.Lines, "skill loaded: 0 of 2 runs") || !contains(v.Lines, "failed: one@present (the skill was not loaded in every with-skill run)") {
+		t.Fatalf("a run of one arm names its failures and decides nothing: %+v", v)
 	}
 }
 

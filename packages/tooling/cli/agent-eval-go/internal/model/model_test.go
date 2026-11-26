@@ -85,6 +85,13 @@ func TestCaseKeyAndDone(t *testing.T) {
 	}
 }
 
+func TestSumTrialsAddsEveryCount(t *testing.T) {
+	got := model.SumTrials([]model.Trials{{Passed: 2, Total: 3}, {Passed: 0, Total: 1}, {Passed: 4, Total: 4}})
+	if got != (model.Trials{Passed: 6, Total: 8}) || model.SumTrials(nil) != (model.Trials{}) {
+		t.Fatalf("%+v", got)
+	}
+}
+
 func TestProtocolsListsEveryProtocol(t *testing.T) {
 	if len(model.Protocols()) != 5 {
 		t.Fatal("five protocols")

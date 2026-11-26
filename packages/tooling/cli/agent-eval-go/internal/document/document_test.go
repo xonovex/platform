@@ -215,7 +215,7 @@ func TestResultsBaselineCostHistoryAndValidate(t *testing.T) {
 	digest := "sha256:" + strings.Repeat("0", 64)
 	r := reader(t, map[string]string{
 		"r.json": `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T00:00:00Z","status":"incomplete","cases":[]}`,
-		"b.json": `{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T00:00:00Z","tolerance":0.1,"cases":[{"id":"c","passRate":1,"runs":1}]}`,
+		"b.json": `{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T00:00:00Z","tolerance":0.1,"cases":[{"id":"c","condition":"present","runs":1,"trials":{"passed":1,"total":1}}]}`,
 		"c.json": `{"version":1,"entries":[]}`,
 	})
 	if res, err := r.Results("r.json"); err != nil || res.RunID != "r" {

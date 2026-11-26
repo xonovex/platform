@@ -144,8 +144,106 @@ func TestTriggerPassesAndRecordsResultsAndCost(t *testing.T) {
 	if code, err := f.run("baseline", "record", results); err != nil || code != 0 || !strings.Contains(f.out.String(), "recorded 2 cases") {
 		t.Fatalf("%d %v\n%s", code, err, f.out)
 	}
-	if code, err := f.run("baseline", "compare", results); err != nil || code != 0 || !strings.Contains(f.out.String(), "no regression") {
+	// Two trials on each side bound the difference far below the tolerance, so
+	// even an identical run of one query run each is a regression.
+	if code, err := f.run("baseline", "compare", results); err != nil || code != 1 || !strings.Contains(f.out.String(), "more runs of each case narrow the bound") {
 		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+}
+
+// checkpoints runs the trigger eval once in each results directory and returns
+// the results files.
+func checkpoints(t *testing.T, f *fixture, dirs int, extra ...string) []string {
+	t.Helper()
+	var files []string
+	for i := range dirs {
+		dir := "/w/runs/" + string(rune('a'+i))
+		if code, err := f.run(append([]string{"trigger", "alpha", "--runs", "3", "--results-dir", dir}, extra...)...); err != nil || code != 0 {
+			t.Fatalf("%d %v\n%s", code, err, f.out)
+		}
+		entries, _ := f.fs.ReadDir(dir)
+		for _, e := range entries {
+			if e.IsDir {
+				files = append(files, dir+"/"+e.Name+"/results.json")
+			}
+		}
+	}
+	return files
+}
+
+func TestBaselinePoolsSeveralRunsOfTheSameInputs(t *testing.T) {
+	f := newFixture(t, baseFiles(), selects(good))
+	// Five runs of two queries at three runs each are 30 passed trials a side, so
+	// the bound is -z²/(30 + z²) = -0.0827 and the identical run passes.
+	files := checkpoints(t, f, 5)
+	if code, err := f.run(append([]string{"baseline", "record"}, files...)...); err != nil || code != 0 || !strings.Contains(f.out.String(), "recorded 2 cases") {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+	code, err := f.run(append([]string{"baseline", "compare"}, files...)...)
+	if err != nil || code != 0 || !strings.Contains(f.out.String(), "baseline: 30/30 passed") || !strings.Contains(f.out.String(), "no regression") {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+	if _, err := f.run("baseline", "compare", files[0], files[0]); err == nil || !strings.Contains(err.Error(), "named twice") {
+		t.Fatalf("%v", err)
+	}
+	other := checkpoints(t, f, 1, "--threshold", "0.9")
+	if _, err := f.run("baseline", "compare", files[0], other[0]); err == nil || !strings.Contains(err.Error(), "same inputs") {
+		t.Fatalf("%v", err)
+	}
+	if _, err := f.run("baseline", "record", files[0], "--tolerance", "2"); err == nil || !strings.Contains(err.Error(), "tolerance") {
+		t.Fatalf("%v", err)
+	}
+	_ = f.fs.WriteFile("/w/.agent-eval/baseline.json", []byte(`{"version":1,"protocol":"trigger","profile":"ci","inputsDigest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","recordedAt":"2026-01-01T00:00:00Z","tolerance":0.1,"cases":[{"id":"yes","passRate":1,"runs":3}]}`))
+	if _, err := f.run("baseline", "compare", files[0]); err == nil || !strings.Contains(err.Error(), "record the baseline again") {
+		t.Fatalf("a baseline without trial counts asks to record it again: %v", err)
+	}
+	_ = f.fs.WriteFile("/w/.agent-eval/baseline.json", []byte(`{"version":1,"protocol":"output","profile":"ci","inputsDigest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","recordedAt":"2026-01-01T00:00:00Z","tolerance":0.1,"cases":[{"id":"yes","runs":3,"trials":{"passed":3,"total":3}}]}`))
+	if _, err := f.run("baseline", "compare", files[0]); err == nil || !strings.Contains(err.Error(), "output baseline") {
+		t.Fatalf("%v", err)
+	}
+	if _, err := f.run("baseline", "record", "/w/none.json"); err == nil {
+		t.Fatal("an unreadable results file is an error")
+	}
+}
+
+const outputDoc = `{"version":1,"skill":"alpha","cases":[
+ {"id":"one","prompt":"do one","gate":"required","expect":[{"kind":"session","event":"command","match":"ls"}]}]}`
+
+func TestOutputWithTheSkillOnlyMeasuresAndFeedsTheBaseline(t *testing.T) {
+	files := baseFiles()
+	files["/w/plugins/core/skills/alpha/eval-output.json"] = outputDoc
+	exec := &protocoltest.Exec{Respond: func(r harness.Request) (harness.Observation, error) {
+		return harness.Observation{TargetInvoked: r.WithSkill, Events: []harness.Event{{Kind: harness.EventCommand, Text: "ls"}}, Usage: model.Usage{CostUSD: 0.01}}, nil
+	}}
+	f := newFixture(t, files, exec)
+	code, err := f.run("output", "alpha", "--runs", "3", "--with-skill-only")
+	if err != nil || code != 0 || !strings.Contains(f.out.String(), ": MEASURED") || !strings.Contains(f.out.String(), "no tier verdict") {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+	for _, c := range exec.Calls() {
+		if !c.WithSkill {
+			t.Fatalf("a run without the skill started: %+v", c)
+		}
+	}
+	if n := len(exec.Calls()); n != 3 {
+		t.Fatalf("three runs of the one case with the skill, got %d", n)
+	}
+	entries, _ := f.fs.ReadDir("/w/.agent-eval/results")
+	var results string
+	for _, e := range entries {
+		if e.IsDir {
+			results = "/w/.agent-eval/results/" + e.Name + "/results.json"
+		}
+	}
+	if code, err := f.run("baseline", "record", results); err != nil || code != 0 || !strings.Contains(f.out.String(), "recorded 1 cases") {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+	code, err = f.run("baseline", "compare", results)
+	if err != nil || !strings.Contains(f.out.String(), "current:  3/3 passed (1.0000), skill loaded in 3/3 runs") || code != 1 {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+	if code, err := f.run("trigger", "alpha", "--with-skill-only"); err == nil && code == 0 {
+		t.Fatal("only the output command takes the flag")
 	}
 }
 
@@ -175,7 +273,7 @@ func TestBaselineCompareFindsARegression(t *testing.T) {
 		}
 	}
 	code, err := f.run("baseline", "compare", results)
-	if err != nil || code != 1 || !strings.Contains(f.out.String(), "regressed yes") {
+	if err != nil || code != 1 || !strings.Contains(f.out.String(), "changed   yes: 1/1 -> 0/1") {
 		t.Fatalf("%d %v\n%s", code, err, f.out)
 	}
 }

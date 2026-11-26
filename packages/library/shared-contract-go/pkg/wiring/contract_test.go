@@ -259,7 +259,7 @@ func contracts() map[string]contract {
 				`{}`,
 				`{"pluginDirs":["packages/runtime/plugin"],"instructionRoots":["."],"defaultProfile":"cheap",
 				  "profiles":{"cheap":{"harness":"claude","model":"haiku","effort":"low","timeoutSeconds":120}},
-				  "protocols":{"trigger":{"runs":3,"batchSize":8,"threshold":0.8},"routing":{"runs":1},"output":{"minimumWinRate":0.6},"instruction":{"minimumLift":0.2},"orchestration":{"runs":2}},
+				  "protocols":{"trigger":{"runs":3,"batchSize":8,"threshold":0.8},"routing":{"runs":1},"output":{"minimumWinRate":0.6,"withSkillOnly":true},"instruction":{"minimumLift":0.2},"orchestration":{"runs":2}},
 				  "budgets":{"maxModelRuns":200,"maxCostUsd":25}}`,
 				`{"sandbox":{"isolation":"docker","provision":"nix","network":"managed","image":"registry.example/eval@sha256:0123","runtime":"runsc",
 				  "hostPassthrough":false,"initCommands":["true"],"nixPackages":["git"],"nixRev":"0123abc","allowHosts":["api.example.com"],
@@ -281,11 +281,13 @@ func contracts() map[string]contract {
 		schemas.Results: {
 			valid: []string{
 				`{"version":1,"runId":"run-1","protocol":"instruction","profile":"cheap","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","finishedAt":"2026-01-01T10:05:00Z","status":"complete",
-				  "cases":[{"id":"c1","condition":"present","outcome":"passed","score":1,"controlScore":0.25,"runs":3,"selected":["target","none","target"],"skillTriggered":true,"durationMs":1200,"usage":` + usageJSON + `,"predicates":[{"kind":"session","passed":true,"detail":"saw it"}]},
+				  "cases":[{"id":"c1","condition":"present","outcome":"passed","score":1,"controlScore":0.25,"runs":3,"trials":{"passed":5,"total":6},"loadedRuns":3,"selected":["target","none","target"],"skillTriggered":true,"durationMs":1200,"usage":` + usageJSON + `,"predicates":[{"kind":"session","passed":true,"detail":"saw it"}]},
 				           {"id":"c2","outcome":"errored","error":"timeout"}],"usage":` + usageJSON + `}`,
 				`{"version":1,"runId":"run-2","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","stop":"budget","cases":[]}`,
 			},
 			invalid: []invalid{
+				{"finished case without trials", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","cases":[{"id":"c","outcome":"passed","runs":3}]}`, "/cases/0"},
+				{"negative passed trials", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","cases":[{"id":"c","outcome":"passed","trials":{"passed":-1,"total":3}}]}`, "/cases/0/trials/passed"},
 				{"unknown stop reason", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","stop":"boredom","cases":[]}`, "/stop"},
 				{"complete without finish time", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"complete","cases":[]}`, ""},
 				{"errored without error", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","cases":[{"id":"c","outcome":"errored"}]}`, "/cases/0"},
@@ -296,12 +298,14 @@ func contracts() map[string]contract {
 		},
 		schemas.Baseline: {
 			valid: []string{
-				`{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":0.05,"cases":[{"id":"c1","condition":"absent","passRate":0.9,"runs":5}]}`,
+				`{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":0.05,"cases":[{"id":"c1","condition":"present","runs":6,"trials":{"passed":10,"total":12},"loadedRuns":6}]}`,
+				`{"version":1,"protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":0.1,"cases":[{"id":"q","runs":6,"trials":{"passed":6,"total":6}}]}`,
 			},
 			invalid: []invalid{
-				{"rate above one", `{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":0.05,"cases":[{"id":"c","passRate":1.5,"runs":5}]}`, "/cases/0/passRate"},
+				{"pass rate without trials", `{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":0.05,"cases":[{"id":"c","passRate":1,"runs":5}]}`, "/cases/0"},
+				{"tolerance above one", `{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":1.5,"cases":[{"id":"c","runs":5,"trials":{"passed":1,"total":1}}]}`, "/tolerance"},
 				{"no cases", `{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":0.05,"cases":[]}`, "/cases"},
-				{"zero runs", `{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":0.05,"cases":[{"id":"c","passRate":1,"runs":0}]}`, "/cases/0/runs"},
+				{"zero runs", `{"version":1,"protocol":"output","profile":"p","inputsDigest":"` + digest + `","recordedAt":"2026-01-01T10:00:00Z","tolerance":0.05,"cases":[{"id":"c","runs":0,"trials":{"passed":0,"total":0}}]}`, "/cases/0/runs"},
 			},
 		},
 		schemas.CostHistory: {

@@ -80,6 +80,23 @@ func TestProtocolSettingsOfTheOtherProtocols(t *testing.T) {
 	}
 }
 
+func TestWithSkillOnlyComesFromTheFlagThenTheProject(t *testing.T) {
+	p := model.Project{Protocols: model.ProtocolSettings{Output: &model.OutputSettings{WithSkillOnly: true}}}
+	if s, _ := settings.Resolve(p, settings.Flags{}, nil, model.Output); !s.WithSkillOnly {
+		t.Fatal("the project chooses the arm with the skill only")
+	}
+	no, yes := false, true
+	if s, _ := settings.Resolve(p, settings.Flags{WithSkillOnly: &no}, nil, model.Output); s.WithSkillOnly {
+		t.Fatal("the flag overrides the project")
+	}
+	if s, _ := settings.Resolve(model.Project{}, settings.Flags{WithSkillOnly: &yes}, nil, model.Output); !s.WithSkillOnly {
+		t.Fatal("the flag alone chooses it")
+	}
+	if s, _ := settings.Resolve(model.Project{}, settings.Flags{}, nil, model.Output); s.WithSkillOnly {
+		t.Fatal("both arms run by default")
+	}
+}
+
 func TestARunBudgetFlagIsKept(t *testing.T) {
 	s, err := settings.Resolve(model.Project{}, settings.Flags{RunBudgetUSD: 0.6}, nil, model.Output)
 	if err != nil || s.RunBudgetUSD != 0.6 {

@@ -28,6 +28,7 @@ type RoutingSettings struct {
 type OutputSettings struct {
 	Runs           int      `json:"runs,omitempty"`
 	MinimumWinRate *float64 `json:"minimumWinRate,omitempty"`
+	WithSkillOnly  bool     `json:"withSkillOnly,omitempty"`
 }
 
 // InstructionSettings are the protocol settings of the instruction eval.

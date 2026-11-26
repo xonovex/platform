@@ -52,6 +52,9 @@ func (u Unit) Key() string { return model.CaseKey(u.ID, u.Condition) }
 // Verdict is the outcome of a finished run.
 type Verdict struct {
 	Pass bool
+	// Undecided marks a run that measures and does not judge: it neither passes
+	// nor fails, and Pass is ignored.
+	Undecided bool
 	// Lines explain the outcome: gate figures and the cases that failed.
 	Lines []string
 }

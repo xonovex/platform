@@ -90,17 +90,31 @@ func (r *Registry) Evaluate(ctx context.Context, predicates []model.Predicate, s
 	return verdicts, usage, nil
 }
 
+// Tally counts, for each predicate, the runs that passed it: each predicate of
+// each run is one trial.
+func Tally(predicates int, runs [][]Verdict) []model.Trials {
+	trials := make([]model.Trials, predicates)
+	for i := range trials {
+		trials[i].Total = len(runs)
+		for _, run := range runs {
+			if run[i].Passed {
+				trials[i].Passed++
+			}
+		}
+	}
+	return trials
+}
+
 // Aggregate folds the verdicts of several runs into one result for each
 // predicate. A predicate passes when the share of runs that passed it reaches
 // its threshold; a predicate without a threshold needs every run.
 func Aggregate(predicates []model.Predicate, runs [][]Verdict) []model.PredicateResult {
+	trials := Tally(len(predicates), runs)
 	results := make([]model.PredicateResult, len(predicates))
 	for i, p := range predicates {
-		passed, detail := 0, ""
+		detail := ""
 		for _, run := range runs {
-			if run[i].Passed {
-				passed++
-			} else if detail == "" {
+			if !run[i].Passed && detail == "" {
 				detail = run[i].Detail
 			}
 		}
@@ -110,7 +124,7 @@ func Aggregate(predicates []model.Predicate, runs [][]Verdict) []model.Predicate
 		}
 		rate := 0.0
 		if len(runs) > 0 {
-			rate = float64(passed) / float64(len(runs))
+			rate = float64(trials[i].Passed) / float64(len(runs))
 		}
 		ok := len(runs) > 0 && rate >= threshold
 		if ok {
@@ -119,7 +133,7 @@ func Aggregate(predicates []model.Predicate, runs [][]Verdict) []model.Predicate
 			detail = "no run passed"
 		}
 		if len(runs) > 1 {
-			detail = fmt.Sprintf("%d/%d runs passed", passed, len(runs)) + suffix(detail)
+			detail = fmt.Sprintf("%d/%d runs passed", trials[i].Passed, len(runs)) + suffix(detail)
 		}
 		results[i] = model.PredicateResult{Kind: p.Kind, Passed: ok, Detail: detail}
 	}

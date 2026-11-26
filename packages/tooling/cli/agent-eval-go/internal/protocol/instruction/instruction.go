@@ -104,8 +104,9 @@ func runCase(ctx context.Context, in protocol.Input, c model.InstructionCase, co
 	}
 	ownResults := trial.Predicates[:len(own)]
 	score := predicate.Score(ownResults)
+	trials := model.SumTrials(trial.Trials[:len(own)])
 	result := model.CaseResult{
-		ID: c.ID, Condition: condition, Outcome: protocol.OutcomeOf(ownResults), Score: &score, Runs: s.Runs,
+		ID: c.ID, Condition: condition, Outcome: protocol.OutcomeOf(ownResults), Score: &score, Runs: s.Runs, Trials: &trials,
 		DurationMs: trial.DurationMs, Usage: protocol.UsagePtr(trial.Usage), Predicates: ownResults,
 	}
 	if len(control) > 0 {

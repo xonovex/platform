@@ -115,6 +115,7 @@ func run(ctx context.Context, in protocol.Input, id string, sc catalog.Scenario,
 	rate := float64(hits) / float64(s.Runs)
 	chosen := rate >= s.Threshold
 	result.Score, result.SkillTriggered, result.Usage = &rate, &chosen, protocol.UsagePtr(usage)
+	result.Trials, result.LoadedRuns = &model.Trials{Passed: hits, Total: s.Runs}, &hits
 	result.Outcome = model.Failed
 	if chosen {
 		result.Outcome = model.Passed

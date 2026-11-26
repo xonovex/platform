@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.xonovex.com/agent/baseline.schema.json",
   "title": "Eval baseline",
-  "description": "The pass rates a later run of the same protocol and profile is compared with.",
+  "description": "The trial counts of the arm under test that a later run of the same protocol is compared with, pooled over every case in both.",
   "type": "object",
   "properties": {
     "$schema": {"type": "string"},
@@ -12,7 +12,7 @@
     "inputsDigest": {"$ref": "common.schema.json#/$defs/digest"},
     "recordedAt": {"$ref": "common.schema.json#/$defs/timestamp"},
     "tolerance": {
-      "description": "The drop in pass rate below the baseline that still counts as equal.",
+      "description": "A run regresses when the one-sided 95 percent lower bound of its pooled pass rate minus the pooled pass rate of the baseline is at or below minus this value.",
       "$ref": "common.schema.json#/$defs/ratio"
     },
     "cases": {
@@ -23,10 +23,14 @@
         "properties": {
           "id": {"$ref": "common.schema.json#/$defs/identifier"},
           "condition": {"$ref": "common.schema.json#/$defs/condition"},
-          "passRate": {"$ref": "common.schema.json#/$defs/ratio"},
-          "runs": {"$ref": "common.schema.json#/$defs/positiveCount"}
+          "runs": {"$ref": "common.schema.json#/$defs/positiveCount"},
+          "trials": {"$ref": "results.schema.json#/$defs/trials"},
+          "loadedRuns": {
+            "description": "How many of the runs loaded the target skill, on a case whose runs offer it.",
+            "$ref": "common.schema.json#/$defs/count"
+          }
         },
-        "required": ["id", "passRate", "runs"],
+        "required": ["id", "runs", "trials"],
         "additionalProperties": false
       }
     }
