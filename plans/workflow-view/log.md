@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Update**: Commit 53d05a0a makes the start step keep the existing roadmap entries and widens one expectation of the family case; the final run passes every expectation of the family case with the skill, and a control run before the change shows the same drop of case-new-decision-file, so c4 stays not met. [2026-11-26-implementing-work-item-yb4k](/log/2026-11-26-implementing-work-item-yb4k.md)
 * **Creation**: Wrote the verdict of work/library-parity-tz4d: c2 and c3 pass. [2026-11-26-validating-work-item-e3nd](/log/2026-11-26-validating-work-item-e3nd.md)
 * **Creation**: Implemented work/library-parity-tz4d in commit 82e11f0b on main; both criteria are met by the self-check. [2026-11-26-implementing-work-item-pxl6](/log/2026-11-26-implementing-work-item-pxl6.md)
 * **Creation**: Implemented work/typed-roadmap-okbb in commit b86360e2 on main; criterion c4 is not met, because case-new-decision-file dropped beyond the tolerance in both arms. [2026-11-26-implementing-work-item-6nh7](/log/2026-11-26-implementing-work-item-6nh7.md)

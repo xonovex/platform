@@ -1,5 +1,6 @@
 # Log entries
 
+* [Fix the roadmap step and finish its evaluation](2026-11-26-implementing-work-item-yb4k.md) - Made the start step keep the existing roadmap entries, widened one expectation, ran a control run and recorded the final evaluation of the typed roadmap.
 * [Validate the library parity](2026-11-26-validating-work-item-e3nd.md) - An independent read-only validator checked the library parity; both criteria pass.
 * [Implement the library parity](2026-11-26-implementing-work-item-pxl6.md) - Decoded every typed key and the roadmap in shared-workflow-go and added the list of keys the library reads with its schema check.
 * [Implement the typed roadmap](2026-11-26-implementing-work-item-6nh7.md) - Typed the roadmap of a family, checked it in both checkers and ran the recording-handoff evaluations.
