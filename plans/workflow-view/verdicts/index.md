@@ -1,5 +1,6 @@
 # Verdicts
 
+* [Verdict for the version-control-neutral skills](vcs-neutral-skills-k3ir.md) - The repository check, the hash methods, the git method and the manifests pass, and the evaluation comparison and the case of a verdict without version control fail.
 * [Verdict for the change detection port](change-detection-wga3.md) - The watching adapter reports new subdirectories and renames within two seconds on Linux, polling takes over when watching fails, and Windows selects polling once a second; every criterion passes, with the slow gate run on Linux only.
 * [Verdict for the snapshot of a bundle](cli-snapshot-oj2g.md) - The snapshot keeps the last valid view, follows each count and attention rule, stops on outdated schemas, keeps the status output and marks a run in progress; every criterion passes.
 * [Verdict for the library derivations](library-derivations-grhm.md) - The proof state, the next step, the import rules, the unchanged stages, the traces and the FIXME notes of shared-workflow-go pass every criterion.

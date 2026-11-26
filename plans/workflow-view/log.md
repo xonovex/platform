@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Wrote the verdict of work/vcs-neutral-skills-k3ir: c1, c2, c4 and c6 pass, and c3 and c5 fail. [2026-11-26-validating-work-item-4ssj](/log/2026-11-26-validating-work-item-4ssj.md)
 * **Creation**: Implemented work/vcs-neutral-skills-k3ir in commits b2456e3c and dd473402; c1, c2 and c4 are self-checked as met and c3, c5 and c6 as not met. [2026-11-26-implementing-work-item-46vi](/log/2026-11-26-implementing-work-item-46vi.md)
 * **Creation**: Wrote the verdict of work/change-detection-wga3: c1 to c3 pass. [2026-11-26-validating-work-item-adwv](/log/2026-11-26-validating-work-item-adwv.md)
 * **Creation**: Implemented work/change-detection-wga3 in commit 9e8d933d; every gate passes on Linux and every criterion is self-checked as met. [2026-11-26-implementing-work-item-kdhy](/log/2026-11-26-implementing-work-item-kdhy.md)
