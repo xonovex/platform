@@ -83,7 +83,7 @@ var allowed = map[string][]string{
 	"internal/predicate/filesystem":   {"internal/model", "internal/predicate"},
 	"internal/predicate/llm":          {"internal/judge", "internal/model", "internal/predicate"},
 	"internal/predicate/session":      {"internal/harness", "internal/model", "internal/predicate"},
-	"internal/protocol/trigger":       {"internal/harness", "internal/model", "internal/protocol", "internal/store"},
+	"internal/protocol/trigger":       {"internal/harness", "internal/model", "internal/protocol"},
 	"internal/protocol/routing":       {"internal/catalog", "internal/harness", "internal/model", "internal/protocol", "internal/store"},
 	"internal/protocol/output":        {"internal/harness", "internal/judge", "internal/model", "internal/predicate", "internal/protocol", "internal/settings"},
 	"internal/protocol/instruction":   {"internal/ablation", "internal/harness", "internal/judge", "internal/model", "internal/predicate", "internal/protocol", "internal/settings"},

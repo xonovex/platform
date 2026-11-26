@@ -1,10 +1,12 @@
 package catalog_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/types"
+	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs/memfs"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/catalog"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/model"
@@ -167,5 +169,93 @@ func TestScenarios(t *testing.T) {
 	ordered := catalog.Scenarios(docs)
 	if len(ordered) != 2 || ordered[0].Positive != "a" || ordered[1].Positive != "b" {
 		t.Fatalf("%+v", ordered)
+	}
+}
+
+// skillDigest loads the files and returns the digest of the skill alpha.
+func skillDigest(t *testing.T, fsys fs.FileSystem, root string) string {
+	t.Helper()
+	cat, err := catalog.Load(fsys, layout, []string{root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := cat.Skill("alpha")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s.Digest
+}
+
+func skillTree(root string, skill map[string]string) map[string]string {
+	files := map[string]string{root + "/core/.claude-plugin/plugin.json": manifest("core")}
+	for name, content := range skill {
+		files[root+"/core/skills/alpha/"+name] = content
+	}
+	return files
+}
+
+func TestSkillDigestFollowsContentNotLocation(t *testing.T) {
+	skill := map[string]string{"SKILL.md": "a", "references/r.md": "r", "eval-trigger.json": "{}"}
+	here := skillDigest(t, memfs.New(skillTree("/p", skill)), "/p")
+	there := skillDigest(t, memfs.New(skillTree("/elsewhere/q", skill)), "/elsewhere/q")
+	if here != there || !strings.HasPrefix(here, "sha256:") || len(here) != len("sha256:")+64 {
+		t.Fatalf("%s %s", here, there)
+	}
+	changed := map[string]string{"SKILL.md": "b", "references/r.md": "r", "eval-trigger.json": "{}"}
+	added := map[string]string{"SKILL.md": "a", "references/r.md": "r", "eval-trigger.json": "{}", "assets/x.png": "x"}
+	renamed := map[string]string{"SKILL.md": "a", "references/s.md": "r", "eval-trigger.json": "{}"}
+	moved := map[string]string{"SKILL.md": "a", "r.md": "r", "eval-trigger.json": "{}"}
+	// "ab" + "c" must not equal "a" + "bc".
+	split1 := map[string]string{"SKILL.md": "a", "x": "bc"}
+	split2 := map[string]string{"SKILL.md": "ab", "x": "c"}
+	seen := map[string]string{"same": here}
+	for name, variant := range map[string]map[string]string{"changed": changed, "added": added, "renamed": renamed, "moved": moved, "split1": split1, "split2": split2} {
+		d := skillDigest(t, memfs.New(skillTree("/p", variant)), "/p")
+		for other, prior := range seen {
+			if d == prior {
+				t.Errorf("%s has the digest of %s", name, other)
+			}
+		}
+		seen[name] = d
+	}
+}
+
+func TestSkillDigestCoversALinkByName(t *testing.T) {
+	skill := map[string]string{"SKILL.md": "a"}
+	plain := memfs.New(skillTree("/p", skill))
+	linked := memfs.New(skillTree("/p", skill))
+	linked.Symlink("/p/core/skills/alpha/ref.md")
+	if skillDigest(t, plain, "/p") == skillDigest(t, linked, "/p") {
+		t.Fatal("a link is a member of the skill")
+	}
+}
+
+// failing is a file system whose reads of one path fail.
+type failing struct {
+	fs.FileSystem
+	path string
+}
+
+func (f failing) ReadFile(p string) ([]byte, error) {
+	if p == f.path {
+		return nil, errors.New("denied")
+	}
+	return f.FileSystem.ReadFile(p)
+}
+
+func (f failing) ReadDir(p string) ([]fs.Entry, error) {
+	if p == f.path {
+		return nil, errors.New("denied")
+	}
+	return f.FileSystem.ReadDir(p)
+}
+
+func TestUnreadableSkillMemberIsAnError(t *testing.T) {
+	files := skillTree("/p", map[string]string{"SKILL.md": "a", "references/r.md": "r"})
+	for _, path := range []string{"/p/core/skills/alpha/references/r.md", "/p/core/skills/alpha/references"} {
+		_, err := catalog.Load(failing{memfs.New(files), path}, layout, []string{"/p"})
+		if err == nil || !strings.Contains(err.Error(), "denied") {
+			t.Errorf("%s: %v", path, err)
+		}
 	}
 }

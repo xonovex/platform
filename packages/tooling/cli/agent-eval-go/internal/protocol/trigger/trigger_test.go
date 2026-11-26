@@ -127,3 +127,28 @@ func TestExecutorFaultIsReturned(t *testing.T) {
 		t.Fatal("want an error")
 	}
 }
+
+func TestInputsFollowTheSkillContent(t *testing.T) {
+	inputs := func(edit func(map[string]string)) string {
+		f := files()
+		edit(f)
+		in := protocol.Input{Target: "alpha", Settings: base(), Env: protocoltest.NewEnv(t, f, []string{"/p"}, selecting(nil))}
+		plan, err := trigger.New().Plan(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(plan.Inputs, "\x00")
+	}
+	same := inputs(func(map[string]string) {})
+	if same != inputs(func(map[string]string) {}) {
+		t.Fatal("equal skills give equal inputs")
+	}
+	for name, edit := range map[string]func(map[string]string){
+		"text":  func(f map[string]string) { f["/p/core/skills/alpha/SKILL.md"] = "changed" },
+		"added": func(f map[string]string) { f["/p/core/skills/alpha/references/r.md"] = "r" },
+	} {
+		if inputs(edit) == same {
+			t.Errorf("%s: a changed skill must change the inputs", name)
+		}
+	}
+}

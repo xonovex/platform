@@ -240,3 +240,32 @@ func TestPlanErrorsAndFaults(t *testing.T) {
 		t.Fatal("name")
 	}
 }
+
+func TestInputsFollowTheSkillContent(t *testing.T) {
+	inputs := func(edit func(map[string]string)) string {
+		f := files("")
+		edit(f)
+		e := answer(true, true)
+		in := protocol.Input{
+			Target: "alpha", Env: protocoltest.NewEnv(t, f, []string{"/p"}, e, llm.New(judge.Grader{Executor: e})),
+			Settings: settings.Settings{Harness: "claude", Model: "m", JudgeModel: "jm", Runs: 1, Concurrency: 2},
+		}
+		plan, err := output.New().Plan(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(plan.Inputs, "\x00")
+	}
+	same := inputs(func(map[string]string) {})
+	if same != inputs(func(map[string]string) {}) {
+		t.Fatal("equal skills give equal inputs")
+	}
+	for name, edit := range map[string]func(map[string]string){
+		"text":  func(f map[string]string) { f["/p/core/skills/alpha/SKILL.md"] = "changed" },
+		"added": func(f map[string]string) { f["/p/core/skills/alpha/references/r.md"] = "r" },
+	} {
+		if inputs(edit) == same {
+			t.Errorf("%s: a changed skill must change the inputs", name)
+		}
+	}
+}

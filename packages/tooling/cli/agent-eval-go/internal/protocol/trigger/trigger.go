@@ -11,7 +11,6 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/harness"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/model"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/protocol"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/store"
 )
 
 // Protocol is the trigger protocol.
@@ -56,7 +55,7 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 		return protocol.Plan{}, fmt.Errorf("skill %s has no queries in split %q", skill.Name, s.Split)
 	}
 	plan.Inputs = append(plan.Inputs, skill.Name, fmt.Sprint(s.Runs, s.Threshold, s.Harness, s.Model, s.Effort, s.Split, s.RunBudgetUSD),
-		store.Digest(skill.Dir))
+		skill.Digest)
 	plan.Decide = decide
 	return plan, nil
 }

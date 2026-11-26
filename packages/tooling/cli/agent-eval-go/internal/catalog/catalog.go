@@ -29,6 +29,10 @@ type Skill struct {
 	Name   string
 	Plugin string
 	Dir    string
+	// Digest is the content digest of the skill directory: the relative path
+	// and the bytes of every file below it. It does not depend on where the
+	// directory lives.
+	Digest string
 	// TriggerFile and OutputFile are the eval documents of the skill, empty when
 	// the skill has none.
 	TriggerFile string
@@ -151,7 +155,11 @@ func readSkills(fsys fs.FileSystem, plugin, root string) ([]Skill, error) {
 		} else if !entry.IsDir || !ok {
 			continue
 		}
-		skill := Skill{Name: entry.Name, Plugin: plugin, Dir: skillDir}
+		digest, err := digestDir(fsys, skillDir)
+		if err != nil {
+			return nil, err
+		}
+		skill := Skill{Name: entry.Name, Plugin: plugin, Dir: skillDir, Digest: digest}
 		if ok, _ := fs.Exists(fsys, path.Join(skillDir, model.TriggerFile)); ok {
 			skill.TriggerFile = path.Join(skillDir, model.TriggerFile)
 		}

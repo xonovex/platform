@@ -48,6 +48,9 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 		sc := scenario
 		wanted := skills[sc.Positive]
 		plan.Inputs = append(plan.Inputs, id, sc.Positive, fmt.Sprint(sc.Candidates))
+		for _, candidate := range candidates {
+			plan.Inputs = append(plan.Inputs, candidate.Digest)
+		}
 		plan.Units = append(plan.Units, protocol.Unit{
 			ID: id, ModelRuns: in.Settings.Runs,
 			Run: func(ctx context.Context) (model.CaseResult, error) {
