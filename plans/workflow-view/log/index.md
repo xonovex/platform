@@ -1,5 +1,6 @@
 # Log entries
 
+* [Implement the typed roadmap](2026-11-26-implementing-work-item-6nh7.md) - Typed the roadmap of a family, checked it in both checkers and ran the recording-handoff evaluations.
 * [Validate the typed bundle keys](2026-11-26-validating-work-item-oaub.md) - An independent read-only validator checked the typed bundle keys; five criteria pass and c6 fails.
 * [Implement the typed bundle keys](2026-11-26-implementing-work-item-asbx.md) - Typed and required the bundle keys, enforced the new rules in both checkers, ran the comparison of the ten changed skills and corrected a note of the evaluation baselines.
 * [Validate the evaluation baselines](2026-11-26-validating-work-item-ay5l.md) - An independent validator passed c1 and failed c2 of the evaluation baselines.
