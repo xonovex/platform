@@ -43,7 +43,12 @@ Import the package that owns the concern.
 | `pkg/workflow` | Typed model: one type for each document type of schema version 1 |
 | `pkg/contract` | Checks loaded schemas against `workflow.ReadKeys`, the list of keys the typed model reads, and names each type and key a schema lacks |
 | `pkg/workpackage` | Explicit and implicit work packages, ready and waiting work, order by `depends_on`, close-out |
-| `pkg/progress` | Implementation notes, latest verdict, result of each criterion, delivery text and stage of a work item |
+| `pkg/progress` | Implementation notes, latest verdict, result of each criterion, delivery text and stage of a work item, and its proof state: source, outcome and freshness against a hash the caller computes |
+| `pkg/next` | Next workflow step of a work item or a work package and its reason, from the preconditions of the workflow skills |
+| `pkg/trace` | Research questions with their answering decisions; FIXME notes, critique findings, page corrections and research corrections with their dispositions; success criteria and decisions with what cites them |
+| `pkg/provenance` | Who wrote and who confirmed each document, from `generated` and `verified` |
+| `pkg/activity` | The skill runs of the log entries in the order of `log.md` |
+| `pkg/body` | Heading outline of a body and the FIXME notes of the rule of recording-handoff |
 | `pkg/okf` | Open Knowledge Format v0.2: concept documents, reserved files and conformance |
 | `pkg/schema` | The Workflow schema dialect: registry with tiers and validation with concept references |
 | `pkg/check` | Schema application, relations between files, footnotes and placement |
@@ -61,4 +66,4 @@ Import the package that owns the concern.
 | --- | --- |
 | `go-test` | Unit tests with in-memory inputs |
 | `go-test-arch` | Dependency table, adapters only in the composition root, no host access, clock, printing or package state |
-| `go-test-integration` | Parity with the validator on the eval bundles of the workflow skills and on broken copies of one bundle, and the schemas of the skills against `workflow.ReadKeys`; needs `uv` |
+| `go-test-integration` | Parity with the validator on the eval bundles of the workflow skills and on broken copies of one bundle, the FIXME notes of `plan-bundle.py fixme`, the stage record of the fixture bundles, and the schemas of the skills against `workflow.ReadKeys`; needs `uv` |

@@ -98,6 +98,37 @@ func (m Model) Decision(id ConceptID) (Decision, bool) { return find(m.Decisions
 // WorkItem returns the work item or work package with an ID.
 func (m Model) WorkItem(id ConceptID) (WorkItem, bool) { return find(m.WorkItems, id) }
 
+// Documents returns the identity and header of every document of the model,
+// in concept ID order.
+func (m Model) Documents() []Meta {
+	var out []Meta
+	if m.Plan != nil {
+		out = append(out, m.Plan.Meta)
+	}
+	out = appendMeta(out, m.Decisions)
+	out = appendMeta(out, m.WorkItems)
+	out = appendMeta(out, m.LogEntries)
+	out = appendMeta(out, m.Research)
+	out = appendMeta(out, m.Critiques)
+	out = appendMeta(out, m.ImplementationNotes)
+	out = appendMeta(out, m.Verdicts)
+	out = appendMeta(out, m.CommitMessages)
+	out = appendMeta(out, m.PullRequests)
+	out = appendMeta(out, m.InlineComments)
+	if m.CloseOut != nil {
+		out = append(out, m.CloseOut.Meta)
+	}
+	sort.Slice(out, func(i, j int) bool { return less(out[i].ID, out[j].ID) })
+	return out
+}
+
+func appendMeta[T Document](out []Meta, list []T) []Meta {
+	for _, d := range list {
+		out = append(out, d.Metadata())
+	}
+	return out
+}
+
 // Document is any typed Workflow document: each embeds Meta.
 type Document interface{ Metadata() Meta }
 

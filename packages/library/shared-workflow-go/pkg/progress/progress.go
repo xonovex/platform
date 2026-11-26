@@ -1,6 +1,8 @@
 // Package progress answers how far a work item has come: its implementation
 // notes, its latest verdict with the result of each acceptance criterion, and
-// its delivery text. It reads the typed model only.
+// its delivery text. Beside the stage it derives the proof state: the source,
+// the outcome and the freshness of the verdict, compared with a hash that the
+// caller computes. It reads the typed model and the values it is given only.
 package progress
 
 import (

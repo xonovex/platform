@@ -17,6 +17,8 @@ tasks:
       # guards of pkg/schema keep its functions total on invariants that valid
       # schema text always meets, such as a line for every JSON Pointer.
       GO_PACKAGE_FLOORS: |
+        ./pkg/activity=100
+        ./pkg/body=100
         ./pkg/bundle=100
         ./pkg/check=100
         ./pkg/contract=100
@@ -24,13 +26,16 @@ tasks:
         ./pkg/frontmatter=exempt
         ./pkg/frontmatter/goyaml=100
         ./pkg/loader=100
+        ./pkg/next=100
         ./pkg/okf=100
         ./pkg/open=100
         ./pkg/pointer=100
         ./pkg/progress=100
+        ./pkg/provenance=100
         ./pkg/report=100
         ./pkg/schema=98
         ./pkg/timestamp=100
+        ./pkg/trace=100
         ./pkg/wiring=exempt
         ./pkg/workflow=100
         ./pkg/workpackage=100

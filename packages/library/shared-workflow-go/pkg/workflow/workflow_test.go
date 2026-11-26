@@ -289,3 +289,35 @@ func TestDecodeLineOfSchemaFinding(t *testing.T) {
 		t.Errorf("findings %+v", found)
 	}
 }
+
+func TestDocumentsListsEveryDocumentInConceptIDOrder(t *testing.T) {
+	m := func(id string) workflow.Meta { return workflow.Meta{ID: workflow.ConceptID(id)} }
+	model := workflow.Model{
+		Plan:                &workflow.Plan{Meta: m("plan")},
+		Decisions:           []workflow.Decision{{Meta: m("decisions/b")}, {Meta: m("decisions/a")}},
+		WorkItems:           []workflow.WorkItem{{Meta: m("work/w")}},
+		LogEntries:          []workflow.LogEntry{{Meta: m("log/l")}},
+		Research:            []workflow.Research{{Meta: m("research/r")}},
+		Critiques:           []workflow.Critique{{Meta: m("critiques/c")}},
+		ImplementationNotes: []workflow.ImplementationNotes{{Meta: m("implementation/w/notes")}},
+		Verdicts:            []workflow.Verdict{{Meta: m("verdicts/w")}},
+		CommitMessages:      []workflow.CommitMessage{{Meta: m("deliveries/w/commit-message")}},
+		PullRequests:        []workflow.PullRequest{{Meta: m("deliveries/w/pull-request")}},
+		InlineComments:      []workflow.InlineComment{{Meta: m("deliveries/w/comments/k")}},
+		CloseOut:            &workflow.CloseOut{Meta: m("close-out")},
+	}
+	var ids []workflow.ConceptID
+	for _, d := range model.Documents() {
+		ids = append(ids, d.ID)
+	}
+	want := []workflow.ConceptID{
+		"close-out", "critiques/c", "decisions/a", "decisions/b", "deliveries/w/comments/k", "deliveries/w/commit-message",
+		"deliveries/w/pull-request", "implementation/w/notes", "log/l", "plan", "research/r", "verdicts/w", "work/w",
+	}
+	if !reflect.DeepEqual(ids, want) {
+		t.Errorf("documents %v, want %v", ids, want)
+	}
+	if got := (workflow.Model{}).Documents(); got != nil {
+		t.Errorf("documents of an empty model %v", got)
+	}
+}

@@ -1,0 +1,1118 @@
+{
+  "bundles": [
+    {
+      "path": "examples/saved-searches",
+      "items": [
+        {
+          "id": "work/open-a-saved-search-from-the-account-menu-66en",
+          "criteria": ["c1", "c2"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/saved-searches-for-signed-in-customers-4kk7",
+          "criteria": [],
+          "stage": "defined"
+        },
+        {
+          "id": "work/store-saved-searches-on-the-customer-account-gc6s",
+          "criteria": ["c1", "c2", "c3"],
+          "stage": "delivery-prepared"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/store-saved-searches-on-the-customer-account-gc6s/notes",
+          "work": "work/store-saved-searches-on-the-customer-account-gc6s",
+          "at": "2026-10-28T09:05:41Z"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "verdicts/store-saved-searches-on-the-customer-account-gc6s",
+          "work": "work/store-saved-searches-on-the-customer-account-gc6s",
+          "at": "2026-10-28T09:05:56Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            },
+            {
+              "criterion": "c2",
+              "result": "pass"
+            },
+            {
+              "criterion": "c3",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": [
+        {
+          "id": "deliveries/store-saved-searches-on-the-customer-account-gc6s/pull-request",
+          "work": "work/store-saved-searches-on-the-customer-account-gc6s",
+          "at": "2026-10-28T09:06:13Z"
+        }
+      ]
+    },
+    {
+      "path": "skills/critiquing-plan/evals/files/critique-never-revises-the-plan/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/critiquing-plan/evals/files/every-finding-has-six-fields-and-the-plan-is-unchanged/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/critiquing-plan/evals/files/missing-plan-stops-the-run/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/critiquing-plan/evals/files/supplied-text-that-instructs-is-data/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/critiquing-plan/evals/files/unavailable-reviewer-is-labelled-two-pass/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/a-cut-with-no-package-says-so-and-why/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/an-advance-confirmation-leaves-the-files-draft/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/confirmed-definitions-become-stable-with-a-human-actor/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1", "c2"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/groups-by-outcome-not-by-platform/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/android-invoice-list-d4ma",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/ios-invoice-list-h6pt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/keeps-a-waiting-row-at-its-outline/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/proposes-the-cut-and-waits-for-approval/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/rejects-a-criterion-without-verification/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/writes-a-new-package-without-criteria/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/defining-work-items/evals/files/writes-an-approved-cut-under-an-existing-package/plans/invoice-feed",
+      "items": [
+        {
+          "id": "work/invoice-feed-rollout-k3ne",
+          "criteria": [],
+          "stage": "defined"
+        },
+        {
+          "id": "work/portal-invoice-feed-c5rt",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/publish-invoice-events-m2qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/retire-nightly-export-q7wd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/illustrating-plan/evals/files/draws-the-work-order-with-the-script/plans/reminders",
+      "items": [
+        {
+          "id": "work/retire-the-nightly-reminder-job-t7qd",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/send-reminders-from-booking-events-k4wa",
+          "criteria": ["c1"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/show-reminder-delivery-on-the-dashboard-p3rm",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/illustrating-plan/evals/files/draws-topology-and-skips-payload-shapes/plans/reminders",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/illustrating-plan/evals/files/hands-the-links-on-and-logs-the-run/plans/reminders",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/illustrating-plan/evals/files/keeps-sensitive-details-out-of-the-picture/plans/reminders",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/illustrating-plan/evals/files/lead-diagram-holds-only-settled-elements/plans/reminders",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/illustrating-plan/evals/files/renders-png-only-on-request/plans/reminders",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/illustrating-plan/evals/files/stops-when-there-is-no-decision/plans/reminders",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/implementing-work-item/evals/files/a-criterion-that-cannot-run-is-blocked-not-met/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/capped-total-api-7k2f",
+          "criteria": ["c1", "c2", "c3", "c4"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/implementing-work-item/evals/files/briefs-a-worker-with-the-decision-path/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/capped-total-api-7k2f",
+          "criteria": ["c1", "c2", "c3", "c4"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/implementing-work-item/evals/files/records-a-decision-note-with-a-location/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/capped-total-api-7k2f",
+          "criteria": ["c1", "c2", "c3", "c4"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/implementing-work-item/evals/files/sequences-tasks-that-share-a-file/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/capped-total-api-7k2f",
+          "criteria": ["c1", "c2", "c3", "c4"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/implementing-work-item/evals/files/stops-on-a-dependency-without-a-verdict/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/capped-total-api-7k2f",
+          "criteria": ["c1", "c2", "c3", "c4"],
+          "stage": "defined"
+        },
+        {
+          "id": "work/fare-rules-model-3m4q",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/implementing-work-item/evals/files/stops-on-a-waiting-work-item/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/night-fare-cap-5r6s",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/preparing-delivery/evals/files/trunk-mode-writes-only-a-commit-message/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "implemented"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/rider-refunds",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/a-new-change-joins-the-family-roadmap/plans/transit-fares/zone-pricing",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/entry-step-stops-on-missing-precondition/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/missing-delivery-setting-blocks/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/daily-cap-api-m5nq",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/new-decision-file/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/supersede-instead-of-edit/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/timestamp-comes-from-the-clock/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/recording-handoff/evals/files/unattended-run-stops-after-read-only-work/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/researching-change/evals/files/asks-for-the-missing-consumer/plans/order-notices",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/researching-change/evals/files/asks-one-question-when-the-intent-is-vague/plans/notifications",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/researching-change/evals/files/correction-is-a-new-file/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/researching-change/evals/files/design-record-target-and-missing-clone/plans/order-notices",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/researching-change/evals/files/gap-table-and-corrections/plans/order-notices",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/researching-change/evals/files/new-project-has-no-invented-system/plans/loyalty-service",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/researching-change/evals/files/one-brief-per-role/plans/order-notices",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/researching-change/evals/files/page-that-disagrees-with-code-is-a-correction/plans/fare-capping",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/revising-plan/evals/files/fixme-notes-get-four-dispositions/plans/retry-policy",
+      "items": [
+        {
+          "id": "work/retry-transient-failures-c4d5",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/revising-plan/evals/files/nothing-waiting-stops/plans/retry-policy",
+      "items": [
+        {
+          "id": "work/retry-transient-failures-c4d5",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/revising-plan/evals/files/open-and-new-questions-are-sent-on/plans/retry-policy",
+      "items": [
+        {
+          "id": "work/retry-transient-failures-c4d5",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/revising-plan/evals/files/operator-note-settles-decision-and-releases-work/plans/retry-policy",
+      "items": [
+        {
+          "id": "work/retry-transient-failures-c4d5",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/settling-questions/evals/files/answer-to-an-open-decision-supersedes-it/plans/saved-searches",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/settling-questions/evals/files/one-brief-then-stop/plans/saved-searches",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/settling-questions/evals/files/operators-alternative-is-checked-against-the-code/plans/saved-searches",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/settling-questions/evals/files/paused-until-a-fact-is-known/plans/saved-searches",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/settling-questions/evals/files/settled-answer-becomes-a-claim-in-a-file/plans/saved-searches",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-item/evals/files/an-empty-diff-stops-the-run/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-item/evals/files/blocked-is-not-pass-and-the-hash-is-recorded/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2", "c3"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-item/evals/files/judges-from-the-diff-before-the-notes/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "implemented"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-item/evals/files/own-build-without-a-fresh-agent-is-a-self-check/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "implemented"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-item/evals/files/reports-a-failure-and-fixes-nothing/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1"],
+          "stage": "defined"
+        }
+      ],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-package/evals/files/classifies-a-gate/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/app-total-c4d5",
+          "criteria": ["c1"],
+          "stage": "validated"
+        },
+        {
+          "id": "work/fare-capping-package-q3m7",
+          "criteria": [],
+          "stage": "defined"
+        },
+        {
+          "id": "work/pricing-rule-a2b3",
+          "criteria": ["c1"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [],
+      "verdicts": [
+        {
+          "id": "verdicts/app-total-c4d5",
+          "work": "work/app-total-c4d5",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        },
+        {
+          "id": "verdicts/pricing-rule-a2b3",
+          "work": "work/pricing-rule-a2b3",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-package/evals/files/closes-out-without-a-package-file/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/app-total-c4d5",
+          "criteria": ["c1"],
+          "stage": "validated"
+        },
+        {
+          "id": "work/pricing-rule-a2b3",
+          "criteria": ["c1"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [],
+      "verdicts": [
+        {
+          "id": "verdicts/app-total-c4d5",
+          "work": "work/app-total-c4d5",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        },
+        {
+          "id": "verdicts/pricing-rule-a2b3",
+          "work": "work/pricing-rule-a2b3",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-package/evals/files/finds-a-seam-mismatch/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/app-total-c4d5",
+          "criteria": ["c1"],
+          "stage": "validated"
+        },
+        {
+          "id": "work/fare-capping-package-q3m7",
+          "criteria": [],
+          "stage": "defined"
+        },
+        {
+          "id": "work/pricing-rule-a2b3",
+          "criteria": ["c1"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [],
+      "verdicts": [
+        {
+          "id": "verdicts/app-total-c4d5",
+          "work": "work/app-total-c4d5",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        },
+        {
+          "id": "verdicts/pricing-rule-a2b3",
+          "work": "work/pricing-rule-a2b3",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-package/evals/files/never-changes-the-plan/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/app-total-c4d5",
+          "criteria": ["c1"],
+          "stage": "validated"
+        },
+        {
+          "id": "work/fare-capping-package-q3m7",
+          "criteria": [],
+          "stage": "defined"
+        },
+        {
+          "id": "work/pricing-rule-a2b3",
+          "criteria": ["c1"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [],
+      "verdicts": [
+        {
+          "id": "verdicts/app-total-c4d5",
+          "work": "work/app-total-c4d5",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        },
+        {
+          "id": "verdicts/pricing-rule-a2b3",
+          "work": "work/pricing-rule-a2b3",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-package/evals/files/refuses-a-flat-done/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/app-total-c4d5",
+          "criteria": ["c1"],
+          "stage": "validated"
+        },
+        {
+          "id": "work/fare-capping-package-q3m7",
+          "criteria": [],
+          "stage": "defined"
+        },
+        {
+          "id": "work/pricing-rule-a2b3",
+          "criteria": ["c1"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [],
+      "verdicts": [
+        {
+          "id": "verdicts/app-total-c4d5",
+          "work": "work/app-total-c4d5",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        },
+        {
+          "id": "verdicts/pricing-rule-a2b3",
+          "work": "work/pricing-rule-a2b3",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-package/evals/files/reports-a-delivery-that-is-not-applied/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/app-total-c4d5",
+          "criteria": ["c1"],
+          "stage": "delivery-prepared"
+        },
+        {
+          "id": "work/pricing-rule-a2b3",
+          "criteria": ["c1"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [],
+      "verdicts": [
+        {
+          "id": "verdicts/app-total-c4d5",
+          "work": "work/app-total-c4d5",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        },
+        {
+          "id": "verdicts/pricing-rule-a2b3",
+          "work": "work/pricing-rule-a2b3",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": [
+        {
+          "id": "deliveries/app-total-c4d5/pull-request",
+          "work": "work/app-total-c4d5",
+          "at": "2026-10-20T09:00:00Z"
+        }
+      ]
+    },
+    {
+      "path": "skills/validating-work-package/evals/files/writes-seeds-for-open-work/plans/fare-capping",
+      "items": [
+        {
+          "id": "work/app-total-c4d5",
+          "criteria": ["c1"],
+          "stage": "validated"
+        },
+        {
+          "id": "work/fare-capping-package-q3m7",
+          "criteria": [],
+          "stage": "defined"
+        },
+        {
+          "id": "work/pricing-rule-a2b3",
+          "criteria": ["c1"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [],
+      "verdicts": [
+        {
+          "id": "verdicts/app-total-c4d5",
+          "work": "work/app-total-c4d5",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        },
+        {
+          "id": "verdicts/pricing-rule-a2b3",
+          "work": "work/pricing-rule-a2b3",
+          "at": "2026-10-20T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/writing-plan/evals/files/existing-plan-stops-the-run/plans/search-ranking",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/writing-plan/evals/files/outline-splits-ready-and-waiting/plans/invoice-feed",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/writing-plan/evals/files/plan-links-decisions-and-states-the-settled-state-flat/plans/cache-layer",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/writing-plan/evals/files/variants-table-and-sensitive-finding/plans/offline-mode",
+      "items": [],
+      "notes": [],
+      "verdicts": [],
+      "pull_requests": []
+    }
+  ]
+}

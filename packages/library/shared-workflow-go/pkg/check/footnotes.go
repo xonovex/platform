@@ -3,50 +3,19 @@ package check
 import (
 	"regexp"
 	"strconv"
-	"strings"
-	"unicode/utf8"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/body"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/ecma"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/okf"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/report"
 )
 
 var (
-	fence              = regexp.MustCompile("^ {0,3}(`{3,}|~{3,})")
-	codeSpan           = regexp.MustCompile("`+[^`]*`+")
 	footnoteDefinition = regexp.MustCompile(`^ {0,3}\[\^([^\]` + ecma.WhitespaceClass + `]+)\]:`)
 	footnoteReference  = regexp.MustCompile(`\[\^([^\]` + ecma.WhitespaceClass + `]+)\]`)
 )
-
-// proseLines blanks fenced code blocks and inline code spans but keeps every
-// line, so a footnote position still maps to its file line.
-func proseLines(body string) []string {
-	var out []string
-	open := ""
-	for _, line := range strings.Split(body, "\n") {
-		marker := ""
-		if match := fence.FindStringSubmatch(line); match != nil {
-			marker = match[1]
-		}
-		switch {
-		case open == "" && marker != "":
-			open = marker
-			out = append(out, "")
-		case open != "":
-			if marker != "" && marker[0] == open[0] && len(marker) >= len(open) {
-				open = ""
-			}
-			out = append(out, "")
-		default:
-			out = append(out, codeSpan.ReplaceAllStringFunc(line, func(code string) string {
-				return strings.Repeat(" ", utf8.RuneCountInString(code))
-			}))
-		}
-	}
-	return out
-}
 
 // footnoteFindings checks that every footnote label of the body names a
 // sources id and has a definition, and warns about a source the body never
@@ -76,7 +45,7 @@ func footnoteFindings(d okf.Document) []findings.Finding {
 	cited := map[string]int{}
 	var citations []string
 	defined := map[string]bool{}
-	for i, text := range proseLines(d.Body) {
+	for i, text := range body.ProseLines(d.Body) {
 		line := d.BodyLine + i
 		references := text
 		if definition := footnoteDefinition.FindStringSubmatchIndex(text); definition != nil {
