@@ -1,5 +1,6 @@
 # Verdicts
 
+* [Verdict for the dependency graphs](dependency-graphs-e5dp.md) - Every dependency edge of the work items and of the fixture roadmap is drawn once with titled nodes and status words, and each graph has an equivalent text list; both criteria pass.
 * [Verdict for the viewer pages](viewer-pages-uakt.md) - Every concept has a page, bodies render no raw HTML, the pages pass axe-core in light and dark, and each item page shows its tree check; c1 to c4 pass and c5 is blocked until team platform reviews the pages.
 * [Verdict for the workflow server](workflow-serve-t6to.md) - The server listens on the loopback address only, admits only the browser of each instance, delivers a change within two seconds on Linux, sends no referrer and answers a tree check on a GET, and serves diagrams inert; every criterion passes, with macOS not run as the operator accepted.
 * [Verdict for the tree check port](tree-check-port-3txn.md) - The git adapter gives the validator's hash and writes nothing to the repository, another method or none reports its reason, and a rebased delivery is found by its change hash; every criterion passes.

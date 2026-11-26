@@ -1,5 +1,6 @@
 # Log entries
 
+* [Validate the dependency graphs](2026-11-26-validating-work-item-owbq.md) - An independent read-only validator checked the dependency graphs; both criteria pass.
 * [Implement the dependency graphs](2026-11-26-implementing-work-item-gbee.md) - Built the drawn dependency graphs and their text lists, and recorded the notes.
 * [Validate the viewer pages](2026-11-26-validating-work-item-s5bu.md) - An independent read-only validator checked the viewer pages; c1 to c4 pass and c5 waits for the review by team platform.
 * [Implement the viewer pages](2026-11-26-implementing-work-item-hz3w.md) - Built the pages of the workflow viewer and the accessibility gate, and recorded the notes.
