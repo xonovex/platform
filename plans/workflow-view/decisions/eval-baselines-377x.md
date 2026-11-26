@@ -6,6 +6,8 @@ description: The trigger and output evaluations of every skill this change touch
 generated: {by: settling-questions/7.0.0, at: 2026-11-25T23:30:15Z}
 verified: {by: human:deorder, at: 2026-11-25T23:30:15Z}
 state: settled
+status: deprecated
+superseded_by: decisions/pooled-eval-comparison-ob4n
 depends_on:
   - decisions/vcs-operations-wuoh
   - decisions/required-key-set-aqb3

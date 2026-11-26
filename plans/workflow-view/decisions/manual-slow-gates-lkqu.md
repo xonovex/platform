@@ -6,6 +6,8 @@ description: Linux and macOS watch for changes and Windows polls, and the integr
 generated: {by: settling-questions/7.0.0, at: 2026-11-26T00:19:58Z}
 verified: {by: human:deorder, at: 2026-11-26T00:19:58Z}
 state: settled
+status: deprecated
+superseded_by: decisions/linux-slow-gates-mdi7
 depends_on:
   - decisions/change-detection-pwxh
 supersedes:

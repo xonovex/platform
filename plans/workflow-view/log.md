@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Settled three questions the close-out assessment raised: the slow gates run on Linux only, the family JSON of the status keeps its roadmap key, and a skill passes its evaluation by a pooled non-inferiority test on the with-skill arm at six runs. Two decisions are superseded. Next: revising-plan for s4, s9 and the work files that cite the superseded decisions, then a work item for the pooled comparison. [2026-11-26-settling-questions-ref7](/log/2026-11-26-settling-questions-ref7.md)
 * **Creation**: Wrote the verdict of work/dependency-graphs-e5dp: c1 and c2 pass. [2026-11-26-validating-work-item-owbq](/log/2026-11-26-validating-work-item-owbq.md)
 * **Creation**: Implemented work/dependency-graphs-e5dp in commit 7e2ca2f8; every gate passes and both criteria are self-checked as met. [2026-11-26-implementing-work-item-gbee](/log/2026-11-26-implementing-work-item-gbee.md)
 * **Creation**: Wrote the verdict of work/viewer-pages-uakt: c1 to c4 pass, c5 blocked until team platform reviews the pages. [2026-11-26-validating-work-item-s5bu](/log/2026-11-26-validating-work-item-s5bu.md)

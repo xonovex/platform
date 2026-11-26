@@ -1,5 +1,6 @@
 # Log entries
 
+* [Settle the questions of the close-out](2026-11-26-settling-questions-ref7.md) - Recorded the operator's answers on the macOS slow gates, the roadmap key of the status JSON and the rule for evaluation regressions.
 * [Validate the dependency graphs](2026-11-26-validating-work-item-owbq.md) - An independent read-only validator checked the dependency graphs; both criteria pass.
 * [Implement the dependency graphs](2026-11-26-implementing-work-item-gbee.md) - Built the drawn dependency graphs and their text lists, and recorded the notes.
 * [Validate the viewer pages](2026-11-26-validating-work-item-s5bu.md) - An independent read-only validator checked the viewer pages; c1 to c4 pass and c5 waits for the review by team platform.
