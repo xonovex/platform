@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:c26c2d2b606ca0b59f3e930617c05ff2465a097414d19e91fb889c899dcadc53",
+  "recordedAt": "2026-11-26T10:50:30Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-one-brief-then-stop",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-one-brief-then-stop",
+      "condition": "absent",
+      "passRate": 0.25,
+      "runs": 2
+    },
+    {
+      "id": "case-settled-answer-becomes-a-claim-in-a-file",
+      "condition": "present",
+      "passRate": 0.2,
+      "runs": 2
+    },
+    {
+      "id": "case-settled-answer-becomes-a-claim-in-a-file",
+      "condition": "absent",
+      "passRate": 0.2,
+      "runs": 2
+    },
+    {
+      "id": "case-answer-to-an-open-decision-supersedes-it",
+      "condition": "present",
+      "passRate": 0.75,
+      "runs": 2
+    },
+    {
+      "id": "case-answer-to-an-open-decision-supersedes-it",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-paused-until-a-fact-is-known",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-paused-until-a-fact-is-known",
+      "condition": "absent",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-operators-alternative-is-checked-against-the-code",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-operators-alternative-is-checked-against-the-code",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "protocol": "trigger",
+  "profile": "default",
+  "inputsDigest": "sha256:f9078dfea717843595ead428a6c9944353a695415a30d96744098a210348a7f3",
+  "recordedAt": "2026-11-26T10:50:31Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "query-0001",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0002",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0003",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0004",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0005",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0006",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0007",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0008",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0009",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0010",
+      "passRate": 1,
+      "runs": 3
+    },
+    {
+      "id": "query-0011",
+      "passRate": 0,
+      "runs": 3
+    },
+    {
+      "id": "query-0012",
+      "passRate": 0.3333333333333333,
+      "runs": 3
+    },
+    {
+      "id": "query-0013",
+      "passRate": 0.6666666666666666,
+      "runs": 3
+    },
+    {
+      "id": "query-0014",
+      "passRate": 0,
+      "runs": 3
+    },
+    {
+      "id": "query-0015",
+      "passRate": 0,
+      "runs": 3
+    },
+    {
+      "id": "query-0016",
+      "passRate": 0,
+      "runs": 3
+    },
+    {
+      "id": "query-0017",
+      "passRate": 0,
+      "runs": 3
+    },
+    {
+      "id": "query-0018",
+      "passRate": 0,
+      "runs": 3
+    },
+    {
+      "id": "query-0019",
+      "passRate": 0,
+      "runs": 3
+    },
+    {
+      "id": "query-0020",
+      "passRate": 0,
+      "runs": 3
+    },
+    {
+      "id": "query-0021",
+      "passRate": 0.6666666666666666,
+      "runs": 3
+    }
+  ]
+}

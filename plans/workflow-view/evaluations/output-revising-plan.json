@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:3c40af26cdfa66c7b64a00bc07d0dccce8c8fa65df8e9ec822b10c99ea722fdd",
+  "recordedAt": "2026-11-26T10:50:30Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-operator-note-settles-decision-and-releases-work",
+      "condition": "present",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-operator-note-settles-decision-and-releases-work",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-fixme-notes-get-four-dispositions",
+      "condition": "present",
+      "passRate": 0.16666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-fixme-notes-get-four-dispositions",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-open-and-new-questions-are-sent-on",
+      "condition": "present",
+      "passRate": 0.25,
+      "runs": 2
+    },
+    {
+      "id": "case-open-and-new-questions-are-sent-on",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-nothing-waiting-stops",
+      "condition": "present",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-nothing-waiting-stops",
+      "condition": "absent",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-research-correction-reopens-decision",
+      "condition": "present",
+      "passRate": 0.2,
+      "runs": 2
+    },
+    {
+      "id": "case-research-correction-reopens-decision",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    }
+  ]
+}

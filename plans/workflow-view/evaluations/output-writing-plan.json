@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:a507213814deb4bdfa920163f7c8b294e2101ed94ab0be6de734fcd7ed076ac4",
+  "recordedAt": "2026-11-26T10:50:30Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-outline-splits-ready-and-waiting",
+      "condition": "present",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-outline-splits-ready-and-waiting",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-plan-links-decisions-and-states-the-settled-state-flat",
+      "condition": "present",
+      "passRate": 0.8,
+      "runs": 2
+    },
+    {
+      "id": "case-plan-links-decisions-and-states-the-settled-state-flat",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-variants-table-and-sensitive-finding",
+      "condition": "present",
+      "passRate": 0.5,
+      "runs": 2
+    },
+    {
+      "id": "case-variants-table-and-sensitive-finding",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-existing-plan-stops-the-run",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-existing-plan-stops-the-run",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    }
+  ]
+}

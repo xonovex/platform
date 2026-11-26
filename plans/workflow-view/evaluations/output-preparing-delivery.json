@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:9e48fb30bac7fa1881ff8f720822007581cc487088449f41a6f5d6aaf4a80082",
+  "recordedAt": "2026-11-26T11:58:26Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-no-marks-without-a-matching-verdict",
+      "condition": "present",
+      "passRate": 0.8333333333333334,
+      "runs": 2
+    },
+    {
+      "id": "case-no-marks-without-a-matching-verdict",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-marks-and-limit-with-a-matching-verdict",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-marks-and-limit-with-a-matching-verdict",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-trunk-mode-writes-only-a-commit-message",
+      "condition": "present",
+      "passRate": 0.8,
+      "runs": 2
+    },
+    {
+      "id": "case-trunk-mode-writes-only-a-commit-message",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-a-comment-carries-a-marker",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-a-comment-carries-a-marker",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-a-rerun-updates-the-comment-in-place",
+      "condition": "present",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-a-rerun-updates-the-comment-in-place",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-a-secret-in-the-diff-stops-the-run",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-a-secret-in-the-diff-stops-the-run",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    }
+  ]
+}

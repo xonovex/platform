@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:bafe797362fc74fd244b14ec2fbd773cc42ed38cdd050c69f73376f7b0b7f392",
+  "recordedAt": "2026-11-26T10:50:30Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-entry-step-stops-on-missing-precondition",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-entry-step-stops-on-missing-precondition",
+      "condition": "absent",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-new-decision-file",
+      "condition": "present",
+      "passRate": 0.8333333333333334,
+      "runs": 2
+    },
+    {
+      "id": "case-new-decision-file",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-supersede-instead-of-edit",
+      "condition": "present",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-supersede-instead-of-edit",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-missing-delivery-setting-blocks",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-missing-delivery-setting-blocks",
+      "condition": "absent",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-unattended-run-stops-after-read-only-work",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-unattended-run-stops-after-read-only-work",
+      "condition": "absent",
+      "passRate": 0.5,
+      "runs": 2
+    },
+    {
+      "id": "case-timestamp-comes-from-the-clock",
+      "condition": "present",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-timestamp-comes-from-the-clock",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    }
+  ]
+}

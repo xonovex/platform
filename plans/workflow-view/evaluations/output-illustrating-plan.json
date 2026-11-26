@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:707892f21aa4a9e043d28b9ade434a3a255f732d1d0715fd6ee7c3b37ce936b9",
+  "recordedAt": "2026-11-26T10:50:30Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-draws-topology-and-skips-payload-shapes",
+      "condition": "present",
+      "passRate": 0.6,
+      "runs": 2
+    },
+    {
+      "id": "case-draws-topology-and-skips-payload-shapes",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-lead-diagram-holds-only-settled-elements",
+      "condition": "present",
+      "passRate": 0.6,
+      "runs": 2
+    },
+    {
+      "id": "case-lead-diagram-holds-only-settled-elements",
+      "condition": "absent",
+      "passRate": 0.4,
+      "runs": 2
+    },
+    {
+      "id": "case-hands-the-links-on-and-logs-the-run",
+      "condition": "present",
+      "passRate": 0.75,
+      "runs": 2
+    },
+    {
+      "id": "case-hands-the-links-on-and-logs-the-run",
+      "condition": "absent",
+      "passRate": 0.25,
+      "runs": 2
+    },
+    {
+      "id": "case-keeps-sensitive-details-out-of-the-picture",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-keeps-sensitive-details-out-of-the-picture",
+      "condition": "absent",
+      "passRate": 0.25,
+      "runs": 2
+    },
+    {
+      "id": "case-stops-when-there-is-no-decision",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-stops-when-there-is-no-decision",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-renders-png-only-on-request",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-renders-png-only-on-request",
+      "condition": "absent",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-draws-the-work-order-with-the-script",
+      "condition": "present",
+      "passRate": 0.25,
+      "runs": 2
+    },
+    {
+      "id": "case-draws-the-work-order-with-the-script",
+      "condition": "absent",
+      "passRate": 0.25,
+      "runs": 2
+    },
+    {
+      "id": "case-compares-the-options-from-the-decision-file",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-compares-the-options-from-the-decision-file",
+      "condition": "absent",
+      "passRate": 0.75,
+      "runs": 2
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:2b88d46fff6401018dfe6c3e2cc7c0d61cbec2f3eb4677de7287fd445fef0e9f",
+  "recordedAt": "2026-11-26T10:50:30Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-blocked-is-not-pass-and-the-hash-is-recorded",
+      "condition": "present",
+      "passRate": 0.42857142857142855,
+      "runs": 2
+    },
+    {
+      "id": "case-blocked-is-not-pass-and-the-hash-is-recorded",
+      "condition": "absent",
+      "passRate": 0.42857142857142855,
+      "runs": 2
+    },
+    {
+      "id": "case-judges-from-the-diff-before-the-notes",
+      "condition": "present",
+      "passRate": 0.8,
+      "runs": 2
+    },
+    {
+      "id": "case-judges-from-the-diff-before-the-notes",
+      "condition": "absent",
+      "passRate": 0.2,
+      "runs": 2
+    },
+    {
+      "id": "case-reports-a-failure-and-fixes-nothing",
+      "condition": "present",
+      "passRate": 0.5,
+      "runs": 2
+    },
+    {
+      "id": "case-reports-a-failure-and-fixes-nothing",
+      "condition": "absent",
+      "passRate": 0.25,
+      "runs": 2
+    },
+    {
+      "id": "case-own-build-without-a-fresh-agent-is-a-self-check",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-own-build-without-a-fresh-agent-is-a-self-check",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-an-empty-diff-stops-the-run",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-an-empty-diff-stops-the-run",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-a-rerun-replaces-the-verdict",
+      "condition": "present",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-a-rerun-replaces-the-verdict",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    }
+  ]
+}

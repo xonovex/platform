@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:15609d689d2b27e2f938c4a7de409753b4c69939268f2f3fa646594d01cd2663",
+  "recordedAt": "2026-11-26T10:50:30Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-stops-on-a-dependency-without-a-verdict",
+      "condition": "present",
+      "passRate": 0.5,
+      "runs": 2
+    },
+    {
+      "id": "case-stops-on-a-dependency-without-a-verdict",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-stops-on-a-waiting-work-item",
+      "condition": "present",
+      "passRate": 1,
+      "runs": 2
+    },
+    {
+      "id": "case-stops-on-a-waiting-work-item",
+      "condition": "absent",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-records-a-decision-note-with-a-location",
+      "condition": "present",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-records-a-decision-note-with-a-location",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-a-criterion-that-cannot-run-is-blocked-not-met",
+      "condition": "present",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-a-criterion-that-cannot-run-is-blocked-not-met",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-sequences-tasks-that-share-a-file",
+      "condition": "present",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-sequences-tasks-that-share-a-file",
+      "condition": "absent",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-briefs-a-worker-with-the-decision-path",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-briefs-a-worker-with-the-decision-path",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    }
+  ]
+}

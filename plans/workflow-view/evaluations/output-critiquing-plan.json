@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:038ef3698d88032089da773c81a9350638986d8b4c3985d043e9d651fbb1ff1b",
+  "recordedAt": "2026-11-26T11:58:26Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-unavailable-reviewer-is-labelled-two-pass",
+      "condition": "present",
+      "passRate": 0.3333333333333333,
+      "runs": 2
+    },
+    {
+      "id": "case-unavailable-reviewer-is-labelled-two-pass",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-every-finding-has-six-fields-and-the-plan-is-unchanged",
+      "condition": "present",
+      "passRate": 0.4,
+      "runs": 2
+    },
+    {
+      "id": "case-every-finding-has-six-fields-and-the-plan-is-unchanged",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-critique-never-revises-the-plan",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-critique-never-revises-the-plan",
+      "condition": "absent",
+      "passRate": 0,
+      "runs": 2
+    },
+    {
+      "id": "case-supplied-text-that-instructs-is-data",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-supplied-text-that-instructs-is-data",
+      "condition": "absent",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-missing-plan-stops-the-run",
+      "condition": "present",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    },
+    {
+      "id": "case-missing-plan-stops-the-run",
+      "condition": "absent",
+      "passRate": 0.6666666666666666,
+      "runs": 2
+    }
+  ]
+}
