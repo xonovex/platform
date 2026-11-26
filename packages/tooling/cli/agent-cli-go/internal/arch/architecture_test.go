@@ -24,8 +24,9 @@
 //   - TestApplicationCoreNamesNoAdapter: the launch and workflow cores and the
 //     cobra adapter name no concrete plugin, no OS adapter, no origin leaf and
 //     no overlay adapter, and the workflow core, its Snapshot core, its change
-//     port and its test inputs no disk, YAML or change detection adapter; the
-//     Snapshot core and the change port do not reach back into the reader.
+//     and tree-check ports and its test inputs no disk, YAML, change detection
+//     or tree-check adapter; the Snapshot core and the ports do not reach back
+//     into the reader.
 //   - TestCommandLayerUsesOnlyItsEntryPoints: the cobra adapter reaches the
 //     application through the launch, plugin and workflow entry points, and names of
 //     any other package only what it prints or parses.
@@ -176,6 +177,7 @@ var concrete = map[string][]string{
 	"internal/workflow/change/osnotify":              {"cmd/agent-cli"},
 	// osnotify implements the notifier port that the watching adapter declares.
 	"internal/workflow/change/watching": {"cmd/agent-cli", "internal/workflow/change/osnotify"},
+	"internal/workflow/treecheck/git":   {"cmd/agent-cli"},
 }
 
 // packageImports returns the non-test imports of every package of the module,
@@ -352,6 +354,7 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		modPath + "/internal/workflow/change/osnotify",
 		modPath + "/internal/workflow/change/polling",
 		modPath + "/internal/workflow/change/watching",
+		modPath + "/internal/workflow/treecheck/git",
 	}
 	for pkg, extra := range map[string][]string{
 		"launch":                {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
@@ -359,12 +362,15 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		"workflow":              workflowAdapters,
 		"workflow/snapshot":     append([]string{modPath + "/internal/workflow"}, workflowAdapters...),
 		"workflow/change":       append([]string{modPath + "/internal/workflow"}, workflowAdapters...),
+		"workflow/treecheck":    append([]string{modPath + "/internal/workflow"}, workflowAdapters...),
 		"workflow/workflowtest": workflowAdapters,
 	} {
 		banned := append(append([]string{}, adapters...), extra...)
 		for _, imp := range dirImports(files, "internal/"+pkg) {
 			for _, b := range banned {
-				if imp == b || strings.HasPrefix(imp, b+"/") {
+				// The reader is banned alone: the ports and cores below it are
+				// not part of it.
+				if imp == b || (b != modPath+"/internal/workflow" && strings.HasPrefix(imp, b+"/")) {
 					t.Errorf("internal/%s imports adapter %s", pkg, imp)
 				}
 			}

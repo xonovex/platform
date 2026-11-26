@@ -12,6 +12,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest"
 )
 
@@ -124,7 +125,7 @@ func TestSnapshotKeepsTheLastValidViewOfABundle(t *testing.T) {
 	host := fixtureHost(t, "order-refunds")
 	r := reader(host, snapshotPlugins(t))
 	request := Request{Bundle: "plans/order-refunds"}
-	checks := snapshot.Checks{"plans/order-refunds": {"work/refund-email-c5rt": {Target: progress.Worktree, Method: workflow.HashGit, Hash: "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"}}}
+	checks := snapshot.Checks{"plans/order-refunds": {"work/refund-email-c5rt": {State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"}}}}
 	first, err := r.Snapshot(request, snapshot.Snapshot{}, checks)
 	if err != nil || first.Bundles[0].View.Counts.Classes[snapshot.Changed] != 1 {
 		t.Fatalf("snapshot %+v, error %v; want the check of the email item to apply", first, err)

@@ -399,3 +399,32 @@ func TestSleepRecordsThePauseAndHonoursTheContext(t *testing.T) {
 		t.Errorf("Sleeps = %v", f.Sleeps)
 	}
 }
+
+func TestPipeRecordsTheWholePipelineAsOneCall(t *testing.T) {
+	f := New()
+	f.Outcomes[InDir("/repo", PipeLine([]string{"git", "log", "-p"}, []string{"git", "patch-id"}))] = Outcome{Stdout: " ids \n", Stderr: " warning \n", ExitCode: 2}
+
+	stdout, stderr, code, err := f.Pipe(context.Background(), "/repo", []string{"A=1"}, []string{"git", "log", "-p"}, []string{"git", "patch-id"})
+
+	if err != nil || stdout != "ids" || stderr != "warning" || code != 2 {
+		t.Errorf("Pipe() = (%q, %q, %d, %v)", stdout, stderr, code, err)
+	}
+	call := f.Calls[0]
+	if call.Kind != "pipe" || call.Name != "git" || !slices.Equal(call.Args, []string{"log", "-p"}) || call.Line() != "git log -p | git patch-id" || !slices.Equal(call.Env, []string{"A=1"}) {
+		t.Errorf("call = %+v, line %q", call, call.Line())
+	}
+	if _, _, code, err := f.Pipe(context.Background(), "", nil, []string{"missing"}); err == nil || code != 1 {
+		t.Errorf("Pipe(missing) = (%d, %v), want a start failure", code, err)
+	}
+	for _, commands := range [][][]string{nil, {{"git"}, {}}} {
+		if _, _, code, err := f.Pipe(context.Background(), "", nil, commands...); err == nil || code != 1 {
+			t.Errorf("Pipe(%q) = (%d, %v), want an error", commands, code, err)
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	f.Outcomes["git status"] = Outcome{Stdout: "clean"}
+	if _, _, code, err := f.Pipe(ctx, "", nil, []string{"git", "status"}); !errors.Is(err, context.Canceled) || code != 1 {
+		t.Errorf("Pipe(ended) = (%d, %v), want the context error", code, err)
+	}
+}

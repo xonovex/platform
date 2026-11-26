@@ -74,6 +74,9 @@ tasks:
         ./internal/workflow/change/polling=100
         ./internal/workflow/change/watching=100
         ./internal/workflow/snapshot=100
+        ./internal/workflow/treecheck=100
+        ./internal/workflow/treecheck/git=100
+        ./internal/workflow/treecheck/treechecktest=100
         ./internal/workflow/workflowtest=100
         ./internal/workspace/shared=100
   ts-build:

@@ -17,6 +17,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest"
 )
 
@@ -74,7 +75,7 @@ func fixture(t *testing.T, name string) map[string]string {
 func refunds(t *testing.T) Read {
 	t.Helper()
 	read := readOf(t, "plans/order-refunds", fixture(t, "order-refunds"))
-	read.Checks = map[workflow.ConceptID]progress.Current{"work/refund-email-c5rt": {Target: progress.Worktree, Method: workflow.HashGit, Hash: "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"}}
+	read.Checks = map[workflow.ConceptID]treecheck.Result{"work/refund-email-c5rt": {State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"}, At: logged}}
 	for p := range fixture(t, "order-refunds") {
 		read.Times[p] = logged
 	}
@@ -158,6 +159,21 @@ func TestSnapshotOfTheFixtureBundle(t *testing.T) {
 		t.Fatalf("snapshot = %+v", s)
 	}
 	checkGolden(t, "order-refunds", project(s.Bundles[0]))
+}
+
+// TestEachItemCarriesTheTreeCheckOfTheCaller keeps the state, the reason and
+// the time of a check beside the proof that the check's hash derives.
+func TestEachItemCarriesTheTreeCheckOfTheCaller(t *testing.T) {
+	read := refunds(t)
+	for _, item := range OfBundle(Snapshot{}, read, at).Bundles[0].View.Items {
+		want := read.Checks[item.Work]
+		if item.Check != want {
+			t.Errorf("%s: check %+v, want %+v", item.Work, item.Check, want)
+		}
+		if item.Work == "work/refund-email-c5rt" && (item.Check.State != treecheck.Hashed || !item.Check.At.Equal(logged) || item.Proof.Freshness != progress.Differs) {
+			t.Errorf("email: check %+v, proof %+v; want the hash compared", item.Check, item.Proof)
+		}
+	}
 }
 
 // TestEveryCountFollowsItsRule states, for the fixture bundle, the value each

@@ -14,6 +14,8 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workpackage"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
 
 // View is everything the viewer shows of one valid read of a bundle: the
@@ -33,12 +35,13 @@ type View struct {
 	Attention  []Attention
 }
 
-// Item is one current work item: how far it has come, its proof against the
-// hash the caller gave, the class the view sorts that proof into, and its
-// next step.
+// Item is one current work item: how far it has come, the tree check the
+// caller made, its proof against the hash of that check, the class the view
+// sorts that proof into, and its next step.
 type Item struct {
 	Work  workflow.ConceptID
 	Stage progress.Stage
+	Check treecheck.Result
 	Proof progress.Proof
 	Class ProofClass
 	Next  next.Next
@@ -65,7 +68,7 @@ type Trace struct {
 
 // build derives the view of a valid model. The FIXME notes come from the
 // source files, the only body text besides the outline that the view reads.
-func build(m workflow.Model, source okf.Source, checks map[workflow.ConceptID]progress.Current, now time.Time) View {
+func build(m workflow.Model, source okf.Source, checks map[workflow.ConceptID]treecheck.Result, now time.Time) View {
 	v := View{
 		At:    now,
 		Model: m,
@@ -81,13 +84,18 @@ func build(m workflow.Model, source okf.Source, checks map[workflow.ConceptID]pr
 		Provenance: provenance.All(m),
 		Activity:   activity.Of(m),
 	}
+	hashes := make(map[workflow.ConceptID]progress.Current, len(checks))
+	for id, check := range checks {
+		hashes[id] = check.Current
+	}
 	for _, work := range current(m) {
 		state := progress.Of(m, work)
-		proof := state.Proof(checks[work.ID])
-		v.Items = append(v.Items, Item{Work: work.ID, Stage: state.Stage(), Proof: proof, Class: classOf(proof), Next: next.Item(m, work, checks[work.ID])})
+		check := checks[work.ID]
+		proof := state.Proof(check.Current)
+		v.Items = append(v.Items, Item{Work: work.ID, Stage: state.Stage(), Check: check, Proof: proof, Class: classOf(proof), Next: next.Item(m, work, check.Current)})
 	}
 	for _, p := range workpackage.Packages(m) {
-		v.Packages = append(v.Packages, Package{ID: p.ID(), Next: next.Package(m, p, checks)})
+		v.Packages = append(v.Packages, Package{ID: p.ID(), Next: next.Package(m, p, hashes)})
 	}
 	v.Attention = attention(m, v)
 	v.Counts = count(m, v)

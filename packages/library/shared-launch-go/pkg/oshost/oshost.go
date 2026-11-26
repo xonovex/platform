@@ -18,6 +18,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -277,6 +278,81 @@ func (System) Output(ctx context.Context, name string, args []string, dir string
 		return stdout, stderr, 1, runErr
 	}
 	return stdout, stderr, 0, nil
+}
+
+// Pipe runs commands as one pipeline in dir until the last exits or ctx ends:
+// each command is a program and its arguments, the first reads no input, and
+// the standard output of each is the standard input of the next. A nil env
+// inherits the environment of this process. It returns the trimmed standard
+// output of the last command, the trimmed standard error of every command in
+// order and the exit code of the last command that exits non-zero, as a shell
+// with the pipefail option reports it. A process that starts and exits non-zero
+// is a result, not an error; the error reports an empty pipeline or command, a
+// process that did not start, or that ctx ended.
+func (System) Pipe(ctx context.Context, dir string, env []string, commands ...[]string) (stdout, stderr string, code int, err error) {
+	if len(commands) == 0 || slices.ContainsFunc(commands, func(c []string) bool { return len(c) == 0 }) {
+		return "", "", 1, errors.New("oshost: a pipeline needs at least one command, and each command a program")
+	}
+	cmds := make([]*exec.Cmd, len(commands))
+	errOuts := make([]bytes.Buffer, len(commands))
+	var out bytes.Buffer
+	var ends []*os.File
+	closeEnds := func() {
+		for _, end := range ends {
+			_ = end.Close()
+		}
+		ends = nil
+	}
+	defer closeEnds()
+	for i, c := range commands {
+		cmds[i] = exec.CommandContext(ctx, c[0], c[1:]...)
+		cmds[i].Dir, cmds[i].Env, cmds[i].Stderr = dir, env, &errOuts[i]
+		if i > 0 {
+			r, w, pipeErr := os.Pipe()
+			if pipeErr != nil {
+				return "", "", 1, pipeErr
+			}
+			ends = append(ends, r, w)
+			cmds[i-1].Stdout, cmds[i].Stdin = w, r
+		}
+	}
+	cmds[len(cmds)-1].Stdout = &out
+	started := 0
+	var runErr error
+	for _, cmd := range cmds {
+		if runErr = cmd.Start(); runErr != nil {
+			break
+		}
+		started++
+	}
+	// Each child holds its own copies of the pipe ends; the copies of this
+	// process must close, or a reader never sees the end of its input.
+	closeEnds()
+	for _, cmd := range cmds[:started] {
+		if runErr != nil {
+			_ = cmd.Process.Kill()
+		}
+		var exitErr *exec.ExitError
+		if waitErr := cmd.Wait(); errors.As(waitErr, &exitErr) {
+			code = exitErr.ExitCode()
+		} else if waitErr != nil && runErr == nil {
+			runErr = waitErr
+		}
+	}
+	parts := make([]string, 0, len(errOuts))
+	for i := range errOuts {
+		if text := strings.TrimSpace(errOuts[i].String()); text != "" {
+			parts = append(parts, text)
+		}
+	}
+	stdout, stderr = strings.TrimSpace(out.String()), strings.Join(parts, "\n")
+	switch {
+	case ctx.Err() != nil:
+		return stdout, stderr, 1, ctx.Err()
+	case runErr != nil:
+		return stdout, stderr, 1, runErr
+	}
+	return stdout, stderr, code, nil
 }
 
 // NotifyInterrupt returns a context that ends when the process receives an

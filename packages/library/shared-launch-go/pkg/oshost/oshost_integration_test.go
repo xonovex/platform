@@ -110,6 +110,65 @@ func TestOutputEndsTheCommandWithItsContext(t *testing.T) {
 	}
 }
 
+func TestPipeFeedsEachCommandIntoTheNext(t *testing.T) {
+	s, stdout, _ := newTestSystem("ignored")
+	dir := t.TempDir()
+
+	out, errOut, code, err := s.Pipe(context.Background(), dir, append(os.Environ(), "WORD=piped"),
+		[]string{"/bin/sh", "-c", "printf '%s\\n' \"$WORD\"; pwd; printf ' first \\n' >&2"},
+		[]string{"/bin/sh", "-c", "tr a-z A-Z; printf ' second \\n' >&2"})
+
+	if err != nil || code != 0 || stdout.Len() != 0 {
+		t.Fatalf("Pipe() = (%q, %q, %d, %v)", out, errOut, code, err)
+	}
+	real, _ := filepath.EvalSymlinks(dir)
+	if want := "PIPED\n" + strings.ToUpper(real); out != want {
+		t.Errorf("Pipe() stdout = %q, want %q: the variable and the directory, converted by the second command", out, want)
+	}
+	if errOut != "first\nsecond" {
+		t.Errorf("Pipe() stderr = %q, want both standard errors in order", errOut)
+	}
+}
+
+func TestPipeReportsTheLastFailureLikePipefail(t *testing.T) {
+	s, _, _ := newTestSystem("")
+
+	if _, _, code, err := s.Pipe(context.Background(), "", nil, []string{"/bin/sh", "-c", "exit 3"}, []string{"/bin/sh", "-c", "cat; exit 0"}); err != nil || code != 3 {
+		t.Errorf("Pipe(first fails) = (%d, %v), want 3", code, err)
+	}
+	if _, _, code, err := s.Pipe(context.Background(), "", nil, []string{"/bin/sh", "-c", "exit 3"}, []string{"/bin/sh", "-c", "cat; exit 4"}); err != nil || code != 4 {
+		t.Errorf("Pipe(both fail) = (%d, %v), want 4", code, err)
+	}
+	if out, _, code, err := s.Pipe(context.Background(), "", nil, []string{"/bin/sh", "-c", "printf ' one '"}); err != nil || code != 0 || out != "one" {
+		t.Errorf("Pipe(one command) = (%q, %d, %v)", out, code, err)
+	}
+}
+
+func TestPipeReportsACommandThatDidNotStart(t *testing.T) {
+	s, _, _ := newTestSystem("")
+	missing := filepath.Join(t.TempDir(), "missing")
+
+	if _, _, code, err := s.Pipe(context.Background(), "", nil, []string{"/bin/sh", "-c", "sleep 30"}, []string{missing}); err == nil || code != 1 {
+		t.Errorf("Pipe(missing second) = (%d, %v), want a start failure", code, err)
+	}
+	for _, commands := range [][][]string{nil, {{"/bin/sh"}, {}}} {
+		if _, _, code, err := s.Pipe(context.Background(), "", nil, commands...); err == nil || code != 1 {
+			t.Errorf("Pipe(%q) = (%d, %v), want an error", commands, code, err)
+		}
+	}
+}
+
+func TestPipeEndsEveryCommandWithItsContext(t *testing.T) {
+	s, _, _ := newTestSystem("")
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+
+	_, _, code, err := s.Pipe(ctx, "", nil, []string{"/bin/sh", "-c", "sleep 30"}, []string{"/bin/sh", "-c", "sleep 30"})
+	if !errors.Is(err, context.DeadlineExceeded) || code != 1 {
+		t.Errorf("Pipe(ended) = (%d, %v), want the context error", code, err)
+	}
+}
+
 func TestNotifyInterruptEndsOnASignal(t *testing.T) {
 	s, _, _ := newTestSystem("")
 	ctx, stop := s.NotifyInterrupt(context.Background())

@@ -8,6 +8,8 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
 
 // broken replaces the plan of a bundle with a file without frontmatter, which
@@ -187,7 +189,7 @@ var delivered = map[string]string{
 
 func TestPhasesOfADeliveredBundle(t *testing.T) {
 	read := readOf(t, "plans/feed", delivered)
-	read.Checks = map[workflow.ConceptID]progress.Current{"work/publish-m2qd": {Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}}
+	read.Checks = map[workflow.ConceptID]treecheck.Result{"work/publish-m2qd": {State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}}}
 	b := OfBundle(Snapshot{}, read, at).Bundles[0]
 	if b.View == nil {
 		t.Fatalf("findings %v", b.Findings)

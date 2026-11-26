@@ -15,8 +15,8 @@ import (
 
 // Snapshot reads the bundle of the request, or the roadmap and every bundle
 // of a family, and folds the read into previous, the Snapshot of the read
-// before, or the zero Snapshot for the first one. checks holds the hashes the
-// caller computed of the work of each item, by the path a bundle has in the
+// before, or the zero Snapshot for the first one. checks holds the tree checks
+// the caller made of the work of each item, by the path a bundle has in the
 // Snapshot. A bundle with a finding that fails keeps the facts of its last
 // valid read in previous; an error is outdated schemas or a bundle that cannot
 // be read, and leaves previous as the latest Snapshot.

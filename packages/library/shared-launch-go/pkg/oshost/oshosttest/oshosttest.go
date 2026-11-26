@@ -9,6 +9,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -23,17 +24,36 @@ type Outcome struct {
 	Err      error
 }
 
-// Call is one process the code under test started.
+// Call is one process the code under test started, or one pipeline of them.
 type Call struct {
-	Kind string // "run", "stream", "capture" or "output"
+	Kind string // "run", "stream", "capture", "output" or "pipe"
 	Name string
 	Args []string
 	Env  []string
 	Dir  string
+	// Pipeline holds every command of a pipe call, the first of which is also
+	// Name and Args.
+	Pipeline [][]string
 }
 
-// Line returns the command line of the call.
-func (c Call) Line() string { return CommandLine(c.Name, c.Args...) }
+// Line returns the command line of the call, or the pipeline line of a pipe
+// call.
+func (c Call) Line() string {
+	if c.Pipeline != nil {
+		return PipeLine(c.Pipeline...)
+	}
+	return CommandLine(c.Name, c.Args...)
+}
+
+// PipeLine joins the command lines of a pipeline with " | ", the key of
+// Outcomes for a pipe call.
+func PipeLine(commands ...[]string) string {
+	lines := make([]string, len(commands))
+	for i, c := range commands {
+		lines[i] = strings.Join(c, " ")
+	}
+	return strings.Join(lines, " | ")
+}
 
 type entry struct {
 	dir  bool
@@ -427,6 +447,25 @@ func (f *Fake) Output(ctx context.Context, name string, args []string, dir strin
 	if f.interrupt != nil && f.InterruptOn != "" && CommandLine(name, args...) == f.InterruptOn {
 		f.interrupt()
 	}
+	stdout, stderr := strings.TrimSpace(outcome.Stdout), strings.TrimSpace(outcome.Stderr)
+	if ctx.Err() != nil {
+		return stdout, stderr, 1, ctx.Err()
+	}
+	if err != nil {
+		return "", "", 1, err
+	}
+	return stdout, stderr, outcome.ExitCode, nil
+}
+
+// Pipe records one call of kind "pipe" for the whole pipeline and returns the
+// outputs and the exit code of its outcome, keyed by the PipeLine of commands.
+// An empty pipeline or command fails as it does on System, and a call while
+// ctx has ended returns the error of ctx.
+func (f *Fake) Pipe(ctx context.Context, dir string, env []string, commands ...[]string) (string, string, int, error) {
+	if len(commands) == 0 || slices.ContainsFunc(commands, func(c []string) bool { return len(c) == 0 }) {
+		return "", "", 1, fmt.Errorf("oshosttest: a pipeline needs at least one command, and each command a program")
+	}
+	outcome, err := f.record(Call{Kind: "pipe", Name: commands[0][0], Args: commands[0][1:], Env: env, Dir: dir, Pipeline: commands})
 	stdout, stderr := strings.TrimSpace(outcome.Stdout), strings.TrimSpace(outcome.Stderr)
 	if ctx.Err() != nil {
 		return stdout, stderr, 1, ctx.Err()

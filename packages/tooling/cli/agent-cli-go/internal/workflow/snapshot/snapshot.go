@@ -12,8 +12,9 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/bundle"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/okf"
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
 
 // Read is one read of a bundle, as values.
@@ -28,9 +29,9 @@ type Read struct {
 	// Times holds the modification time of each regular file of the bundle,
 	// by its path relative to the bundle.
 	Times map[string]time.Time
-	// Checks holds the hash of the work of each item that the caller computed
-	// for this read; an item without an entry was not checked.
-	Checks map[workflow.ConceptID]progress.Current
+	// Checks holds the tree check of each item that the caller made for this
+	// read; an item without an entry was not checked.
+	Checks map[workflow.ConceptID]treecheck.Result
 }
 
 // FamilyRead is one read of a family. Roadmap is nil when a finding of the
@@ -42,9 +43,9 @@ type FamilyRead struct {
 	Members  []Read
 }
 
-// Checks holds the hashes a caller computed, by the path of the bundle as a
+// Checks holds the tree checks a caller made, by the path of the bundle as a
 // Read names it and the work item.
-type Checks map[string]map[workflow.ConceptID]progress.Current
+type Checks map[string]map[workflow.ConceptID]treecheck.Result
 
 // State tells what the latest read of a bundle or a roadmap yielded.
 type State string
