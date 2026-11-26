@@ -1,10 +1,10 @@
 import {spawn, type ChildProcess} from "node:child_process";
-import {cp, mkdir, mkdtemp, rm, writeFile} from "node:fs/promises";
+import {cp, mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {createInterface} from "node:readline";
 import {AxeBuilder} from "@axe-core/playwright";
-import {chromium, type Browser} from "playwright-core";
+import {chromium, type Browser, type Page} from "playwright-core";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
 
 // The success criterion of WCAG 2.2 AA that axe-core can check, and the
@@ -19,7 +19,7 @@ const fixtures = join(
   "testdata",
   "plans",
 );
-const skills = resolve(
+const plugin = resolve(
   project,
   "..",
   "..",
@@ -27,8 +27,9 @@ const skills = resolve(
   "runtime",
   "plugin",
   "plugin-workflow",
-  "skills",
 );
+const skills = join(plugin, "skills");
+const example = join(plugin, "examples", "saved-searches");
 
 interface Viewer {
   process: ChildProcess;
@@ -86,6 +87,20 @@ async function richBundle(root: string): Promise<string> {
   return bundle;
 }
 
+/** A copy of order-refunds whose plan no longer parses. */
+async function brokenBundle(root: string): Promise<string> {
+  const bundle = join(root, "order-refunds");
+  await cp(join(fixtures, "order-refunds"), bundle, {recursive: true});
+  return bundle;
+}
+
+/** Makes the plan of the bundle fail to parse, as an edit in progress does. */
+async function breakPlan(bundle: string): Promise<void> {
+  const plan = join(bundle, "plan.md");
+  const text = await readFile(plan, "utf8");
+  await writeFile(plan, text.replace("title:", "title: [unclosed"));
+}
+
 // The overview, every page of a type and one page of each type of document.
 const bundlePages = [
   "/",
@@ -114,6 +129,58 @@ const familyPages = [
   "/payments-api/work/",
   "/payments-api/work/charge-k3ne",
 ];
+// The delivery of the example: its section, each delivery text and the
+// close-out of the change.
+const delivery =
+  "/deliveries/store-saved-searches-on-the-customer-account-gc6s";
+const examplePages = [
+  "/deliveries/",
+  `${delivery}/commit-message`,
+  `${delivery}/pull-request`,
+  `${delivery}/comments/laza`,
+  "/close-out",
+];
+// The pages of a bundle whose latest read fails: each shows the last valid
+// read under the out-of-date banner, and the findings page lists the
+// findings of the failing read.
+const outOfDatePages = ["/", "/plan", "/findings/"];
+// A bundle that no read found valid has only its findings page.
+const neverValidPages = ["/", "/findings/"];
+
+/** Checks the page against the success criteria of WCAG 2.2 AA. */
+async function audit(page: Page, label: string): Promise<void> {
+  const result = await new AxeBuilder({page}).withTags(tags).analyze();
+  const found = result.violations.map(
+    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+  );
+  expect(found, label).toEqual([]);
+  expect(
+    result.passes.map((rule) => rule.id),
+    label,
+  ).toContain("color-contrast");
+}
+
+/** Opens a viewer page, waits for its live controls and checks it. */
+async function auditPage(
+  page: Page,
+  url: string,
+  label: string,
+): Promise<void> {
+  const response = await page.goto(url);
+  expect(response?.status(), label).toBe(200);
+  await page.locator("[data-live]:not([hidden])").waitFor();
+  await audit(page, label);
+}
+
+/** The bundle a named case serves: the family and the example as they are, and order-refunds with the documents it lacks. */
+async function bundleOf(
+  name: "order-refunds" | "shop" | "saved-searches",
+  root: string,
+): Promise<string> {
+  if (name === "shop") return join(fixtures, "shop");
+  if (name === "saved-searches") return example;
+  return richBundle(await mkdtemp(join(root, "bundle-")));
+}
 
 describe("the pages of the workflow viewer", () => {
   let root: string;
@@ -131,47 +198,100 @@ describe("the pages of the workflow viewer", () => {
     await rm(root, {recursive: true, force: true});
   });
 
+  /** Serves the bundle and opens a session in the color scheme. */
+  async function open(
+    bundle: string,
+    scheme: "light" | "dark",
+  ): Promise<{viewer: Viewer; page: Page; close: () => Promise<void>}> {
+    const viewer = await serve(bundle, await mkdtemp(join(root, "home-")));
+    viewers.push(viewer);
+    const context = await browser.newContext({colorScheme: scheme});
+    const page = await context.newPage();
+    await page.goto(viewer.token);
+    return {viewer, page, close: () => context.close()};
+  }
+
   for (const scheme of ["light", "dark"] as const) {
     for (const [name, pages] of [
       ["order-refunds", bundlePages],
       ["shop", familyPages],
+      ["saved-searches", examplePages],
     ] as const) {
       it(
         `have no axe violation in ${name} in the ${scheme} color scheme`,
         {timeout: 180_000},
         async () => {
-          const bundle =
-            name === "shop"
-              ? join(fixtures, "shop")
-              : await richBundle(await mkdtemp(join(root, "bundle-")));
-          const viewer = await serve(
-            bundle,
-            await mkdtemp(join(root, "home-")),
-          );
-          viewers.push(viewer);
-          const context = await browser.newContext({colorScheme: scheme});
-          const page = await context.newPage();
-          await page.goto(viewer.token);
+          const bundle = await bundleOf(name, root);
+          const {viewer, page, close} = await open(bundle, scheme);
           for (const path of pages) {
-            const response = await page.goto(viewer.base + path);
-            expect(response?.status(), path).toBe(200);
-            await page.locator("[data-live]:not([hidden])").waitFor();
-            const result = await new AxeBuilder({page})
-              .withTags(tags)
-              .analyze();
-            const found = result.violations.map(
-              (v) =>
-                `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
-            );
-            expect(found, `${scheme} ${path}`).toEqual([]);
-            expect(
-              result.passes.map((rule) => rule.id),
-              `${scheme} ${path}`,
-            ).toContain("color-contrast");
+            await auditPage(page, viewer.base + path, `${scheme} ${path}`);
           }
-          await context.close();
+          await close();
         },
       );
     }
+
+    it(
+      `have no axe violation under the out-of-date banner in the ${scheme} color scheme`,
+      {timeout: 180_000},
+      async () => {
+        const bundle = await brokenBundle(await mkdtemp(join(root, "bundle-")));
+        const {viewer, page, close} = await open(bundle, scheme);
+        await auditPage(page, viewer.base + "/", `${scheme} / before`);
+        await breakPlan(bundle);
+        await expect
+          .poll(
+            async () => {
+              await page.goto(viewer.base + "/");
+              return page.locator(".banner").count();
+            },
+            {timeout: 30_000, interval: 250},
+          )
+          .toBe(1);
+        for (const path of outOfDatePages) {
+          await auditPage(page, viewer.base + path, `${scheme} ${path}`);
+          expect(await page.locator(".banner").count(), path).toBe(1);
+        }
+        await close();
+      },
+    );
+
+    it(
+      `have no axe violation on the findings of a bundle that was never valid in the ${scheme} color scheme`,
+      {timeout: 180_000},
+      async () => {
+        const bundle = await brokenBundle(await mkdtemp(join(root, "bundle-")));
+        await breakPlan(bundle);
+        const {viewer, page, close} = await open(bundle, scheme);
+        for (const path of neverValidPages) {
+          await auditPage(page, viewer.base + path, `${scheme} ${path}`);
+          expect(await page.locator("h1").textContent(), path).toContain(
+            "Findings of",
+          );
+        }
+        await close();
+      },
+    );
+
+    it(
+      `have no axe violation on a refusal in the ${scheme} color scheme`,
+      {timeout: 180_000},
+      async () => {
+        const {viewer, page, close} = await open(
+          join(fixtures, "shop"),
+          scheme,
+        );
+        const missing = await page.goto(viewer.base + "/no-such-page");
+        expect(missing?.status()).toBe(404);
+        await audit(page, `${scheme} not found`);
+        const stranger = await browser.newContext({colorScheme: scheme});
+        const outside = await stranger.newPage();
+        const refused = await outside.goto(viewer.base + "/");
+        expect(refused?.status()).toBe(403);
+        await audit(outside, `${scheme} forbidden`);
+        await stranger.close();
+        await close();
+      },
+    );
   }
 });
