@@ -3,8 +3,9 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Typed family roadmap
 description: recording-handoff owns a Workflow Roadmap type, both checkers enforce its family rules, and a fixture family and an evaluation case prove them.
-generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
-status: draft
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:58:51Z}
+verified: {by: human:deorder, at: 2026-11-26T22:58:51Z}
+status: stable
 kind: work-item
 team: platform
 repository: xonovex-platform

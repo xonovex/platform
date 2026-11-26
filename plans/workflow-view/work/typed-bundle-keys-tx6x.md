@@ -3,8 +3,9 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Typed bundle keys in the skills and both checkers
 description: The skills write the required keys, and the reference validator and shared-workflow-go enforce each new rule together, with parity cases.
-generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
-status: draft
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:58:51Z}
+verified: {by: human:deorder, at: 2026-11-26T22:58:51Z}
+status: stable
 kind: work-item
 team: platform
 repository: xonovex-platform

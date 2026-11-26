@@ -3,8 +3,9 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Version-control operations in the workflow skills
 description: recording-handoff defines the version-control operations, using-git serves them for git, an invoker or nobody may serve them instead, and a repository check keeps commands out of the workflow skills.
-generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
-status: draft
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:58:51Z}
+verified: {by: human:deorder, at: 2026-11-26T22:58:51Z}
+status: stable
 kind: work-item
 team: platform
 repository: xonovex-platform

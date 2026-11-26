@@ -3,8 +3,9 @@ type: Workflow Plan
 schema: workflow/plan/1
 title: Live web viewer of a Workflow bundle
 description: A live, read-only web viewer shows everything a Workflow bundle or family holds, built on typed bundle data and a workflow independent of version control.
-generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
-status: draft
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:58:51Z}
+verified: {by: human:deorder, at: 2026-11-26T22:58:51Z}
+status: stable
 owners:
   - platform
 repositories:
