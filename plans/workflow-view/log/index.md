@@ -1,5 +1,6 @@
 # Log entries
 
+* [Validate the tree check port](2026-11-26-validating-work-item-o3wo.md) - An independent read-only validator checked the tree check port; every criterion passes.
 * [Implement the tree check port](2026-11-26-implementing-work-item-mubp.md) - Built the tree-check port with its git adapter and recorded the notes.
 * [Validate the version-control-neutral skills](2026-11-26-validating-work-item-4ssj.md) - An independent read-only validator checked the version-control-neutral skills; four criteria pass and c3 and c5 fail.
 * [Implement the version-control-neutral skills](2026-11-26-implementing-work-item-46vi.md) - Named the version-control operations in the workflow skills, ran their evaluations and recorded the notes.
