@@ -3,9 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Tree check port with a git adapter
 description: agent-cli checks a verdict against its worktree or its delivered change through a version-control port whose git adapter writes nothing.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T01:03:34Z}
-verified: {by: human:deorder, at: 2026-11-26T01:03:34Z}
-status: stable
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
+status: draft
 kind: work-item
 team: platform
 repository: xonovex-platform
@@ -18,7 +17,7 @@ decisions:
   - decisions/change-proof-fp4h
   - decisions/vcs-neutral-workflow-4lqm
   - decisions/unserved-operations-rfr2
-  - decisions/manual-slow-gates-lkqu
+  - decisions/linux-slow-gates-mdi7
 criteria:
   - id: c1
     text: "The git adapter returns the same hash as the validator's routine for a worktree with modified, untracked, deleted, LFS and line-ending-normalized files."

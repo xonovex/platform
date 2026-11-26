@@ -3,9 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Typed family roadmap
 description: recording-handoff owns a Workflow Roadmap type, both checkers enforce its family rules, and a fixture family and an evaluation case prove them.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T01:03:34Z}
-verified: {by: human:deorder, at: 2026-11-26T01:03:34Z}
-status: stable
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
+status: draft
 kind: work-item
 team: platform
 repository: xonovex-platform
@@ -16,7 +15,7 @@ decisions:
   - decisions/typed-roadmap-765n
   - decisions/required-keys-oneof-7wtm
   - decisions/parity-relation-vjk6
-  - decisions/eval-baselines-377x
+  - decisions/pooled-eval-comparison-ob4n
 criteria:
   - id: c1
     text: "A family whose roadmap omits a member bundle, names a missing bundle or has a dependency cycle fails validation in plan-bundle.py and in shared-workflow-go alike."
@@ -28,8 +27,8 @@ criteria:
     text: "The layout reference of recording-handoff describes the roadmap as a typed document of the contract."
     verification: "Read references/layout.md of recording-handoff."
   - id: c4
-    text: "The existing evaluations of recording-handoff show no drop beyond tolerance against their baseline."
-    verification: "Run agent-eval baseline compare after the operator approves the paid runs."
+    text: "The existing evaluations of recording-handoff show no drop beyond tolerance against their baseline under the pooled comparison."
+    verification: "Run agent-eval baseline compare with the pooled comparison on six runs of every case, after the operator approves the paid runs and their cap; the runs are those of work/pooled-eval-comparison-qjqz."
   - id: c5
     text: "A fixture family of at least three bundles with a typed roadmap exists under the evaluation fixtures of recording-handoff."
     verification: "Run plan-bundle.py validate on the fixture family and expect no error."

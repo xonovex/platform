@@ -3,9 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Version-control operations in the workflow skills
 description: recording-handoff defines the version-control operations, using-git serves them for git, an invoker or nobody may serve them instead, and a repository check keeps commands out of the workflow skills.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T01:03:34Z}
-verified: {by: human:deorder, at: 2026-11-26T01:03:34Z}
-status: stable
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
+status: draft
 kind: work-item
 team: platform
 repository: xonovex-platform
@@ -18,7 +17,7 @@ decisions:
   - decisions/soft-version-control-sqli
   - decisions/unserved-operations-rfr2
   - decisions/change-proof-fp4h
-  - decisions/eval-baselines-377x
+  - decisions/pooled-eval-comparison-ob4n
 criteria:
   - id: c1
     text: "A repository check fails when a SKILL.md, reference, template or schema of a workflow skill names a version-control command, and it reads neither the evaluation fixtures nor sources.json."
@@ -27,8 +26,8 @@ criteria:
     text: "Every verdict names its hash methods, and preparing-delivery and validating-work-package compare a hash only with one of the same method."
     verification: "Read validating-work-item, preparing-delivery and validating-work-package and run their evaluations."
   - id: c3
-    text: "The evaluations of every changed skill, using-git included, show no drop beyond tolerance against their baseline."
-    verification: "Run agent-eval baseline compare after the operator approves the paid runs."
+    text: "The evaluations of every changed skill, using-git included, show no drop beyond tolerance against their baseline under the pooled comparison."
+    verification: "Run agent-eval baseline compare with the pooled comparison on six runs of every case, after the operator approves the paid runs and their cap; the runs are those of work/pooled-eval-comparison-qjqz."
   - id: c4
     text: "using-git provides a git command for every operation that recording-handoff defines, including the patch identifier as the change hash."
     verification: "Compare the operation list of recording-handoff with the methods of using-git."

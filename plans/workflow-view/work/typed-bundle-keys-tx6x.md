@@ -3,9 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Typed bundle keys in the skills and both checkers
 description: The skills write the required keys, and the reference validator and shared-workflow-go enforce each new rule together, with parity cases.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T01:03:34Z}
-verified: {by: human:deorder, at: 2026-11-26T01:03:34Z}
-status: stable
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
+status: draft
 kind: work-item
 team: platform
 repository: xonovex-platform
@@ -21,7 +20,7 @@ decisions:
   - decisions/change-proof-fp4h
   - decisions/parity-relation-vjk6
   - decisions/fixme-marker-6vcd
-  - decisions/eval-baselines-377x
+  - decisions/pooled-eval-comparison-ob4n
 criteria:
   - id: c1
     text: "Every key of decision key-set-restated-np4y and the change hash keys of decision change-proof-fp4h are defined in the version 1 schema of their type, required where they apply through oneOf alternatives keyed by a const value, using no keyword either checker lacks, and filled by the template of their writer."
@@ -36,8 +35,8 @@ criteria:
     text: "The research template and research-file reference of researching-change name the same generated.by actor and log skill."
     verification: "Read both files."
   - id: c6
-    text: "The evaluations of every changed skill show no drop beyond tolerance against their baseline."
-    verification: "Run agent-eval baseline compare after the operator approves the paid runs."
+    text: "The evaluations of every changed skill show no drop beyond tolerance against their baseline under the pooled comparison."
+    verification: "Run agent-eval baseline compare with the pooled comparison on six runs of every case, after the operator approves the paid runs and their cap; the runs are those of work/pooled-eval-comparison-qjqz."
   - id: c7
     text: "recording-handoff defines the FIXME marker of decision fixme-marker-6vcd once, and the search of revising-plan finds exactly the notes that rule defines."
     verification: "Read both skills, and run the revising-plan search on a fixture bundle that holds each note form and each kind of mention."

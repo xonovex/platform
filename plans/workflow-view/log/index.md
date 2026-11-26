@@ -1,5 +1,6 @@
 # Log entries
 
+* [Fold the close-out decisions into the plan](2026-11-26-revising-plan-7wu5.md) - Carried the decisions on Linux slow gates, the roadmap check of the family status and the pooled evaluation comparison into the plan and the work files, and added a work row for the pooled comparison.
 * [Fix what the close-out assessment found](2026-11-26-implementing-work-item-wkll.md) - Fixed the parity suite, two output defects of agent-cli, the coverage gaps of three success criteria and the ignored files of agent-validate, and recorded each fix in the notes of its item.
 * [Settle the questions of the close-out](2026-11-26-settling-questions-ref7.md) - Recorded the operator's answers on the macOS slow gates, the roadmap key of the status JSON and the rule for evaluation regressions.
 * [Validate the dependency graphs](2026-11-26-validating-work-item-owbq.md) - An independent read-only validator checked the dependency graphs; both criteria pass.

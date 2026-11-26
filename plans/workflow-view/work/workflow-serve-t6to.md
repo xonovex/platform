@@ -3,9 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: The workflow serve command
 description: agent-cli workflow serve runs a loopback server with an instance session that pushes changes to open pages and keeps every file response inert.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T01:03:34Z}
-verified: {by: human:deorder, at: 2026-11-26T01:03:34Z}
-status: stable
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
+status: draft
 kind: work-item
 team: platform
 repository: xonovex-platform
@@ -18,7 +17,7 @@ decisions:
   - decisions/instance-session-rrra
   - decisions/inert-files-jefx
   - decisions/isolated-tree-check-jwsu
-  - decisions/manual-slow-gates-lkqu
+  - decisions/linux-slow-gates-mdi7
 criteria:
   - id: c1
     text: "The server listens only on 127.0.0.1 and prints a URL with a one-time token."
@@ -27,8 +26,8 @@ criteria:
     text: "The first request with the token sets an HttpOnly, SameSite=Strict cookie whose name holds the port and redirects to a URL without the token, and a request without that cookie, with another Host header, with a Sec-Fetch-Site other than same-origin or none, or with a method other than GET is refused, also when two instances run at once."
     verification: "An integration test with an HTTP client against two instances."
   - id: c3
-    text: "A change to a file of a family of twenty bundles reaches an open page as a server-sent event within two seconds on Linux and on macOS."
-    verification: "An integration test with an event-stream client on a generated family, run as a manual slow gate on Linux and on macOS."
+    text: "A change to a file of a family of twenty bundles reaches an open page as a server-sent event within two seconds on Linux."
+    verification: "An integration test with an event-stream client on a generated family, run as a manual slow gate on Linux."
   - id: c4
     text: "Every response sets Referrer-Policy no-referrer, and a tree check is answered for a GET request."
     verification: "An integration test of the response headers and the tree-check request."

@@ -3,7 +3,7 @@ type: Workflow Plan
 schema: workflow/plan/1
 title: Live web viewer of a Workflow bundle
 description: A live, read-only web viewer shows everything a Workflow bundle or family holds, built on typed bundle data and a workflow independent of version control.
-generated: {by: revising-plan/7.0.0, at: 2026-11-26T00:38:03Z}
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
 status: draft
 owners:
   - platform
@@ -26,7 +26,7 @@ success_criteria:
   - id: s3
     text: "A request from another site, another local port, another instance or without the session is refused, no response or outgoing link reveals the token, and no bundle file runs a script in the viewer's origin, checked by integration tests."
   - id: s4
-    text: "A change to a file of a family of twenty bundles reaches an open page within two seconds on Linux and on macOS, checked by manual slow gates whose results are in the verdicts."
+    text: "A change to a file of a family of twenty bundles reaches an open page within two seconds on Linux, checked by manual slow gates whose results are in the verdicts."
   - id: s5
     text: "The viewer shows no self-checked, failing, changed or uncheckable verdict as proven, checked by tests over fixture bundles with each kind of verdict."
   - id: s6
@@ -36,7 +36,7 @@ success_criteria:
   - id: s8
     text: "With older schemas loaded, agent-cli stops before reading a bundle and names the plugin to update, checked by an integration test."
   - id: s9
-    text: "No workflow skill names a version-control command, checked by the repository check, the workflow runs a step in a directory without version control, and no changed skill drops beyond tolerance against its evaluation baseline."
+    text: "No workflow skill names a version-control command, checked by the repository check, the workflow runs a step in a directory without version control, and no changed skill drops beyond tolerance against its evaluation baseline under the pooled comparison of its with-skill runs."
   - id: s10
     text: "axe-core finds no violation on the overview and one page of each type on Linux, and the platform team's dated review of the remaining WCAG 2.2 AA criteria is cited in the close-out."
 ---
@@ -62,7 +62,7 @@ In scope:
 Out of scope:
 
 - A terminal view, a line output and a static export of the viewer.
-- Changes to `agent-cli workflow status`, which keeps its output.
+- Changes to `agent-cli workflow status`, which keeps its output apart from the roadmap check in the JSON of a family.
 - A version-control skill other than using-git, and a tree-check adapter other than git; the operations and the port make them possible, and each is its own change.
 - A CI job for the integration tests, which run as manual slow gates.
 - Migrating bundles outside this repository.
@@ -80,8 +80,8 @@ Out of scope:
 
 | Behavior            | Linux                                 | macOS (arm64)                         | Windows               | macOS (x64)                           | Decided by                                                                               |
 | ------------------- | ------------------------------------- | ------------------------------------- | --------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Change detection    | Watching, polling when watching fails | Watching, polling when watching fails | Polling once a second | Watching, polling when watching fails | [Watching proven by manual slow gates](/decisions/manual-slow-gates-lkqu.md)             |
-| Proof               | Manual slow gate                      | Manual slow gate                      | Unit tests of polling | Not tested                            | [Watching proven by manual slow gates](/decisions/manual-slow-gates-lkqu.md)             |
+| Change detection    | Watching, polling when watching fails | Watching, polling when watching fails | Polling once a second | Watching, polling when watching fails | [Slow gates on Linux only](/decisions/linux-slow-gates-mdi7.md)                          |
+| Proof               | Manual slow gate                      | Not tested                            | Unit tests of polling | Not tested                            | [Slow gates on Linux only](/decisions/linux-slow-gates-mdi7.md)                          |
 | Accessibility check | Manual slow gate with Chromium        | Not run                               | Not run               | Not run                               | [Accessibility proven on Linux with Chromium](/decisions/accessibility-chromium-giwe.md) |
 
 # Success criteria
@@ -89,12 +89,12 @@ Out of scope:
 - Every real bundle and every valid fixture in this repository validates under the new schemas, every fixture that is invalid on purpose reports exactly its earlier findings, and the parity suite passes under its stated relation with one mutation case for each new rule.
 - `agent-cli workflow serve` answers every page of every valid bundle in this repository and of the fixture family with status 200, and shows a findings page for a bundle that was never valid, checked by an integration test.
 - A request from another site, another local port, another instance or without the session is refused, no response or outgoing link reveals the token, and no bundle file runs a script in the viewer's origin, checked by integration tests.
-- A change to a file of a family of twenty bundles reaches an open page within two seconds on Linux and on macOS, checked by manual slow gates whose results are in the verdicts.
+- A change to a file of a family of twenty bundles reaches an open page within two seconds on Linux, checked by manual slow gates whose results are in the verdicts.
 - The viewer shows no self-checked, failing, changed or uncheckable verdict as proven, checked by tests over fixture bundles with each kind of verdict.
 - A tree check of a worktree that changed after its verdict leaves the repository's content unchanged, checked by a slow-gate integration test.
 - `agent-cli workflow status` prints the same text and JSON as before the change for fixture bundles with self-check, failing and changed verdicts, checked by a golden test.
 - With older schemas loaded, agent-cli stops before reading a bundle and names the plugin to update, checked by an integration test.
-- No workflow skill names a version-control command, checked by the repository check, the workflow runs a step in a directory without version control, and no changed skill drops beyond tolerance against its evaluation baseline.
+- No workflow skill names a version-control command, checked by the repository check, the workflow runs a step in a directory without version control, and no changed skill drops beyond tolerance against its evaluation baseline under the pooled comparison of its with-skill runs.
 - axe-core finds no violation on the overview and one page of each type on Linux, and the platform team's dated review of the remaining WCAG 2.2 AA criteria is cited in the close-out.
 
 [^research]: Whole-bundle view facts, sections workflow-skills and workflow-library
@@ -118,7 +118,7 @@ Out of scope:
 - [Stage and status stay unchanged](/decisions/stage-unchanged-44vw.md)
 - [Workflow operations provided by version-control skills](/decisions/vcs-operations-wuoh.md)
 - [A schema contract check in agent-cli](/decisions/schema-contract-check-bmnf.md)
-- [Skill evaluations against a baseline](/decisions/eval-baselines-377x.md)
+- [Pooled comparison of skill evaluations](/decisions/pooled-eval-comparison-ob4n.md)
 - [A defined FIXME marker](/decisions/fixme-marker-6vcd.md)
 - [Required keys in version 1, conditions by oneOf](/decisions/required-keys-oneof-7wtm.md)
 - [The existing parity relation, stated](/decisions/parity-relation-vjk6.md)
@@ -126,13 +126,14 @@ Out of scope:
 - [Tracked page corrections](/decisions/page-corrections-nxhr.md)
 - [The complete key set, restated](/decisions/key-set-restated-np4y.md)
 - [Key migrations until delivery](/decisions/key-migrations-76c4.md)
-- [Watching proven by manual slow gates](/decisions/manual-slow-gates-lkqu.md)
+- [Slow gates on Linux only](/decisions/linux-slow-gates-mdi7.md)
 - [Proof of delivered work by its change](/decisions/change-proof-fp4h.md)
 - [A live local server with an instance session](/decisions/instance-session-rrra.md)
 - [Inert file responses](/decisions/inert-files-jefx.md)
 - [Accessibility proven on Linux with Chromium](/decisions/accessibility-chromium-giwe.md)
 - [Version control as a soft dependency](/decisions/soft-version-control-sqli.md)
 - [Operations without version control](/decisions/unserved-operations-rfr2.md)
+- [Roadmap check in the status of a family](/decisions/status-roadmap-key-snfc.md)
 
 ## Work
 
@@ -149,5 +150,6 @@ Out of scope:
 - [The workflow serve command](/work/workflow-serve-t6to.md)
 - [Viewer pages](/work/viewer-pages-uakt.md)
 - [Dependency graphs](/work/dependency-graphs-e5dp.md)
+- [Pooled comparison of the skill evaluations](/work/pooled-eval-comparison-qjqz.md)
 
 <!-- generated:end -->

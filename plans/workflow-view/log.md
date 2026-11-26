@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Update**: Processed three settled decisions; each changed the plan or the work files, and one added a work row. [2026-11-26-revising-plan-7wu5](/log/2026-11-26-revising-plan-7wu5.md)
 * **Update**: Fixed the defects and gaps of the close-out assessment in commits e4b30fcd to 48d7e104. The last of them, 48d7e104, makes agent-validate skip the files that the repository ignores, so the repository check no longer fails on the saved evaluation results; it belongs to no work item of this change. The gates pass: compares 73 bundles with the record, and pass, passes 12 of 12, and agent-validate exits 0 at the repository root. A flag error of any agent-cli command still prints twice, from cobra and from main; that predates this change and is outside its scope. [2026-11-26-implementing-work-item-wkll](/log/2026-11-26-implementing-work-item-wkll.md)
 * **Creation**: Settled three questions the close-out assessment raised: the slow gates run on Linux only, the family JSON of the status keeps its roadmap key, and a skill passes its evaluation by a pooled non-inferiority test on the with-skill arm at six runs. Two decisions are superseded. Next: revising-plan for s4, s9 and the work files that cite the superseded decisions, then a work item for the pooled comparison. [2026-11-26-settling-questions-ref7](/log/2026-11-26-settling-questions-ref7.md)
 * **Creation**: Wrote the verdict of work/dependency-graphs-e5dp: c1 and c2 pass. [2026-11-26-validating-work-item-owbq](/log/2026-11-26-validating-work-item-owbq.md)

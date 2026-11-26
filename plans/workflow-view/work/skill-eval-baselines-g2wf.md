@@ -3,9 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Evaluation baselines of the changed skills
 description: The trigger and output evaluations of every skill this change touches are recorded on the migrated fixtures before any skill changes.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T01:03:34Z}
-verified: {by: human:deorder, at: 2026-11-26T01:03:34Z}
-status: stable
+generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:55:34Z}
+status: draft
 kind: work-item
 team: platform
 repository: xonovex-platform
@@ -13,7 +12,7 @@ readiness: ready
 depends_on:
   - work/key-migration-672g
 decisions:
-  - decisions/eval-baselines-377x
+  - decisions/pooled-eval-comparison-ob4n
   - decisions/migrate-before-baseline-k3ms
 criteria:
   - id: c1

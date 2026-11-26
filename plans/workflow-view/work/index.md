@@ -9,6 +9,7 @@
 * [Snapshot of a bundle in agent-cli](cli-snapshot-oj2g.md) - The agent-cli workflow core checks the schema contract, builds one Snapshot with phases and attention and keeps the last valid one.
 * [Change detection port](change-detection-wga3.md) - agent-cli learns of bundle changes through a port with a watching adapter on Linux and macOS and a polling adapter.
 * [Version-control operations in the workflow skills](vcs-neutral-skills-k3ir.md) - recording-handoff defines the version-control operations, using-git serves them for git, an invoker or nobody may serve them instead, and a repository check keeps commands out of the workflow skills.
+* [Pooled comparison of the skill evaluations](pooled-eval-comparison-qjqz.md) - agent-eval compares a run with its baseline by the pooled with-skill pass rate at one-sided 95 percent confidence, and every changed skill is compared on six runs.
 * [Tree check port with a git adapter](tree-check-port-3txn.md) - agent-cli checks a verdict against its worktree or its delivered change through a version-control port whose git adapter writes nothing.
 * [The workflow serve command](workflow-serve-t6to.md) - agent-cli workflow serve runs a loopback server with an instance session that pushes changes to open pages and keeps every file response inert.
 * [Viewer pages](viewer-pages-uakt.md) - The server renders the overview, a page per type, a page per document, a family page and a findings page from the Snapshot.
