@@ -3,8 +3,9 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Pooled comparison of the skill evaluations
 description: agent-eval compares a run with its baseline by the pooled with-skill pass rate at one-sided 95 percent confidence, and every skill this change touches is compared on six runs within the operator cap.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T22:58:51Z}
-status: draft
+generated: {by: defining-work-items/7.0.0, at: 2026-11-26T23:04:25Z}
+verified: {by: human:deorder, at: 2026-11-26T23:04:25Z}
+status: stable
 kind: work-item
 team: platform
 repository: xonovex-platform
