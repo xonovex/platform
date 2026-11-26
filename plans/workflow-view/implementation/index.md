@@ -1,5 +1,6 @@
 # Directories
 
+* [cli-snapshot-oj2g](cli-snapshot-oj2g/) - Snapshot of a bundle in agent-cli
 * [key-migration-672g](key-migration-672g/) - Key migration of the bundles in this repository
 * [library-derivations-grhm](library-derivations-grhm/) - Library derivations of the skills' rules
 * [library-parity-tz4d](library-parity-tz4d/) - Typed model and key contract

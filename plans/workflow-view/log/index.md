@@ -1,5 +1,6 @@
 # Log entries
 
+* [Implement the snapshot of a bundle](2026-11-26-implementing-work-item-seym.md) - Built the Snapshot core of agent-cli and recorded the notes.
 * [Validate the library derivations](2026-11-26-validating-work-item-77d4.md) - An independent read-only validator checked the library derivations; every criterion passes.
 * [Implement the library derivations](2026-11-26-implementing-work-item-sfrx.md) - Built the proof, next-step, trace, provenance, activity and body derivations of shared-workflow-go and recorded the notes.
 * [Validate the typed roadmap](2026-11-26-validating-work-item-66cz.md) - An independent read-only validator checked the typed roadmap; four criteria pass and c4 fails.
