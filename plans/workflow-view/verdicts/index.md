@@ -1,5 +1,6 @@
 # Verdicts
 
+* [Verdict for the library derivations](library-derivations-grhm.md) - The proof state, the next step, the import rules, the unchanged stages, the traces and the FIXME notes of shared-workflow-go pass every criterion.
 * [Verdict for the typed roadmap](typed-roadmap-okbb.md) - The family rules, the roadmap step, the layout reference and the fixture family pass, and the output comparison fails on one case that drops as far in a control run before the change.
 * [Verdict for the library parity](library-parity-tz4d.md) - The typed model exposes every typed key, the change hash keys and the roadmap, and the parity suite fails when a schema no longer defines a key the library reads.
 * [Verdict for the typed bundle keys](typed-bundle-keys-tx6x.md) - The schemas, both checkers, the unchanged findings, the research actor and the FIXME rule pass, and the evaluation comparison fails with 12 of 20 comparisons beyond the tolerance.
