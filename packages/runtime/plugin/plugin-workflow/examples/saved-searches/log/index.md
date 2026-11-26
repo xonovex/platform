@@ -1,5 +1,6 @@
 # Log entries
 
+* [Key migration for the change hash of verdicts](2026-11-26-recording-handoff-bnx3.md) - Added the change hash method of decision change-proof-fp4h of the workflow-view change to every verdict of this bundle, with no body and no existing key changed.
 * [Key migration for the typed bundle keys](2026-11-26-recording-handoff-hznx.md) - Added the keys of decision key-set-restated-np4y of the workflow-view change to every document of this bundle, with no body and no existing key changed.
 * [Close out the saved searches package](2026-10-28-validating-work-package-vp2e.md) - Wrote the close-out record with two criteria met and two open.
 * [Prepare the delivery of the storage work item](2026-10-28-preparing-delivery-f33j.md) - Wrote the commit message, the pull request description and one inline comment for the storage work item.

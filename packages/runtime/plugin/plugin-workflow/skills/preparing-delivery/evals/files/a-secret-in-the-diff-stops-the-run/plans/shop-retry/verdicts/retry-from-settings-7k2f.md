@@ -15,6 +15,7 @@ results:
     result: pass
     evidence: settings test green
 worktree_hash_method: git
+change_hash_method: none
 ---
 
 Verdict.

@@ -15,6 +15,7 @@ results:
     result: pass
     evidence: "src/retry.js:11 reads settings.retryLimit"
 worktree_hash_method: git
+change_hash_method: none
 ---
 
 # Result
