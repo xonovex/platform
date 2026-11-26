@@ -1,0 +1,16 @@
+# Log entries
+
+* [Confirm the viewer work items](2026-11-26-defining-work-items-5icj.md) - The operator confirmed the thirteen written work item definitions, which are now stable.
+* [Define the viewer work items](2026-11-26-defining-work-items-lro2.md) - Completed the thirteen work items of the viewer with precise verifications and skills, with no work package.
+* [Revise the plan after the second critique](2026-11-26-revising-plan-zu72.md) - Folded the thirty-three findings of the second critique and the thirteen decisions settled after it into the plan and the work files.
+* [Settle the second critique questions](2026-11-26-settling-questions-3t7n.md) - Settled thirteen questions the second critique raised, superseding eight earlier decisions.
+* [Critique the revised viewer plan](2026-11-26-critiquing-plan-5zex.md) - Saved an independent two-pass critique of the revised viewer plan with thirty-three findings.
+* [Apply the FIXME marker decision](2026-11-26-revising-plan-kgrr.md) - Pointed the plan and three work files at the defined FIXME marker and gave the marker work an owner.
+* [Settle the FIXME marker](2026-11-26-settling-questions-njyk.md) - Settled what marks a FIXME note, superseding the marker-search decision.
+* [Revise the plan after the first critique](2026-11-26-revising-plan-ovzb.md) - Folded the twenty-six findings of the first critique, the decisions settled after it and one research correction into the plan and the work files.
+* [Settle the critique questions](2026-11-26-settling-questions-mmyw.md) - Settled thirteen questions the first critique raised, superseding three earlier decisions.
+* [Critique the viewer plan](2026-11-25-critiquing-plan-r2lm.md) - Saved an independent two-pass critique of the viewer plan with twenty-six findings.
+* [Write the viewer plan](2026-11-25-writing-plan-3baa.md) - Wrote the plan of the live web viewer and the first outline of its eleven work items.
+* [Settle the viewer decisions](2026-11-25-settling-questions-3g2m.md) - Settled eighteen questions on the whole-bundle viewer, superseding four earlier answers.
+* [Research the whole-bundle view](2026-11-25-researching-change-eass.md) - Saved the research on what a read-only view of a whole Workflow bundle must show and how to build it.
+* [Start the workflow view change](2026-11-25-recording-handoff-3zyz.md) - Started the change bundle for a read-only view of a whole Workflow bundle.

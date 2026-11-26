@@ -1,0 +1,51 @@
+# Settled
+
+* [1. Facts in the library, view rules in the CLI](derivation-placement-wigl.md) - The library derives the facts the skills define; the agent-cli core holds the rules of what the view considers urgent.
+* [2. A web viewer only](web-viewer-only-uffo.md) - The view of a whole bundle is a web viewer in a browser; there is no terminal UI and no line output, and workflow status stays as it is.
+* [3. Server-rendered HTML from Go](web-pages-epb2.md) - Pages are pure Go render functions from the Snapshot to HTML, with embedded CSS, a small script and a dependency graph laid out in Go.
+* [4. Overview, type pages and document pages](representation-rnat.md) - The viewer has three levels, an overview with a phase task list, a page per type and a page per document, under one set of encoding and safety rules.
+* [5. Keep the last valid state, marked](invalid-bundle-mlma.md) - While a bundle has a failing finding, the viewer shows its last valid state under a banner that links to the findings.
+* [6. A change port with watching and polling adapters](change-detection-pwxh.md) - The server learns of bundle changes through a port with an fsnotify adapter and a polling fallback, and pushes them to the page as server-sent events.
+* [7. A workflow independent of version control](vcs-neutral-workflow-4lqm.md) - The workflow skills define worktree creation, lookup, content hash and delivery as methods with git as one of them, and every verdict names its hash method.
+* [8. A typed roadmap with intent only](typed-roadmap-765n.md) - A family's roadmap becomes a typed document with the order and dependencies of its changes, and the state of each change is derived from its bundle.
+* [9. The marketplace on main is a preview channel](marketplace-preview-whla.md) - The marketplace that serves the workflow plugin from origin/main is a preview channel, so the version 1 schemas change in place as an explicit exception to the integer rule.
+* [10. Typed facts, with outlines for navigation only](typed-facts-rule-loqf.md) - Counts, sorts, filters and links between documents come only from required keys; a body is shown verbatim and its heading outline only navigates that document.
+* [11. Answers on every decision, possibly empty](answers-key-t2vh.md) - Every decision carries an answers list, empty when it answers no research question, and an unanswered research question is a viewer fact, never a finding.
+* [12. An isolated tree check through a version-control port](isolated-tree-check-jwsu.md) - The viewer checks a verdict against its worktree only when asked, through a version-control port whose git adapter writes nothing to the repository.
+* [13. Stage and status stay unchanged](stage-unchanged-44vw.md) - progress.Stage keeps its meaning and workflow status prints the same output, while the proof state is added beside the stage.
+* [14. Workflow operations provided by version-control skills](vcs-operations-wuoh.md) - recording-handoff names every version-control operation the workflow needs, and using-git provides the git method for each.
+* [15. A schema contract check in agent-cli](schema-contract-check-bmnf.md) - Before reading a bundle, agent-cli checks that the loaded schemas define every key the library reads, and names the plugin to update when one is missing.
+* [16. Skill evaluations against a baseline](eval-baselines-377x.md) - The trigger and output evaluations of every skill this change touches are recorded as a baseline before the change and compared after it, each paid run approved by the operator.
+* [17. A defined FIXME marker](fixme-marker-6vcd.md) - A FIXME note is an HTML comment or a line that starts with FIXME, outside code, defined once in recording-handoff and used by revising-plan and the viewer alike.
+* [18. Required keys in version 1, conditions by oneOf](required-keys-oneof-7wtm.md) - The new keys are required where they apply in the version 1 schemas changed in place, and a key that applies only in some cases is expressed with oneOf and const, which both checkers already support.
+* [19. The existing parity relation, stated](parity-relation-vjk6.md) - The plan and the work name the parity suite's rules instead of equal findings, and every new rule gets a mutation case under those rules.
+* [20. Migrate the fixtures before the baseline](migrate-before-baseline-k3ms.md) - The evaluation fixtures gain the new keys under the old schemas and skill text, the baseline is recorded on them, and only then do the schemas and skills change.
+* [21. Tracked page corrections](page-corrections-nxhr.md) - Research lists the fixes to other pages in a typed page_corrections key, revising-plan gives each a disposition, and the viewer shows the open ones.
+* [22. The complete key set, restated](key-set-restated-np4y.md) - One current list of the keys seven skills gain, with answers always present, the conditional keys as oneOf alternatives and page_corrections in research.
+* [23. Key migrations until delivery](key-migrations-76c4.md) - Until this change is delivered, every bundle in this repository may receive key-only migrations, each a revertible commit with its own log entry, as an exception to the append-only rule.
+* [24. Watching proven by manual slow gates](manual-slow-gates-lkqu.md) - Linux and macOS watch for changes and Windows polls, and the integration tests run as manual slow gates on Linux and macOS with their results in the verdicts, with no CI job added.
+* [25. Proof of delivered work by its change](change-proof-fp4h.md) - A verdict also records the hash of its change against the base, and when the worktree is gone the viewer finds the delivered commit on main by that change hash.
+* [26. A live local server with an instance session](instance-session-rrra.md) - agent-cli workflow serve serves the viewer on the loopback interface, binds its session cookie to the instance, and refuses requests from any page but its own.
+* [27. Inert file responses](inert-files-jefx.md) - The server serves only regular files inside a bundle's diagrams directory, with headers that keep any script inert, and explains a missing Git LFS file.
+* [28. Accessibility proven on Linux with Chromium](accessibility-chromium-giwe.md) - axe-core runs in headless Chromium, added to the Nix shell on Linux only, as a Linux slow gate, beside the text equivalents of graphs and the platform team's review.
+* [29. Version control as a soft dependency](soft-version-control-sqli.md) - The workflow plugin declares no dependency on a version-control skill; each operation is served by such a skill, by the invoker, or by nobody, and a directory without version control is supported.
+* [30. Operations without version control](unserved-operations-rfr2.md) - Each version-control operation has a defined fallback when nobody serves it, a verdict made without a method records none, and the viewer shows its freshness as not checkable.
+
+# Superseded
+
+* [31. Typed facts only](typed-facts-23x3.md) - The view counts, sorts, filters and links only typed frontmatter keys and shows body sections verbatim.
+* [32. Optional keys on the current schema versions](schema-evolution-623a.md) - New frontmatter keys are optional additions to the version 1 schemas, filled by every writer's template.
+* [33. The complete set of typed keys](schema-additions-ytau.md) - Seven skills gain optional frontmatter keys so that every count and link of the view is typed data.
+* [34. Two agent-cli commands with four outputs](view-home-xgvr.md) - agent-cli workflow status stays a one-shot command and workflow view is the live view, both rendering one Snapshot.
+* [35. A live local server](web-delivery-gj26.md) - agent-cli workflow serve serves the viewer live on the loopback interface, guarded by a one-time token and a Host check.
+* [36. On-demand tree check through a version-control port](tree-check-pcma.md) - The viewer checks a verdict against its worktree only when asked, through a port with one adapter for each version-control technology.
+* [37. A family page with the roadmap verbatim](family-roadmap-6w4p.md) - A family page lists its bundles in name order with their status and renders roadmap.md verbatim, keeping the roadmap outside the skills' contract.
+* [38. FIXME notes by marker search](fixme-notes-ft52.md) - The viewer finds FIXME notes with revising-plan's marker search and reads their disposition from typed data, as the one exception to typed facts.
+* [39. Tracked research corrections](research-corrections-2675.md) - Research corrections to other pages are typed and get a disposition from revising-plan, so the viewer can show which are still open.
+* [40. Required keys in version 1](required-keys-5xmk.md) - The new frontmatter keys are required where they apply, in the version 1 schemas changed in place, with every fixture updated.
+* [41. The complete set of typed keys, required where they apply](required-key-set-aqb3.md) - Seven skills gain frontmatter keys, required where they apply, so that every count and link of the viewer is typed data.
+* [42. A one-time key migration inside this change](key-migration-j3ja.md) - The change adds the new keys to every bundle in this repository in the same commit as the schemas, adding keys only, as a recorded exception to the append-only rule.
+* [43. Proof of delivered work by its commit](delivered-proof-vkm6.md) - When a worktree is gone, the git adapter searches the repository's history for a commit whose tree equals the verdict's hash.
+* [44. A live local server with a session cookie](guarded-local-server-5lls.md) - agent-cli workflow serve serves the viewer live on the loopback interface, exchanges its one-time token for a session cookie and leaks no referrer.
+* [45. Watching on Linux and macOS, polling on Windows](watch-platforms-njnv.md) - The watch tests run on Linux and macOS in the Nix shell, Windows uses the polling adapter, polling runs once a second, and the update bound is tested on a family of twenty bundles.
+* [46. Accessibility proven by a browser check and a review](accessibility-proof-3ghk.md) - axe-core runs in a headless browser from the Nix shell against the served pages, graphs have text equivalents, and the platform team reviews the rest once before close-out.

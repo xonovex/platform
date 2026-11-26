@@ -122,3 +122,7 @@ packages/runtime/plugin/plugin-workflow/examples/saved-searches/
 # The generated index.md and log.md of the bundles in workflow eval fixtures use the * list marker that the bundle format defines.
 packages/runtime/plugin/plugin-workflow/skills/*/evals/files/**/index.md
 packages/runtime/plugin/plugin-workflow/skills/*/evals/files/**/log.md
+
+# The generated index.md and log.md of the change bundles use the * list marker that the bundle format defines.
+plans/**/index.md
+plans/**/log.md

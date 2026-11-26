@@ -64,3 +64,15 @@ Work within the package boundaries below, run the required checks, and follow th
 ## Integration Points
 
 - The library packages use the config packages. The CLI and operator packages use the library packages.
+
+## Workflow Settings
+
+The settings that the workflow skills read for the change bundles under `plans/`:
+
+```yaml
+plans: plans/
+repositories:
+  xonovex-platform:
+    resource: https://github.com/xonovex/platform
+    host: github
+```
