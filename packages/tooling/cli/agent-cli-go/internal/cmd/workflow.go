@@ -49,7 +49,8 @@ read from the plugin store and checked against their digest. --skills reads
 them from the skills directory of a checkout instead, and --schemas adds a
 directory whose schemas win on a shared name.`,
 		Args: cobra.ExactArgs(1),
-		RunE: func(_ *cobra.Command, args []string) error {
+		RunE: func(command *cobra.Command, args []string) error {
+			reportAfterTheCommandLine(command)
 			request.Bundle = args[0]
 			status, err := ports.Reader.Status(request)
 			if err != nil {
@@ -89,12 +90,21 @@ only reads the bundle, and it runs until it is interrupted.
 The schemas come from the same places as for status.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(command *cobra.Command, args []string) error {
+			reportAfterTheCommandLine(command)
 			request.Bundle = args[0]
 			return ports.Server.Run(command.Context(), request)
 		},
 	}
 	schemaFlags(command, &request)
 	return command
+}
+
+// reportAfterTheCommandLine leaves an error of a workflow command to the
+// caller of the command tree, which prints it once: the command line was read,
+// so the usage text would not help.
+func reportAfterTheCommandLine(command *cobra.Command) {
+	command.SilenceErrors = true
+	command.SilenceUsage = true
 }
 
 // schemaFlags adds the flags that choose the schemas a bundle is checked

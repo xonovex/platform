@@ -3,6 +3,7 @@ package cmd
 import (
 	"errors"
 	"io"
+	"strings"
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
@@ -29,10 +30,14 @@ func TestWorkflowServeHandsTheBundleAndTheFlagsToTheServer(t *testing.T) {
 	ports := WorkflowPorts{Server: serve.Server{Host: host, Snapshots: snapshots, Out: io.Discard}, Out: io.Discard}
 	root := NewRootCommand(newTestRoot().deps, newTestRoot().ports, RecordPorts{}, ports, &recordingBridge{})
 	root.SetArgs([]string{"workflow", "serve", "--skills", "checkout/skills", "--schemas", "a", "--schemas", "b", "--plugin", "other", "--store", "/s", "plans/feed"})
-	root.SetOut(io.Discard)
-	root.SetErr(io.Discard)
+	var output strings.Builder
+	root.SetOut(&output)
+	root.SetErr(&output)
 	if err := root.Execute(); !errors.Is(err, errUnreadable) {
 		t.Fatalf("serve = %v", err)
+	}
+	if output.Len() != 0 {
+		t.Errorf("serve printed %q; the caller of the command tree prints the error once", output.String())
 	}
 	got := snapshots.request
 	if got.Bundle != "plans/feed" || got.Skills != "checkout/skills" || len(got.Schemas) != 2 || got.Schemas[1] != "b" || got.Plugin != "other" || got.Store != "/s" {

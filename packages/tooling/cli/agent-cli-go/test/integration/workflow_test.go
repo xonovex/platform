@@ -181,4 +181,10 @@ func TestWorkflowStatusStopsOnSchemasThatLackAKey(t *testing.T) {
 			t.Errorf("status of %s read the bundle:\n%s", bundle, output)
 		}
 	}
+	for _, command := range []string{"status", "serve"} {
+		output, err := env.run("workflow", command, "--skills", skills, evalBundle(t))
+		if exitCode(err) != 1 || strings.Count(output, "lacks source") != 1 || strings.Contains(output, "Usage:") {
+			t.Errorf("%s: %v; want the error printed once and no usage text:\n%s", command, err, output)
+		}
+	}
 }

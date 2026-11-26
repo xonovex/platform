@@ -199,6 +199,29 @@ func TestWorkflowStatusStopsOnOutdatedSchemas(t *testing.T) {
 	}
 }
 
+func TestWorkflowStatusLeavesAnErrorAfterTheCommandLineToTheCaller(t *testing.T) {
+	plugins := &workflowPlugins{files: map[string]string{"skills/x/assets/schemas/plan.schema.json": workflowtest.Schema("plan")}}
+	for _, c := range []struct {
+		args  []string
+		usage bool
+	}{
+		{[]string{"workflow", "status", "plans/feed"}, false},
+		{[]string{"workflow", "status"}, true},
+	} {
+		root := NewRootCommand(newTestRoot().deps, newTestRoot().ports, RecordPorts{}, WorkflowPorts{Reader: workflow.Reader{Host: workflowHost(prefixed("plans/feed/", workflowBundle)), Decoder: goyaml.New(), Plugins: plugins}, Out: io.Discard}, &recordingBridge{})
+		root.SetArgs(c.args)
+		var output strings.Builder
+		root.SetOut(&output)
+		root.SetErr(&output)
+		if err := root.Execute(); err == nil {
+			t.Fatalf("%v: error = nil", c.args)
+		}
+		if got := strings.Contains(output.String(), "Usage:"); got != c.usage || (!c.usage && output.Len() != 0) {
+			t.Errorf("%v printed %q; want the usage text %v and no error after the command line was read", c.args, output.String(), c.usage)
+		}
+	}
+}
+
 func TestWorkflowStatusFailures(t *testing.T) {
 	host := workflowHost(prefixed("plans/feed/", workflowBundle))
 	if err := runWorkflow(t, host, &workflowPlugins{err: errors.New("not installed")}, io.Discard, "workflow", "status", "plans/feed"); err == nil || !strings.Contains(err.Error(), "not installed") {
