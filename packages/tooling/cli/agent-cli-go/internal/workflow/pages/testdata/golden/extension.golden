@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>notes/idea.md: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+</ol>
+</nav>
+<h1>notes/idea.md</h1>
+
+<section aria-labelledby="facts">
+<h2 id="facts">Facts</h2>
+<dl class="facts">
+<div><dt>Type</dt><dd>Extension document</dd></div>
+<div><dt>File</dt><dd><code>notes/idea.md</code></dd></div>
+<div><dt>Written by</dt><dd>agent , not recorded</dd></div>
+<div><dt>Last change</dt><dd>not recorded</dd></div>
+</dl>
+</section>
+<section aria-labelledby="trace">
+<h2 id="trace">Links</h2>
+<p>No other document links to this document, and it links to none.</p>
+</section>
+<section aria-labelledby="history">
+<h2 id="history">History</h2>
+<p>No run has recorded a change of this document.</p>
+</section>
+<section aria-labelledby="frontmatter">
+<h2 id="frontmatter">Frontmatter</h2>
+<pre><code>type: Team Note
+title: An idea &lt;b&gt;bold&lt;/b&gt;
+</code></pre>
+</section>
+<section aria-labelledby="body">
+<h2 id="body">Text</h2>
+<nav aria-label="Contents" class="outline">
+<ul>
+<li class="level-1"><a href="#section-idea">Idea</a></li>
+</ul>
+</nav>
+<div class="body">
+<h2 id="section-idea">Idea</h2>
+<p>An <a href="/plan">idea</a>.</p>
+
+</div>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

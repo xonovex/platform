@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Checkout pages: plans/shop</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/shop</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/checkout-ui/" aria-current="page">Overview</a></li>
+<li><a href="/checkout-ui/research/">Research</a></li>
+<li><a href="/checkout-ui/decisions/">Decisions</a></li>
+<li><a href="/checkout-ui/plan">Plan</a></li>
+<li><a href="/checkout-ui/critiques/">Critiques</a></li>
+<li><a href="/checkout-ui/work/">Work</a></li>
+<li><a href="/checkout-ui/verdicts/">Validation</a></li>
+<li><a href="/checkout-ui/deliveries/">Delivery</a></li>
+<li><a href="/checkout-ui/log/">Log</a></li>
+<li><a href="/checkout-ui/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/checkout-ui/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Family plans/shop</a></li>
+</ol>
+</nav>
+<h1>Checkout pages</h1>
+<p class="lead">The checkout pages call the payments API.</p>
+<section aria-labelledby="phases">
+<h2 id="phases">Phases</h2>
+<ol class="tasks">
+<li><a href="/checkout-ui/research/">Research</a>: <span class="status tone-neutral">not started</span>, 0 of 0 questions answered</li>
+<li><a href="/checkout-ui/decisions/">Decisions</a>: <span class="status tone-attention">needs you</span>, 0 of 1 decision settled</li>
+<li><a href="/checkout-ui/plan">Plan</a>: <span class="status tone-positive">done</span>, 0 of 0 notes and corrections with a disposition</li>
+<li><a href="/checkout-ui/critiques/">Critique</a>: <span class="status tone-neutral">not started</span>, 0 of 0 findings with a disposition</li>
+<li><a href="/checkout-ui/work/">Work</a>: <span class="status tone-neutral">not started</span>, 0 of 0 work items ready</li>
+<li><a href="/checkout-ui/verdicts/">Validation</a>: <span class="status tone-neutral">not started</span>, 0 of 0 work items passed or proven</li>
+<li><a href="/checkout-ui/deliveries/">Delivery</a>: <span class="status tone-neutral">not started</span>, 0 of 0 work items with delivery text</li>
+<li>Close-out: <span class="status tone-neutral">not started</span>, 0 of 0 criteria met</li>
+</ol>
+</section>
+<section aria-labelledby="needs-you">
+<h2 id="needs-you">Needs you</h2>
+<ul class="list">
+<li>decision to settle: <a href="/checkout-ui/decisions/wallets-m3ab">Digital wallets</a></li>
+</ul>
+</section>
+<section aria-labelledby="activity">
+<h2 id="activity">Latest activity</h2>
+<table id="runs">
+<caption>The latest runs, newest first</caption>
+<thead>
+<tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th></tr>
+</thead>
+<tbody>
+<tr><td><time datetime="2026-11-02T09:00:00Z">2026-11-02 09:00 UTC</time> (18 days ago)</td><td><code>recording-handoff</code></td><td>Initialization</td><td>agent recording-handoff 7.0.0</td><td><a href="/checkout-ui/log/2026-11-02-recording-handoff-a2b3">Start the change</a></td></tr>
+</tbody>
+</table>
+<p><a href="/checkout-ui/log/">Every run of the bundle</a></p>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Research of plans/order-refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/" aria-current="page">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+</ol>
+</nav>
+<h1>Research of plans/order-refunds</h1>
+
+<section aria-labelledby="research">
+<h2 id="research">Research files</h2>
+<table id="research-files">
+<caption>The research files</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Subject</th><th scope="col">Kind</th><th scope="col">Questions</th><th scope="col">Status</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/research/refund-sources-4hki">Refund sources</a></td><td>Refunds of returned orders</td><td>feature</td><td>1 of 2 questions answered</td><td><span class="status tone-neutral">stable</span></td><td>agent researching-change 7.0.0</td><td><time datetime="2026-11-08T10:00:00Z">2026-11-08 10:00 UTC</time> (12 days ago)</td></tr>
+<tr><td><a href="/research/refund-sources-again-r2d2">Refund sources again</a></td><td>Refunds</td><td>feature</td><td>0 of 0 questions answered</td><td><span class="status tone-neutral">stable</span></td><td>agent researching-change 7.0.0</td><td><time datetime="2026-11-10T09:00:00Z">2026-11-10 09:00 UTC</time> (10 days ago)</td></tr>
+</tbody>
+</table>
+<details class="folded">
+<summary>Corrected research (1)</summary>
+<table id="corrected-research">
+<caption>The research files that later research corrects</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Subject</th><th scope="col">Kind</th><th scope="col">Questions</th><th scope="col">Status</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/research/early-sources-abc2">Early refund sources</a></td><td>Refunds</td><td>feature</td><td>0 of 0 questions answered</td><td><span class="status tone-neutral">stable</span></td><td>agent researching-change 7.0.0</td><td><time datetime="2026-11-07T09:00:00Z">2026-11-07 09:00 UTC</time> (13 days ago)</td></tr>
+</tbody>
+</table>
+</details>
+</section>
+<section aria-labelledby="questions">
+<h2 id="questions">Questions</h2>
+<table>
+<caption>The questions of the research and the decisions that answer them</caption>
+<thead>
+<tr><th scope="col">Research</th><th scope="col">Question</th><th scope="col">Text</th><th scope="col">Answered by</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/research/refund-sources-4hki">Refund sources</a></td><td><code>refund-window</code></td><td>How long after a return may a refund start?</td><td><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a>, <a href="/decisions/refund-window-7k2f">Refund within one day</a></td></tr>
+<tr><td><a href="/research/refund-sources-4hki">Refund sources</a></td><td><code>ledger-owner</code></td><td>Which team owns the refund entries of the ledger?</td><td><span class="status tone-attention">open</span></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="page-corrections">
+<h2 id="page-corrections">Page corrections</h2>
+<table>
+<caption>The corrections that research asks of pages</caption>
+<thead>
+<tr><th scope="col">Research</th><th scope="col">Correction</th><th scope="col">Page</th><th scope="col">Text</th><th scope="col">Disposition</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/research/refund-sources-4hki">Refund sources</a></td><td><code>p1</code></td><td>https://example.com/wiki/refunds</td><td>The wiki names the support desk as the only way to refund.</td><td><span class="status tone-neutral">applied</span>, <a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td></tr>
+<tr><td><a href="/research/refund-sources-4hki">Refund sources</a></td><td><code>p2</code></td><td>https://example.com/wiki/ledger</td><td>The ledger page lists a refund table that no longer exists.</td><td><span class="status tone-attention">no disposition</span></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="research-corrections">
+<h2 id="research-corrections">Research corrections</h2>
+<table>
+<caption>The research that corrects earlier research</caption>
+<thead>
+<tr><th scope="col">Research</th><th scope="col">Corrects</th><th scope="col">Disposition</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/research/refund-sources-again-r2d2">Refund sources again</a></td><td><a href="/research/early-sources-abc2">Early refund sources</a></td><td><span class="status tone-attention">no disposition</span></td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

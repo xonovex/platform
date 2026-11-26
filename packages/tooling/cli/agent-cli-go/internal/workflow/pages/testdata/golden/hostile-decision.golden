@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>A &lt;hostile&gt; decision: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+</ol>
+</nav>
+<h1>A &lt;hostile&gt; decision</h1>
+<p class="lead">Its body tries to inject markup.</p>
+<section aria-labelledby="facts">
+<h2 id="facts">Facts</h2>
+<dl class="facts">
+<div><dt>Type</dt><dd>Decision</dd></div>
+<div><dt>File</dt><dd><code>decisions/hostile-hst2.md</code></dd></div>
+<div><dt>Written by</dt><dd>agent settling-questions 7.0.0, <time datetime="2026-11-09T11:00:00Z">2026-11-09 11:00 UTC</time> (11 days ago)</dd></div>
+<div><dt>Last change</dt><dd><time datetime="2026-11-09T11:00:00Z">2026-11-09 11:00 UTC</time> (11 days ago)</dd></div>
+<div><dt>Status</dt><dd><span class="status tone-neutral">stable</span></dd></div>
+<div><dt>Verified</dt><dd><span class="status tone-positive">verified by dana</span></dd></div>
+<div><dt>State</dt><dd><span class="status tone-positive">settled</span></dd></div>
+<div><dt>Owner</dt><dd>payments</dd></div>
+</dl>
+</section>
+<section aria-labelledby="answers">
+<h2 id="answers">Answers</h2>
+<table>
+<caption>The questions of research that this decision answers</caption>
+<thead>
+<tr><th scope="col">Research</th><th scope="col">Question</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/research/refund-sources-4hki">Refund sources</a></td><td><code>refund-window</code></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="trace">
+<h2 id="trace">Links</h2>
+<table>
+<caption>The documents that this document links to</caption>
+<thead>
+<tr><th scope="col">Link</th><th scope="col">Document</th></tr>
+</thead>
+<tbody>
+<tr><td>supersedes</td><td><a href="/decisions/old-window-awz4">The old refund window</a></td></tr>
+<tr><td>answers a question of</td><td><a href="/research/refund-sources-4hki">Refund sources</a></td></tr>
+</tbody>
+</table>
+<table>
+<caption>The documents that link to this document</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Link</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/decisions/old-window-awz4">The old refund window</a></td><td>Decision</td><td>superseded by</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="history">
+<h2 id="history">History</h2>
+<p>No run has recorded a change of this document.</p>
+</section>
+<section aria-labelledby="body">
+<h2 id="body">Text</h2>
+<nav aria-label="Contents" class="outline">
+<ul>
+<li class="level-1"><a href="#section-decision">Decision</a></li>
+<li class="level-1"><a href="#section-reason">Reason</a></li>
+</ul>
+</nav>
+<div class="body">
+<h2 id="section-decision">Decision</h2>
+<!-- raw HTML omitted -->
+<!-- raw HTML omitted -->
+<p>Inline <!-- raw HTML omitted -->markup<!-- raw HTML omitted --> and a script link.</p>
+<p>A <a href="https://example.com/page" rel="noreferrer">link to another site</a>, an autolink <a href="https://example.org" rel="noreferrer">https://example.org</a>, a <a href="mailto:dana@example.com" rel="noreferrer">mail</a>, a protocol-relative link and a link of another scheme.</p>
+<p>A <a href="/plan">link to the plan</a>, to <a href="/research/">the research section</a>, to <a href="#section-reason">a heading</a>, to <a href="/">the index</a>, to <a href="/log/">the log</a>, to a missing file, to <a href="/plan">the root</a> and to the outside.</p>
+<p><img src="/_/files/diagrams/flow.svg" alt="The flow"></p>
+<p><span class="lfs-hint">The order: diagram not fetched; run git lfs pull</span></p>
+<p>The source</p>
+<p>Another site</p>
+<p>A missing diagram</p>
+<h2 id="section-reason">Reason</h2>
+<p>Because.</p>
+
+</div>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

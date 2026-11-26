@@ -32,6 +32,8 @@ type Read struct {
 	// Checks holds the tree check of each item that the caller made for this
 	// read; an item without an entry was not checked.
 	Checks map[workflow.ConceptID]treecheck.Result
+	// Diagrams holds the files of the diagrams directory in name order.
+	Diagrams []Diagram
 }
 
 // FamilyRead is one read of a family. Roadmap is nil when a finding of the
@@ -151,7 +153,7 @@ func OfFamily(previous Snapshot, read FamilyRead, now time.Time) Snapshot {
 func fold(previous Snapshot, read Read, now time.Time) Bundle {
 	b := Bundle{Path: read.Path, Name: read.Name, Findings: append([]findings.Finding{}, read.Result.Findings...)}
 	if read.Result.Model != nil {
-		view := build(*read.Result.Model, read.Source, read.Checks, now)
+		view := build(*read.Result.Model, read, now)
 		b.View = &view
 	} else if kept, found := previous.bundle(read.Path); found && kept.View != nil {
 		b.View, b.OutOfDateSince = kept.View, since(kept.OutOfDateSince, now)

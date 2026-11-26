@@ -1,0 +1,57 @@
+{{define "layout" -}}
+<!doctype html>
+<html lang="en" data-version="{{.Version}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{.Title}}: {{.Site}}</title>
+<link rel="stylesheet" href="{{.Style}}">
+<script src="{{.Script}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">{{.Site}}</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+{{- with .Nav}}
+<nav aria-label="Pages of the bundle">
+<ul>
+{{- range .}}
+<li><a href="{{.URL}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a></li>
+{{- end}}
+</ul>
+</nav>
+{{- end}}
+</header>
+<main id="main" tabindex="-1">
+{{- with .Crumbs}}
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+{{- range .}}
+<li>{{template "value" .}}</li>
+{{- end}}
+</ol>
+</nav>
+{{- end}}
+<h1>{{.Title}}</h1>
+{{- with .Banner}}
+<div class="banner" role="status">
+<p>This page shows the last valid read of {{.Bundle}}. It is out of date since {{template "value" .Since}}: the latest read has {{.Findings}}. <a href="{{.URL}}">See the findings</a>.</p>
+</div>
+{{- end}}
+{{- if .Running}}
+<p class="running" role="status">A run is writing to this bundle now.</p>
+{{- end}}
+{{template "main" .Main}}
+</main>
+<footer class="site">
+<p>Read {{template "value" .Read}}. The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>
+{{end}}

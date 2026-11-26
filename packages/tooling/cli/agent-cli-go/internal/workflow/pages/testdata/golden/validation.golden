@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Validation of plans/order-refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/" aria-current="page">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+</ol>
+</nav>
+<h1>Validation of plans/order-refunds</h1>
+
+<section aria-labelledby="proof">
+<h2 id="proof">Proof</h2>
+<p><a href="/_/check?bundle=&amp;return=%2Fverdicts%2F">Check every work item now</a></p>
+<table id="tree-checks">
+<caption>The proof of each current work item and its last tree check</caption>
+<thead>
+<tr><th scope="col">Work item</th><th scope="col">Proof</th><th scope="col">Verdict</th><th scope="col">Tree check</th><th scope="col">Checked</th><th scope="col">Check</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/work/refund-api-k3ne">Refund API</a></td><td><span class="status tone-attention">self checked</span></td><td>passed, by self check</td><td><span class="status tone-positive">matches</span></td><td><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</td><td><a href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fverdicts%2F">Check work/refund-api-k3ne</a></td></tr>
+<tr><td><a href="/work/refund-email-c5rt">Refund email</a></td><td><span class="status tone-risk">changed</span></td><td>passed, by independent</td><td><span class="status tone-risk">differs</span></td><td><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</td><td><a href="/_/check?bundle=&amp;item=work%2Frefund-email-c5rt&amp;return=%2Fverdicts%2F">Check work/refund-email-c5rt</a></td></tr>
+<tr><td><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></td><td><span class="status tone-risk">failing</span></td><td>failed, by independent</td><td><span class="status tone-attention">worktree elsewhere</span></td><td><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</td><td><a href="/_/check?bundle=&amp;item=work%2Frefund-ledger-q7wd&amp;return=%2Fverdicts%2F">Check work/refund-ledger-q7wd</a></td></tr>
+<tr><td><a href="/work/refund-report-x4dn">Refund report</a></td><td><span class="status tone-neutral">not validated</span></td><td>no verdict</td><td><span class="status tone-neutral">not checked</span></td><td>never</td><td><a href="/_/check?bundle=&amp;item=work%2Frefund-report-x4dn&amp;return=%2Fverdicts%2F">Check work/refund-report-x4dn</a></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="verdicts">
+<h2 id="verdicts">Verdicts</h2>
+<table id="verdict-list">
+<caption>The verdicts</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Work item</th><th scope="col">Source</th><th scope="col">Results</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/verdicts/refund-api-k3ne">Verdict of refund-api-k3ne</a></td><td><a href="/work/refund-api-k3ne">Refund API</a></td><td>self check</td><td>2 of 2 criteria pass</td><td>agent validating-work-item 7.0.0</td><td><time datetime="2026-11-15T10:00:00Z">2026-11-15 10:00 UTC</time> (5 days ago)</td></tr>
+<tr><td><a href="/verdicts/refund-email-c5rt">Verdict of refund-email-c5rt</a></td><td><a href="/work/refund-email-c5rt">Refund email</a></td><td>independent</td><td>1 of 1 criterion pass</td><td>agent validating-work-item 7.0.0</td><td><time datetime="2026-11-15T10:00:00Z">2026-11-15 10:00 UTC</time> (5 days ago)</td></tr>
+<tr><td><a href="/verdicts/refund-ledger-q7wd">Verdict of refund-ledger-q7wd</a></td><td><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></td><td>independent</td><td>1 of 2 criteria pass</td><td>agent validating-work-item 7.0.0</td><td><time datetime="2026-11-15T10:00:00Z">2026-11-15 10:00 UTC</time> (5 days ago)</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

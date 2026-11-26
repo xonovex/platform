@@ -1,53 +1,333 @@
 package pages
 
 import (
+	"bytes"
+	"embed"
+	"flag"
+	"os"
+	"path"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
 
-func shop() snapshot.Snapshot {
-	plan := &workflow.Plan{}
-	plan.Header.Title = "Payments <API>"
-	return snapshot.Snapshot{Path: "plans/shop", Family: &snapshot.Family{}, Bundles: []snapshot.Bundle{
-		{Path: "plans/shop/payments", Name: "payments", View: &snapshot.View{Model: workflow.Model{Plan: plan}}},
-		{Path: "plans/shop/checkout", Name: "checkout", View: &snapshot.View{}, OutOfDateSince: time.Date(2026, time.November, 26, 9, 0, 0, 0, time.UTC)},
-		{Path: "plans/shop/<script>", Name: "<script>"},
-	}}
+var updateGolden = flag.Bool("update-pages-golden", false, "regenerate the golden pages")
+
+// goldens holds the golden pages, so a normal run reads no file; only
+// -update-pages-golden writes to testdata.
+//
+//go:embed testdata
+var goldens embed.FS
+
+func golden(t *testing.T, name string, got []byte) {
+	t.Helper()
+	file := path.Join("testdata", "golden", name+".golden")
+	if *updateGolden {
+		if err := os.MkdirAll(path.Dir(file), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, got, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := goldens.ReadFile(file)
+	if err != nil {
+		t.Fatalf("read golden %s (run with -update-pages-golden to generate): %v", file, err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Errorf("%s differs from its golden file (run with -update-pages-golden to see the change):\n%s", name, got)
+	}
 }
 
-func TestTheOverviewListsEveryBundleWithItsState(t *testing.T) {
-	html, found, err := Renderer{}.Page(shop(), 7, "/")
+func render(t *testing.T, s snapshot.Snapshot, p string) string {
+	t.Helper()
+	html, found, err := Renderer{}.Page(s, 7, p)
 	if err != nil || !found {
-		t.Fatalf("found %v, error %v", found, err)
+		t.Fatalf("%s: found %v, error %v", p, found, err)
 	}
-	page := string(html)
+	return string(html)
+}
+
+func TestTheGoldenPagesOfTheBundleAndTheFamily(t *testing.T) {
+	r, f := refunds(t), shop(t)
+	for name, page := range map[string]struct {
+		s snapshot.Snapshot
+		p string
+	}{
+		"overview":          {r, "/"},
+		"research":          {r, "/research/"},
+		"decisions":         {r, "/decisions/"},
+		"critiques":         {r, "/critiques/"},
+		"work":              {r, "/work/"},
+		"validation":        {r, "/verdicts/"},
+		"delivery":          {r, "/deliveries/"},
+		"log":               {r, "/log/"},
+		"diagrams":          {r, "/diagrams/"},
+		"findings":          {r, "/findings/"},
+		"plan":              {r, "/plan"},
+		"close-out":         {r, "/close-out"},
+		"hostile-decision":  {r, "/decisions/hostile-hst2"},
+		"work-item":         {r, "/work/refund-api-k3ne"},
+		"work-package":      {r, "/work/refund-bundle-p4kg"},
+		"commit-message":    {r, "/deliveries/refund-api-k3ne/commit-message"},
+		"extension":         {r, "/notes/idea"},
+		"family":            {f, "/"},
+		"member-overview":   {f, "/checkout-ui/"},
+		"never-valid":       {neverValid(t), "/payments-api/"},
+		"invalid-member":    {neverValid(t), "/"},
+		"out-of-date-plan":  {outOfDate(t), "/payments-api/plan"},
+		"invalid-roadmap":   {invalidRoadmap(t), "/"},
+		"out-of-date-roads": {outOfDateRoadmap(t), "/"},
+	} {
+		golden(t, name, []byte(render(t, page.s, page.p)))
+	}
+}
+
+// neverValid is a family whose member payments-api no read has found valid.
+func neverValid(t *testing.T) snapshot.Snapshot {
+	t.Helper()
+	read := shopRead(t)
+	read.Members[1].Result.Model = nil
+	read.Members[1].Result.Findings = []findings.Finding{{Check: "frontmatter", Level: findings.Fail, Code: "frontmatter", Path: "plan.md", Line: 3, Message: "did not find <expected> key"}, {Check: "index", Level: findings.Warn, Code: "index", Path: "index.md", Message: "the index is stale"}}
+	return snapshot.OfFamily(snapshot.Snapshot{}, read, now)
+}
+
+// outOfDate is the shop family after a read of payments-api that failed.
+func outOfDate(t *testing.T) snapshot.Snapshot {
+	t.Helper()
+	read := shopRead(t)
+	first := snapshot.OfFamily(snapshot.Snapshot{}, read, now.Add(-time.Hour))
+	read.Members[1].Result.Model = nil
+	read.Members[1].Result.Findings = []findings.Finding{{Level: findings.Fail, Code: "frontmatter", Path: "plan.md", Message: "broken"}}
+	return snapshot.OfFamily(first, read, now)
+}
+
+func invalidRoadmap(t *testing.T) snapshot.Snapshot {
+	t.Helper()
+	read := shopRead(t)
+	read.Roadmap, read.Findings = nil, []findings.Finding{{Level: findings.Fail, Code: "roadmap", Path: "roadmap.md", Line: 2, Message: "no changes"}}
+	return snapshot.OfFamily(snapshot.Snapshot{}, read, now)
+}
+
+func outOfDateRoadmap(t *testing.T) snapshot.Snapshot {
+	t.Helper()
+	read := shopRead(t)
+	first := snapshot.OfFamily(snapshot.Snapshot{}, read, now.Add(-2*time.Hour))
+	read.Roadmap, read.Findings = nil, []findings.Finding{{Level: findings.Warn, Code: "roadmap", Path: "roadmap.md", Message: "a change names no bundle"}}
+	return snapshot.OfFamily(first, read, now)
+}
+
+// documentPaths are the page of every document of every bundle of the
+// Snapshot.
+func documentPaths(s snapshot.Snapshot) []string {
+	var out []string
+	for _, b := range siteOf(s, 1).bundles {
+		for id := range b.documents {
+			out = append(out, b.documentURL(id))
+		}
+		out = append(out, b.overviewURL())
+		if b.View != nil {
+			for _, sec := range sections {
+				out = append(out, b.sectionURL(sec))
+			}
+		}
+	}
+	return out
+}
+
+func TestEveryDocumentAndSectionOfEveryBundleHasAPage(t *testing.T) {
+	for _, s := range []snapshot.Snapshot{refunds(t), shop(t), neverValid(t), outOfDate(t)} {
+		paths := documentPaths(s)
+		if len(paths) < 10 {
+			t.Fatalf("only %d pages", len(paths))
+		}
+		for _, p := range paths {
+			render(t, s, p)
+		}
+	}
+}
+
+func TestAPathOutsideThePagesIsNotFound(t *testing.T) {
+	cases := map[string][]string{
+		"lone":   {"", "/decisions", "/index.html", "/decisions/missing-zzz2", "/plan/", "/findings"},
+		"family": {"", "/nope/", "/payments-api", "/payments-api/decisions", "/payments-api/plan/"},
+		"never":  {"/payments-api/plan", "/payments-api/decisions/"},
+	}
+	for name, s := range map[string]snapshot.Snapshot{"lone": refunds(t), "family": shop(t), "never": neverValid(t)} {
+		for _, p := range cases[name] {
+			if html, found, err := (Renderer{}).Page(s, 1, p); found || err != nil || html != nil {
+				t.Errorf("%s %q: found %v, error %v", name, p, found, err)
+			}
+		}
+	}
+}
+
+func TestEveryPageLinksTheStylesheetAndTheScriptAndNamesItsVersion(t *testing.T) {
+	page := render(t, refunds(t), "/")
+	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + serve.StylePath + `">`, `<script src="` + serve.ScriptPath + `" defer></script>`, `<a class="skip" href="#main">`, `<main id="main" tabindex="-1">`, `data-live hidden`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the page lacks %s", want)
+		}
+	}
+	if style := string(Renderer{}.Stylesheet()); !strings.Contains(style, "prefers-color-scheme: dark") || !strings.Contains(style, ":focus-visible") {
+		t.Errorf("the stylesheet has no dark theme or focus style:\n%s", style)
+	}
+}
+
+var (
+	tag     = regexp.MustCompile(`<[a-zA-Z][^>]*>`)
+	outward = regexp.MustCompile(`<a href="(https?:|mailto:|//)[^"]*"[^>]*>`)
+)
+
+func TestNoBodyRendersRawHTMLOrAScriptAndEveryLinkToAnotherSiteSendsNoReferrer(t *testing.T) {
+	r := refunds(t)
+	for _, p := range documentPaths(r) {
+		page := render(t, r, p)
+		for _, bad := range []string{"<script>", "alert(", "onclick", "onmouseover", "javascript:", "<b>", "<div onclick", "ftp:", "style="} {
+			if strings.Contains(page, bad) {
+				t.Errorf("%s holds %q", p, bad)
+			}
+		}
+		for _, a := range outward.FindAllString(page, -1) {
+			if !strings.Contains(a, ` rel="noreferrer"`) {
+				t.Errorf("%s: %s sends a referrer", p, a)
+			}
+		}
+		for _, element := range tag.FindAllString(page, -1) {
+			if strings.HasPrefix(element, "<img") && !strings.Contains(element, `src="`+serve.FilesPath) {
+				t.Errorf("%s: %s is not an image of the bundle", p, element)
+			}
+		}
+	}
+}
+
+func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
+	r := refunds(t)
+	b := r.Bundles[0]
+	page := render(t, r, "/decisions/hostile-hst2")
 	for _, want := range []string{
-		`<html lang="en" data-version="7">`,
-		`<script src="` + serve.ScriptPath + `" defer></script>`,
-		"<title>plans/shop</title>",
-		"<li>plans/shop/payments: valid, Payments &lt;API&gt;</li>",
-		"<li>plans/shop/checkout: out-of-date</li>",
-		"<li>plans/shop/&lt;script&gt;: invalid</li>",
+		`<img src="` + serve.FileURL(b, "flow.svg") + `" alt="The flow">`,
+		`<span class="lfs-hint">The order: ` + "diagram not fetched; run git lfs pull" + `</span>`,
+		"The source", "Another site", "A missing diagram",
+		`<a href="https://example.com/page" rel="noreferrer">link to another site</a>`,
+		`<a href="/plan">link to the plan</a>`,
+		`<a href="/research/">the research section</a>`,
+		`<a href="#section-reason">a heading</a>`,
+		`<a href="/">the index</a>`,
+		`<a href="/log/">the log</a>`,
 	} {
 		if !strings.Contains(page, want) {
-			t.Errorf("the overview lacks %s:\n%s", want, page)
+			t.Errorf("the hostile decision lacks %s", want)
 		}
 	}
-	if strings.Contains(page, "<script>") {
-		t.Errorf("the overview renders a path as markup:\n%s", page)
+	for _, gone := range []string{`<img src="` + serve.FileURL(b, "flow.puml"), "https://example.com/tracker.png", "missing-x1y2", "other/plan"} {
+		if strings.Contains(page, gone) {
+			t.Errorf("the hostile decision holds %s", gone)
+		}
+	}
+	diagrams := render(t, r, "/diagrams/")
+	for _, want := range []string{`<img src="` + serve.FileURL(b, "flow.svg") + `" alt="Diagram flow.svg">`, `<p class="lfs-hint">order.png: diagram not fetched; run git lfs pull</p>`, `<a href="` + serve.FileURL(b, "flow.puml") + `">Download flow.puml</a>`} {
+		if !strings.Contains(diagrams, want) {
+			t.Errorf("the diagrams page lacks %s", want)
+		}
+	}
+	if strings.Contains(diagrams, serve.FileURL(b, "order.png")) {
+		t.Error("the diagrams page links a Git LFS pointer")
 	}
 }
 
-func TestOnlyTheOverviewIsAPage(t *testing.T) {
-	for _, path := range []string{"", "/decisions", "/index.html"} {
-		if html, found, err := (Renderer{}).Page(shop(), 1, path); found || err != nil || html != nil {
-			t.Errorf("%q: found %v, error %v", path, found, err)
+// states are a tree check of the API item in each state that the item page
+// tells apart, with the word it shows.
+var states = []struct {
+	name, word string
+	check      *treecheck.Result
+}{
+	{"matches", "matches", &treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}, Path: "/work/refund-api", At: checked}},
+	{"differs", "differs", &treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"}, Path: "/work/refund-api", At: checked}},
+	{"delivered", "delivered in a commit", &treecheck.Result{State: treecheck.Delivered, Current: progress.Current{Target: progress.Change, Method: workflow.HashGit, Hash: "c3c3c3c3"}, Revision: "e5e5e5e5e5e5", At: checked}},
+	{"not-provable", "not provable", &treecheck.Result{State: treecheck.NotProvable, Reason: "no revision on the main line has the change hash", At: checked}},
+	{"not-checkable", "not checkable", &treecheck.Result{State: treecheck.NotCheckable, Current: progress.Current{Method: workflow.HashNone}, At: checked}},
+	{"elsewhere", "worktree elsewhere", &treecheck.Result{State: treecheck.Elsewhere, Path: "/work/moved", Reason: "the branch is checked out at another path", At: checked}},
+	{"not-checked", "not checked", &treecheck.Result{State: treecheck.NotChecked, Reason: "no adapter serves the method git", At: checked}},
+	{"never-checked", "not checked", nil},
+}
+
+var treeCheck = regexp.MustCompile(`(?s)<section aria-labelledby="tree-check">.*?</section>`)
+
+func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T) {
+	var all bytes.Buffer
+	for _, state := range states {
+		read := readOf(t, "plans/order-refunds", "", files(t))
+		read.Checks = checks()
+		delete(read.Checks, "work/refund-api-k3ne")
+		if state.check != nil {
+			read.Checks["work/refund-api-k3ne"] = *state.check
 		}
+		page := render(t, snapshot.OfBundle(snapshot.Snapshot{}, read, now), "/work/refund-api-k3ne")
+		section := treeCheck.FindString(page)
+		when := `<time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)`
+		if state.check == nil {
+			when = "never"
+		}
+		for _, want := range []string{`<dt>Result</dt><dd><span class="status tone-`, ">" + state.word + "</span>", "<dt>Checked</dt><dd>" + when + "</dd>", `<a class="action" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a>`} {
+			if !strings.Contains(section, want) {
+				t.Errorf("%s: the tree check lacks %s:\n%s", state.name, want, section)
+			}
+		}
+		all.WriteString("<!-- " + state.name + " -->\n" + section + "\n")
+	}
+	golden(t, "tree-checks", all.Bytes())
+}
+
+func TestTheValidationPageChecksEveryItemAndEachItemAndReturnsToIt(t *testing.T) {
+	page := render(t, shop(t), "/payments-api/verdicts/")
+	for _, want := range []string{
+		`<a href="/_/check?bundle=payments-api&amp;return=%2Fpayments-api%2Fverdicts%2F">Check every work item now</a>`,
+		`<a href="/_/check?bundle=payments-api&amp;item=work%2Fcharge-k3ne&amp;return=%2Fpayments-api%2Fverdicts%2F">Check work/charge-k3ne</a>`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the validation page lacks %s:\n%s", want, page)
+		}
+	}
+}
+
+func TestAPageOfAnOutOfDateBundleShowsTheBannerAndAFamilyLinksItsChanges(t *testing.T) {
+	page := render(t, outOfDate(t), "/payments-api/")
+	for _, want := range []string{`<div class="banner" role="status">`, "It is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a href="/">Family plans/shop</a>`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the page lacks %s", want)
+		}
+	}
+	family := render(t, shop(t), "/")
+	if !strings.Contains(family, `<a href="/payments-api/">payments-api</a>`) {
+		t.Errorf("the family page does not link its changes:\n%s", family)
+	}
+}
+
+func TestAFamilyLinksAChangeOfItsRoadmapThatHasNoBundleByName(t *testing.T) {
+	read := shopRead(t)
+	read.Roadmap.Changes = append(read.Roadmap.Changes, workflow.RoadmapChange{Bundle: "checkout-ui", DependsOn: []string{"refunds"}})
+	read.Roadmap.Changes[1].DependsOn = append(read.Roadmap.Changes[1].DependsOn, "refunds")
+	page := render(t, snapshot.OfFamily(snapshot.Snapshot{}, read, now), "/")
+	if !strings.Contains(page, "<code>refunds</code>") {
+		t.Errorf("the family page lacks the change without a bundle:\n%s", page)
+	}
+}
+
+func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
+	s := refunds(t)
+	s.Bundles[0].RunInProgress = true
+	if page := render(t, s, "/log/"); !strings.Contains(page, `<p class="running" role="status">A run is writing to this bundle now.</p>`) {
+		t.Errorf("the page does not show the run:\n%s", page)
 	}
 }

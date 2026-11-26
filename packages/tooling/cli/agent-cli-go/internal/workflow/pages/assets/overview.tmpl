@@ -1,0 +1,32 @@
+{{define "main" -}}
+{{with .Lead}}<p class="lead">{{.}}</p>{{end}}
+<section aria-labelledby="phases">
+<h2 id="phases">Phases</h2>
+<ol class="tasks">
+{{- range .Phases}}
+<li>{{template "value" .Name}}: {{template "value" .Status}}, {{.Fact}}</li>
+{{- end}}
+</ol>
+</section>
+<section aria-labelledby="needs-you">
+<h2 id="needs-you">Needs you</h2>
+{{- if .Needs}}
+<ul class="list">
+{{- range .Needs}}
+<li>{{.Need}}: {{template "value" .Entry}}</li>
+{{- end}}
+</ul>
+{{- else}}
+<p>Nothing needs you now.</p>
+{{- end}}
+</section>
+<section aria-labelledby="activity">
+<h2 id="activity">Latest activity</h2>
+{{- if .Activity.Rows}}
+{{template "table" .Activity}}
+{{- else}}
+<p>No skill has run on this bundle yet.</p>
+{{- end}}
+<p>{{template "value" .Log}}</p>
+</section>
+{{- end}}

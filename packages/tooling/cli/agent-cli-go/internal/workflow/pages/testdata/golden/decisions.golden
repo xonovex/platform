@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Decisions of plans/order-refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/" aria-current="page">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+</ol>
+</nav>
+<h1>Decisions of plans/order-refunds</h1>
+
+<section aria-labelledby="decisions">
+<h2 id="decisions">Decisions</h2>
+<table id="decision-list">
+<caption>The current decisions</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">State</th><th scope="col">Owner</th><th scope="col">Depends on</th><th scope="col">Verified</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a></td><td><span class="status tone-positive">settled</span></td><td>payments</td><td></td><td><span class="status tone-positive">verified by dana</span></td><td>agent settling-questions 7.0.0</td><td><time datetime="2026-11-09T11:00:00Z">2026-11-09 11:00 UTC</time> (11 days ago)</td></tr>
+<tr><td><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a></td><td><span class="status tone-attention">open</span></td><td>finance</td><td></td><td><span class="status tone-neutral">not verified</span></td><td>agent settling-questions 7.0.0</td><td><time datetime="2026-11-09T10:00:00Z">2026-11-09 10:00 UTC</time> (11 days ago)</td></tr>
+<tr><td><a href="/decisions/refund-window-7k2f">Refund within one day</a></td><td><span class="status tone-positive">settled</span></td><td>payments</td><td></td><td><span class="status tone-positive">verified by dana</span></td><td>agent settling-questions 7.0.0</td><td><time datetime="2026-11-09T10:00:00Z">2026-11-09 10:00 UTC</time> (11 days ago)</td></tr>
+</tbody>
+</table>
+<details class="folded">
+<summary>Superseded decisions (1)</summary>
+<table id="superseded-decisions">
+<caption>The superseded and deprecated decisions</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">State</th><th scope="col">Owner</th><th scope="col">Depends on</th><th scope="col">Verified</th><th scope="col">Superseded by</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/decisions/old-window-awz4">The old refund window</a></td><td><span class="status tone-positive">settled</span></td><td>payments</td><td></td><td><span class="status tone-neutral">not verified</span></td><td><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a></td><td>agent settling-questions 7.0.0</td><td><time datetime="2026-11-09T09:00:00Z">2026-11-09 09:00 UTC</time> (11 days ago)</td></tr>
+</tbody>
+</table>
+</details>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

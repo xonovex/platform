@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Order refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan" aria-current="page">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+</ol>
+</nav>
+<h1>Order refunds</h1>
+<p class="lead">A shopper gets a refund for a returned order without a support ticket.</p>
+<section aria-labelledby="facts">
+<h2 id="facts">Facts</h2>
+<dl class="facts">
+<div><dt>Type</dt><dd>Plan</dd></div>
+<div><dt>File</dt><dd><code>plan.md</code></dd></div>
+<div><dt>Written by</dt><dd>agent writing-plan 7.0.0, <time datetime="2026-11-10T10:00:00Z">2026-11-10 10:00 UTC</time> (10 days ago)</dd></div>
+<div><dt>Last change</dt><dd><time datetime="2026-11-11T12:00:00Z">2026-11-11 12:00 UTC</time> (9 days ago)</dd></div>
+<div><dt>Status</dt><dd><span class="status tone-neutral">stable</span></dd></div>
+<div><dt>Verified</dt><dd><span class="status tone-positive">verified by dana</span></dd></div>
+<div><dt>Owners</dt><dd>payments</dd></div>
+<div><dt>Repositories</dt><dd><a href="https://example.com/shop-app" rel="noreferrer">shop-app</a></dd></div>
+<div><dt>Skills to consult</dt><dd></dd></div>
+</dl>
+</section>
+<section aria-labelledby="success-criteria">
+<h2 id="success-criteria">Success criteria</h2>
+<table>
+<caption>The success criteria and their close-out status</caption>
+<thead>
+<tr><th scope="col">Criterion</th><th scope="col">Text</th><th scope="col">Close-out status</th></tr>
+</thead>
+<tbody>
+<tr id="criterion-s1"><td><code>s1</code></td><td>A returned order is refunded within one day.</td><td><span class="status tone-positive">met</span></td></tr>
+<tr id="criterion-s2"><td><code>s2</code></td><td>The ledger records every refund once.</td><td><span class="status tone-neutral">gated</span></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="trace">
+<h2 id="trace">Links</h2>
+<table>
+<caption>The documents that link to this document</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Link</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/close-out">Close-out of the refunds</a></td><td>Close-out record</td><td>closes out</td></tr>
+<tr><td><a href="/critiques/refund-plan-phue">Refund plan, round one</a></td><td>Critique</td><td>reviews</td></tr>
+<tr><td><a href="/log/2026-11-10-writing-plan-3baa">Write the plan</a></td><td>Log entry</td><td>touched</td></tr>
+<tr><td><a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td><td>Log entry</td><td>touched</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="history">
+<h2 id="history">History</h2>
+<table>
+<caption>The runs that changed this document, newest first</caption>
+<thead>
+<tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th></tr>
+</thead>
+<tbody>
+<tr><td><time datetime="2026-11-11T12:00:00Z">2026-11-11 12:00 UTC</time> (9 days ago)</td><td><code>revising-plan</code></td><td>Update</td><td>agent revising-plan 7.0.0</td><td><a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td></tr>
+<tr><td><time datetime="2026-11-10T10:00:00Z">2026-11-10 10:00 UTC</time> (10 days ago)</td><td><code>writing-plan</code></td><td>Creation</td><td>agent writing-plan 7.0.0</td><td><a href="/log/2026-11-10-writing-plan-3baa">Write the plan</a></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="body">
+<h2 id="body">Text</h2>
+<nav aria-label="Contents" class="outline">
+<ul>
+<li class="level-1"><a href="#section-objective">Objective</a></li>
+<li class="level-1"><a href="#section-scope">Scope</a></li>
+<li class="level-1"><a href="#section-success-criteria">Success criteria</a></li>
+</ul>
+</nav>
+<div class="body">
+<h2 id="section-objective">Objective</h2>
+<p>A shopper gets a refund for a returned order without a support ticket.</p>
+<p>FIXME: name the team that owns the refund window</p>
+<h2 id="section-scope">Scope</h2>
+<p>In scope:</p>
+<ul>
+<li>The refund API, the ledger entry, the refund email and the refund report.</li>
+</ul>
+<p>Out of scope:</p>
+<ul>
+<li>Partial refunds. A FIXME in the middle of a sentence is no note, and neither is <code>FIXME: in code</code>.</li>
+</ul>
+<h2 id="section-success-criteria">Success criteria</h2>
+<ul>
+<li>A returned order is refunded within one day.</li>
+<li>The ledger records every refund once.</li>
+</ul>
+
+</div>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

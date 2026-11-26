@@ -364,15 +364,16 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 	viewer := []string{modPath + "/internal/workflow/serve", modPath + "/internal/workflow/pages"}
 	below := append(append([]string{}, workflowAdapters...), viewer...)
 	for pkg, extra := range map[string][]string{
-		"launch":                {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
-		"cmd":                   nil,
-		"workflow":              below,
-		"workflow/snapshot":     append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/change":       append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/treecheck":    append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/workflowtest": below,
-		"workflow/serve":        append([]string{modPath + "/internal/workflow/pages"}, workflowAdapters...),
-		"workflow/pages":        append([]string{"net", "net/http"}, workflowAdapters...),
+		"launch":                  {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
+		"cmd":                     nil,
+		"workflow":                below,
+		"workflow/snapshot":       append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/change":         append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/treecheck":      append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/workflowtest":   below,
+		"workflow/serve":          append([]string{modPath + "/internal/workflow/pages"}, workflowAdapters...),
+		"workflow/pages":          append([]string{"net", "net/http"}, workflowAdapters...),
+		"workflow/pages/markdown": append([]string{"net", "net/http", modPath + "/internal/workflow/serve"}, workflowAdapters...),
 	} {
 		banned := append(append([]string{}, adapters...), extra...)
 		for _, imp := range dirImports(files, "internal/"+pkg) {

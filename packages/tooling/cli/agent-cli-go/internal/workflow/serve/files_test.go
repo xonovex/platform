@@ -52,6 +52,26 @@ func TestEachDiagramHasTheTypeOfItsExtension(t *testing.T) {
 	}
 }
 
+func TestAFileURLEscapesTheNamesItJoins(t *testing.T) {
+	f := newFixture(t, lone())
+	f.host.AddFile("/work/plans/refunds/diagrams/order #2?.svg", "<svg/>", 0o644)
+	u := FileURL(lone().Bundles[0], "order #2?.svg")
+	if u != FilesPath+"diagrams/order%20%232%3F.svg" {
+		t.Errorf("FileURL = %q", u)
+	}
+	if w := f.serve(get(u)); w.Code != http.StatusOK || w.Body.String() != "<svg/>" {
+		t.Errorf("status %d, body %q", w.Code, w.Body.String())
+	}
+}
+
+func TestOnlyTheImageTypesOfTheServerAreImages(t *testing.T) {
+	for name, want := range map[string]bool{"flow.svg": true, "FLOW.PNG": true, "flow.puml": false, "flow.dot": false, "flow.jpg": false, "flow": false} {
+		if got := Image(name); got != want {
+			t.Errorf("Image(%q) = %v, want %v", name, got, want)
+		}
+	}
+}
+
 func TestADiagramOfAFamilyMemberIsServedByTheMemberName(t *testing.T) {
 	shop := family()
 	f := newFixture(t, shop)

@@ -21,6 +21,8 @@ const (
 	CheckPath = "/_/check"
 	// ScriptPath serves the live script that reloads a page on an event.
 	ScriptPath = "/_/live.js"
+	// StylePath serves the stylesheet of the pages.
+	StylePath = "/_/style.css"
 	// FilesPath is the prefix of the diagram files.
 	FilesPath = "/_/files/"
 )
@@ -81,6 +83,9 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case path == ScriptPath:
 		header.Set("Content-Type", "text/javascript; charset=utf-8")
 		_, _ = w.Write(script)
+	case path == StylePath:
+		header.Set("Content-Type", "text/css; charset=utf-8")
+		_, _ = w.Write(h.pages.Stylesheet())
 	case strings.HasPrefix(path, FilesPath):
 		h.file(w, strings.TrimPrefix(path, FilesPath))
 	default:

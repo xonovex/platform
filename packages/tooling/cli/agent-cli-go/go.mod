@@ -12,6 +12,7 @@ require (
 	github.com/xonovex/platform/packages/library/shared-core-go v0.0.0-20261119162506-a6d3fcd2ee9a
 	github.com/xonovex/platform/packages/library/shared-launch-go v0.0.0-00010101000000-000000000000
 	github.com/xonovex/platform/packages/library/shared-workflow-go v0.0.0-00010101000000-000000000000
+	github.com/yuin/goldmark v1.8.7
 )
 
 require (

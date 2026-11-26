@@ -1,4 +1,9 @@
 module.exports = {
+  // Hold playwright-core at the version of the playwright-driver of the locked
+  // nixpkgs. The accessibility gate of the workflow viewer launches the
+  // headless Chromium of the development shell, and each Playwright release
+  // drives only the browser revision it was built for.
+  reject: ["playwright-core"],
   target: (name) => {
     // Hold typescript on the 6.x line. typescript-eslint declares a
     // `typescript >=4.8.4 <6.1.0` peer range, and its ts-api-utils dependency

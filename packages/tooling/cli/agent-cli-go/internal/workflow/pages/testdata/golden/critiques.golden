@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Critiques of plans/order-refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/" aria-current="page">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+</ol>
+</nav>
+<h1>Critiques of plans/order-refunds</h1>
+
+<section aria-labelledby="critiques">
+<h2 id="critiques">Critiques</h2>
+<table id="critique-list">
+<caption>The critiques of the plan</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Reviews</th><th scope="col">Lenses</th><th scope="col">Blind</th><th scope="col">Findings</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/critiques/refund-plan-phue">Refund plan, round one</a></td><td><a href="/plan">Order refunds</a></td><td>red-team</td><td>yes</td><td>2</td><td>agent critiquing-plan 7.0.0</td><td><time datetime="2026-11-11T10:00:00Z">2026-11-11 10:00 UTC</time> (9 days ago)</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="findings-of-critiques">
+<h2 id="findings-of-critiques">Findings</h2>
+<table>
+<caption>Every finding with its disposition</caption>
+<thead>
+<tr><th scope="col">Critique</th><th scope="col">Finding</th><th scope="col">Title</th><th scope="col">Severity</th><th scope="col">Confidence</th><th scope="col">Pass</th><th scope="col">Review</th><th scope="col">Section</th><th scope="col">Disposition</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/critiques/refund-plan-phue">Refund plan, round one</a></td><td><code>f1</code></td><td>The refund window has no owner</td><td><span class="status tone-risk">high</span></td><td>likely</td><td>first</td><td></td><td>Objective</td><td><span class="status tone-neutral">sent to settling questions</span>, <a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td></tr>
+<tr><td><a href="/critiques/refund-plan-phue">Refund plan, round one</a></td><td><code>f2</code></td><td>A double refund is possible</td><td><span class="status tone-neutral">medium</span></td><td>possible</td><td>first</td><td></td><td>Scope</td><td><span class="status tone-attention">no disposition</span></td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

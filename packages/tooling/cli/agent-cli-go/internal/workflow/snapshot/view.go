@@ -8,7 +8,6 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/activity"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/body"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/next"
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/okf"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
@@ -20,11 +19,14 @@ import (
 
 // View is everything the viewer shows of one valid read of a bundle: the
 // typed model, which holds every document with its body, the facts the
-// library derives from it, and the phases, counts and attention list that
-// this package derives from those facts. At is the instant of the read.
+// library derives from it, the phases, counts and attention list that this
+// package derives from those facts, the diagram files and the documents of
+// extension types. At is the instant of the read.
 type View struct {
 	At         time.Time
 	Model      workflow.Model
+	Diagrams   []Diagram
+	Extensions []Extension
 	Items      []Item
 	Packages   []Package
 	Trace      Trace
@@ -66,12 +68,16 @@ type Trace struct {
 	Decisions           []trace.Decision
 }
 
-// build derives the view of a valid model. The FIXME notes come from the
-// source files, the only body text besides the outline that the view reads.
-func build(m workflow.Model, source okf.Source, checks map[workflow.ConceptID]treecheck.Result, now time.Time) View {
+// build derives the view of the valid model of a read. The FIXME notes come
+// from the source files, the only body text besides the outline that the view
+// reads.
+func build(m workflow.Model, read Read, now time.Time) View {
+	source, checks := read.Source, read.Checks
 	v := View{
-		At:    now,
-		Model: m,
+		At:         now,
+		Model:      m,
+		Diagrams:   append([]Diagram{}, read.Diagrams...),
+		Extensions: extensions(m, source),
 		Trace: Trace{
 			Questions:           trace.Questions(m),
 			PageCorrections:     trace.PageCorrections(m),

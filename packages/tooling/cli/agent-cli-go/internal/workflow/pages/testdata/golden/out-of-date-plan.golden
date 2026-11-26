@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Payments API: plans/shop</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/shop</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/payments-api/">Overview</a></li>
+<li><a href="/payments-api/research/">Research</a></li>
+<li><a href="/payments-api/decisions/">Decisions</a></li>
+<li><a href="/payments-api/plan" aria-current="page">Plan</a></li>
+<li><a href="/payments-api/critiques/">Critiques</a></li>
+<li><a href="/payments-api/work/">Work</a></li>
+<li><a href="/payments-api/verdicts/">Validation</a></li>
+<li><a href="/payments-api/deliveries/">Delivery</a></li>
+<li><a href="/payments-api/log/">Log</a></li>
+<li><a href="/payments-api/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/payments-api/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Family plans/shop</a></li>
+<li><a href="/payments-api/">Overview of plans/shop/payments-api</a></li>
+</ol>
+</nav>
+<h1>Payments API</h1>
+<div class="banner" role="status">
+<p>This page shows the last valid read of plans/shop/payments-api. It is out of date since <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago): the latest read has 1 finding. <a href="/payments-api/findings/">See the findings</a>.</p>
+</div>
+<p class="lead">The shop takes payments through its own API.</p>
+<section aria-labelledby="facts">
+<h2 id="facts">Facts</h2>
+<dl class="facts">
+<div><dt>Type</dt><dd>Plan</dd></div>
+<div><dt>File</dt><dd><code>plan.md</code></dd></div>
+<div><dt>Written by</dt><dd>agent writing-plan 7.0.0, <time datetime="2026-11-03T10:00:00Z">2026-11-03 10:00 UTC</time> (17 days ago)</dd></div>
+<div><dt>Last change</dt><dd><time datetime="2026-11-03T10:00:00Z">2026-11-03 10:00 UTC</time> (17 days ago)</dd></div>
+<div><dt>Status</dt><dd><span class="status tone-neutral">stable</span></dd></div>
+<div><dt>Verified</dt><dd><span class="status tone-neutral">not verified</span></dd></div>
+<div><dt>Owners</dt><dd></dd></div>
+<div><dt>Repositories</dt><dd></dd></div>
+<div><dt>Skills to consult</dt><dd></dd></div>
+</dl>
+</section>
+<section aria-labelledby="success-criteria">
+<h2 id="success-criteria">Success criteria</h2>
+<table>
+<caption>The success criteria and their close-out status</caption>
+<thead>
+<tr><th scope="col">Criterion</th><th scope="col">Text</th><th scope="col">Close-out status</th></tr>
+</thead>
+<tbody>
+<tr id="criterion-s1"><td><code>s1</code></td><td>A payment completes through the API.</td><td>not closed out</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="trace">
+<h2 id="trace">Links</h2>
+<p>No other document links to this document, and it links to none.</p>
+</section>
+<section aria-labelledby="history">
+<h2 id="history">History</h2>
+<p>No run has recorded a change of this document.</p>
+</section>
+<section aria-labelledby="body">
+<h2 id="body">Text</h2>
+<nav aria-label="Contents" class="outline">
+<ul>
+<li class="level-1"><a href="#section-objective">Objective</a></li>
+</ul>
+</nav>
+<div class="body">
+<h2 id="section-objective">Objective</h2>
+<p>The shop takes payments through its own API.</p>
+
+</div>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

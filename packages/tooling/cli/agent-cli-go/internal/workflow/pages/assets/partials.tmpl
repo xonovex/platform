@@ -1,0 +1,132 @@
+{{define "value" -}}
+{{if .URL}}<a href="{{.URL}}"{{if .External}} rel="noreferrer"{{end}}>{{.Text}}</a>
+{{- else if .Tone}}<span class="status tone-{{.Tone}}">{{.Text}}</span>
+{{- else if not .At.IsZero}}<time datetime="{{rfc3339 .At}}">{{clock .At}}</time> ({{.Age}})
+{{- else if .Code}}<code>{{.Text}}</code>
+{{- else}}{{.Text}}{{end}}
+{{- end}}
+
+{{define "values" -}}
+{{range $i, $v := .}}{{if $i}}, {{end}}{{template "value" $v}}{{end}}
+{{- end}}
+
+{{define "sentence" -}}
+{{range .}}{{template "value" .}}{{end}}
+{{- end}}
+
+{{define "facts" -}}
+{{if .}}
+<dl class="facts">
+{{- range .}}
+<div><dt>{{.Label}}</dt><dd>{{template "values" .Values}}</dd></div>
+{{- end}}
+</dl>
+{{- end}}
+{{- end}}
+
+{{define "table" -}}
+<table{{with .ID}} id="{{.}}"{{end}}>
+<caption>{{.Caption}}</caption>
+<thead>
+<tr>{{range .Head}}<th scope="col">{{.}}</th>{{end}}</tr>
+</thead>
+<tbody>
+{{- range .Rows}}
+<tr{{with .ID}} id="{{.}}"{{end}}>{{range .Cells}}<td>{{template "values" .}}</td>{{end}}</tr>
+{{- end}}
+</tbody>
+</table>
+{{- end}}
+
+{{define "dependencies"}}{{end}}
+
+{{define "blocks" -}}
+{{range .}}
+<section aria-labelledby="{{.ID}}">
+<h2 id="{{.ID}}">{{.Heading}}</h2>
+{{- with .Intro}}
+<p>{{template "sentence" .}}</p>
+{{- end}}
+{{- template "facts" .Facts}}
+{{- with .List}}
+<ul class="list">
+{{- range .}}
+<li>{{template "values" .}}</li>
+{{- end}}
+</ul>
+{{- end}}
+{{- range .Tables}}
+{{template "table" .}}
+{{- end}}
+{{- with .Folded}}
+<details class="folded">
+<summary>{{.Summary}}</summary>
+{{template "table" .Table}}
+</details>
+{{- end}}
+{{- with .Diagrams}}
+<ul class="diagrams">
+{{- range .}}
+<li>
+<p><code>{{.Name}}</code></p>
+{{- if .Pointer}}
+<p class="lfs-hint">{{.Hint}}</p>
+{{- else}}
+{{- if .Image}}
+<p><img src="{{.URL}}" alt="Diagram {{.Name}}"></p>
+{{- end}}
+<p><a href="{{.URL}}">Download {{.Name}}</a></p>
+{{- end}}
+</li>
+{{- end}}
+</ul>
+{{- end}}
+{{- with .Check}}
+{{template "check" .}}
+{{- end}}
+{{- if .Dependencies}}
+{{template "dependencies" .Dependencies}}
+{{- end}}
+</section>
+{{- end}}
+{{- end}}
+
+{{define "check" -}}
+<dl class="facts">
+<div><dt>Result</dt><dd>{{template "value" .State}}</dd></div>
+<div><dt>Checked</dt><dd>{{template "value" .At}}</dd></div>
+{{- range .Facts}}
+<div><dt>{{.Label}}</dt><dd>{{template "values" .Values}}</dd></div>
+{{- end}}
+</dl>
+<p><a class="action" href="{{.Action}}">{{.Label}}</a></p>
+{{- end}}
+
+{{define "document" -}}
+{{- with .Frontmatter}}
+<section aria-labelledby="frontmatter">
+<h2 id="frontmatter">Frontmatter</h2>
+<pre><code>{{.}}</code></pre>
+</section>
+{{- end}}
+{{- if or .Body .Verbatim}}
+<section aria-labelledby="body">
+<h2 id="body">{{.BodyHeading}}</h2>
+{{- with .Outline}}
+<nav aria-label="Contents" class="outline">
+<ul>
+{{- range .}}
+<li class="level-{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>
+{{- end}}
+</ul>
+</nav>
+{{- end}}
+{{- with .Verbatim}}
+<pre class="verbatim">{{.}}</pre>
+{{- end}}
+<div class="body">
+{{.Body}}
+</div>
+</section>
+{{- end}}
+{{- end}}

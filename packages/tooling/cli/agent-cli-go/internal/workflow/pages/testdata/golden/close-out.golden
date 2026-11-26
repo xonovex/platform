@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Close-out of the refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out" aria-current="page">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+</ol>
+</nav>
+<h1>Close-out of the refunds</h1>
+<p class="lead">What the refunds achieved.</p>
+<section aria-labelledby="facts">
+<h2 id="facts">Facts</h2>
+<dl class="facts">
+<div><dt>Type</dt><dd>Close-out record</dd></div>
+<div><dt>File</dt><dd><code>close-out.md</code></dd></div>
+<div><dt>Written by</dt><dd>agent validating-work-package 7.0.0, <time datetime="2026-11-17T10:00:00Z">2026-11-17 10:00 UTC</time> (3 days ago)</dd></div>
+<div><dt>Last change</dt><dd><time datetime="2026-11-17T10:00:00Z">2026-11-17 10:00 UTC</time> (3 days ago)</dd></div>
+<div><dt>Status</dt><dd><span class="status tone-neutral">stable</span></dd></div>
+<div><dt>Plan</dt><dd><a href="/plan">Order refunds</a></dd></div>
+<div><dt>Package</dt><dd><a href="/work/refund-bundle-p4kg">Refund package</a></dd></div>
+<div><dt>Result</dt><dd><span class="status tone-attention">partly met</span></dd></div>
+<div><dt>Source</dt><dd>independent</dd></div>
+</dl>
+</section>
+<section aria-labelledby="close-out-criteria">
+<h2 id="close-out-criteria">Criteria</h2>
+<table>
+<caption>Each criterion of the close-out</caption>
+<thead>
+<tr><th scope="col">Criterion</th><th scope="col">Success criterion</th><th scope="col">Status</th><th scope="col">Gate</th><th scope="col">Owner</th><th scope="col">Evidence</th></tr>
+</thead>
+<tbody>
+<tr id="criterion-s1"><td><code>s1</code></td><td><code>s1</code></td><td><span class="status tone-positive">met</span></td><td></td><td></td><td>The tests pass.</td></tr>
+<tr id="criterion-s2"><td><code>s2</code></td><td><code>s2</code></td><td><span class="status tone-neutral">gated</span></td><td>review</td><td>dana</td><td>Waits on review.</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="blockers">
+<h2 id="blockers">Blockers</h2>
+<table>
+<caption>What blocks the remaining criteria</caption>
+<thead>
+<tr><th scope="col">Blocker</th><th scope="col">Kind</th><th scope="col">Owner</th><th scope="col">Gates</th></tr>
+</thead>
+<tbody>
+<tr><td>The review</td><td>human gate</td><td>dana</td><td><code>s2</code></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="register">
+<h2 id="register">Register</h2>
+<table>
+<caption>The decisions that are not settled</caption>
+<thead>
+<tr><th scope="col">Question</th><th scope="col">Owner</th><th scope="col">Recommendation</th><th scope="col">Recorded</th></tr>
+</thead>
+<tbody>
+<tr><td>Who owns the ledger?</td><td>finance</td><td>Finance</td><td>no</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="seeds">
+<h2 id="seeds">Follow-up seeds</h2>
+<ul class="list">
+<li>Report the refunds</li>
+</ul>
+</section>
+<section aria-labelledby="trace">
+<h2 id="trace">Links</h2>
+<table>
+<caption>The documents that this document links to</caption>
+<thead>
+<tr><th scope="col">Link</th><th scope="col">Document</th></tr>
+</thead>
+<tbody>
+<tr><td>closes out</td><td><a href="/plan">Order refunds</a></td></tr>
+<tr><td>closes out the package</td><td><a href="/work/refund-bundle-p4kg">Refund package</a></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="history">
+<h2 id="history">History</h2>
+<p>No run has recorded a change of this document.</p>
+</section>
+<section aria-labelledby="body">
+<h2 id="body">Text</h2>
+<nav aria-label="Contents" class="outline">
+<ul>
+<li class="level-1"><a href="#section-close-out">Close-out</a></li>
+</ul>
+</nav>
+<div class="body">
+<h2 id="section-close-out">Close-out</h2>
+<p>Partly met.</p>
+
+</div>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

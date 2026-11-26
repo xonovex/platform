@@ -5,6 +5,7 @@ import (
 	iofs "io/fs"
 	"path"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/okf"
@@ -37,7 +38,7 @@ func (r Reader) Snapshot(request Request, previous snapshot.Snapshot, checks sna
 			return snapshot.Snapshot{}, err
 		}
 		read := snapshot.Read{Path: at, Source: source, Result: result, Checks: checks[at]}
-		if read.Times, err = r.times(root, source); err != nil {
+		if err := r.files(&read, root); err != nil {
 			return snapshot.Snapshot{}, err
 		}
 		return snapshot.OfBundle(previous, read, now), nil
@@ -46,12 +47,23 @@ func (r Reader) Snapshot(request Request, previous snapshot.Snapshot, checks sna
 	for _, member := range family.Members {
 		bundle := snapshot.Read{Path: path.Join(at, member.Name), Name: member.Name, Source: member.Source, Result: member.Result}
 		bundle.Checks = checks[bundle.Path]
-		if bundle.Times, err = r.times(path.Join(root, member.Name), member.Source); err != nil {
+		if err := r.files(&bundle, path.Join(root, member.Name)); err != nil {
 			return snapshot.Snapshot{}, err
 		}
 		read.Members = append(read.Members, bundle)
 	}
 	return snapshot.OfFamily(previous, read, now), nil
+}
+
+// files adds to the read of the bundle at root the times of its files and its
+// diagram files.
+func (r Reader) files(read *snapshot.Read, root string) error {
+	var err error
+	if read.Times, err = r.times(root, read.Source); err != nil {
+		return err
+	}
+	read.Diagrams, err = r.diagrams(root, read.Source)
+	return err
 }
 
 // times returns the modification time of every regular file in the
@@ -84,4 +96,46 @@ func (r Reader) times(root string, source okf.Source) (map[string]time.Time, err
 		}
 	}
 	return out, nil
+}
+
+// lfsPointer is the first line of every Git LFS pointer file.
+const lfsPointer = "version https://git-lfs.github.com/spec/v1\n"
+
+// diagrams lists the regular files directly inside the diagrams directory of
+// the bundle at root, in name order, and marks each Git LFS pointer by the
+// start of the file alone. A link is left out, because the server does not
+// follow one either, and a file removed since the bundle was read is left
+// out as in times.
+func (r Reader) diagrams(root string, source okf.Source) ([]snapshot.Diagram, error) {
+	if !slices.Contains(source.Directories, snapshot.DiagramsDirectory) {
+		return nil, nil
+	}
+	directory := path.Join(root, snapshot.DiagramsDirectory)
+	entries, err := r.Host.ReadDir(filepath.FromSlash(directory))
+	if err != nil {
+		return nil, gone(err)
+	}
+	var out []snapshot.Diagram
+	for _, entry := range entries {
+		if !entry.Type().IsRegular() {
+			continue
+		}
+		start, err := r.Host.ReadPrefix(filepath.FromSlash(path.Join(directory, entry.Name())), len(lfsPointer))
+		if err != nil {
+			if err = gone(err); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		out = append(out, snapshot.Diagram{Name: entry.Name(), Pointer: string(start) == lfsPointer})
+	}
+	return out, nil
+}
+
+// gone drops an error that only says a file was removed while it was read.
+func gone(err error) error {
+	if errors.Is(err, iofs.ErrNotExist) {
+		return nil
+	}
+	return err
 }

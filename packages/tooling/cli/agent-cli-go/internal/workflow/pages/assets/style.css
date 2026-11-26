@@ -1,0 +1,327 @@
+/* The colors are the light and dark roles of the Xonovex design tokens, as
+   the mirrored diagram style carries them. Every pair of text and background
+   meets the 4.5:1 contrast of WCAG 2.2 AA. A status is a word; its tone only
+   adds a border in the color of its role. */
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --panel: #f9fafb;
+  --border: #d1d5db;
+  --text: #000000;
+  --muted: #374151;
+  --link: #1d4ed8;
+  --focus: #2563eb;
+  --positive: #15803d;
+  --positive-fill: #f0fdf4;
+  --attention: #92400e;
+  --attention-fill: #fffbeb;
+  --risk: #b91c1c;
+  --risk-fill: #fef2f2;
+  --accent-fill: #eff6ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b0f19;
+    --panel: #111827;
+    --border: #374151;
+    --text: #f9fafb;
+    --muted: #d1d5db;
+    --link: #93c5fd;
+    --focus: #93c5fd;
+    --positive: #86efac;
+    --positive-fill: #052e16;
+    --attention: #fcd34d;
+    --attention-fill: #422006;
+    --risk: #fca5a5;
+    --risk-fill: #450a0a;
+    --accent-fill: #172554;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+main:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+code,
+pre {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.9em;
+}
+
+pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+}
+
+.skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  background: var(--background);
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--focus);
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+header.site,
+footer.site {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+}
+
+footer.site {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  color: var(--muted);
+  margin-top: 2rem;
+}
+
+.site-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+header.site nav ul,
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+header.site nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+}
+
+.crumbs ol {
+  margin: 1rem 0 0;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 1rem;
+  color: var(--muted);
+}
+
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.live[hidden],
+.live [hidden] {
+  display: none;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--muted);
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  background: var(--accent-fill);
+}
+
+main {
+  max-width: 72rem;
+  padding: 0 1rem;
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.banner,
+.running,
+.notice {
+  border-left: 0.35rem solid var(--attention);
+  background: var(--attention-fill);
+  padding: 0.5rem 0.75rem;
+}
+
+.banner p {
+  margin: 0;
+}
+
+.status {
+  display: inline-block;
+  border: 1px solid var(--border);
+  border-left-width: 0.35rem;
+  padding: 0 0.4rem;
+  border-radius: 0.2rem;
+  white-space: nowrap;
+}
+
+.tone-positive {
+  border-color: var(--positive);
+  background: var(--positive-fill);
+}
+
+.tone-attention {
+  border-color: var(--attention);
+  background: var(--attention-fill);
+}
+
+.tone-risk {
+  border-color: var(--risk);
+  background: var(--risk-fill);
+}
+
+.tone-neutral {
+  border-color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.facts > div {
+  display: contents;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  width: 100%;
+}
+
+caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+
+th,
+td {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: var(--panel);
+}
+
+tr:target {
+  outline: 3px solid var(--focus);
+}
+
+.tasks li,
+.list li {
+  margin: 0.25rem 0;
+}
+
+.folded {
+  margin: 1rem 0;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.diagrams {
+  list-style: none;
+  padding: 0;
+}
+
+.diagrams img,
+.body img {
+  max-width: 100%;
+  height: auto;
+  background: #ffffff;
+}
+
+.lfs-hint {
+  border-left: 0.35rem solid var(--attention);
+  background: var(--attention-fill);
+  padding: 0 0.4rem;
+}
+
+.outline ul {
+  list-style: none;
+  padding: 0;
+}
+
+.outline .level-2 {
+  padding-left: 1rem;
+}
+
+.outline .level-3,
+.outline .level-4,
+.outline .level-5,
+.outline .level-6 {
+  padding-left: 2rem;
+}
+
+.body {
+  border-top: 1px solid var(--border);
+}
+
+.action {
+  font-weight: 600;
+}

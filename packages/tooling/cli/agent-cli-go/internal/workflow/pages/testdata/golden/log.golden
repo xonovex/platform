@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Log of plans/order-refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/" aria-current="page">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+</ol>
+</nav>
+<h1>Log of plans/order-refunds</h1>
+
+<section aria-labelledby="runs">
+<h2 id="runs">Runs</h2>
+<table id="run-list">
+<caption>Every run, newest first</caption>
+<thead>
+<tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th><th scope="col">Touched</th><th scope="col">Dispositions</th></tr>
+</thead>
+<tbody>
+<tr><td><time datetime="2026-11-15T10:00:00Z">2026-11-15 10:00 UTC</time> (5 days ago)</td><td><code>validating-work-item</code></td><td>Creation</td><td>agent validating-work-item 7.0.0</td><td><a href="/log/2026-11-15-validating-work-item-66cz">Validate the work items</a></td><td>3 documents</td><td>0</td></tr>
+<tr><td><time datetime="2026-11-14T10:00:00Z">2026-11-14 10:00 UTC</time> (6 days ago)</td><td><code>implementing-work-item</code></td><td>Creation</td><td>agent implementing-work-item 7.0.0</td><td><a href="/log/2026-11-14-implementing-work-item-6nh7">Implement the work items</a></td><td>3 documents</td><td>0</td></tr>
+<tr><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td><td><code>defining-work-items</code></td><td>Creation</td><td>agent defining-work-items 7.0.0</td><td><a href="/log/2026-11-12-defining-work-items-5icj">Define the work items</a></td><td>4 documents</td><td>0</td></tr>
+<tr><td><time datetime="2026-11-11T12:00:00Z">2026-11-11 12:00 UTC</time> (9 days ago)</td><td><code>revising-plan</code></td><td>Update</td><td>agent revising-plan 7.0.0</td><td><a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td><td>1 document</td><td>3</td></tr>
+<tr><td><time datetime="2026-11-11T10:00:00Z">2026-11-11 10:00 UTC</time> (9 days ago)</td><td><code>critiquing-plan</code></td><td>Creation</td><td>agent critiquing-plan 7.0.0</td><td><a href="/log/2026-11-11-critiquing-plan-r2lm">Critique the plan</a></td><td>1 document</td><td>0</td></tr>
+<tr><td><time datetime="2026-11-10T10:00:00Z">2026-11-10 10:00 UTC</time> (10 days ago)</td><td><code>writing-plan</code></td><td>Creation</td><td>agent writing-plan 7.0.0</td><td><a href="/log/2026-11-10-writing-plan-3baa">Write the plan</a></td><td>1 document</td><td>0</td></tr>
+<tr><td><time datetime="2026-11-09T10:00:00Z">2026-11-09 10:00 UTC</time> (11 days ago)</td><td><code>settling-questions</code></td><td>Creation</td><td>agent settling-questions 7.0.0</td><td><a href="/log/2026-11-09-settling-questions-3g2m">Settle the refund window</a></td><td>2 documents</td><td>0</td></tr>
+<tr><td><time datetime="2026-11-08T10:00:00Z">2026-11-08 10:00 UTC</time> (12 days ago)</td><td><code>researching-change</code></td><td>Creation</td><td>agent researching-change 7.0.0</td><td><a href="/log/2026-11-08-researching-change-eass">Research the refund sources</a></td><td>1 document</td><td>0</td></tr>
+<tr><td><time datetime="2026-11-08T09:00:00Z">2026-11-08 09:00 UTC</time> (12 days ago)</td><td><code>recording-handoff</code></td><td>Initialization</td><td>agent recording-handoff 7.0.0</td><td><a href="/log/2026-11-08-recording-handoff-a2b3">Start the change</a></td><td>0 documents</td><td>0</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

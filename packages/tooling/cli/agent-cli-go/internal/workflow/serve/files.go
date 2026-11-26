@@ -2,16 +2,13 @@ package serve
 
 import (
 	"net/http"
+	"net/url"
 	"path"
 	"path/filepath"
 	"strings"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
-
-// DiagramsDirectory is the directory of a bundle whose files the server
-// serves.
-const DiagramsDirectory = "diagrams"
 
 // filePolicy makes a file inert even when a browser opens it as a document in
 // the viewer's origin: no script runs in a sandbox without allow-scripts, and
@@ -30,7 +27,14 @@ var fileTypes = map[string]string{
 // FileURL is the URL path of the file name in the diagrams directory of the
 // bundle.
 func FileURL(b snapshot.Bundle, name string) string {
-	return FilesPath + path.Join(b.Name, DiagramsDirectory, name)
+	return FilesPath + path.Join(url.PathEscape(b.Name), snapshot.DiagramsDirectory, url.PathEscape(name))
+}
+
+// Image reports whether the server serves the file name with the media type
+// of an image, so that a page can show it in an img element; any other file
+// is only a download.
+func Image(name string) bool {
+	return strings.HasPrefix(fileTypes[strings.ToLower(path.Ext(name))], "image/")
 }
 
 // file serves a regular file directly inside the diagrams directory of a
@@ -42,7 +46,7 @@ func (h handler) file(w http.ResponseWriter, rest string) {
 	if latest.snapshot.Family != nil {
 		member, name, _ = strings.Cut(rest, "/")
 	}
-	name, inDiagrams := strings.CutPrefix(name, DiagramsDirectory+"/")
+	name, inDiagrams := strings.CutPrefix(name, snapshot.DiagramsDirectory+"/")
 	b, found := latest.bundle(member)
 	if !inDiagrams || !found || !plainName(name) {
 		refuse(w, http.StatusNotFound)
@@ -69,7 +73,7 @@ func (h handler) file(w http.ResponseWriter, rest string) {
 // and the file is regular. The member directory of a family is checked too,
 // because the family, not the member, is the directory the person named.
 func (h handler) read(member bool, root, name string) ([]byte, bool) {
-	directories := []string{filepath.Join(root, DiagramsDirectory)}
+	directories := []string{filepath.Join(root, snapshot.DiagramsDirectory)}
 	if member {
 		directories = append([]string{root}, directories...)
 	}
@@ -79,7 +83,7 @@ func (h handler) read(member bool, root, name string) ([]byte, bool) {
 			return nil, false
 		}
 	}
-	file := filepath.Join(root, DiagramsDirectory, name)
+	file := filepath.Join(root, snapshot.DiagramsDirectory, name)
 	info, err := h.host.Lstat(file)
 	if err != nil || !info.Mode().IsRegular() {
 		return nil, false

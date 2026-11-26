@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Family plans/shop: plans/shop</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/shop</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<h1>Family plans/shop</h1>
+
+<section aria-labelledby="changes-heading">
+<h2 id="changes-heading">Changes</h2>
+<table id="changes">
+<caption>The changes in the order of the roadmap</caption>
+<thead>
+<tr><th scope="col">Change</th><th scope="col">Read</th><th scope="col">Furthest phase</th><th scope="col">Needs you</th><th scope="col">Depends on</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/checkout-ui/">checkout-ui</a></td><td><span class="status tone-positive">valid</span></td><td><a href="/checkout-ui/plan">Plan</a>, <span class="status tone-positive">done</span>, 0 of 0 notes and corrections with a disposition</td><td>1</td><td></td></tr>
+<tr><td><a href="/payments-api/">payments-api</a></td><td><span class="status tone-positive">valid</span></td><td><a href="/payments-api/work/">Work</a>, <span class="status tone-positive">done</span>, 1 of 1 work item ready</td><td>0</td><td></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="roadmap-findings">
+<h2 id="roadmap-findings">Roadmap findings</h2>
+<p>No read of the roadmap has been valid, so the changes follow in name order. The latest read of the roadmap has 1 finding.</p>
+<table>
+<caption>Each finding with its level and its place</caption>
+<thead>
+<tr><th scope="col">Level</th><th scope="col">File</th><th scope="col">Line</th><th scope="col">Code</th><th scope="col">Message</th></tr>
+</thead>
+<tbody>
+<tr><td><span class="status tone-risk">fail</span></td><td><code>roadmap.md</code></td><td>2</td><td><code>roadmap</code></td><td>no changes</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

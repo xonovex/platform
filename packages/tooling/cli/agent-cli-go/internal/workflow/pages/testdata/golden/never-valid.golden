@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Findings of plans/shop/payments-api: plans/shop</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/shop</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/payments-api/findings/" aria-current="page">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Family plans/shop</a></li>
+</ol>
+</nav>
+<h1>Findings of plans/shop/payments-api</h1>
+<p class="lead">No read of plans/shop/payments-api has been valid since the viewer started, so the viewer shows only its findings. The page follows each change of the bundle. It has 2 findings: 1 that fail, 1 that warn.</p>
+<section aria-labelledby="findings">
+<h2 id="findings">Findings</h2>
+<table>
+<caption>Each finding with its level and its place</caption>
+<thead>
+<tr><th scope="col">Level</th><th scope="col">File</th><th scope="col">Line</th><th scope="col">Code</th><th scope="col">Message</th></tr>
+</thead>
+<tbody>
+<tr><td><span class="status tone-risk">fail</span></td><td><code>plan.md</code></td><td>3</td><td><code>frontmatter</code></td><td>did not find &lt;expected&gt; key</td></tr>
+<tr><td><span class="status tone-attention">warn</span></td><td><code>index.md</code></td><td></td><td><code>index</code></td><td>the index is stale</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

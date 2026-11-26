@@ -88,6 +88,7 @@ func TestEveryResponseSendsNoReferrer(t *testing.T) {
 		"missing":   get("/missing"),
 		"broken":    get("/broken"),
 		"script":    get(ScriptPath),
+		"style":     get(StylePath),
 		"file":      get(FileURL(lone().Bundles[0], "lead.svg")),
 		"no file":   get(FileURL(lone().Bundles[0], "gone.svg")),
 		"check":     get(CheckPath),
@@ -140,10 +141,17 @@ func TestTheLiveScriptListensToTheEventsOfTheServer(t *testing.T) {
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/javascript; charset=utf-8" || w.Body.String() != string(script) {
 		t.Fatalf("status %d, headers %v", w.Code, w.Header())
 	}
-	for _, want := range []string{`new EventSource("` + EventsPath + `?since="`, `dataset.version`, `addEventListener("change"`, "location.reload()"} {
+	for _, want := range []string{`new EventSource("` + EventsPath + `?since="`, `dataset.version`, `addEventListener("change"`, "location.reload()", `"[data-live]"`, `"[data-live-pause]"`, `"[data-live-status]"`, `"[data-live-reload]"`, "sessionStorage"} {
 		if !strings.Contains(string(script), want) {
 			t.Errorf("the script lacks %s", want)
 		}
+	}
+}
+
+func TestTheStylesheetOfThePagesIsServed(t *testing.T) {
+	w := newFixture(t, lone()).serve(get(StylePath))
+	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/css; charset=utf-8" || w.Body.String() != stylesheet {
+		t.Fatalf("status %d, headers %v, body %q", w.Code, w.Header(), w.Body.String())
 	}
 }
 

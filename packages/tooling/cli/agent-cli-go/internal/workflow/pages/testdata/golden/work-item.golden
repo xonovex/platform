@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Refund API: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+<li><a href="/work/">Work</a></li>
+</ol>
+</nav>
+<h1>Refund API</h1>
+<p class="lead">Refund API.</p>
+<section aria-labelledby="facts">
+<h2 id="facts">Facts</h2>
+<dl class="facts">
+<div><dt>Type</dt><dd>Work item</dd></div>
+<div><dt>File</dt><dd><code>work/refund-api-k3ne.md</code></dd></div>
+<div><dt>Written by</dt><dd>agent defining-work-items 7.0.0, <time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</dd></div>
+<div><dt>Last change</dt><dd><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</dd></div>
+<div><dt>Status</dt><dd><span class="status tone-neutral">stable</span></dd></div>
+<div><dt>Verified</dt><dd><span class="status tone-positive">verified by dana</span></dd></div>
+<div><dt>Kind</dt><dd>work item</dd></div>
+<div><dt>Team</dt><dd>payments</dd></div>
+<div><dt>Repository</dt><dd>shop-app</dd></div>
+<div><dt>Readiness</dt><dd><span class="status tone-positive">ready</span></dd></div>
+<div><dt>Skills to consult</dt><dd></dd></div>
+<div><dt>Stage</dt><dd><span class="status tone-positive">delivery prepared</span></dd></div>
+<div><dt>Proof</dt><dd><span class="status tone-attention">self checked</span></dd></div>
+<div><dt>Verdict</dt><dd>passed, by self check</dd></div>
+<div><dt>Next step</dt><dd>validating work item, self checked</dd></div>
+</dl>
+</section>
+<section aria-labelledby="criteria">
+<h2 id="criteria">Acceptance criteria</h2>
+<table>
+<caption>The acceptance criteria and the outcome of the latest verdict</caption>
+<thead>
+<tr><th scope="col">Criterion</th><th scope="col">Text</th><th scope="col">Verification</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr>
+</thead>
+<tbody>
+<tr id="criterion-c1"><td><code>c1</code></td><td>A refund request for a returned order starts a refund.</td><td>Run the refund API tests.</td><td><span class="status tone-positive">pass</span></td><td>the API tests pass</td></tr>
+<tr id="criterion-c2"><td><code>c2</code></td><td>A refund request for an order that was not returned is refused.</td><td>Run the refund API tests.</td><td><span class="status tone-positive">pass</span></td><td>the API tests pass</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="tree-check">
+<h2 id="tree-check">Tree check</h2>
+<dl class="facts">
+<div><dt>Result</dt><dd><span class="status tone-positive">matches</span></dd></div>
+<div><dt>Checked</dt><dd><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</dd></div>
+<div><dt>Hash</dt><dd><code>a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1</code></dd></div>
+</dl>
+<p><a class="action" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
+</section>
+<section aria-labelledby="trace">
+<h2 id="trace">Links</h2>
+<table>
+<caption>The documents that this document links to</caption>
+<thead>
+<tr><th scope="col">Link</th><th scope="col">Document</th></tr>
+</thead>
+<tbody>
+<tr><td>applies</td><td><a href="/decisions/refund-window-7k2f">Refund within one day</a></td></tr>
+</tbody>
+</table>
+<table>
+<caption>The documents that link to this document</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Link</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/deliveries/refund-api-k3ne/comments/nte5">A note</a></td><td>Inline comment</td><td>comments on</td></tr>
+<tr><td><a href="/deliveries/refund-api-k3ne/comments/wnd4">Why the window is fourteen days</a></td><td>Inline comment</td><td>comments on</td></tr>
+<tr><td><a href="/deliveries/refund-api-k3ne/commit-message">Commit message of refund-api-k3ne</a></td><td>Commit message</td><td>delivers</td></tr>
+<tr><td><a href="/deliveries/refund-api-k3ne/pull-request">Pull request of refund-api-k3ne</a></td><td>Pull request description</td><td>delivers</td></tr>
+<tr><td><a href="/implementation/refund-api-k3ne/notes">Notes for refund-api-k3ne</a></td><td>Implementation notes</td><td>implements</td></tr>
+<tr><td><a href="/log/2026-11-12-defining-work-items-5icj">Define the work items</a></td><td>Log entry</td><td>touched</td></tr>
+<tr><td><a href="/verdicts/refund-api-k3ne">Verdict of refund-api-k3ne</a></td><td>Verdict</td><td>validates</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="history">
+<h2 id="history">History</h2>
+<table>
+<caption>The runs that changed this document, newest first</caption>
+<thead>
+<tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th></tr>
+</thead>
+<tbody>
+<tr><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td><td><code>defining-work-items</code></td><td>Creation</td><td>agent defining-work-items 7.0.0</td><td><a href="/log/2026-11-12-defining-work-items-5icj">Define the work items</a></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="body">
+<h2 id="body">Text</h2>
+<nav aria-label="Contents" class="outline">
+<ul>
+<li class="level-1"><a href="#section-objective">Objective</a></li>
+</ul>
+</nav>
+<div class="body">
+<h2 id="section-objective">Objective</h2>
+<p>Refund API.</p>
+
+</div>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

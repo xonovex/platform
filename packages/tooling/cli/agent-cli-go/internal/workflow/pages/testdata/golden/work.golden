@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Work of plans/order-refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/" aria-current="page">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/order-refunds</a></li>
+</ol>
+</nav>
+<h1>Work of plans/order-refunds</h1>
+
+<section aria-labelledby="packages">
+<h2 id="packages">Work packages</h2>
+<table id="package-list">
+<caption>The work packages and their next step</caption>
+<thead>
+<tr><th scope="col">Package</th><th scope="col">Next step</th><th scope="col">Reason</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/work/refund-bundle-p4kg">Refund package</a></td><td>nothing</td><td>deprecated</td></tr>
+<tr><td>the work items outside a package</td><td>wait</td><td>items in progress</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="work-items">
+<h2 id="work-items">Work items</h2>
+<table id="work-list">
+<caption>The current work items</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Kind</th><th scope="col">Team</th><th scope="col">Readiness</th><th scope="col">Stage</th><th scope="col">Proof</th><th scope="col">Next step</th><th scope="col">Depends on</th><th scope="col">Verified</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/work/refund-api-k3ne">Refund API</a></td><td>work item</td><td>payments</td><td><span class="status tone-positive">ready</span></td><td><span class="status tone-positive">delivery prepared</span></td><td><span class="status tone-attention">self checked</span></td><td>validating work item</td><td></td><td><span class="status tone-positive">verified by dana</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
+<tr><td><a href="/work/refund-email-c5rt">Refund email</a></td><td>work item</td><td>payments</td><td><span class="status tone-positive">ready</span></td><td><span class="status tone-positive">validated</span></td><td><span class="status tone-risk">changed</span></td><td>validating work item</td><td></td><td><span class="status tone-positive">verified by dana</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
+<tr><td><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></td><td>work item</td><td>payments</td><td><span class="status tone-positive">ready</span></td><td><span class="status tone-risk">failing</span></td><td><span class="status tone-risk">failing</span></td><td>implementing work item</td><td></td><td><span class="status tone-positive">verified by dana</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
+<tr><td><a href="/work/refund-report-x4dn">Refund report</a></td><td>work item</td><td>payments</td><td><span class="status tone-neutral">waiting</span></td><td><span class="status tone-neutral">defined</span></td><td><span class="status tone-neutral">not validated</span></td><td>settling questions</td><td><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></td><td><span class="status tone-positive">verified by dana</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
+</tbody>
+</table>
+<details class="folded">
+<summary>Deprecated work items (1)</summary>
+<table id="deprecated-work">
+<caption>The deprecated work items</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Kind</th><th scope="col">Team</th><th scope="col">Readiness</th><th scope="col">Stage</th><th scope="col">Proof</th><th scope="col">Next step</th><th scope="col">Depends on</th><th scope="col">Verified</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/work/refund-bundle-p4kg">Refund package</a></td><td>work package</td><td>payments</td><td><span class="status tone-positive">ready</span></td><td></td><td></td><td></td><td></td><td><span class="status tone-neutral">not verified</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
+</tbody>
+</table>
+</details>
+
+</section>
+<section aria-labelledby="implementation-notes">
+<h2 id="implementation-notes">Implementation notes</h2>
+<table id="notes-list">
+<caption>The implementation notes of the work items</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Work item</th><th scope="col">Branch</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/implementation/refund-api-k3ne/notes">Notes for refund-api-k3ne</a></td><td><a href="/work/refund-api-k3ne">Refund API</a></td><td><code>feature/refund-api-k3ne</code></td><td>agent implementing-work-item 7.0.0</td><td><time datetime="2026-11-14T10:00:00Z">2026-11-14 10:00 UTC</time> (6 days ago)</td></tr>
+<tr><td><a href="/implementation/refund-email-c5rt/notes">Notes for refund-email-c5rt</a></td><td><a href="/work/refund-email-c5rt">Refund email</a></td><td><code>feature/refund-email-c5rt</code></td><td>agent implementing-work-item 7.0.0</td><td><time datetime="2026-11-14T10:00:00Z">2026-11-14 10:00 UTC</time> (6 days ago)</td></tr>
+<tr><td><a href="/implementation/refund-ledger-q7wd/notes">Notes for refund-ledger-q7wd</a></td><td><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></td><td><code>feature/refund-ledger-q7wd</code></td><td>agent implementing-work-item 7.0.0</td><td><time datetime="2026-11-14T10:00:00Z">2026-11-14 10:00 UTC</time> (6 days ago)</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

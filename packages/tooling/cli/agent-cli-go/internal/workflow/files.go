@@ -9,10 +9,11 @@ import (
 )
 
 // Host is the machine the workflow commands read: files with their
-// modification times, directories sorted by name, the working directory a
-// relative path resolves against, and the clock.
+// modification times, the start of a file, directories sorted by name, the
+// working directory a relative path resolves against, and the clock.
 type Host interface {
 	ReadFile(path string) ([]byte, error)
+	ReadPrefix(path string, limit int) ([]byte, error)
 	ReadDir(path string) ([]iofs.DirEntry, error)
 	Stat(path string) (iofs.FileInfo, error)
 	Getwd() (string, error)

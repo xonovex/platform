@@ -3,6 +3,7 @@ package workflow
 import (
 	"errors"
 	iofs "io/fs"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -52,6 +53,13 @@ func (h timedHost) Stat(p string) (iofs.FileInfo, error) {
 		return nil, err
 	}
 	return timedInfo{FileInfo: info, at: h.times[p]}, nil
+}
+
+func (h timedHost) ReadPrefix(p string, limit int) ([]byte, error) {
+	if err := h.strike(p); err != nil {
+		return nil, err
+	}
+	return h.Fake.ReadPrefix(p, limit)
 }
 
 func (h timedHost) ReadDir(p string) ([]iofs.DirEntry, error) {
@@ -171,6 +179,58 @@ func TestSnapshotLeavesOutAFileThatIsRemovedWhileItsTimesAreTaken(t *testing.T) 
 	}
 }
 
+// diagramHost is the fixture order-refunds with a diagrams directory that
+// holds an image, a Git LFS pointer, a link and a directory.
+func diagramHost(t *testing.T) timedHost {
+	t.Helper()
+	host := fixtureHost(t, "order-refunds")
+	diagrams := "/work/plans/order-refunds/diagrams/"
+	host.AddFile(diagrams+"flow.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\"/>", 0o644)
+	host.AddFile(diagrams+"order.png", lfsPointer+"oid sha256:4d7a\nsize 12345\n", 0o644)
+	host.AddFile(diagrams+"short.txt", "version", 0o644)
+	host.AddLink(diagrams+"linked.svg", "flow.svg")
+	host.AddDir(diagrams + "sources")
+	return host
+}
+
+func TestSnapshotListsTheRegularDiagramFilesAndMarksEachGitLFSPointer(t *testing.T) {
+	s, err := reader(diagramHost(t), snapshotPlugins(t)).Snapshot(Request{Bundle: "plans/order-refunds"}, snapshot.Snapshot{}, nil)
+	if err != nil || s.Bundles[0].View == nil {
+		t.Fatalf("snapshot %+v, error %v", s, err)
+	}
+	want := []snapshot.Diagram{{Name: "flow.svg"}, {Name: "order.png", Pointer: true}, {Name: "short.txt"}}
+	if got := s.Bundles[0].View.Diagrams; !reflect.DeepEqual(got, want) {
+		t.Errorf("diagrams %+v, want %+v", got, want)
+	}
+}
+
+func TestSnapshotLeavesOutADiagramThatIsRemovedWhileItIsRead(t *testing.T) {
+	for name, path := range map[string]string{
+		// The loader and the times read the directory before the diagrams do.
+		"the directory": "/work/plans/order-refunds/diagrams",
+		// The times take the modification time of the file first.
+		"a file": "/work/plans/order-refunds/diagrams/flow.svg",
+	} {
+		t.Run(name, func(t *testing.T) {
+			host := diagramHost(t)
+			reads := 1
+			if name == "the directory" {
+				reads = 2
+			}
+			host.later[path] = &fault{reads: reads, err: iofs.ErrNotExist}
+			s, err := reader(host, snapshotPlugins(t)).Snapshot(Request{Bundle: "plans/order-refunds"}, snapshot.Snapshot{}, nil)
+			if err != nil || s.Bundles[0].View == nil {
+				t.Fatalf("snapshot %+v, error %v", s, err)
+			}
+			for _, d := range s.Bundles[0].View.Diagrams {
+				if d.Name == "flow.svg" || (name == "the directory" && d.Name != "") {
+					t.Errorf("diagrams %+v keep a removed file", s.Bundles[0].View.Diagrams)
+				}
+			}
+		})
+	}
+}
+
 func TestSnapshotErrors(t *testing.T) {
 	faultAfter := func(reads int) *fault { return &fault{reads: reads, err: errors.New("disk fault")} }
 	tests := []struct {
@@ -185,10 +245,15 @@ func TestSnapshotErrors(t *testing.T) {
 		{"unreadable directory of a bundle", "plans/order-refunds", "/work/plans/order-refunds/work", faultAfter(1), "disk fault"},
 		{"unreadable file of a bundle", "plans/order-refunds", "/work/plans/order-refunds/plan.md", faultAfter(0), "disk fault"},
 		{"unreadable directory of a member", "plans/shop", "/work/plans/shop/checkout-ui/decisions", faultAfter(1), "disk fault"},
+		{"unreadable diagrams directory", "plans/order-refunds", "/work/plans/order-refunds/diagrams", faultAfter(2), "disk fault"},
+		{"unreadable diagram", "plans/order-refunds", "/work/plans/order-refunds/diagrams/flow.svg", faultAfter(1), "disk fault"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			host := fixtureHost(t, strings.Split(tt.bundle, "/")[1])
+			if strings.Contains(tt.path, "diagrams") {
+				host = diagramHost(t)
+			}
 			host.later[tt.path] = tt.fault
 			s, err := reader(host, snapshotPlugins(t)).Snapshot(Request{Bundle: tt.bundle}, snapshot.Snapshot{}, nil)
 			if err == nil || !strings.Contains(err.Error(), tt.message) || s.Bundles != nil {

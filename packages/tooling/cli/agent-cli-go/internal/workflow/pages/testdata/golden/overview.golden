@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Order refunds: plans/order-refunds</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/" aria-current="page">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/close-out">Close-out</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<h1>Order refunds</h1>
+<p class="lead">A shopper gets a refund for a returned order without a support ticket.</p>
+<section aria-labelledby="phases">
+<h2 id="phases">Phases</h2>
+<ol class="tasks">
+<li><a href="/research/">Research</a>: <span class="status tone-attention">needs you</span>, 1 of 2 questions answered</li>
+<li><a href="/decisions/">Decisions</a>: <span class="status tone-attention">needs you</span>, 2 of 3 decisions settled</li>
+<li><a href="/plan">Plan</a>: <span class="status tone-attention">needs you</span>, 2 of 5 notes and corrections with a disposition</li>
+<li><a href="/critiques/">Critique</a>: <span class="status tone-attention">needs you</span>, 1 of 2 findings with a disposition</li>
+<li><a href="/work/">Work</a>: <span class="status tone-neutral">in progress</span>, 3 of 4 work items ready</li>
+<li><a href="/verdicts/">Validation</a>: <span class="status tone-attention">needs you</span>, 0 of 4 work items passed or proven</li>
+<li><a href="/deliveries/">Delivery</a>: <span class="status tone-neutral">in progress</span>, 1 of 4 work items with delivery text</li>
+<li><a href="/close-out">Close-out</a>: <span class="status tone-positive">done</span>, 1 of 2 criteria met</li>
+</ol>
+</section>
+<section aria-labelledby="needs-you">
+<h2 id="needs-you">Needs you</h2>
+<ul class="list">
+<li>decision to settle: <a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a></li>
+<li>failing criterion: <a href="/work/refund-ledger-q7wd#criterion-c2">A retried refund writes no second entry.</a></li>
+<li>critique finding without a disposition: <a href="/critiques/refund-plan-phue#finding-f2">A double refund is possible</a></li>
+<li>open question: <a href="/research/refund-sources-4hki#question-ledger-owner">Which team owns the refund entries of the ledger?</a></li>
+<li>page correction without a disposition: <a href="/research/refund-sources-4hki#correction-p2">The ledger page lists a refund table that no longer exists.</a></li>
+<li>research correction without a disposition: <a href="/research/refund-sources-again-r2d2">Refund sources again</a></li>
+<li>FIXME note without a disposition: <a href="/plan">FIXME: name the team that owns the refund window (line 25)</a></li>
+</ul>
+</section>
+<section aria-labelledby="activity">
+<h2 id="activity">Latest activity</h2>
+<table id="runs">
+<caption>The latest runs, newest first</caption>
+<thead>
+<tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th></tr>
+</thead>
+<tbody>
+<tr><td><time datetime="2026-11-15T10:00:00Z">2026-11-15 10:00 UTC</time> (5 days ago)</td><td><code>validating-work-item</code></td><td>Creation</td><td>agent validating-work-item 7.0.0</td><td><a href="/log/2026-11-15-validating-work-item-66cz">Validate the work items</a></td></tr>
+<tr><td><time datetime="2026-11-14T10:00:00Z">2026-11-14 10:00 UTC</time> (6 days ago)</td><td><code>implementing-work-item</code></td><td>Creation</td><td>agent implementing-work-item 7.0.0</td><td><a href="/log/2026-11-14-implementing-work-item-6nh7">Implement the work items</a></td></tr>
+<tr><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td><td><code>defining-work-items</code></td><td>Creation</td><td>agent defining-work-items 7.0.0</td><td><a href="/log/2026-11-12-defining-work-items-5icj">Define the work items</a></td></tr>
+<tr><td><time datetime="2026-11-11T12:00:00Z">2026-11-11 12:00 UTC</time> (9 days ago)</td><td><code>revising-plan</code></td><td>Update</td><td>agent revising-plan 7.0.0</td><td><a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td></tr>
+<tr><td><time datetime="2026-11-11T10:00:00Z">2026-11-11 10:00 UTC</time> (9 days ago)</td><td><code>critiquing-plan</code></td><td>Creation</td><td>agent critiquing-plan 7.0.0</td><td><a href="/log/2026-11-11-critiquing-plan-r2lm">Critique the plan</a></td></tr>
+</tbody>
+</table>
+<p><a href="/log/">Every run of the bundle</a></p>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

@@ -74,8 +74,12 @@ func (s *snapshots) all() []read {
 }
 
 // pages renders the path and the version, finds no page under /missing and
-// fails under /broken.
+// fails under /broken, and has a stylesheet of one rule.
 type pages struct{}
+
+const stylesheet = "body { margin: 0; }\n"
+
+func (pages) Stylesheet() []byte { return []byte(stylesheet) }
 
 func (pages) Page(s snapshot.Snapshot, version uint64, path string) ([]byte, bool, error) {
 	switch {
