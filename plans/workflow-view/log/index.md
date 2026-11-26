@@ -1,5 +1,6 @@
 # Log entries
 
+* [Implement the library derivations](2026-11-26-implementing-work-item-sfrx.md) - Built the proof, next-step, trace, provenance, activity and body derivations of shared-workflow-go and recorded the notes.
 * [Validate the typed roadmap](2026-11-26-validating-work-item-66cz.md) - An independent read-only validator checked the typed roadmap; four criteria pass and c4 fails.
 * [Fix the roadmap step and finish its evaluation](2026-11-26-implementing-work-item-yb4k.md) - Made the start step keep the existing roadmap entries, widened one expectation, ran a control run and recorded the final evaluation of the typed roadmap.
 * [Validate the library parity](2026-11-26-validating-work-item-e3nd.md) - An independent read-only validator checked the library parity; both criteria pass.

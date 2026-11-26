@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Implemented work/library-derivations-grhm in commit 1c7c611f; every gate passes and every criterion is self-checked as met. [2026-11-26-implementing-work-item-sfrx](/log/2026-11-26-implementing-work-item-sfrx.md)
 * **Creation**: Wrote the verdict of work/typed-roadmap-okbb: c1, c2, c3 and c5 pass, and c4 fails on case-new-decision-file, which drops as far in the control run before the change. [2026-11-26-validating-work-item-66cz](/log/2026-11-26-validating-work-item-66cz.md)
 * **Update**: Commit 53d05a0a makes the start step keep the existing roadmap entries and widens one expectation of the family case; the final run passes every expectation of the family case with the skill, and a control run before the change shows the same drop of case-new-decision-file, so c4 stays not met. [2026-11-26-implementing-work-item-yb4k](/log/2026-11-26-implementing-work-item-yb4k.md)
 * **Creation**: Wrote the verdict of work/library-parity-tz4d: c2 and c3 pass. [2026-11-26-validating-work-item-e3nd](/log/2026-11-26-validating-work-item-e3nd.md)
