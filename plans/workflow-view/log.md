@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-11-26
+* **Creation**: Validated work/key-migration-672g at tree a585e1b33dff in a fresh read-only context: c1, c2 and c3 pass, c4 is blocked on the review by team platform. [2026-11-26-validating-work-item-bvs4](/log/2026-11-26-validating-work-item-bvs4.md)
+* **Creation**: Implemented work/key-migration-672g on branch xonovex-platform/feature/key-migration-672g and fast-forwarded main to its two commits; criterion c4 waits on the reviewer's comparison. [2026-11-26-implementing-work-item-k2zy](/log/2026-11-26-implementing-work-item-k2zy.md)
 * **Update**: Key migration of the workflow-view change, under the exception of its decision key-migrations-76c4: every document gained the keys that apply to its type, with values taken from its own body. [2026-11-26-recording-handoff-ti3v](/log/2026-11-26-recording-handoff-ti3v.md)
 * **Update**: The operator confirmed the thirteen written work item definitions after seeing them, so they are stable and verified by human:deorder. [2026-11-26-defining-work-items-5icj](/log/2026-11-26-defining-work-items-5icj.md)
 * **Update**: Defined the thirteen work items of the viewer for team platform after the operator approved the cut, with no work package because one team delivers one outcome in one repository. [2026-11-26-defining-work-items-lro2](/log/2026-11-26-defining-work-items-lro2.md)

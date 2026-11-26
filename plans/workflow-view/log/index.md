@@ -1,5 +1,7 @@
 # Log entries
 
+* [Validate the key migration](2026-11-26-validating-work-item-bvs4.md) - An independent validator passed three criteria of the key migration and left the reviewer criterion blocked.
+* [Implement the key migration](2026-11-26-implementing-work-item-k2zy.md) - Migrated the keys of all 77 bundles of this repository in two key-only commits and wrote the implementation notes.
 * [Key migration for the typed bundle keys](2026-11-26-recording-handoff-ti3v.md) - Added the keys of decision key-set-restated-np4y of the workflow-view change to every document of this bundle, with no body and no existing key changed.
 * [Confirm the viewer work items](2026-11-26-defining-work-items-5icj.md) - The operator confirmed the thirteen written work item definitions, which are now stable.
 * [Define the viewer work items](2026-11-26-defining-work-items-lro2.md) - Completed the thirteen work items of the viewer with precise verifications and skills, with no work package.
