@@ -146,45 +146,42 @@
 </div>
 </section>
 <details class="disclosure" id="trace">
-<summary class="disclosure__summary">Trace links (8)</summary>
+<summary class="disclosure__summary">Trace links (7)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">From this document</p>
+<p class="disclosure__label">Upstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main">applies <a href="/decisions/refund-window-7k2f">Refund within one day</a></span>
+<span class="item-list__main"><a href="/decisions/refund-window-7k2f">Refund within one day</a></span>
+<span class="item-list__meta">applies<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Decision</span>
 </li>
 </ul>
-<p class="disclosure__label">To this document</p>
+<p class="disclosure__label">Downstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main"><a href="/deliveries/refund-api-k3ne/comments/nte5">A note</a> comments on</span>
-<span class="item-list__meta">Inline comment</span>
+<span class="item-list__main"><a href="/deliveries/refund-api-k3ne/comments/nte5">A note</a></span>
+<span class="item-list__meta">delivers<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Inline comment</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main"><a href="/deliveries/refund-api-k3ne/comments/wnd4">Why the window is fourteen days</a> comments on</span>
-<span class="item-list__meta">Inline comment</span>
+<span class="item-list__main"><a href="/deliveries/refund-api-k3ne/comments/wnd4">Why the window is fourteen days</a></span>
+<span class="item-list__meta">delivers<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Inline comment</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main"><a href="/deliveries/refund-api-k3ne/commit-message">Commit message of refund-api-k3ne</a> delivers</span>
-<span class="item-list__meta">Commit message</span>
+<span class="item-list__main"><a href="/deliveries/refund-api-k3ne/commit-message">Commit message of refund-api-k3ne</a></span>
+<span class="item-list__meta">delivers<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Commit message</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main"><a href="/deliveries/refund-api-k3ne/pull-request">Pull request of refund-api-k3ne</a> delivers</span>
-<span class="item-list__meta">Pull request description</span>
+<span class="item-list__main"><a href="/deliveries/refund-api-k3ne/pull-request">Pull request of refund-api-k3ne</a></span>
+<span class="item-list__meta">delivers<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Pull request description</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main"><a href="/implementation/refund-api-k3ne/notes">Notes for refund-api-k3ne</a> implements</span>
-<span class="item-list__meta">Implementation notes</span>
+<span class="item-list__main"><a href="/implementation/refund-api-k3ne/notes">Notes for refund-api-k3ne</a></span>
+<span class="item-list__meta">implements<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Implementation notes</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main"><a href="/log/2026-11-12-defining-work-items-5icj">Define the work items</a> touched</span>
-<span class="item-list__meta">Log entry</span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/verdicts/refund-api-k3ne">Verdict of refund-api-k3ne</a> validates</span>
-<span class="item-list__meta">Verdict</span>
+<span class="item-list__main"><a href="/verdicts/refund-api-k3ne">Verdict of refund-api-k3ne</a></span>
+<span class="item-list__meta">validates<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Verdict</span>
 </li>
 </ul>
 </div>

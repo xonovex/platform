@@ -194,6 +194,7 @@ func (s site) logEntry(b *bundle, d document, l workflow.LogEntry) content {
 		Fact{Label: "Action", Values: []Value{text(string(l.Action))}},
 		Fact{Label: "Authorization", Values: []Value{text(l.Authorization)}},
 		Fact{Label: "Account", Values: []Value{text(l.Account)}},
+		Fact{Label: "Touched", Values: b.links(l.Touched)},
 	)}
 	for _, x := range l.Dispositions {
 		page.Dispositions = append(page.Dispositions, Entry{Main: []Value{text(x.Source + " " + x.Item), word(spoken(x.Disposition), Neutral), text(x.Rationale)}, Meta: b.links(x.Touched)})

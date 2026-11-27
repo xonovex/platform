@@ -2,14 +2,14 @@
 // answers them: each research question to the decisions that answer it, and
 // each FIXME note, critique finding, page correction and research correction,
 // the four inputs of revising-plan, to the typed dispositions of its runs. It
-// also links each success criterion of the plan to the close-out and each
-// decision to the work, code notes and comments that cite it. An item without
-// an answer or a disposition is open; that is a fact for the viewer, never a
-// finding. It reads the typed model and the notes it is given only.
+// also links each success criterion of the plan to the close-out, and Links
+// lists every relation that the bundle records between its documents, from
+// the document upstream to the document downstream. An item without an answer
+// or a disposition is open; that is a fact for the viewer, never a finding. It
+// reads the typed model and the notes it is given only.
 package trace
 
 import (
-	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -267,56 +267,6 @@ func Criteria(m workflow.Model) []Criterion {
 			}
 		}
 		out = append(out, criterion)
-	}
-	return out
-}
-
-// Decision is one decision with what cites it: the work items that apply it,
-// the work items that wait on it, the decisions that depend on it, the
-// implementation notes that tie it to code and the inline comments that
-// explain it.
-type Decision struct {
-	Decision   workflow.ConceptID
-	Applied    []workflow.ConceptID
-	Awaited    []workflow.ConceptID
-	Dependents []workflow.ConceptID
-	Notes      []workflow.ConceptID
-	Comments   []workflow.ConceptID
-}
-
-// Decisions lists every decision in concept ID order with what cites it, each
-// list in concept ID order.
-func Decisions(m workflow.Model) []Decision {
-	var out []Decision
-	for _, d := range m.Decisions {
-		t := Decision{Decision: d.ID}
-		for _, w := range m.WorkItems {
-			if slices.Contains(w.Decisions, d.ID) {
-				t.Applied = append(t.Applied, w.ID)
-			}
-			if slices.Contains(w.WaitsOn, d.ID) {
-				t.Awaited = append(t.Awaited, w.ID)
-			}
-		}
-		for _, other := range m.Decisions {
-			if slices.Contains(other.DependsOn, d.ID) {
-				t.Dependents = append(t.Dependents, other.ID)
-			}
-		}
-		for _, n := range m.ImplementationNotes {
-			for _, note := range n.DecisionNotes {
-				if note.Decision == d.ID {
-					t.Notes = append(t.Notes, n.ID)
-					break
-				}
-			}
-		}
-		for _, c := range m.InlineComments {
-			if c.Decision == d.ID {
-				t.Comments = append(t.Comments, c.ID)
-			}
-		}
-		out = append(out, t)
 	}
 	return out
 }

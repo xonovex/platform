@@ -376,8 +376,8 @@ func TestPhasesOfADeliveredBundle(t *testing.T) {
 	if len(v.Packages) != 1 || v.Packages[0].ID != "work/rollout-k3ne" || v.Packages[0].Next.Reason != "closed-out" {
 		t.Errorf("packages = %+v", v.Packages)
 	}
-	if len(v.Activity) != 1 || len(v.Provenance) == 0 || len(v.Trace.Criteria) != 1 || len(v.Trace.Decisions) != 2 {
-		t.Errorf("activity %d, provenance %d, criteria %d, decisions %d", len(v.Activity), len(v.Provenance), len(v.Trace.Criteria), len(v.Trace.Decisions))
+	if len(v.Activity) != 1 || len(v.Provenance) == 0 || len(v.Trace.Criteria) != 1 || len(v.Trace.Links) == 0 {
+		t.Errorf("activity %d, provenance %d, criteria %d, links %d", len(v.Activity), len(v.Provenance), len(v.Trace.Criteria), len(v.Trace.Links))
 	}
 }
 

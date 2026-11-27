@@ -1,14 +1,13 @@
 package screen
 
 import (
-	"cmp"
 	"path"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/markdown"
@@ -26,15 +25,16 @@ type Record struct {
 	History []Run
 }
 
-// Links are the links of a document to other documents and of other
-// documents to it, each entry with the key that holds the link.
+// Links are the links that the bundle records between a document and other
+// documents: the links that lead to it from upstream and the links that lead
+// from it downstream.
 type Links struct {
-	Out []Entry
-	In  []Entry
+	Upstream   []Entry
+	Downstream []Entry
 }
 
 // Count is the number of links in both directions.
-func (l Links) Count() int { return len(l.Out) + len(l.In) }
+func (l Links) Count() int { return len(l.Upstream) + len(l.Downstream) }
 
 // documentPage builds the page of one document.
 func (s site) documentPage(b *bundle, d document) content {
@@ -178,98 +178,34 @@ func outline(parts []NavEntry, r Record) []NavEntry {
 // part is the outline entry of a part of a page.
 func part(label, id string) NavEntry { return NavEntry{Text: label, URL: "#" + id, Level: 1} }
 
-// reference is a link from one document to another that a key of the first
-// one holds, named by the key.
-type reference struct {
-	from  workflow.ConceptID
-	label string
-	to    workflow.ConceptID
-}
-
-// references lists the links that the typed facts of a document hold.
-func references(d document) []reference {
-	var out []reference
-	add := func(label string, ids ...workflow.ConceptID) {
-		for _, id := range ids {
-			if id != "" {
-				out = append(out, reference{from: d.meta.ID, label: label, to: id})
-			}
-		}
-	}
-	switch x := d.typed.(type) {
-	case workflow.Decision:
-		add("depends on", x.DependsOn...)
-		add("blocks", x.Blocks...)
-		add("supersedes", x.Supersedes...)
-		add("superseded by", x.SupersededBy)
-		for _, a := range x.Answers {
-			add("answers a question of", a.Research)
-		}
-		var accepted []workflow.ConceptID
-		for _, a := range x.Accepts {
-			if !slices.Contains(accepted, a.Work) {
-				accepted = append(accepted, a.Work)
-			}
-		}
-		add("accepts a criterion of", accepted...)
-	case workflow.WorkItem:
-		add("part of", x.Parent)
-		add("waits on", x.WaitsOn...)
-		add("depends on", x.DependsOn...)
-		add("applies", x.Decisions...)
-	case workflow.LogEntry:
-		add("touched", x.Touched...)
-	case workflow.Research:
-		add("corrects", x.Corrects...)
-	case workflow.Critique:
-		add("reviews", x.Plan)
-	case workflow.ImplementationNotes:
-		add("implements", x.Work)
-		for _, n := range x.DecisionNotes {
-			add("notes the use of", n.Decision)
-		}
-	case workflow.Verdict:
-		add("validates", x.Work)
-	case workflow.CommitMessage:
-		add("delivers", x.Work)
-	case workflow.PullRequest:
-		add("delivers", x.Work)
-		add("cites the verdict", x.Verdict)
-	case workflow.InlineComment:
-		add("comments on", x.Work)
-		add("explains", x.Decision)
-	case workflow.CloseOut:
-		add("closes out", x.Plan)
-		add("closes out the package", x.Package)
-	}
-	return out
-}
-
-// links lists the links of the document to other documents and the links of
-// other documents to it, in concept ID order.
+// trace lists the links that end at the document, upstream, and the links
+// that start at it, downstream, each with the other document, the kind of the
+// link with what its entries name, and the kind of the other document.
 func (b *bundle) trace(d document) Links {
 	var out Links
-	for _, r := range references(d) {
-		out.Out = append(out.Out, Entry{Main: []Value{text(r.label), b.link(r.to)}})
-	}
-	for _, other := range b.ordered() {
-		for _, r := range references(other) {
-			if r.to == d.meta.ID {
-				out.In = append(out.In, Entry{Main: []Value{b.link(r.from), text(r.label)}, Meta: []Value{text(other.kind)}})
-			}
+	for _, l := range b.View.Trace.Links {
+		switch d.meta.ID {
+		case l.To:
+			out.Upstream = append(out.Upstream, b.traceEntry(l, l.From))
+		case l.From:
+			out.Downstream = append(out.Downstream, b.traceEntry(l, l.To))
 		}
 	}
 	return out
 }
 
-// ordered lists the documents of the bundle in concept ID order.
-func (b *bundle) ordered() []document {
-	var out []document
-	for _, d := range b.documents {
-		out = append(out, d)
+// traceEntry is the entry of a link at the document at its other end, or at
+// the follow-up seed that a link of the kind Seeds leads to.
+func (b *bundle) traceEntry(l trace.Link, other workflow.ConceptID) Entry {
+	kind := linkWords(l)
+	if l.Kind == trace.Seeds {
+		return Entry{Main: []Value{text(b.View.Model.CloseOut.Seeds[l.Seed].Title)}, Meta: []Value{text(kind), text("Follow-up seed")}}
 	}
-	slices.SortFunc(out, func(x, y document) int { return cmp.Compare(x.meta.ID, y.meta.ID) })
-	return out
+	e := Entry{Main: []Value{b.link(other)}, Meta: []Value{text(kind)}}
+	if d, found := b.documents[other]; found {
+		e.Meta = append(e.Meta, text(d.kind))
+	}
+	return e
 }
 
 // codes shows each string as code.

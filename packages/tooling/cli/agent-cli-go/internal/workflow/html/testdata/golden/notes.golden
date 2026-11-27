@@ -120,21 +120,14 @@
 </div>
 </section>
 <details class="disclosure" id="trace">
-<summary class="disclosure__summary">Trace links (2)</summary>
+<summary class="disclosure__summary">Trace links (1)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">From this document</p>
+<p class="disclosure__label">Upstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main">implements <a href="/work/refund-api-k3ne">Refund API</a></span>
-</li>
-</ul>
-<p class="disclosure__label">To this document</p>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/log/2026-11-14-implementing-work-item-6nh7">Implement the work items</a> touched</span>
-<span class="item-list__meta">Log entry</span>
+<span class="item-list__main"><a href="/work/refund-api-k3ne">Refund API</a></span>
+<span class="item-list__meta">implements<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Work item</span>
 </li>
 </ul>
 </div>

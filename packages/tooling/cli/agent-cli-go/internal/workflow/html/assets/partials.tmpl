@@ -175,12 +175,12 @@
 <details class="disclosure" id="trace">
 <summary class="disclosure__summary">Trace links ({{.Links.Count}})</summary>
 <div class="disclosure__body">
-{{- with .Links.Out}}
-<p class="disclosure__label">From this document</p>
+{{- with .Links.Upstream}}
+<p class="disclosure__label">Upstream</p>
 {{template "entries" .}}
 {{- end}}
-{{- with .Links.In}}
-<p class="disclosure__label">To this document</p>
+{{- with .Links.Downstream}}
+<p class="disclosure__label">Downstream</p>
 {{template "entries" .}}
 {{- end}}
 {{- if not .Links.Count}}

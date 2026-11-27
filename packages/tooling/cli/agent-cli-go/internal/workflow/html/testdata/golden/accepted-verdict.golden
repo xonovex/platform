@@ -147,21 +147,14 @@
 </div>
 </section>
 <details class="disclosure" id="trace">
-<summary class="disclosure__summary">Trace links (2)</summary>
+<summary class="disclosure__summary">Trace links (1)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">From this document</p>
+<p class="disclosure__label">Upstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main">validates <a href="/work/credit-api-c5rt">Store credit API</a></span>
-</li>
-</ul>
-<p class="disclosure__label">To this document</p>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/log/2026-11-18-validating-work-item-v5tj">Validate the work item</a> touched</span>
-<span class="item-list__meta">Log entry</span>
+<span class="item-list__main"><a href="/work/credit-api-c5rt">Store credit API</a></span>
+<span class="item-list__meta">validates<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Work item</span>
 </li>
 </ul>
 </div>

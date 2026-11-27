@@ -105,11 +105,12 @@
 <details class="disclosure" id="trace">
 <summary class="disclosure__summary">Trace links (1)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">From this document</p>
+<p class="disclosure__label">Upstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main">corrects <a href="/research/early-sources-abc2">Early refund sources</a></span>
+<span class="item-list__main"><a href="/research/early-sources-abc2">Early refund sources</a></span>
+<span class="item-list__meta">corrects<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Research</span>
 </li>
 </ul>
 </div>

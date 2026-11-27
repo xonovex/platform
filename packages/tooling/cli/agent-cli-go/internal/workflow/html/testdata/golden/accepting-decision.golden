@@ -124,28 +124,22 @@
 </div>
 </section>
 <details class="disclosure" id="trace">
-<summary class="disclosure__summary">Trace links (4)</summary>
+<summary class="disclosure__summary">Trace links (2)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">From this document</p>
+<p class="disclosure__label">Upstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main">supersedes <a href="/decisions/credit-latency-first-m2qd">The slow credit API and the wallet ship as they are</a></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main">accepts a criterion of <a href="/work/credit-api-c5rt">Store credit API</a></span>
+<span class="item-list__main"><a href="/decisions/credit-latency-first-m2qd">The slow credit API and the wallet ship as they are</a></span>
+<span class="item-list__meta">supersedes<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Decision</span>
 </li>
 </ul>
-<p class="disclosure__label">To this document</p>
+<p class="disclosure__label">Downstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main"><a href="/decisions/credit-latency-first-m2qd">The slow credit API and the wallet ship as they are</a> superseded by</span>
-<span class="item-list__meta">Decision</span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/log/2026-11-19-settling-questions-s4qa">Accept the latency failure</a> touched</span>
-<span class="item-list__meta">Log entry</span>
+<span class="item-list__main"><a href="/work/credit-api-c5rt">Store credit API</a></span>
+<span class="item-list__meta">accepts c2<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Work item</span>
 </li>
 </ul>
 </div>

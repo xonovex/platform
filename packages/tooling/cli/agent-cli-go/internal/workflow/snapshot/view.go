@@ -59,7 +59,8 @@ type Package struct {
 }
 
 // Trace holds the links of the library between what waits on a person and
-// what answers it, and between criteria and decisions and what cites them.
+// what answers it, between the success criteria and the close-out, and every
+// relation that the documents record between them.
 type Trace struct {
 	Questions           []trace.Question
 	PageCorrections     []trace.PageCorrection
@@ -67,7 +68,7 @@ type Trace struct {
 	ResearchCorrections []trace.ResearchCorrection
 	Notes               []trace.Note
 	Criteria            []trace.Criterion
-	Decisions           []trace.Decision
+	Links               []trace.Link
 }
 
 // build derives the view of the valid model of a read. The FIXME notes come
@@ -87,7 +88,7 @@ func build(m workflow.Model, read Read, now time.Time) View {
 			ResearchCorrections: trace.ResearchCorrections(m),
 			Notes:               trace.Notes(m, body.Notes(source.Files)),
 			Criteria:            trace.Criteria(m),
-			Decisions:           trace.Decisions(m),
+			Links:               trace.Links(m),
 		},
 		Provenance: provenance.All(m),
 		Activity:   activity.Of(m),

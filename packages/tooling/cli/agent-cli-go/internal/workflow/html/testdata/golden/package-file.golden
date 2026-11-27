@@ -160,22 +160,18 @@
 </div>
 </section>
 <details class="disclosure" id="trace">
-<summary class="disclosure__summary">Trace links (3)</summary>
+<summary class="disclosure__summary">Trace links (2)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">To this document</p>
+<p class="disclosure__label">Downstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main"><a href="/log/2026-11-17-defining-work-items-m4qe">Define the work items</a> touched</span>
-<span class="item-list__meta">Log entry</span>
+<span class="item-list__main"><a href="/work/points-api-r2xk">Points API</a></span>
+<span class="item-list__meta">part of<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Work item</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main"><a href="/work/points-api-r2xk">Points API</a> part of</span>
-<span class="item-list__meta">Work item</span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/work/points-email-t6jw">Points email</a> part of</span>
-<span class="item-list__meta">Work item</span>
+<span class="item-list__main"><a href="/work/points-email-t6jw">Points email</a></span>
+<span class="item-list__meta">part of<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Work item</span>
 </li>
 </ul>
 </div>

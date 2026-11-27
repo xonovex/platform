@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/markdown"
@@ -211,8 +212,11 @@ func TestTheFactsOfDocumentsTheFixturesDoNotHold(t *testing.T) {
 	s, b := refundsBundle(t)
 	notes := workflow.ImplementationNotes{Meta: workflow.Meta{ID: "implementation/refund-api-k3ne/notes"}, Work: "work/refund-api-k3ne", DecisionNotes: []workflow.DecisionNote{{Decision: "decisions/refund-window-7k2f", Location: "src/refund.ts", Note: "The window."}}}
 	d := document{meta: notes.Meta, typed: notes}
-	if refs := references(d); len(refs) != 2 || refs[1].label != "notes the use of" {
-		t.Errorf("references %+v", refs)
+	if got := b.trace(b.documents["close-out"]); len(got.Upstream) != 2 || !reflect.DeepEqual(got.Upstream[0].Meta, []Value{text("closes out s1, s2"), text("Plan")}) || !reflect.DeepEqual(got.Downstream, []Entry{{Main: []Value{text("Report the refunds")}, Meta: []Value{text("seeds"), text("Follow-up seed")}}}) {
+		t.Errorf("the links of the close-out are %+v", got)
+	}
+	if got := b.traceEntry(trace.Link{From: "decisions/gone-zzz2", To: "work/refund-api-k3ne", Kind: trace.Applies}, "decisions/gone-zzz2"); !reflect.DeepEqual(got, Entry{Main: []Value{code("decisions/gone-zzz2")}, Meta: []Value{text("applies")}}) {
+		t.Errorf("a link from no document is %+v", got)
 	}
 	if got := s.notes(b, d, notes).body.(Notes).DecisionNotes; len(got) != 1 || got[0].Label != "Refund within one day" {
 		t.Errorf("decision notes %+v", got)
@@ -230,7 +234,7 @@ func TestTheFactsOfDocumentsTheFixturesDoNotHold(t *testing.T) {
 	if got := external("tracker", "not a link"); got != text("tracker") {
 		t.Errorf("external %+v", got)
 	}
-	if got := (Links{Out: []Entry{{}}, In: []Entry{{}, {}}}).Count(); got != 3 {
+	if got := (Links{Upstream: []Entry{{}}, Downstream: []Entry{{}, {}}}).Count(); got != 3 {
 		t.Errorf("the count of the links is %d", got)
 	}
 }

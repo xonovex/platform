@@ -123,24 +123,18 @@
 </div>
 </section>
 <details class="disclosure" id="trace">
-<summary class="disclosure__summary">Trace links (3)</summary>
+<summary class="disclosure__summary">Trace links (2)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">From this document</p>
+<p class="disclosure__label">Upstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main">supersedes <a href="/decisions/old-window-awz4">The old refund window</a></span>
+<span class="item-list__main"><a href="/decisions/old-window-awz4">The old refund window</a></span>
+<span class="item-list__meta">supersedes<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Decision</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main">answers a question of <a href="/research/refund-sources-4hki">Refund sources</a></span>
-</li>
-</ul>
-<p class="disclosure__label">To this document</p>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/decisions/old-window-awz4">The old refund window</a> superseded by</span>
-<span class="item-list__meta">Decision</span>
+<span class="item-list__main"><a href="/research/refund-sources-4hki">Refund sources</a></span>
+<span class="item-list__meta">answers refund-window<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Research</span>
 </li>
 </ul>
 </div>

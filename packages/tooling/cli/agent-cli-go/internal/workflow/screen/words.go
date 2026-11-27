@@ -8,6 +8,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
@@ -262,6 +263,38 @@ func actor(a provenance.Actor) string {
 		name += " " + a.Version
 	}
 	return name
+}
+
+// linkKinds name each kind of link in the words of the reader.
+var linkKinds = map[trace.LinkKind]string{
+	trace.Cites:        "cites",
+	trace.Corrects:     "corrects",
+	trace.Answers:      "answers",
+	trace.Reviews:      "reviews",
+	trace.ClosesOut:    "closes out",
+	trace.Seeds:        "seeds",
+	trace.Applies:      "applies",
+	trace.WaitsOn:      "waits on",
+	trace.Accepts:      "accepts",
+	trace.UsedInCode:   "used in code",
+	trace.Explains:     "explains",
+	trace.Implements:   "implements",
+	trace.Validates:    "validates",
+	trace.Delivers:     "delivers",
+	trace.CitesVerdict: "cites the verdict",
+	trace.DependsOn:    "depends on",
+	trace.Supersedes:   "supersedes",
+	trace.Revises:      "revises",
+	trace.PartOf:       "part of",
+}
+
+// linkWords name the kind of a link with the IDs that its entries name, such
+// as "answers q1, q2".
+func linkWords(l trace.Link) string {
+	if len(l.Detail) == 0 {
+		return linkKinds[l.Kind]
+	}
+	return linkKinds[l.Kind] + " " + strings.Join(l.Detail, ", ")
 }
 
 // runActions say what a run did to the documents it touched.

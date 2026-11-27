@@ -174,25 +174,3 @@ func TestCriteria(t *testing.T) {
 		t.Errorf("criteria without a plan %+v", got)
 	}
 }
-
-func TestDecisions(t *testing.T) {
-	m := bundle()
-	m.WorkItems = []workflow.WorkItem{
-		{Meta: meta("work/x-aaaa"), Decisions: []workflow.ConceptID{"decisions/a-aaaa"}},
-		{Meta: meta("work/y-aaaa"), WaitsOn: []workflow.ConceptID{"decisions/a-aaaa"}, Decisions: []workflow.ConceptID{"decisions/b-aaaa"}},
-	}
-	m.ImplementationNotes = []workflow.ImplementationNotes{{Meta: meta("implementation/x-aaaa/notes"), DecisionNotes: []workflow.DecisionNote{
-		{Decision: "decisions/a-aaaa", Location: "a.go"}, {Decision: "decisions/a-aaaa", Location: "b.go"},
-	}}}
-	m.InlineComments = []workflow.InlineComment{{Meta: meta("deliveries/x-aaaa/comments/k"), Decision: "decisions/a-aaaa"}, {Meta: meta("deliveries/x-aaaa/comments/n")}}
-	got := trace.Decisions(m)
-	want := []trace.Decision{
-		{Decision: "decisions/a-aaaa", Applied: []workflow.ConceptID{"work/x-aaaa"}, Awaited: []workflow.ConceptID{"work/y-aaaa"},
-			Dependents: []workflow.ConceptID{"decisions/b-aaaa"}, Notes: []workflow.ConceptID{"implementation/x-aaaa/notes"}, Comments: []workflow.ConceptID{"deliveries/x-aaaa/comments/k"}},
-		{Decision: "decisions/b-aaaa", Applied: []workflow.ConceptID{"work/y-aaaa"}},
-		{Decision: "decisions/c-aaaa"},
-	}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("decisions\n got %+v\nwant %+v", got, want)
-	}
-}

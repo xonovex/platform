@@ -132,26 +132,18 @@
 </div>
 </section>
 <details class="disclosure" id="trace">
-<summary class="disclosure__summary">Trace links (4)</summary>
+<summary class="disclosure__summary">Trace links (2)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">To this document</p>
+<p class="disclosure__label">Downstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main"><a href="/close-out">Close-out of the refunds</a> closes out</span>
-<span class="item-list__meta">Close-out record</span>
+<span class="item-list__main"><a href="/close-out">Close-out of the refunds</a></span>
+<span class="item-list__meta">closes out s1, s2<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Close-out record</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main"><a href="/critiques/refund-plan-phue">Refund plan, round one</a> reviews</span>
-<span class="item-list__meta">Critique</span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/log/2026-11-10-writing-plan-3baa">Write the plan</a> touched</span>
-<span class="item-list__meta">Log entry</span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a> touched</span>
-<span class="item-list__meta">Log entry</span>
+<span class="item-list__main"><a href="/critiques/refund-plan-phue">Refund plan, round one</a></span>
+<span class="item-list__meta">reviews<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Critique</span>
 </li>
 </ul>
 </div>

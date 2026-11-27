@@ -146,16 +146,26 @@
 </div>
 </section>
 <details class="disclosure" id="trace">
-<summary class="disclosure__summary">Trace links (2)</summary>
+<summary class="disclosure__summary">Trace links (3)</summary>
 <div class="disclosure__body">
-<p class="disclosure__label">From this document</p>
+<p class="disclosure__label">Upstream</p>
 
 <ul class="item-list">
 <li class="item-list__item">
-<span class="item-list__main">closes out <a href="/plan">Order refunds</a></span>
+<span class="item-list__main"><a href="/plan">Order refunds</a></span>
+<span class="item-list__meta">closes out s1, s2<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Plan</span>
 </li>
 <li class="item-list__item">
-<span class="item-list__main">closes out the package <a href="/work/refund-bundle-p4kg">Refund package</a></span>
+<span class="item-list__main"><a href="/work/refund-bundle-p4kg">Refund package</a></span>
+<span class="item-list__meta">closes out<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Work package</span>
+</li>
+</ul>
+<p class="disclosure__label">Downstream</p>
+
+<ul class="item-list">
+<li class="item-list__item">
+<span class="item-list__main">Report the refunds</span>
+<span class="item-list__meta">seeds<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>Follow-up seed</span>
 </li>
 </ul>
 </div>
