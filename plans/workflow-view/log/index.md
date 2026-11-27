@@ -1,5 +1,6 @@
 # Log entries
 
+* [Close out the workflow viewer again](2026-11-27-validating-work-package-4cfp.md) - A fresh read-only assessor checked the thirteen success criteria at 449a0795 and again at adb8c9bc; all are met, the register is empty, and publication is the only blocker.
 * [Keep the pre-change baseline in the bundle](2026-11-27-implementing-work-item-isfb.md) - Added the baseline of the recording-handoff text at d97e87d9, recorded from five halves, under evaluations/pre-change/ and pointed the notes of work/fixture-hashes-43sa to it.
 * [Link the withdrawn acceptance](2026-11-27-revising-plan-smbc.md) - Replaced the link to the deprecated decisions/fixture-comparison-accepted-ymll in the generated block of the plan with its successor; no text outside the block changed.
 * [Withdraw the acceptance of the fixture comparison](2026-11-27-settling-questions-imcm.md) - Recorded that criterion c3 of work/fixture-hashes-43sa passed, in a decision that supersedes decisions/fixture-comparison-accepted-ymll and accepts nothing.

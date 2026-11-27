@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Update**: Replaced the close-out of e92ac56d: thirteen of thirteen criteria met, no register entry, one blocker (publication) and four follow-up seeds. [2026-11-27-validating-work-package-4cfp](/log/2026-11-27-validating-work-package-4cfp.md)
 * **Update**: The comparison of the recording-handoff text after the typed acceptances now rests on a baseline file in the bundle instead of the ignored results directory. [2026-11-27-implementing-work-item-isfb](/log/2026-11-27-implementing-work-item-isfb.md)
 * **Update**: Regenerated the decision links of the plan for the withdrawn acceptance; the plan text the operator verified is unchanged. [2026-11-27-revising-plan-smbc](/log/2026-11-27-revising-plan-smbc.md)
 * **Creation**: Settled one question: the acceptance of the failed comparison is withdrawn because the comparison passed. [2026-11-27-settling-questions-imcm](/log/2026-11-27-settling-questions-imcm.md)

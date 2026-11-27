@@ -5,7 +5,7 @@ okf_version: "0.2"
 # Documents
 
 * [Live web viewer of a Workflow bundle](plan.md) - A live, read-only web viewer shows everything a Workflow bundle or family holds, built on typed bundle data and a workflow independent of version control.
-* [Close-out of the workflow viewer](close-out.md) - All eleven success criteria of the plan are met at eceecd30, the run-in-progress mark included; what stands between the plan and a release is publication by the operator, and five chunks of follow-up work outside the plan.
+* [Close-out of the workflow viewer](close-out.md) - All thirteen success criteria of the plan are met at 449a0795, typed acceptances and the quoted fixture hashes included, with the code unchanged at 7b39ab8d; what stands between the plan and a release is publication by the operator, and four chunks of follow-up work outside the plan.
 
 # Directories
 
