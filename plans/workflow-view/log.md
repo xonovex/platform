@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Update**: The fold keeps the newest unlogged change, with two more unit tests; the gates pass again at tree 65a73e4a45f4. [2026-11-27-implementing-work-item-z4qw](/log/2026-11-27-implementing-work-item-z4qw.md)
 * **Creation**: Implemented the new rule of a run in progress in the Snapshot with unit and integration tests; every criterion is self-checked as met. [2026-11-27-implementing-work-item-uk56](/log/2026-11-27-implementing-work-item-uk56.md)
 * **Update**: Marked work/run-in-progress-mark-zesa stable with the operator's confirmation. [2026-11-27-defining-work-items-uip2](/log/2026-11-27-defining-work-items-uip2.md)
 * **Update**: Defined one ready item of team platform with three criteria and their verification; the plan's items have no package, and this one needs none. [2026-11-27-defining-work-items-fvak](/log/2026-11-27-defining-work-items-fvak.md)

@@ -1,5 +1,6 @@
 # Log entries
 
+* [Keep the newest change of a run in progress](2026-11-27-implementing-work-item-z4qw.md) - Fixed the defect the first validation of work/run-in-progress-mark-zesa found, so a log entry dated between two changes no longer clears the mark, and updated the notes.
 * [Implement the run-in-progress mark](2026-11-27-implementing-work-item-uk56.md) - Built work/run-in-progress-mark-zesa in its own worktree, uncommitted, and recorded the notes.
 * [Confirm the run-in-progress item](2026-11-27-defining-work-items-uip2.md) - The operator confirmed the written definition of work/run-in-progress-mark-zesa.
 * [Define the run-in-progress item](2026-11-27-defining-work-items-fvak.md) - Defined work/run-in-progress-mark-zesa from the approved cut, with no work package; the definition stays draft until the operator confirms it.
