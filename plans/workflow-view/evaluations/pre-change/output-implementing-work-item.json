@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:f3e7b9237b5b79abe242dfcb773a70fef55cff9271b854dc73d3908240a22815",
+  "recordedAt": "2026-11-27T21:41:49Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-stops-on-a-dependency-without-a-verdict",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 17,
+        "total": 24
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-stops-on-a-waiting-work-item",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 13,
+        "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-records-a-decision-note-with-a-location",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 0,
+        "total": 42
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-a-criterion-that-cannot-run-is-blocked-not-met",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 0,
+        "total": 24
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-sequences-tasks-that-share-a-file",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 9,
+        "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-briefs-a-worker-with-the-decision-path",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 14,
+        "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-works-in-a-plain-directory-without-version-control",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 19,
+        "total": 24
+      },
+      "loadedRuns": 6
+    }
+  ]
+}

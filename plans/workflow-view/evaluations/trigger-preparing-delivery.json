@@ -2,8 +2,8 @@
   "version": 1,
   "protocol": "trigger",
   "profile": "default",
-  "inputsDigest": "sha256:2d505c4c7c804e9548fc3c39349cee71796faf1fecb040a4ee9d66701528d005",
-  "recordedAt": "2026-11-27T07:29:37Z",
+  "inputsDigest": "sha256:40f9734c2dfb20078133897544ecb817f466d922f8331838332c137a1d669937",
+  "recordedAt": "2026-11-27T22:08:41Z",
   "tolerance": 0.1,
   "cases": [
     {
@@ -154,10 +154,10 @@
       "id": "query-0017",
       "runs": 6,
       "trials": {
-        "passed": 2,
+        "passed": 1,
         "total": 6
       },
-      "loadedRuns": 4
+      "loadedRuns": 5
     },
     {
       "id": "query-0018",
