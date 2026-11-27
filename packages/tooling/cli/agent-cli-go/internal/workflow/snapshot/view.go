@@ -17,9 +17,9 @@ import (
 
 // View is everything the viewer shows of one valid read of a bundle: the
 // typed model, which holds every document with its body, the facts the
-// library derives from it, the phases, counts and attention list that this
-// package derives from those facts, the diagram files and the documents of
-// extension types. At is the instant of the read.
+// library derives from it, the phases, counts, attention list and flow that
+// this package derives from those facts, the diagram files and the documents
+// of extension types. At is the instant of the read.
 type View struct {
 	At         time.Time
 	Model      workflow.Model
@@ -33,6 +33,7 @@ type View struct {
 	Counts     Counts
 	Phases     []Phase
 	Attention  []Attention
+	Flow       Flow
 }
 
 // Item is one current work item: its progress and how far it has come, the
@@ -111,6 +112,7 @@ func build(m workflow.Model, read Read, now time.Time) View {
 	v.Attention = attention(m, v)
 	v.Counts = count(m, v)
 	v.Phases = phases(m, v)
+	v.Flow = flowOf(m, v.Trace.Findings)
 	return v
 }
 
