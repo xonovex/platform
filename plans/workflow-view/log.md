@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Creation**: Settled the two register entries of the close-out in this change: an acceptance of a failed criterion is an key on a settled decision, and the evaluation fixtures leave their generated files out on purpose while the six integer hashes are quoted and two output baselines are recorded again; the new scope decision supersedes decisions/follow-up-scope-lkvj. Next: revising-plan for the new success criteria and work rows. [2026-11-27-settling-questions-jikw](/log/2026-11-27-settling-questions-jikw.md)
 * **Update**: Closed out the plan again from evidence of 2026-11-27: eleven criteria met, none gated or open, two register entries for a new change, and five follow-up seeds. [2026-11-27-validating-work-package-jts4](/log/2026-11-27-validating-work-package-jts4.md)
 * **Update**: Replaced the verdict of work/cli-snapshot-oj2g with a run at the head of main: six passes at tree 5a3d4cf611a4. [2026-11-27-validating-work-item-dame](/log/2026-11-27-validating-work-item-dame.md)
 * **Update**: Marked work/cli-snapshot-oj2g stable again with the operator's confirmation. [2026-11-27-revising-plan-54nq](/log/2026-11-27-revising-plan-54nq.md)

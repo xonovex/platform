@@ -6,6 +6,8 @@ description: The false run-in-progress mark after a checkout is fixed in this ch
 generated: {by: settling-questions/7.0.0, at: 2026-11-27T11:25:24Z}
 verified: {by: human:deorder, at: 2026-11-27T11:25:24Z}
 state: settled
+status: deprecated
+superseded_by: decisions/all-follow-ups-here-jeil
 depends_on: []
 sources:
   - id: closeout

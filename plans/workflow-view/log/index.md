@@ -1,5 +1,6 @@
 # Log entries
 
+* [Settle the register of the close-out in this change](2026-11-27-settling-questions-jikw.md) - Recorded the operator's answers that bring the open register entries into this change, type an acceptance as a key on a decision, and keep the fixtures without generated files while their integer hashes are quoted.
 * [Close out the workflow viewer again](2026-11-27-validating-work-package-jts4.md) - Replaced the close-out after the run-in-progress fix; all eleven success criteria are met at eceecd30, and publication is the one blocker.
 * [Validate the Snapshot again](2026-11-27-validating-work-item-dame.md) - An independent read-only validator checked work/cli-snapshot-oj2g at the head of main after its run-in-progress criterion was restated; all six criteria pass at tree 5a3d4cf611a4.
 * [Confirm the revised snapshot criterion](2026-11-27-revising-plan-54nq.md) - The operator confirmed criterion c6 of work/cli-snapshot-oj2g as revised.
