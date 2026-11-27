@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Creation**: Settled two questions: an accepted dependency counts as done for the items that depend on it, and the delivery marks an accepted criterion as accepted with the concept ID of its decision. Next: change the texts of implementing-work-item and preparing-delivery. [2026-11-27-settling-questions-x6wj](/log/2026-11-27-settling-questions-x6wj.md)
 * **Update**: Replaced the close-out of e92ac56d: thirteen of thirteen criteria met, no register entry, one blocker (publication) and four follow-up seeds. [2026-11-27-validating-work-package-4cfp](/log/2026-11-27-validating-work-package-4cfp.md)
 * **Update**: The comparison of the recording-handoff text after the typed acceptances now rests on a baseline file in the bundle instead of the ignored results directory. [2026-11-27-implementing-work-item-isfb](/log/2026-11-27-implementing-work-item-isfb.md)
 * **Update**: Regenerated the decision links of the plan for the withdrawn acceptance; the plan text the operator verified is unchanged. [2026-11-27-revising-plan-smbc](/log/2026-11-27-revising-plan-smbc.md)

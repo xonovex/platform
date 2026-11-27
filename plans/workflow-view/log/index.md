@@ -1,5 +1,6 @@
 # Log entries
 
+* [Settle what an acceptance does for dependents and delivery](2026-11-27-settling-questions-x6wj.md) - Recorded two answers of the operator, that a work item whose results that are not pass all have an acceptance in force counts as done for its dependents, and that preparing-delivery marks an accepted criterion as accepted with its decision.
 * [Close out the workflow viewer again](2026-11-27-validating-work-package-4cfp.md) - A fresh read-only assessor checked the thirteen success criteria at 449a0795 and again at adb8c9bc; all are met, the register is empty, and publication is the only blocker.
 * [Keep the pre-change baseline in the bundle](2026-11-27-implementing-work-item-isfb.md) - Added the baseline of the recording-handoff text at d97e87d9, recorded from five halves, under evaluations/pre-change/ and pointed the notes of work/fixture-hashes-43sa to it.
 * [Link the withdrawn acceptance](2026-11-27-revising-plan-smbc.md) - Replaced the link to the deprecated decisions/fixture-comparison-accepted-ymll in the generated block of the plan with its successor; no text outside the block changed.
