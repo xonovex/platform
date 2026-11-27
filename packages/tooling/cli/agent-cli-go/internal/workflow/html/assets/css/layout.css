@@ -1,33 +1,50 @@
+/* One column below 960px, where the side navigation folds into the top of
+   the main column; two columns from 960px, a breakpoint of the design
+   system at which the work rows still have room. */
 .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   max-width: var(--container);
   margin-inline: auto;
   padding-inline: var(--sp-4);
 }
 
-.layout--sidebar {
-  display: grid;
-  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
-  gap: var(--sp-8);
-}
-
-@media (max-width: 767.98px) {
-  .layout--sidebar {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+@media (min-width: 640px) {
+  .layout {
+    padding-inline: var(--sp-6);
   }
 }
 
-.layout__sidebar {
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(13rem, 15rem) minmax(0, 1fr);
+    column-gap: var(--sp-8);
+  }
+
+  .layout__nav {
+    grid-column: 1;
+  }
+
+  .layout__main {
+    grid-column: 2;
+  }
+}
+
+.layout__banners {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-block: var(--sp-4) 0;
+}
+
+.layout__nav {
   align-self: start;
   margin-block: var(--sp-6) 0;
 }
 
-.layout__content {
+.layout__main {
   min-width: 0;
-  padding-block: var(--sp-6) var(--sp-12);
-}
-
-.layout__content > .notice {
-  margin-block: var(--sp-4);
+  padding-block: var(--sp-6) var(--sp-16);
 }

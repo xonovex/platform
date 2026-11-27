@@ -1,0 +1,6 @@
+/* The viewer draws no shadow in either mode: borders and soft fills
+   separate its surfaces, so its buttons are flat. */
+.button,
+.button:hover {
+  box-shadow: none;
+}

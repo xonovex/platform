@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>{{.Title}}: {{.Site}}</title>
+<title>{{.Frame.Title}}</title>
 <link rel="stylesheet" href="{{.Style}}">
 <script src="{{.Chrome}}"></script>
 <script src="{{.Script}}" defer></script>
@@ -14,56 +14,76 @@
 <a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-header site-header--flat">
 <div class="site-header__inner">
-<a class="site-header__brand" href="/">Workflow viewer</a>
-<div class="site-header__actions">
+<a class="site-header__brand" href="{{.Frame.Home}}">{{.Frame.Site}}</a>
+<div class="header-tools">
 <div class="live" data-live hidden>
-<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
+<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
 </div>
+<div class="site-header__actions">
 <button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
 <svg class="theme-toggle__icon--light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 <svg class="theme-toggle__icon--dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
 </button>
 </div>
 </div>
+</div>
 </header>
-<div class="layout{{if .Nav}} layout--sidebar{{end}}">
-{{- with .Nav}}
-<nav class="layout__sidebar sidebar-nav" aria-label="Pages of the bundle">
-<ul class="sidebar-nav__list">
-{{- range .}}
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="{{.URL}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a></li>
-{{- end}}
-</ul>
-</nav>
-{{- end}}
-<main class="layout__content" id="main" tabindex="-1">
-{{- with .Crumbs}}
-<nav class="breadcrumb" aria-label="Breadcrumb">
-<ol class="breadcrumb__list">
-{{- range .}}
-<li class="breadcrumb__item">{{template "value" .}}</li>
-{{- end}}
-</ol>
-</nav>
-{{- end}}
-<h1 class="page-title">{{.Title}}</h1>
-{{- with .Banner}}
-<div class="notice" data-tone="info" role="status" data-out-of-date>
-<p class="notice__body">This page shows the last valid read of {{.Bundle}}. It is out of date since {{template "value" .Since}}: the latest read has {{.Findings}}. <a href="{{.URL}}">See the findings</a>.</p>
+<div class="layout">
+{{- if or .Frame.OutOfDate .Frame.Running}}
+<div class="layout__banners">
+{{- with .Frame.OutOfDate}}
+<div class="notice" data-tone="error" role="status" data-out-of-date>
+<p class="notice__body">This page shows the last valid read. The bundle is out of date since {{template "value" .Since}}: the latest read has {{.Findings}}. <a href="{{.URL}}">See the findings</a>.</p>
 </div>
 {{- end}}
-{{- if .Running}}
+{{- if .Frame.Running}}
 <div class="notice" data-tone="info" role="status">
 <p class="notice__body">A run is writing to this bundle now.</p>
 </div>
 {{- end}}
-{{template "main" .Main}}
+</div>
+{{- end}}
+{{- if or .Frame.Nav .Frame.Outline}}
+<details class="layout__nav sidebar-nav">
+<summary class="sidebar-nav__summary">{{if .Frame.Nav}}Pages of this change{{else}}On this page{{end}}</summary>
+<nav class="sidebar-nav__body" aria-label="{{if .Frame.Nav}}Pages of this change{{else}}On this page{{end}}">
+{{- with .Frame.Nav}}
+<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-change">
+{{- range .}}
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="{{.URL}}"{{if .Current}} aria-current="page"{{else if .Within}} aria-current="true"{{end}}><span class="sidebar-nav__text">{{.Text}}</span>{{with .Count}}<span class="sidebar-nav__count">{{.}}</span>{{end}}{{with .Note}}<span class="sidebar-nav__note">{{.}}</span>{{end}}</a></li>
+{{- end}}
+</ul>
+{{- end}}
+{{- with .Frame.Outline}}
+<h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page">
+{{- range .}}
+<li class="sidebar-nav__item"><a class="sidebar-nav__link{{if gt .Level 1}} sidebar-nav__link--nested{{end}}" href="{{.URL}}"><span class="sidebar-nav__text">{{.Text}}</span></a></li>
+{{- end}}
+</ul>
+{{- end}}
+</nav>
+</details>
+{{- end}}
+<main class="layout__main" id="main" tabindex="-1">
+{{- with .Frame.Crumbs}}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol class="breadcrumb__list">
+{{- range .}}
+<li class="breadcrumb__item">{{if .URL}}<a class="breadcrumb__link" href="{{.URL}}">{{.Text}}</a>{{else}}<span aria-current="page">{{.Text}}</span>{{end}}</li>
+{{- end}}
+</ol>
+</nav>
+{{- end}}
+{{template "page-head" .Head}}
+{{template "main" .Body}}
 </main>
 </div>
 <footer class="page-footer">
-<p class="page-footer__text">Read {{template "value" .Read}}. The viewer only reads the bundle.</p>
+<p class="page-footer__text">Read {{template "value" .Frame.Read}}. The viewer only reads the bundle.</p>
 </footer>
 </body>
 </html>

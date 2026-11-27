@@ -1,28 +1,71 @@
+/* Below 960px the navigation is a closed disclosure at the top of the main
+   column. From 960px a browser that can style the content of a details
+   element shows the navigation open and sticky without its summary; any
+   other browser keeps the disclosure. */
 .sidebar-nav {
-  padding: var(--sp-2);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--surface);
 }
 
+.sidebar-nav__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-min);
+  padding: var(--sp-2) var(--sp-4);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+  cursor: pointer;
+}
+
+.sidebar-nav__body {
+  padding: 0 var(--sp-2) var(--sp-3);
+}
+
+.sidebar-nav__heading {
+  margin: var(--sp-3) var(--sp-3) var(--sp-1);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+  text-transform: uppercase;
+}
+
+.sidebar-nav__summary::before {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+.sidebar-nav[open] > .sidebar-nav__summary::before {
+  transform: rotate(45deg);
+}
+
 .sidebar-nav__list {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .sidebar-nav__link {
-  display: block;
-  padding: var(--sp-2) var(--sp-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: var(--sp-2);
+  min-height: var(--touch-min);
+  padding: var(--sp-1) var(--sp-3);
   border-radius: var(--r-md);
   color: var(--text);
-  font-weight: var(--fw-medium);
+  font-size: var(--fs-sm);
   line-height: var(--lh-ui);
   text-decoration: none;
-  transition: color var(--dur-fast) var(--ease);
 }
 .sidebar-nav__link:hover {
   color: var(--blue-strong);
@@ -30,7 +73,56 @@
 .sidebar-nav__link[aria-current="page"] {
   background: var(--blue-soft);
   color: var(--blue-strong);
-  text-decoration-line: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.4em;
+  font-weight: var(--fw-semibold);
+}
+.sidebar-nav__link[aria-current="true"] {
+  font-weight: var(--fw-semibold);
+}
+
+.sidebar-nav__link--nested {
+  padding-inline-start: var(--sp-6);
+}
+
+.sidebar-nav__text {
+  overflow-wrap: break-word;
+}
+
+.sidebar-nav__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-nav__note {
+  grid-column: 1 / -1;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+@supports selector(::details-content) {
+  @media (min-width: 960px) {
+    .sidebar-nav {
+      position: sticky;
+      top: var(--sp-20);
+      max-height: calc(100vh - var(--sp-20) - var(--sp-4));
+      overflow-y: auto;
+      border: 0;
+      background: none;
+    }
+
+    .sidebar-nav::details-content {
+      content-visibility: visible;
+    }
+
+    .sidebar-nav__summary {
+      display: none;
+    }
+
+    .sidebar-nav__body {
+      padding: 0;
+    }
+
+    .sidebar-nav__link {
+      min-height: 0;
+      padding-block: var(--sp-2);
+    }
+  }
 }

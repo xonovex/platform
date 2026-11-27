@@ -1,4 +1,0 @@
-<h3 class="page-section__subtitle" id="work-graph-text">The dependency graph as text</h3>
-<ul class="item-list" aria-labelledby="work-graph-text">
-<li class="item-list__item"><a href="/payments-api/work/charge-k3ne">Charge a card</a> <span class="badge badge--green">ready</span>: depends on no other work item</li>
-</ul>

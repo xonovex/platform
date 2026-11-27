@@ -171,7 +171,7 @@ func TestEveryDocumentOfEveryBundleHasALinkedPageWithThePolicyOfAPage(t *testing
 			reached := crawl(t, client, v)
 			for member, base := range members {
 				overview := body(send(t, client, http.MethodGet, v.base+base+"/", nil))
-				if strings.Contains(overview, `<h1 class="page-title">Findings of `) {
+				if strings.Contains(overview, `<h1 class="page-head__title">Findings of `) {
 					t.Logf("%s has no valid read, so it has only its findings page", member)
 					continue
 				}
@@ -212,7 +212,7 @@ func TestABundleThatWasNeverValidHasOnlyItsFindingsPage(t *testing.T) {
 		}
 		if status == http.StatusOK {
 			page := body(response)
-			if !strings.Contains(page, `<h1 class="page-title">Findings of `) || !strings.Contains(page, "<code>plan.md</code>") {
+			if !strings.Contains(page, `<h1 class="page-head__title">Findings of `) || !strings.Contains(page, "<code>plan.md</code>") {
 				t.Errorf("%s is not the findings page:\n%s", p, page)
 			}
 			if got := response.Header.Get("Content-Security-Policy"); got != pagePolicy {

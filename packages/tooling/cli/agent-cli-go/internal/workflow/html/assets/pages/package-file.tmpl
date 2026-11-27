@@ -1,0 +1,14 @@
+{{define "main" -}}
+{{template "status-panel" .Status}}
+{{template "notices" .Notices}}
+{{template "section" (part "items" "Work items")}}
+{{template "package-items" .Package}}
+</section>
+{{- with .CloseOut.Text}}
+{{template "section" (part "close-out" "Close-out")}}
+<p>{{template "value" $.CloseOut}}</p>
+</section>
+{{- end}}
+{{template "details" (facts .Details .Facts)}}
+{{template "record" .Record}}
+{{- end}}

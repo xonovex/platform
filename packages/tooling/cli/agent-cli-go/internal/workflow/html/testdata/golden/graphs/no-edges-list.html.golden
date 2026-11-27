@@ -1,6 +1,0 @@
-<h3 class="page-section__subtitle" id="change-graph-text">The dependency graph as text</h3>
-<ul class="item-list" aria-labelledby="change-graph-text">
-<li class="item-list__item"><a href="/payments-api/">payments-api</a> <span class="badge badge--green">Plan: done</span>: depends on no other change</li>
-<li class="item-list__item"><a href="/checkout-ui/">checkout-ui</a> <span class="badge badge--green">Plan: done</span>: depends on no other change</li>
-<li class="item-list__item"><a href="/refunds/">refunds</a> <span class="badge badge--green">Plan: done</span>: depends on no other change</li>
-</ul>

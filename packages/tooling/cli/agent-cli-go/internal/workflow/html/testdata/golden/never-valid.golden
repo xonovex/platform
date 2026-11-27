@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Findings of plans/shop/payments-api: plans/shop</title>
+<title>Findings of payments-api: payments-api</title>
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <script src="/_/live.js" defer></script>
@@ -13,48 +13,69 @@
 <a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-header site-header--flat">
 <div class="site-header__inner">
-<a class="site-header__brand" href="/">Workflow viewer</a>
-<div class="site-header__actions">
+<a class="site-header__brand" href="/payments-api/">payments-api</a>
+<div class="header-tools">
 <div class="live" data-live hidden>
-<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
+<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
 </div>
+<div class="site-header__actions">
 <button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
 <svg class="theme-toggle__icon--light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 <svg class="theme-toggle__icon--dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
 </button>
 </div>
 </div>
+</div>
 </header>
-<div class="layout layout--sidebar">
-<nav class="layout__sidebar sidebar-nav" aria-label="Pages of the bundle">
-<ul class="sidebar-nav__list">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/findings/" aria-current="page">Findings</a></li>
+<div class="layout">
+<details class="layout__nav sidebar-nav">
+<summary class="sidebar-nav__summary">Pages of this change</summary>
+<nav class="sidebar-nav__body" aria-label="Pages of this change">
+<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-change">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/findings/" aria-current="page"><span class="sidebar-nav__text">Findings</span><span class="sidebar-nav__count">2</span></a></li>
+</ul>
+<h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#findings"><span class="sidebar-nav__text">Findings</span></a></li>
 </ul>
 </nav>
-<main class="layout__content" id="main" tabindex="-1">
+</details>
+<main class="layout__main" id="main" tabindex="-1">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
-<li class="breadcrumb__item"><a href="/">Family plans/shop</a></li>
+<li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Shop</a></li>
+<li class="breadcrumb__item"><span aria-current="page">Findings</span></li>
 </ol>
 </nav>
-<h1 class="page-title">Findings of plans/shop/payments-api</h1>
-<p class="lead">No read of plans/shop/payments-api has been valid since the viewer started, so the viewer shows only its findings. The page follows each change of the bundle. It has 2 findings: 1 that fail, 1 that warn.</p>
+<header class="page-head">
+<p class="page-head__eyebrow eyebrow">Change: payments-api</p>
+<div class="page-head__heading">
+<h1 class="page-head__title">Findings of payments-api</h1>
+</div>
+<p class="page-head__lead">The latest read has 2 findings: 1 that fails, 1 that warns.</p>
+</header>
+<div class="notice" data-tone="error">
+<p class="notice__body">No read of this change has been valid since the viewer started, so the viewer shows only its findings. The page follows each change of the bundle.</p>
+</div>
 <section class="page-section" aria-labelledby="findings">
 <h2 class="page-section__title" id="findings">Findings</h2>
-<div class="record-table" role="region" tabindex="0" aria-label="Each finding with its level and its place">
-<table class="record-table__table">
-<caption class="record-table__caption">Each finding with its level and its place</caption>
-<thead>
-<tr><th scope="col">Level</th><th scope="col">File</th><th scope="col">Line</th><th scope="col">Code</th><th scope="col">Message</th></tr>
-</thead>
-<tbody>
-<tr><td><span class="badge badge--red">fail</span></td><td><code>plan.md</code></td><td>3</td><td><code>frontmatter</code></td><td>did not find &lt;expected&gt; key</td></tr>
-<tr><td><span class="badge badge--blue">warn</span></td><td><code>index.md</code></td><td></td><td><code>index</code></td><td>the index is stale</td></tr>
-</tbody>
-</table>
-</div>
+<ul class="findings-list">
+<li class="findings-list__file">
+<h3 class="findings-list__path"><code>plan.md</code></h3>
+<ul class="findings-list__items">
+<li class="findings-list__item"><span class="findings-list__level"><span class="badge badge--red">fail</span></span><span class="findings-list__line">line 3</span><code class="findings-list__code">frontmatter</code><span class="findings-list__message">did not find &lt;expected&gt; key</span></li>
+</ul>
+</li>
+<li class="findings-list__file">
+<h3 class="findings-list__path"><code>index.md</code></h3>
+<ul class="findings-list__items">
+<li class="findings-list__item"><span class="findings-list__level"><span class="badge badge--blue">warn</span></span><span class="findings-list__line"></span><code class="findings-list__code">index</code><span class="findings-list__message">the index is stale</span></li>
+</ul>
+</li>
+</ul>
 </section>
 </main>
 </div>

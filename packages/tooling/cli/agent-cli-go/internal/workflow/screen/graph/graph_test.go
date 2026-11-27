@@ -39,7 +39,9 @@ func holds(t *testing.T, nodes []Node, edges []Edge, l Layout) {
 			}
 		}
 		bare := func(s string) string { return strings.ReplaceAll(s, " ", "") }
-		if got := strings.Join(texts(b.Title), ""); bare(got) != bare(nodes[i].Title) {
+		got := bare(strings.Join(texts(b.Title), ""))
+		cut, clipped := strings.CutSuffix(got, ellipsis)
+		if len(b.Title) > titleLines || got != bare(nodes[i].Title) && (!clipped || !strings.HasPrefix(bare(nodes[i].Title), cut)) {
 			t.Errorf("box %d shows %q for %q", i, got, nodes[i].Title)
 		}
 	}
@@ -181,25 +183,41 @@ func TestASelfReferenceLoopsAtTheRightSideOfItsBox(t *testing.T) {
 	}
 }
 
-func TestALongTitleWrapsInsideItsBox(t *testing.T) {
+func TestALongTitleWrapsToTwoLinesAndEndsWithAnEllipsis(t *testing.T) {
 	nodes := []Node{
 		{Title: "Typed bundle keys in the skills and both checkers and the parity cases of every rule", Status: "delivery prepared"},
 		{Title: "Supercalifragilisticexpialidociousandmoreandmoreandmore", Status: "ready"},
 		{Title: "Überprüfung der Abhängigkeiten zwischen Änderungen", Status: "waiting"},
 		{Title: "", Status: "not found"},
+		{Title: "Short", Status: "a status long enough to take two lines of the box"},
 	}
 	l := lay(t, nodes, []Edge{{0, 1}})
-	if len(l.Boxes[0].Title) < 3 || len(l.Boxes[1].Title) < 2 {
-		t.Errorf("the long titles do not wrap: %+v", l.Boxes[:2])
+	if got := texts(l.Boxes[0].Title); len(got) != titleLines || !strings.HasSuffix(got[1], ellipsis) {
+		t.Errorf("the long title is not cut after two lines: %q", got)
 	}
 	if joined := strings.Join(texts(l.Boxes[1].Title), ""); joined != nodes[1].Title {
-		t.Errorf("the long word lost characters: %q", joined)
+		t.Errorf("the long word that fits two lines lost characters: %q", joined)
 	}
 	if len(l.Boxes[3].Title) != 0 || len(l.Boxes[3].Status) != 1 {
 		t.Errorf("the box without a title is %+v", l.Boxes[3])
 	}
-	if l.Boxes[0].Height <= l.Boxes[1].Height {
-		t.Error("a box with more lines is not taller")
+	if len(l.Boxes[4].Status) != 2 || l.Boxes[4].Height <= l.Boxes[3].Height {
+		t.Errorf("a long status does not wrap: %+v", l.Boxes[4])
+	}
+}
+
+func TestAClippedLineDropsCharactersUntilTheEllipsisFits(t *testing.T) {
+	if got := clip([]string{"a", "b"}, 2, 100); !reflect.DeepEqual(got, []string{"a", "b"}) {
+		t.Errorf("clip of lines that fit: %q", got)
+	}
+	if got := clip([]string{"one", "mmmmm ", "three"}, 2, width("mmmm"+ellipsis)); !reflect.DeepEqual(got, []string{"one", "mmmm" + ellipsis}) {
+		t.Errorf("clip of a full line: %q", got)
+	}
+	if got := clip([]string{"one", "mmm", "three"}, 2, width("mm "+ellipsis)); !reflect.DeepEqual(got, []string{"one", "mm" + ellipsis}) {
+		t.Errorf("clip that cuts at a space: %q", got)
+	}
+	if got := clip([]string{"m", "m"}, 1, 1); !reflect.DeepEqual(got, []string{ellipsis}) {
+		t.Errorf("clip into no room: %q", got)
 	}
 }
 

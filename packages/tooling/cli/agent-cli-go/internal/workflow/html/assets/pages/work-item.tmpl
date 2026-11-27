@@ -1,0 +1,30 @@
+{{define "main" -}}
+{{template "status-panel" .Status}}
+{{template "notices" .Notices}}
+{{template "section" (part "criteria" "Acceptance criteria")}}
+{{template "table" .Criteria}}
+</section>
+{{- if or .DependsOn .NeededBy}}
+{{template "section" (part "dependencies" "Dependencies")}}
+<dl class="facts">
+{{- with .DependsOn}}
+<div class="facts__item"><dt class="facts__term">Depends on</dt><dd class="facts__value">{{template "deps" .}}</dd></div>
+{{- end}}
+{{- with .NeededBy}}
+<div class="facts__item"><dt class="facts__term">Needed by</dt><dd class="facts__value">{{template "deps" .}}</dd></div>
+{{- end}}
+</dl>
+</section>
+{{- end}}
+{{- with .Delivery}}
+{{template "section" (part "delivery" "Delivery")}}
+<ul class="item-list">
+{{- range .}}
+<li class="item-list__item">{{template "value" .}}</li>
+{{- end}}
+</ul>
+</section>
+{{- end}}
+{{template "details" (facts .Details .Facts)}}
+{{template "record" .Record}}
+{{- end}}

@@ -1,0 +1,16 @@
+{{define "main" -}}
+{{- with .Open}}
+{{template "section" (part "needs-you" "Needs you")}}
+{{template "entries" .}}
+</section>
+{{- end}}
+{{template "section" (part "settled" "Settled")}}
+{{template "entries" .Settled}}
+</section>
+{{- with .Deprecated}}
+<details class="disclosure" id="deprecated">
+<summary class="disclosure__summary">Deprecated decisions ({{len .}})</summary>
+<div class="disclosure__body">{{template "entries" .}}</div>
+</details>
+{{- end}}
+{{- end}}

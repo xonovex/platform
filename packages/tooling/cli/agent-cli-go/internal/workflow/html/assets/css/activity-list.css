@@ -1,0 +1,39 @@
+/* Each field keeps its width and the target takes the rest, so the fields
+   wrap together on a narrow screen. */
+.activity-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  list-style: none;
+}
+
+.activity-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.activity-list__age {
+  flex: 0 0 8rem;
+  color: var(--secondary);
+}
+
+.activity-list__skill {
+  flex: 0 0 13rem;
+  overflow-wrap: anywhere;
+}
+
+.activity-list__action {
+  flex: 0 0 8rem;
+  color: var(--secondary);
+}
+
+.activity-list__target {
+  flex: 1 1 12rem;
+  overflow-wrap: break-word;
+}

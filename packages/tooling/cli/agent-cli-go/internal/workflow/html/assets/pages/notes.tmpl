@@ -1,0 +1,25 @@
+{{define "main" -}}
+{{template "notices" .Notices}}
+{{template "details" .Facts}}
+{{- with .Tasks}}
+{{template "section" (part "tasks" "Tasks")}}
+{{template "facts" .}}
+</section>
+{{- end}}
+{{- with .DecisionNotes}}
+{{template "section" (part "decision-notes" "Decision notes")}}
+{{template "facts" .}}
+</section>
+{{- end}}
+{{- with .Checks}}
+{{template "section" (part "checks" "Checks")}}
+{{template "facts" .}}
+</section>
+{{- end}}
+{{- with .SelfChecks}}
+{{template "section" (part "self-checks" "Self-checks")}}
+{{template "facts" .}}
+</section>
+{{- end}}
+{{template "record" .Record}}
+{{- end}}

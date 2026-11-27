@@ -1,9 +1,13 @@
 {{define "value" -}}
-{{if .URL}}<a href="{{.URL}}"{{if .External}} rel="noreferrer"{{end}}>{{.Text}}</a>
-{{- else if .Tone}}<span class="badge{{with .Tone.Badge}} {{.}}{{end}}">{{.Text}}</span>
-{{- else if not .At.IsZero}}<time datetime="{{rfc3339 .At}}">{{clock .At}}</time> ({{.Age}})
+{{if .URL}}<a href="{{.URL}}"{{if .External}} rel="noreferrer"{{end}}>{{if .Code}}<code>{{.Text}}</code>{{else}}{{.Text}}{{end}}</a>
+{{- else if .Tone}}<span class="{{badge .Tone}}">{{.Text}}</span>
+{{- else if not .At.IsZero}}{{with .Text}}{{.}} {{end}}<time datetime="{{rfc3339 .At}}">{{clock .At}}</time> ({{.Age}})
 {{- else if .Code}}<code>{{.Text}}</code>
 {{- else}}{{.Text}}{{end}}
+{{- end}}
+
+{{define "age" -}}
+{{if .At.IsZero}}{{.Text}}{{else}}{{with .Text}}{{.}} {{end}}<time datetime="{{rfc3339 .At}}" title="{{clock .At}}">{{.Age}}</time>{{end}}
 {{- end}}
 
 {{define "values" -}}
@@ -14,150 +18,333 @@
 {{range .}}{{template "value" .}}{{end}}
 {{- end}}
 
+{{define "words" -}}
+{{range spaced .}}{{if .Space}} {{end}}{{template "value" .Value}}{{end}}
+{{- end}}
+
+{{define "meta" -}}
+{{range $i, $v := .}}{{if $i}}<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>{{end}}{{if $v.At.IsZero}}{{template "value" $v}}{{else}}{{template "age" $v}}{{end}}{{end}}
+{{- end}}
+
+{{define "page-head" -}}
+<header class="page-head">
+{{- with .Eyebrow}}
+<p class="page-head__eyebrow eyebrow">{{template "words" .}}</p>
+{{- end}}
+<div class="page-head__heading">
+<h1 class="page-head__title">{{.Title}}</h1>
+{{- with .State.Text}} <span class="page-head__state {{badge $.State.Tone}}">{{.}}</span>{{end}}
+</div>
+{{- with .Lead}}
+<p class="page-head__lead">{{template "sentence" .}}</p>
+{{- end}}
+{{- with .Meta}}
+<p class="page-head__meta">{{template "meta" .}}</p>
+{{- end}}
+{{- with .Action.URL}}
+<p class="page-head__action"><a class="button button--secondary button--sm" href="{{.}}">{{$.Action.Text}}</a></p>
+{{- end}}
+</header>
+{{- end}}
+
+{{define "notice" -}}
+<div class="notice"{{with notice .Tone}} data-tone="{{.}}"{{end}}>
+<p class="notice__body">{{template "sentence" .Text}}</p>
+</div>
+{{- end}}
+
+{{define "notices" -}}
+{{with .}}
+<div class="page-notices">
+{{- range .}}
+{{template "notice" .}}
+{{- end}}
+</div>
+{{- end}}
+{{- end}}
+
 {{define "facts" -}}
-{{if .}}
+{{with .}}
 <dl class="facts">
 {{- range .}}
-<div class="facts__item"><dt class="facts__term">{{.Label}}</dt><dd class="facts__detail">{{template "values" .Values}}</dd></div>
+<div class="facts__item"><dt class="facts__term">{{.Label}}</dt><dd class="facts__value">{{if .Values}}{{template "values" .Values}}{{else}}none{{end}}</dd></div>
 {{- end}}
 </dl>
+{{- end}}
+{{- end}}
+
+{{define "entry" -}}
+<li class="item-list__item"{{with .ID}} id="{{.}}"{{end}}>
+<span class="item-list__main">{{template "words" .Main}}</span>
+{{- with .Meta}}
+<span class="item-list__meta">{{template "meta" .}}</span>
+{{- end}}
+</li>
+{{- end}}
+
+{{define "entries" -}}
+{{if .}}
+<ul class="item-list">
+{{- range .}}
+{{template "entry" .}}
+{{- end}}
+</ul>
+{{- else}}
+<p class="page-section__empty">None.</p>
 {{- end}}
 {{- end}}
 
 {{define "table" -}}
-<div class="record-table" role="region" tabindex="0" aria-label="{{.Caption}}">
-<table class="record-table__table"{{with .ID}} id="{{.}}"{{end}}>
-<caption class="record-table__caption">{{.Caption}}</caption>
+{{if .Rows}}
+<div class="record-table">
+<div class="record-table__scroll" role="region" tabindex="0" aria-label="{{.Caption}}">
+<table class="record-table__table">
+<caption class="record-table__caption visually-hidden">{{.Caption}}</caption>
 <thead>
-<tr>{{range .Head}}<th scope="col">{{.}}</th>{{end}}</tr>
+<tr>{{range .Columns}}<th class="record-table__head {{cell .Kind}}" scope="col">{{.Text}}</th>{{end}}</tr>
 </thead>
 <tbody>
 {{- range .Rows}}
-<tr{{with .ID}} id="{{.}}"{{end}}>{{range .Cells}}<td>{{template "values" .}}</td>{{end}}</tr>
+<tr{{with .ID}} id="{{.}}"{{end}}>{{range $i, $c := .Cells}}<td class="{{cell (index $.Columns $i).Kind}}">{{with $c.Result}}{{template "result" .}}{{else}}{{template "values" $c.Values}}{{end}}</td>{{end}}</tr>
 {{- end}}
 </tbody>
 </table>
 </div>
-{{- end}}
-
-{{define "dependencies" -}}
-<figure class="dependency-graph">
-<figcaption class="dependency-graph__caption" id="{{.ID}}-caption">{{.Caption}}</figcaption>
-<div class="dependency-graph__canvas" tabindex="0" role="group" aria-labelledby="{{.ID}}-caption">
-<svg class="dependency-graph__drawing" role="img" aria-labelledby="{{.ID}}-caption" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" font-size="{{.FontSize}}">
-{{- range .Edges}}
-<path class="dependency-graph__edge" d="{{.Path}}"/>
-<polygon class="dependency-graph__head" points="{{.Head}}"/>
-{{- end}}
-{{- range .Nodes}}
-<g class="dependency-graph__node dependency-graph__node--{{.Tone}}">
-<rect class="dependency-graph__box" x="{{.Box.X}}" y="{{.Box.Y}}" width="{{.Box.Width}}" height="{{.Box.Height}}" rx="6"/>
-{{- range .Box.Title}}
-<text class="dependency-graph__title" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
-{{- end}}
-{{- range .Box.Status}}
-<text class="dependency-graph__state" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
-{{- end}}
-</g>
-{{- end}}
-</svg>
 </div>
-</figure>
-<h3 class="page-section__subtitle" id="{{.ID}}-text">{{.Heading}}</h3>
-<ul class="item-list" aria-labelledby="{{.ID}}-text">
-{{- range .List}}
-<li class="item-list__item">{{template "value" .Name}} {{template "value" .Status}}: {{if .DependsOn}}depends on {{template "values" .DependsOn}}{{else}}{{$.None}}{{end}}</li>
+{{- else}}
+<p class="page-section__empty">None.</p>
 {{- end}}
-</ul>
 {{- end}}
 
-{{define "blocks" -}}
-{{range .}}
+{{define "result" -}}
+<span class="result">
+<span class="result__word {{badge .Word.Tone}}">{{.Word.Text}}</span>
+{{- with .Verdict}}
+<span class="result__verdict">{{.}}</span>
+{{- end}}
+{{- with .By.Text}}
+<span class="result__by">by {{template "value" $.By}}</span>
+{{- end}}
+{{- with .Withdrawn}}
+<span class="result__by">acceptance withdrawn: {{template "values" .}}</span>
+{{- end}}
+</span>
+{{- end}}
+
+{{define "section" -}}
 <section class="page-section" aria-labelledby="{{.ID}}">
-<h2 class="page-section__title" id="{{.ID}}">{{.Heading}}</h2>
-{{- with .Intro}}
-<p>{{template "sentence" .}}</p>
+<h2 class="page-section__title" id="{{.ID}}">{{.Title}}</h2>
 {{- end}}
-{{- template "facts" .Facts}}
-{{- with .List}}
-<ul class="item-list">
-{{- range .}}
-<li class="item-list__item">{{template "values" .}}</li>
-{{- end}}
-</ul>
-{{- end}}
-{{- range .Tables}}
-{{template "table" .}}
-{{- end}}
-{{- with .Folded}}
-<details class="disclosure">
-<summary class="disclosure__summary">{{.Summary}}</summary>
-{{template "table" .Table}}
-</details>
-{{- end}}
-{{- with .Diagrams}}
-<ul class="diagram-list">
-{{- range .}}
-<li class="diagram-list__item">
-<p><code>{{.Name}}</code></p>
-{{- if .Pointer}}
-<div class="notice" data-tone="info"><p class="notice__body">{{.Hint}}</p></div>
-{{- else}}
-{{- if .Image}}
-<p><img class="diagram-list__image" src="{{.URL}}" alt="Diagram {{.Name}}"></p>
-{{- end}}
-<p><a href="{{.URL}}">Download {{.Name}}</a></p>
-{{- end}}
-</li>
-{{- end}}
-</ul>
-{{- end}}
-{{- with .Check}}
-{{template "check" .}}
-{{- end}}
-{{- with .Graph}}
-{{template "dependencies" .}}
-{{- end}}
+
+{{define "details" -}}
+{{with .}}
+<section class="page-section" aria-labelledby="details">
+<h2 class="page-section__title" id="details">Details</h2>
+{{template "facts" .}}
 </section>
 {{- end}}
 {{- end}}
 
-{{define "check" -}}
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail">{{template "value" .State}}</dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail">{{template "value" .At}}</dd></div>
-{{- range .Facts}}
-<div class="facts__item"><dt class="facts__term">{{.Label}}</dt><dd class="facts__detail">{{template "values" .Values}}</dd></div>
+{{define "runs" -}}
+<ol class="activity-list">
+{{- range .}}
+<li class="activity-list__item"><span class="activity-list__age">{{template "age" .At}}</span><span class="activity-list__skill"><code>{{.Skill}}</code></span><span class="activity-list__action">{{.Action}} by {{.By}}</span><span class="activity-list__target">{{template "value" .Entry}}</span></li>
 {{- end}}
-</dl>
-<p><a class="button button--secondary button--sm" href="{{.Action}}">{{.Label}}</a></p>
+</ol>
 {{- end}}
 
-{{define "document" -}}
-{{- with .Frontmatter}}
+{{define "record" -}}
+{{- with .Body.Frontmatter}}
 <section class="page-section" aria-labelledby="frontmatter">
 <h2 class="page-section__title" id="frontmatter">Frontmatter</h2>
 <div class="code-block"><pre class="code-block__body" tabindex="0" aria-label="Frontmatter"><code>{{.}}</code></pre></div>
 </section>
 {{- end}}
-{{- if or .Body .Verbatim}}
-<section class="page-section" aria-labelledby="body">
-<h2 class="page-section__title" id="body">{{.BodyHeading}}</h2>
-{{- with .Outline}}
-<nav class="outline" aria-label="Contents">
-<ul class="outline__list">
-{{- range .}}
-<li class="outline__item outline__item--level-{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>
-{{- end}}
-</ul>
-</nav>
-{{- end}}
-{{- with .Verbatim}}
-<div class="code-block"><pre class="code-block__body" tabindex="0" aria-label="{{$.BodyHeading}}">{{.}}</pre></div>
-{{- end}}
+{{- if or .Body.Markdown .Body.Verbatim}}
+<section class="page-section" aria-labelledby="{{.Body.ID}}">
+<h2 class="page-section__title" id="{{.Body.ID}}">{{.Body.Heading}}</h2>
+{{- with .Body.Verbatim}}
+<div class="code-block"><pre class="code-block__body" tabindex="0" aria-label="{{$.Body.Heading}}">{{.}}</pre></div>
+{{- else}}
 <div class="prose">
-{{.Body}}
+{{render .Body}}
 </div>
+{{- end}}
 </section>
 {{- end}}
+<details class="disclosure" id="trace">
+<summary class="disclosure__summary">Trace links ({{.Links.Count}})</summary>
+<div class="disclosure__body">
+{{- with .Links.Out}}
+<p class="disclosure__label">From this document</p>
+{{template "entries" .}}
+{{- end}}
+{{- with .Links.In}}
+<p class="disclosure__label">To this document</p>
+{{template "entries" .}}
+{{- end}}
+{{- if not .Links.Count}}
+<p class="page-section__empty">No document links to or from this document.</p>
+{{- end}}
+</div>
+</details>
+<details class="disclosure" id="history">
+<summary class="disclosure__summary">History ({{len .History}})</summary>
+<div class="disclosure__body">
+{{- if .History}}
+{{template "runs" .History}}
+{{- else}}
+<p class="page-section__empty">No run changed this document.</p>
+{{- end}}
+</div>
+</details>
+{{- end}}
+
+{{define "state-summary" -}}
+{{with .}}
+<ul class="state-summary" aria-label="Work items by state">
+{{- range .}}
+<li class="state-summary__item">{{template "value" .Word}}<span class="state-summary__count">{{.Count}}</span></li>
+{{- end}}
+</ul>
+{{- end}}
+{{- end}}
+
+{{define "state-legend" -}}
+<details class="state-legend">
+<summary class="state-legend__summary">What the states mean</summary>
+<dl class="state-legend__list">
+{{- range .States}}
+<div class="state-legend__entry"><dt class="state-legend__term">{{template "value" .Word}}</dt><dd class="state-legend__meaning">{{.Meaning}}</dd></div>
+{{- end}}
+</dl>
+<p class="state-legend__heading">The words of the Validate step</p>
+<dl class="state-legend__list">
+{{- range .Proofs}}
+<div class="state-legend__entry"><dt class="state-legend__term">{{template "value" .Word}}</dt><dd class="state-legend__meaning">{{.Meaning}}</dd></div>
+{{- end}}
+</dl>
+</details>
+{{- end}}
+
+{{define "track" -}}
+<ol class="work-track">
+{{- range .}}
+<li class="work-track__step" data-phase="{{.Phase}}" data-tone="{{.Word.Tone}}"><span class="work-track__label">{{.Label}}</span> <span class="work-track__word">{{.Word.Text}}</span>{{if eq .Phase "current"}}<span class="visually-hidden"> (the next step)</span>{{end}}{{if .Link.URL}} <a class="work-track__link" href="{{.Link.URL}}">{{.Link.Text}}</a>{{end}}</li>
+{{- end}}
+</ol>
+{{- end}}
+
+{{define "deps" -}}
+{{range $i, $d := .}}{{if $i}}; {{end}}<span class="work-row__dep" data-done="{{$d.Done}}">{{template "value" $d.Name}}: {{$d.Word}}</span>{{end}}
+{{- end}}
+
+{{define "work-row" -}}
+<li class="work-row" id="{{.ID}}" data-state="{{.State.Text}}">
+<div class="work-row__state"><span class="{{badge .State.Tone}}">{{.State.Text}}</span><span class="work-row__age">{{template "age" .Age}}</span></div>
+<div class="work-row__main"><a class="work-row__title" href="{{.Title.URL}}">{{.Title.Text}}</a><code class="work-row__code">{{.Code}}</code>{{with .Meta}}<span class="work-row__meta">{{template "meta" .}}</span>{{end}}</div>
+<div class="work-row__track">{{template "track" .Track}}</div>
+<p class="work-row__next">{{template "sentence" .Next}}</p>
+{{- with .Deps}}
+<p class="work-row__deps">Depends on: {{template "deps" .}}</p>
+{{- end}}
+</li>
+{{- end}}
+
+{{define "package-items" -}}
+{{- if .Rows}}
+<ol class="work-package__items" id="items-{{.ID}}" aria-label="Work items of {{.Title}}">
+{{- range .Rows}}
+{{template "work-row" .}}
+{{- end}}
+</ol>
+{{- else}}
+<p class="page-section__empty">The package has no current work item.</p>
+{{- end}}
+{{- with .Graph}}
+{{template "graph" .}}
+{{- end}}
+{{- end}}
+
+{{define "graph" -}}
+<details class="work-package__graph disclosure"{{if .Edges}} open{{end}}>
+<summary class="disclosure__summary">{{.Caption}}</summary>
+<figure class="dependency-graph" aria-labelledby="{{.ID}}-caption" aria-describedby="{{.Describes}}">
+<figcaption class="dependency-graph__caption visually-hidden" id="{{.ID}}-caption">{{.Caption}}</figcaption>
+<div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="{{.ID}}-caption">
+<svg class="dependency-graph__drawing" role="group" aria-labelledby="{{.ID}}-caption" width="{{.Layout.Width}}" height="{{.Layout.Height}}" viewBox="0 0 {{.Layout.Width}} {{.Layout.Height}}" font-size="{{font}}">
+<g aria-hidden="true">
+{{- range $i, $r := .Layout.Routes}}
+{{- $done := (index $.Edges $i).Done}}
+<path class="dependency-graph__edge" data-done="{{$done}}" d="{{path $r}}"/>
+<polygon class="dependency-graph__head" data-done="{{$done}}" points="{{points $r.Head}}"/>
+{{- end}}
+</g>
+{{- range $i, $box := .Layout.Boxes}}
+{{- $n := index $.Nodes $i}}
+{{- if $n.URL}}
+<a class="dependency-graph__node" href="{{$n.URL}}" data-tone="{{$n.Tone}}"{{with $n.External}} data-external="true"{{end}}>
+{{- else}}
+<g class="dependency-graph__node" data-tone="{{$n.Tone}}"{{with $n.External}} data-external="true"{{end}}>
+{{- end}}
+<title>{{$n.Title}}: {{$n.Status}}</title>
+<rect class="dependency-graph__box" x="{{$box.X}}" y="{{$box.Y}}" width="{{$box.Width}}" height="{{$box.Height}}" rx="6"/>
+{{- range $box.Title}}
+<text class="dependency-graph__title" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
+{{- end}}
+{{- range $box.Status}}
+<text class="dependency-graph__state" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
+{{- end}}
+{{- if $n.URL}}
+</a>
+{{- else}}
+</g>
+{{- end}}
+{{- end}}
+</svg>
+</div>
+<dl class="dependency-graph__legend">
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
+</dl>
+</figure>
+</details>
+{{- end}}
+
+{{define "status-panel" -}}
+<section class="status-panel" aria-labelledby="status" data-tone="{{.State.Tone}}">
+<h2 class="visually-hidden" id="status">Status</h2>
+<div class="status-panel__head"><span class="status-panel__state {{badge .State.Tone}}">{{.State.Text}}</span>
+{{- if not .Age.At.IsZero}}<span class="status-panel__age">changed {{template "age" .Age}}</span>{{end}}</div>
+{{- with .Next}}
+<p class="status-panel__next">{{template "sentence" .}}</p>
+{{- end}}
+{{- with .Track}}
+<div class="status-panel__track">{{template "track" .}}</div>
+{{- end}}
+{{- template "facts" .Facts}}
+{{- with .Check}}
+<div class="status-panel__check">
+<p class="status-panel__check-line">Tree check {{template "value" .State}} {{if .At.At.IsZero}}never checked{{else}}checked {{template "age" .At}}{{end}} <a class="button button--secondary button--sm" href="{{.Action}}">Check now</a></p>
+{{- template "facts" .Facts}}
+</div>
+{{- end}}
+</section>
+{{- end}}
+
+{{define "finding-files" -}}
+<ul class="findings-list">
+{{- range .}}
+<li class="findings-list__file">
+<h3 class="findings-list__path">{{if .Link.URL}}<a href="{{.Link.URL}}"><code>{{.Path}}</code></a>{{else}}<code>{{.Path}}</code>{{end}}</h3>
+<ul class="findings-list__items">
+{{- range .Items}}
+<li class="findings-list__item"><span class="findings-list__level">{{template "value" .Level}}</span><span class="findings-list__line">{{.Line}}</span><code class="findings-list__code">{{.Code}}</code><span class="findings-list__message">{{.Message}}</span></li>
+{{- end}}
+</ul>
+</li>
+{{- end}}
+</ul>
 {{- end}}

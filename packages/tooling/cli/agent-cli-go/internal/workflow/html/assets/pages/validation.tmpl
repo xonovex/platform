@@ -1,0 +1,8 @@
+{{define "main" -}}
+{{template "section" (part "proof" "Proof")}}
+{{template "table" .Items}}
+</section>
+{{template "section" (part "verdicts" "Verdicts")}}
+{{template "entries" .Verdicts}}
+</section>
+{{- end}}

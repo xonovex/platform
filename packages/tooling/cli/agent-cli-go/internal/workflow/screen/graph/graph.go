@@ -72,6 +72,9 @@ const (
 	// FontSize is the size of the text that Line positions assume.
 	FontSize   = 14
 	lineHeight = 18
+	// titleLines is the most lines of a title that a box shows; the node
+	// keeps the full title for the reader.
+	titleLines = 2
 	// boxWidth is the width of every box; a long title wraps to more lines.
 	boxWidth   = 240
 	padX       = 14

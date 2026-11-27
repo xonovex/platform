@@ -1,13 +1,30 @@
 .page-section {
-  margin-block: var(--sp-8);
+  margin-block: var(--sp-10) 0;
+}
+
+.page-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-4);
 }
 
 .page-section__title {
   margin: 0 0 var(--sp-4);
-  padding-top: var(--sp-6);
-  border-top: 1px solid var(--border);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-tight);
+}
+.page-section__head .page-section__title {
+  margin: 0;
 }
 
-.page-section__subtitle {
-  margin: var(--sp-6) 0 var(--sp-3);
+.page-section__action {
+  font-size: var(--fs-sm);
+}
+
+.page-section__empty {
+  margin: var(--sp-2) 0;
+  color: var(--secondary);
 }

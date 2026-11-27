@@ -1,82 +1,40 @@
 <!-- matches -->
-<section class="page-section" aria-labelledby="tree-check">
-<h2 class="page-section__title" id="tree-check">Tree check</h2>
+<div class="status-panel__check">
+<p class="status-panel__check-line">Tree check <span class="badge badge--green">matches</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge badge--green">matches</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</dd></div>
-<div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__detail"><code>a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Worktree</dt><dd class="facts__detail"><code>/work/refund-api</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__value"><code>a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Worktree</dt><dd class="facts__value"><code>/work/refund-api</code></dd></div>
 </dl>
-<p><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
+</div>
 </section>
 <!-- differs -->
-<section class="page-section" aria-labelledby="tree-check">
-<h2 class="page-section__title" id="tree-check">Tree check</h2>
+<div class="status-panel__check">
+<p class="status-panel__check-line">Tree check <span class="badge badge--blue">differs</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge badge--red">differs</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</dd></div>
-<div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__detail"><code>b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Worktree</dt><dd class="facts__detail"><code>/work/refund-api</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__value"><code>b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Worktree</dt><dd class="facts__value"><code>/work/refund-api</code></dd></div>
 </dl>
-<p><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
+</div>
 </section>
 <!-- delivered -->
-<section class="page-section" aria-labelledby="tree-check">
-<h2 class="page-section__title" id="tree-check">Tree check</h2>
+<div class="status-panel__check">
+<p class="status-panel__check-line">Tree check <span class="badge badge--green">delivered in a commit</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge badge--green">delivered in a commit</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</dd></div>
-<div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__detail"><code>c3c3c3c3</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Revision</dt><dd class="facts__detail"><code>e5e5e5e5e5e5</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__value"><code>c3c3c3c3</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Revision</dt><dd class="facts__value"><code>e5e5e5e5e5e5</code></dd></div>
 </dl>
-<p><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
+</div>
 </section>
 <!-- not-provable -->
-<section class="page-section" aria-labelledby="tree-check">
-<h2 class="page-section__title" id="tree-check">Tree check</h2>
+<div class="status-panel__check">
+<p class="status-panel__check-line">Tree check <span class="badge badge--blue">not provable</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge badge--blue">not provable</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</dd></div>
-<div class="facts__item"><dt class="facts__term">Reason</dt><dd class="facts__detail">no revision on the main line has the change hash</dd></div>
+<div class="facts__item"><dt class="facts__term">Reason</dt><dd class="facts__value">no revision on the main line has the change hash</dd></div>
 </dl>
-<p><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
-</section>
-<!-- not-checkable -->
-<section class="page-section" aria-labelledby="tree-check">
-<h2 class="page-section__title" id="tree-check">Tree check</h2>
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge">not checkable</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</dd></div>
-</dl>
-<p><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
-</section>
-<!-- elsewhere -->
-<section class="page-section" aria-labelledby="tree-check">
-<h2 class="page-section__title" id="tree-check">Tree check</h2>
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge badge--blue">worktree elsewhere</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</dd></div>
-<div class="facts__item"><dt class="facts__term">Worktree</dt><dd class="facts__detail"><code>/work/moved</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Reason</dt><dd class="facts__detail">the branch is checked out at another path</dd></div>
-</dl>
-<p><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
-</section>
-<!-- not-checked -->
-<section class="page-section" aria-labelledby="tree-check">
-<h2 class="page-section__title" id="tree-check">Tree check</h2>
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge">not checked</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</dd></div>
-<div class="facts__item"><dt class="facts__term">Reason</dt><dd class="facts__detail">no adapter serves the method git</dd></div>
-</dl>
-<p><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
+</div>
 </section>
 <!-- never-checked -->
-<section class="page-section" aria-labelledby="tree-check">
-<h2 class="page-section__title" id="tree-check">Tree check</h2>
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge">not checked</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail">never</dd></div>
-</dl>
-<p><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a></p>
+<div class="status-panel__check">
+<p class="status-panel__check-line">Tree check <span class="badge">not checked</span> never checked <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
+</div>
 </section>

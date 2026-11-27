@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -18,6 +19,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
@@ -65,7 +67,7 @@ func pageAt(s snapshot.Snapshot, version uint64, p string) ([]byte, bool, error)
 	return Renderer{}.Page(s, version, key)
 }
 
-func render(t *testing.T, s snapshot.Snapshot, p string) string {
+func rendered(t *testing.T, s snapshot.Snapshot, p string) string {
 	t.Helper()
 	html, found, err := pageAt(s, 7, p)
 	if err != nil || !found {
@@ -75,7 +77,7 @@ func render(t *testing.T, s snapshot.Snapshot, p string) string {
 }
 
 func TestTheGoldenPagesOfTheBundleAndTheFamily(t *testing.T) {
-	r, f := refunds(t), shop(t)
+	r, f, l := refunds(t), shop(t), loyalty(t)
 	for name, page := range map[string]struct {
 		s snapshot.Snapshot
 		p string
@@ -95,8 +97,15 @@ func TestTheGoldenPagesOfTheBundleAndTheFamily(t *testing.T) {
 		"hostile-decision":  {r, "/decisions/hostile-hst2"},
 		"work-item":         {r, "/work/refund-api-k3ne"},
 		"work-package":      {r, "/work/refund-bundle-p4kg"},
+		"notes":             {r, "/implementation/refund-api-k3ne/notes"},
+		"research-file":     {r, "/research/refund-sources-again-r2d2"},
+		"critique-file":     {r, "/critiques/refund-plan-phue"},
+		"log-entry":         {r, "/log/2026-11-15-validating-work-item-66cz"},
 		"commit-message":    {r, "/deliveries/refund-api-k3ne/commit-message"},
 		"extension":         {r, "/notes/idea"},
+		"accepted-work":     {l, "/work/"},
+		"accepted-overview": {l, "/"},
+		"package-file":      {l, "/work/points-rollout-h4nb"},
 		"family":            {f, "/"},
 		"member-overview":   {f, "/checkout-ui/"},
 		"never-valid":       {neverValid(t), "/payments-api/"},
@@ -105,7 +114,7 @@ func TestTheGoldenPagesOfTheBundleAndTheFamily(t *testing.T) {
 		"invalid-roadmap":   {invalidRoadmap(t), "/"},
 		"out-of-date-roads": {outOfDateRoadmap(t), "/"},
 	} {
-		golden(t, name, []byte(render(t, page.s, page.p)))
+		golden(t, name, []byte(rendered(t, page.s, page.p)))
 	}
 }
 
@@ -143,32 +152,49 @@ func outOfDateRoadmap(t *testing.T) snapshot.Snapshot {
 	return snapshot.OfFamily(first, read, now)
 }
 
-// documentPaths are the page of every document of every bundle of the
-// Snapshot.
-func documentPaths(s snapshot.Snapshot) []string {
-	var out []string
-	for _, b := range siteOf(s, 1).bundles {
-		for id := range b.documents {
-			out = append(out, b.documentURL(id))
+var href = regexp.MustCompile(`(?:href|src)="([^"]*)"`)
+
+// crawl renders the page at the root of the Snapshot and every page that a
+// page links, and fails on a link inside the site that leads to no page. It
+// returns the pages by their path.
+func crawl(t *testing.T, s snapshot.Snapshot) map[string]string {
+	t.Helper()
+	pages := map[string]string{}
+	queue := []string{"/"}
+	for len(queue) > 0 {
+		p := queue[0]
+		queue = queue[1:]
+		if _, seen := pages[p]; seen {
+			continue
 		}
-		out = append(out, b.overviewURL())
-		if b.View != nil {
-			for _, sec := range sections {
-				out = append(out, b.sectionURL(sec))
+		page, found, err := pageAt(s, 7, p)
+		if err != nil || !found {
+			t.Errorf("%s: found %v, error %v", p, found, err)
+			continue
+		}
+		pages[p] = string(page)
+		for _, m := range href.FindAllStringSubmatch(string(page), -1) {
+			target, _, _ := strings.Cut(strings.ReplaceAll(m[1], "&amp;", "&"), "#")
+			if strings.HasPrefix(target, "/") && !strings.HasPrefix(target, "/_/") && !strings.HasPrefix(target, "//") {
+				queue = append(queue, target)
 			}
 		}
 	}
-	return out
+	return pages
 }
 
-func TestEveryDocumentAndSectionOfEveryBundleHasAPage(t *testing.T) {
-	for _, s := range []snapshot.Snapshot{refunds(t), shop(t), neverValid(t), outOfDate(t)} {
-		paths := documentPaths(s)
-		if len(paths) < 10 {
-			t.Fatalf("only %d pages", len(paths))
+func TestEveryLinkOfEveryPageLeadsToAPageAndEveryKindIsRendered(t *testing.T) {
+	kinds := map[string]bool{}
+	for _, s := range []snapshot.Snapshot{refunds(t), shop(t), neverValid(t), outOfDate(t), credit(t), loyalty(t)} {
+		for p := range crawl(t, s) {
+			key, _ := route.Parse(p, s.Family != nil)
+			page, _ := screen.Build(s, key)
+			kinds[kindOf(page.Body)] = true
 		}
-		for _, p := range paths {
-			render(t, s, p)
+	}
+	for name := range templates {
+		if !kinds[name] {
+			t.Errorf("no page of the fixtures has the kind %s", name)
 		}
 	}
 }
@@ -189,16 +215,14 @@ func TestAPathOutsideThePagesIsNotFound(t *testing.T) {
 }
 
 func TestAKeyThatNamesNoPageOfTheSnapshotIsNotFound(t *testing.T) {
-	for _, key := range []route.Page{{Kind: route.Family}, {Kind: route.Section, Section: "nope"}, {}} {
-		if html, found, err := (Renderer{}).Page(refunds(t), 1, key); found || err != nil || html != nil {
-			t.Errorf("%v: found %v, error %v", key, found, err)
-		}
+	if html, found, err := (Renderer{}).Page(refunds(t), 1, route.Page{Kind: route.Section, Section: "nope"}); found || err != nil || html != nil {
+		t.Errorf("found %v, error %v", found, err)
 	}
 }
 
 func TestEveryPageLinksTheStylesheetAndTheScriptsAndNamesItsVersion(t *testing.T) {
-	page := render(t, refunds(t), "/")
-	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<script src="` + route.Script + `" defer></script>`, `<a class="skip-link" href="#main">`, `<main class="layout__content" id="main" tabindex="-1">`, `data-live hidden`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch`} {
+	page := rendered(t, refunds(t), "/")
+	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<script src="` + route.Script + `" defer></script>`, `<a class="skip-link" href="#main">`, `<main class="layout__main" id="main" tabindex="-1">`, `data-live hidden`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
@@ -218,7 +242,7 @@ func TestTheAssetsOfThePagesAreServedUnderTheirDigest(t *testing.T) {
 			t.Errorf("the font %s of the stylesheet is not served as a font", font[1])
 		}
 	}
-	for _, want := range []string{`[data-theme="dark"]`, "prefers-color-scheme: dark", ":focus-visible", ".dependency-graph__node--risk"} {
+	for _, want := range []string{`[data-theme="dark"]`, "prefers-color-scheme: dark", ":focus-visible", `.dependency-graph__node[data-tone="risk"]`, `.dependency-graph__edge[data-done="true"]`} {
 		if !strings.Contains(string(style), want) {
 			t.Errorf("the stylesheet lacks %s", want)
 		}
@@ -300,9 +324,7 @@ var (
 )
 
 func TestNoBodyRendersRawHTMLOrAScriptAndEveryLinkToAnotherSiteSendsNoReferrer(t *testing.T) {
-	r := refunds(t)
-	for _, p := range documentPaths(r) {
-		page := render(t, r, p)
+	for p, page := range crawl(t, refunds(t)) {
 		for _, bad := range []string{"<script>", "alert(", "onclick", "onmouseover", "javascript:", "<b>", "<div onclick", "ftp:", "style="} {
 			if strings.Contains(page, bad) {
 				t.Errorf("%s holds %q", p, bad)
@@ -324,15 +346,14 @@ func TestNoBodyRendersRawHTMLOrAScriptAndEveryLinkToAnotherSiteSendsNoReferrer(t
 func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
 	r := refunds(t)
 	b := r.Bundles[0]
-	page := render(t, r, "/decisions/hostile-hst2")
+	page := rendered(t, r, "/decisions/hostile-hst2")
 	for _, want := range []string{
 		`<img src="` + route.FileURL(b.Name, "flow.svg") + `" alt="The flow">`,
-		`<span class="lfs-hint">The order: ` + "diagram not fetched; run git lfs pull" + `</span>`,
+		`<span class="lfs-hint">The order: diagram not fetched; run git lfs pull</span>`,
 		"The source", "Another site", "A missing diagram",
 		`<a href="https://example.com/page" rel="noreferrer">link to another site</a>`,
 		`<a href="/plan">link to the plan</a>`,
 		`<a href="/research/">the research section</a>`,
-		`<a href="#section-reason">a heading</a>`,
 		`<a href="/">the index</a>`,
 		`<a href="/log/">the log</a>`,
 	} {
@@ -345,7 +366,7 @@ func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
 			t.Errorf("the hostile decision holds %s", gone)
 		}
 	}
-	diagrams := render(t, r, "/diagrams/")
+	diagrams := rendered(t, r, "/diagrams/")
 	for _, want := range []string{`<img class="diagram-list__image" src="` + route.FileURL(b.Name, "flow.svg") + `" alt="Diagram flow.svg">`, `<div class="notice" data-tone="info"><p class="notice__body">order.png: diagram not fetched; run git lfs pull</p></div>`, `<a href="` + route.FileURL(b.Name, "flow.puml") + `">Download flow.puml</a>`} {
 		if !strings.Contains(diagrams, want) {
 			t.Errorf("the diagrams page lacks %s", want)
@@ -357,22 +378,19 @@ func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
 }
 
 // states are a tree check of the API item in each state that the item page
-// tells apart, with the word it shows.
+// tells apart.
 var states = []struct {
-	name, word string
-	check      *treecheck.Result
+	name  string
+	check *treecheck.Result
 }{
-	{"matches", "matches", &treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}, Path: "/work/refund-api", At: checked}},
-	{"differs", "differs", &treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"}, Path: "/work/refund-api", At: checked}},
-	{"delivered", "delivered in a commit", &treecheck.Result{State: treecheck.Delivered, Current: progress.Current{Target: progress.Change, Method: workflow.HashGit, Hash: "c3c3c3c3"}, Revision: "e5e5e5e5e5e5", At: checked}},
-	{"not-provable", "not provable", &treecheck.Result{State: treecheck.NotProvable, Reason: "no revision on the main line has the change hash", At: checked}},
-	{"not-checkable", "not checkable", &treecheck.Result{State: treecheck.NotCheckable, Current: progress.Current{Method: workflow.HashNone}, At: checked}},
-	{"elsewhere", "worktree elsewhere", &treecheck.Result{State: treecheck.Elsewhere, Path: "/work/moved", Reason: "the branch is checked out at another path", At: checked}},
-	{"not-checked", "not checked", &treecheck.Result{State: treecheck.NotChecked, Reason: "no adapter serves the method git", At: checked}},
-	{"never-checked", "not checked", nil},
+	{"matches", &treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}, Path: "/work/refund-api", At: checked}},
+	{"differs", &treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"}, Path: "/work/refund-api", At: checked}},
+	{"delivered", &treecheck.Result{State: treecheck.Delivered, Current: progress.Current{Target: progress.Change, Method: workflow.HashGit, Hash: "c3c3c3c3"}, Revision: "e5e5e5e5e5e5", At: checked}},
+	{"not-provable", &treecheck.Result{State: treecheck.NotProvable, Reason: "no revision on the main line has the change hash", At: checked}},
+	{"never-checked", nil},
 }
 
-var treeCheck = regexp.MustCompile(`(?s)<section class="page-section" aria-labelledby="tree-check">.*?</section>`)
+var treeCheck = regexp.MustCompile(`(?s)<div class="status-panel__check">.*?</div>\n</section>`)
 
 func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T) {
 	var all bytes.Buffer
@@ -383,62 +401,51 @@ func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T
 		if state.check != nil {
 			read.Checks["work/refund-api-k3ne"] = *state.check
 		}
-		page := render(t, snapshot.OfBundle(snapshot.Snapshot{}, read, now), "/work/refund-api-k3ne")
-		section := treeCheck.FindString(page)
-		when := `<time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)`
+		page := rendered(t, snapshot.OfBundle(snapshot.Snapshot{}, read, now), "/work/refund-api-k3ne")
+		check := treeCheck.FindString(page)
+		when := `checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time>`
 		if state.check == nil {
-			when = "never"
+			when = "never checked"
 		}
-		for _, want := range []string{`<dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge`, ">" + state.word + "</span>", `<dt class="facts__term">Checked</dt><dd class="facts__detail">` + when + "</dd>", `<a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a>`} {
-			if !strings.Contains(section, want) {
-				t.Errorf("%s: the tree check lacks %s:\n%s", state.name, want, section)
+		for _, want := range []string{when, `<a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a>`} {
+			if !strings.Contains(check, want) {
+				t.Errorf("%s: the tree check lacks %s:\n%s", state.name, want, check)
 			}
 		}
-		all.WriteString("<!-- " + state.name + " -->\n" + section + "\n")
+		all.WriteString("<!-- " + state.name + " -->\n" + check + "\n")
 	}
 	golden(t, "tree-checks", all.Bytes())
 }
 
 func TestTheValidationPageChecksEveryItemAndEachItemAndReturnsToIt(t *testing.T) {
-	page := render(t, shop(t), "/payments-api/verdicts/")
+	page := rendered(t, shop(t), "/payments-api/verdicts/")
 	for _, want := range []string{
-		`<a href="/_/check?bundle=payments-api&amp;return=%2Fpayments-api%2Fverdicts%2F">Check every work item now</a>`,
+		`href="/_/check?bundle=payments-api&amp;return=%2Fpayments-api%2Fverdicts%2F">Check every work item now</a>`,
 		`<a href="/_/check?bundle=payments-api&amp;item=work%2Fcharge-k3ne&amp;return=%2Fpayments-api%2Fverdicts%2F">Check work/charge-k3ne</a>`,
 	} {
 		if !strings.Contains(page, want) {
-			t.Errorf("the validation page lacks %s:\n%s", want, page)
+			t.Errorf("the validation page lacks %s", want)
 		}
 	}
 }
 
 func TestAPageOfAnOutOfDateBundleShowsTheBannerAndAFamilyLinksItsChanges(t *testing.T) {
-	page := render(t, outOfDate(t), "/payments-api/")
-	for _, want := range []string{`<div class="notice" data-tone="info" role="status" data-out-of-date>`, "It is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a href="/">Family plans/shop</a>`} {
+	page := rendered(t, outOfDate(t), "/payments-api/")
+	for _, want := range []string{`<div class="notice" data-tone="error" role="status" data-out-of-date>`, "The bundle is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a class="breadcrumb__link" href="/">Shop</a>`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
 	}
-	family := render(t, shop(t), "/")
-	if !strings.Contains(family, `<a href="/payments-api/">payments-api</a>`) {
-		t.Errorf("the family page does not link its changes:\n%s", family)
-	}
-}
-
-func TestAFamilyLinksAChangeOfItsRoadmapThatHasNoBundleByName(t *testing.T) {
-	read := shopRead(t)
-	read.Roadmap.Changes = append(read.Roadmap.Changes, workflow.RoadmapChange{Bundle: "checkout-ui", DependsOn: []string{"refunds"}})
-	read.Roadmap.Changes[1].DependsOn = append(read.Roadmap.Changes[1].DependsOn, "refunds")
-	page := render(t, snapshot.OfFamily(snapshot.Snapshot{}, read, now), "/")
-	if !strings.Contains(page, "<code>refunds</code>") {
-		t.Errorf("the family page lacks the change without a bundle:\n%s", page)
+	if family := rendered(t, shop(t), "/"); !strings.Contains(family, `<a href="/payments-api/">Payments API</a>`) {
+		t.Error("the family page does not link its changes")
 	}
 }
 
 func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 	s := refunds(t)
 	s.Bundles[0].RunChange = time.Date(2026, time.November, 20, 12, 0, 0, 0, time.UTC)
-	if page := render(t, s, "/log/"); !strings.Contains(page, "<div class=\"notice\" data-tone=\"info\" role=\"status\">\n<p class=\"notice__body\">A run is writing to this bundle now.</p>") {
-		t.Errorf("the page does not show the run:\n%s", page)
+	if page := rendered(t, s, "/log/"); !strings.Contains(page, "<div class=\"notice\" data-tone=\"info\" role=\"status\">\n<p class=\"notice__body\">A run is writing to this bundle now.</p>") {
+		t.Error("the page does not show the run")
 	}
 }
 
@@ -447,20 +454,42 @@ func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 // and the decision that accepted it is deprecated.
 func TestAnAcceptedCriterionShowsAsAcceptedBesideItsFailedResult(t *testing.T) {
 	s := credit(t)
-	accepted := `<span class="badge badge--red">fail</span>, <span class="badge">accepted</span>, <a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a>`
-	blocked := `<span class="badge badge--red">blocked</span></td>`
+	accepted := `<span class="result__word badge badge--green">accepted</span>`
+	blocked := `<span class="result__word badge badge--red">blocked</span>`
 	for name, p := range map[string]string{
 		"accepted-work-item":   "/work/credit-api-c5rt",
 		"accepted-verdict":     "/verdicts/credit-api-c5rt",
 		"accepting-decision":   "/decisions/credit-latency-kept-k4wd",
 		"withdrawn-acceptance": "/decisions/credit-latency-first-m2qd",
 	} {
-		page := render(t, s, p)
+		page := rendered(t, s, p)
 		golden(t, name, []byte(page))
-		if name == "accepted-work-item" || name == "accepted-verdict" {
-			if !strings.Contains(page, accepted) || !strings.Contains(page, blocked) {
-				t.Errorf("%s: c2 is not shown as accepted beside its failure, or c3 is", name)
-			}
+		if !strings.Contains(page, accepted) || name != "accepting-decision" && !strings.Contains(page, blocked) {
+			t.Errorf("%s: c2 is not shown as accepted, or c3 not as blocked", name)
 		}
+	}
+}
+
+func TestEachToneHasTheClassOfItsBadgeAndItsNotice(t *testing.T) {
+	for tone, want := range map[screen.Tone][2]string{
+		screen.Neutral:   {"badge", ""},
+		screen.Positive:  {"badge badge--green", "success"},
+		screen.Attention: {"badge badge--blue", "info"},
+		screen.Risk:      {"badge badge--red", "error"},
+	} {
+		if got := [2]string{badge(tone), notice(tone)}; got != want {
+			t.Errorf("%s: %v, want %v", tone, got, want)
+		}
+	}
+}
+
+func TestAListOfWordsGetsASpaceBetweenWordsButNotBeforePunctuation(t *testing.T) {
+	got := spaced([]screen.Value{{Text: "Waits on "}, {Text: "Refund API"}, {Text: ", "}, {Text: "Refund email"}, {Text: "."}, {Text: ""}, {Text: "next"}})
+	var spaces []bool
+	for _, p := range got {
+		spaces = append(spaces, p.Space)
+	}
+	if want := []bool{false, false, false, false, false, true, true}; !reflect.DeepEqual(spaces, want) {
+		t.Errorf("spaces %v, want %v", spaces, want)
 	}
 }

@@ -33,7 +33,7 @@ func (resolver) Image(destination string) Image {
 
 func render(t *testing.T, markdown string) Rendered {
 	t.Helper()
-	return Render(markdown, resolver{})
+	return Render(markdown, resolver{}, Whole)
 }
 
 func TestRawHTMLOfABodyIsNeverRendered(t *testing.T) {
@@ -85,16 +85,17 @@ func TestImagesAreShownOnlyFromTheSourceOfTheResolver(t *testing.T) {
 	}
 }
 
-func TestHeadingsMoveOneLevelDownAndTheOutlineLinksTheirIDs(t *testing.T) {
-	r := render(t, "# Decision\n\nText.\n\n## Options *considered*\n\n```\n# not a heading\n```\n\n# Decision\n\n###### Deep\n\n# !!\n\nSetext\n------\n")
+func TestHeadingsMoveTwoLevelsDownAndTheOutlineLinksTheirIDs(t *testing.T) {
+	source := "# Decision\n\nText.\n\n## Options *considered*\n\n```\n# not a heading\n```\n\n# Decision\n\n###### Deep\n\n# !!\n\nSetext\n------\n"
+	r := render(t, source)
 	html := string(r.HTML)
 	for _, want := range []string{
-		`<h2 id="section-decision">Decision</h2>`,
-		`<h3 id="section-options-considered">Options <em>considered</em></h3>`,
-		`<h2 id="section-decision-2">Decision</h2>`,
+		`<h3 id="section-decision">Decision</h3>`,
+		`<h4 id="section-options-considered">Options <em>considered</em></h4>`,
+		`<h3 id="section-decision-2">Decision</h3>`,
 		`<h6 id="section-deep">Deep</h6>`,
-		`<h2 id="section-2">!!</h2>`,
-		`<h3 id="section-setext">Setext</h3>`,
+		`<h3 id="section-2">!!</h3>`,
+		`<h4 id="section-setext">Setext</h4>`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("the body lacks %s:\n%s", want, html)
@@ -110,11 +111,14 @@ func TestHeadingsMoveOneLevelDownAndTheOutlineLinksTheirIDs(t *testing.T) {
 	if !reflect.DeepEqual(r.Outline, want) {
 		t.Errorf("outline %+v, want %+v", r.Outline, want)
 	}
+	if got := Outline(source, resolver{}, Whole); !reflect.DeepEqual(got, want) {
+		t.Errorf("Outline gives %+v, want the outline of Render %+v", got, want)
+	}
 }
 
 func TestAnEmptyHeadingHasNoOutlineEntry(t *testing.T) {
 	r := render(t, "#\n\nA line\nthat wraps\n===\n\nRead <https://example.com>\n---\n")
-	if html := string(r.HTML); len(r.Outline) != 0 || !strings.Contains(html, `<h2 id="section-a-line-that-wraps">`) || !strings.Contains(html, `<h3 id="section-read-https-example-com">`) {
+	if html := string(r.HTML); len(r.Outline) != 0 || !strings.Contains(html, `<h3 id="section-a-line-that-wraps">`) || !strings.Contains(html, `<h4 id="section-read-https-example-com">`) {
 		t.Errorf("outline %+v\n%s", r.Outline, r.HTML)
 	}
 }
@@ -135,8 +139,63 @@ func TestTheHintIsANodeOfItsOwnKind(t *testing.T) {
 }
 
 func TestAnAnchorIsTheIDOfTheHeadingThatAFragmentNames(t *testing.T) {
-	r := Render("# Options considered\n", resolver{})
+	r := Render("# Options considered\n", resolver{}, Whole)
 	if got := Anchor("options-considered"); got != r.Outline[0].ID || Anchor("Options Considered") != got {
 		t.Errorf("Anchor = %q, heading id %q", got, r.Outline[0].ID)
+	}
+}
+
+func TestTheOpeningSectionAndTheRestOfABodyShareTheIDsOfTheWholeBody(t *testing.T) {
+	source := "# Decision\n\nThe text[^n].\n\n## Options\n\n# Reason\n\n## Options\n\n# Decision\n\n[^n]: A note.\n"
+	opening, found := OpeningOf(source, resolver{})
+	if !found || opening != (Section{Heading: Heading{Level: 1, Text: "Decision", ID: "section-decision"}, More: true}) {
+		t.Fatalf("the opening is %+v, found %v", opening, found)
+	}
+	first, rest := Render(source, resolver{}, Opening), Render(source, resolver{}, Rest)
+	for _, c := range []struct {
+		part      Rendered
+		has, lack []string
+		outline   []Heading
+	}{
+		{first, []string{"<p>The text", `<h3 id="section-options">Options</h3>`}, []string{"section-decision", "Reason", "A note."}, []Heading{{Level: 2, Text: "Options", ID: "section-options"}}},
+		{rest, []string{`<h3 id="section-reason">Reason</h3>`, `<h4 id="section-options-2">Options</h4>`, `<h3 id="section-decision-2">Decision</h3>`, "A note."}, []string{"The text"}, []Heading{{Level: 1, Text: "Reason", ID: "section-reason"}, {Level: 2, Text: "Options", ID: "section-options-2"}, {Level: 1, Text: "Decision", ID: "section-decision-2"}}},
+	} {
+		html := string(c.part.HTML)
+		for _, want := range c.has {
+			if !strings.Contains(html, want) {
+				t.Errorf("the part lacks %s:\n%s", want, html)
+			}
+		}
+		for _, unwanted := range c.lack {
+			if strings.Contains(html, unwanted) {
+				t.Errorf("the part holds %s:\n%s", unwanted, html)
+			}
+		}
+		if !reflect.DeepEqual(c.part.Outline, c.outline) {
+			t.Errorf("outline %+v, want %+v", c.part.Outline, c.outline)
+		}
+	}
+	if got := Outline("## Decision\n\n### Deep\n", resolver{}, Opening); !reflect.DeepEqual(got, []Heading{{Level: 3, Text: "Deep", ID: "section-deep"}}) {
+		t.Errorf("the outline of an opening of level 2 is %+v", got)
+	}
+	if html := string(Render("## Decision\n\n### Deep\n", resolver{}, Opening).HTML); !strings.Contains(html, `<h3 id="section-deep">Deep</h3>`) {
+		t.Errorf("a heading below an opening of level 2 is %s", html)
+	}
+	if only, _ := OpeningOf("# Decision\n\nThe text.\n", resolver{}); only.More {
+		t.Error("a body that is its opening section has more")
+	}
+}
+
+func TestABodyWithoutAnOpeningSectionIsItsRest(t *testing.T) {
+	for _, source := range []string{"Text first.\n\n# Decision\n\nText.\n", "#\n\nText.\n", "# Decision\n\n# Reason\n\nText.\n", "# Decision\n"} {
+		if _, found := OpeningOf(source, resolver{}); found {
+			t.Errorf("%q has an opening section", source)
+		}
+		if got := Render(source, resolver{}, Opening).HTML; got != "" {
+			t.Errorf("the opening of %q is %s", source, got)
+		}
+		if got, whole := Render(source, resolver{}, Rest).HTML, Render(source, resolver{}, Whole).HTML; got != whole {
+			t.Errorf("the rest of %q is %s, want %s", source, got, whole)
+		}
 	}
 }

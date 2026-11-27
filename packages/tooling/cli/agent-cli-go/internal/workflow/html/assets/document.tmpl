@@ -1,8 +1,0 @@
-{{define "main" -}}
-{{with .Lead}}<p class="lead">{{.}}</p>{{end}}
-{{- range .Notices}}
-<div class="notice" data-tone="info"><p class="notice__body">{{template "sentence" .}}</p></div>
-{{- end}}
-{{- template "blocks" .Blocks}}
-{{- template "document" .}}
-{{- end}}

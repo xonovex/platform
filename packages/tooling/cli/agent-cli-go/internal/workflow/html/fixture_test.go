@@ -178,11 +178,19 @@ func shopRead(t *testing.T) snapshot.FamilyRead {
 // credit is the Snapshot of store-credit, whose one work item has a failed
 // criterion that a decision accepts and a blocked criterion whose acceptance a
 // later decision withdrew.
-func credit(t *testing.T) snapshot.Snapshot {
+func credit(t *testing.T) snapshot.Snapshot { return lone(t, "store-credit") }
+
+// loyalty is the Snapshot of loyalty-points, whose one failed criterion a
+// decision accepts, so its item counts as done for the item that depends on
+// it.
+func loyalty(t *testing.T) snapshot.Snapshot { return lone(t, "loyalty-points") }
+
+// lone is the Snapshot of a fixture bundle as it is.
+func lone(t *testing.T, name string) snapshot.Snapshot {
 	t.Helper()
-	s := snapshot.OfBundle(snapshot.Snapshot{}, readOf(t, "plans/store-credit", "", fixture(t, "store-credit")), now)
+	s := snapshot.OfBundle(snapshot.Snapshot{}, readOf(t, "plans/"+name, "", fixture(t, name)), now)
 	if s.Bundles[0].View == nil {
-		t.Fatalf("the store-credit fixture is not valid: %v", s.Bundles[0].Findings)
+		t.Fatalf("the %s fixture is not valid: %v", name, s.Bundles[0].Findings)
 	}
 	return s
 }

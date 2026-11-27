@@ -1,0 +1,13 @@
+{{define "main" -}}
+{{template "notices" .Notices}}
+{{template "section" (part "questions" "Questions")}}
+{{template "entries" .Questions}}
+</section>
+{{- with .Corrections}}
+{{template "section" (part "page-corrections" "Page corrections")}}
+{{template "entries" .}}
+</section>
+{{- end}}
+{{template "details" .Facts}}
+{{template "record" .Record}}
+{{- end}}

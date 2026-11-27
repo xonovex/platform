@@ -6,65 +6,57 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
-
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen/graph"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
 var (
-	drawing   = regexp.MustCompile(`(?s)<svg class="dependency-graph__drawing" .*?</svg>`)
-	textList  = regexp.MustCompile(`(?s)<h3 class="page-section__subtitle" id="[a-z-]+-text">.*?</ul>`)
-	edgePath  = regexp.MustCompile(`<path class="dependency-graph__edge" d="M[0-9 C]+"/>`)
-	arrowHead = regexp.MustCompile(`<polygon class="dependency-graph__head" points="[0-9, ]+"/>`)
-	listItem  = regexp.MustCompile(`<li class="item-list__item">.*</li>`)
+	figure    = regexp.MustCompile(`(?s)<figure class="dependency-graph" aria-labelledby="([a-z0-9-]+)-caption" aria-describedby="([a-z0-9-]+)">.*?</figure>`)
+	edgePath  = regexp.MustCompile(`<path class="dependency-graph__edge" data-done="(true|false)" d="M[0-9 C]+"/>`)
+	arrowHead = regexp.MustCompile(`<polygon class="dependency-graph__head" data-done="(true|false)" points="[0-9, ]+"/>`)
+	nodeTitle = regexp.MustCompile(`<title>([^<]*)</title>`)
+	itemList  = regexp.MustCompile(`(?s)<ol class="work-package__items" id="([a-z0-9-]+)".*?</li>\n</ol>\n`)
+	rowTitle  = regexp.MustCompile(`<a class="work-row__title" href="[^"]*">([^<]*)</a>`)
+	rowDeps   = regexp.MustCompile(`<p class="work-row__deps">Depends on: (.*)</p>`)
 )
 
-// goldenGraph saves the drawing and the text list of the one graph of a page
-// as two golden files, and checks that both show the same graph: one edge
-// path and one arrowhead for each edge, each node with its title and status
-// in the drawing, and one list item for each node that names the nodes it
-// depends on, so the list holds every edge once.
-func goldenGraph(t *testing.T, name, page string, v *graphView, edges int) {
+// drawn renders a graph through the "graph" template alone.
+func drawn(t *testing.T, g *screen.Graph) string {
 	t.Helper()
-	svg, list := drawing.FindString(page), textList.FindString(page)
-	if svg == "" || list == "" {
-		t.Fatalf("%s has no graph:\n%s", name, page)
+	var out bytes.Buffer
+	if err := templates["work"].ExecuteTemplate(&out, "graph", g); err != nil {
+		t.Fatal(err)
 	}
-	golden(t, "graphs/"+name+".svg", []byte(svg+"\n"))
-	golden(t, "graphs/"+name+"-list.html", []byte(list+"\n"))
-	if len(v.Edges) != edges || len(edgePath.FindAllString(svg, -1)) != edges || len(arrowHead.FindAllString(svg, -1)) != edges {
-		t.Errorf("%s: %d edges in the view and %d paths in the drawing, want %d", name, len(v.Edges), len(edgePath.FindAllString(svg, -1)), edges)
+	return out.String()
+}
+
+// edgesOf checks that a drawn graph has one path and one arrowhead for each
+// edge, in the order of its edges and with their state, and one node for
+// each node with its full title and status.
+func edgesOf(t *testing.T, name, drawing string, g *screen.Graph) {
+	t.Helper()
+	paths, heads := edgePath.FindAllStringSubmatch(drawing, -1), arrowHead.FindAllStringSubmatch(drawing, -1)
+	if len(paths) != len(g.Edges) || len(heads) != len(g.Edges) {
+		t.Fatalf("%s: %d paths and %d arrowheads for %d edges", name, len(paths), len(heads), len(g.Edges))
 	}
-	items := listItem.FindAllString(list, -1)
-	if len(items) != len(v.Nodes) || len(v.List) != len(v.Nodes) {
-		t.Fatalf("%s: %d list items for %d nodes", name, len(items), len(v.Nodes))
+	for i, e := range g.Edges {
+		want := "false"
+		if e.Done {
+			want = "true"
+		}
+		if paths[i][1] != want || heads[i][1] != want {
+			t.Errorf("%s: edge %d is drawn done=%s, want %s", name, i, paths[i][1], want)
+		}
 	}
-	named := 0
-	for i, n := range v.Nodes {
-		entry := v.List[i]
-		bare := func(lines []graph.Line) string {
-			var parts []string
-			for _, l := range lines {
-				parts = append(parts, l.Text)
-			}
-			return strings.ReplaceAll(strings.Join(parts, ""), " ", "")
-		}
-		if bare(n.Box.Title) != strings.ReplaceAll(entry.Name.Text, " ", "") || bare(n.Box.Status) != strings.ReplaceAll(entry.Status.Text, " ", "") || n.Tone != entry.Status.Tone {
-			t.Errorf("%s: node %d draws %+v for %+v", name, i, n.Box, entry)
-		}
-		for _, line := range n.Box.Title {
-			if !strings.Contains(svg, ">"+escaped(line.Text)+"</text>") {
-				t.Errorf("%s: the drawing lacks the title line %q", name, line.Text)
-			}
-		}
-		if !strings.Contains(items[i], ">"+escaped(entry.Status.Text)+"</span>") {
-			t.Errorf("%s: list item %s lacks the status %q", name, items[i], entry.Status.Text)
-		}
-		named += len(entry.DependsOn)
+	titles := nodeTitle.FindAllStringSubmatch(drawing, -1)
+	if len(titles) != len(g.Nodes) {
+		t.Fatalf("%s: %d nodes drawn for %d", name, len(titles), len(g.Nodes))
 	}
-	if named != edges {
-		t.Errorf("%s: the list names %d dependencies, want %d", name, named, edges)
+	for i, n := range g.Nodes {
+		if titles[i][1] != escaped(n.Title+": "+n.Status) {
+			t.Errorf("%s: node %d is %q, want %q", name, i, titles[i][1], n.Title+": "+n.Status)
+		}
 	}
 }
 
@@ -73,155 +65,129 @@ func escaped(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", "'", "&#39;", `"`, "&#34;").Replace(s)
 }
 
-// pageGraph renders a page and returns it with the graph of its block.
-func pageGraph(t *testing.T, s snapshot.Snapshot, p string, blocks func(site) []block) (string, *graphView) {
-	t.Helper()
-	for _, b := range blocks(siteOf(s, 7)) {
-		if b.Graph != nil {
-			return render(t, s, p), b.Graph
-		}
-	}
-	t.Fatalf("%s has no block with a graph", p)
-	return "", nil
-}
-
-func TestTheGraphsOfTheFixtureBundlesAndTheFamilyShowEveryEdgeOnceInTheDrawingAndTheList(t *testing.T) {
-	r, f := refunds(t), shop(t)
-	work := func(name string) func(site) []block {
-		return func(s site) []block {
-			b := s.bundles[0]
-			if name != "" {
-				b, _ = s.member(name)
-			}
-			return s.workBlocks(b)
-		}
-	}
-	family := func(s site) []block { return s.familyPage().main.(familyPage).Blocks }
+// TestTheGraphOfEachPackageShowsWhatItsItemListSays saves the graph of each
+// package of the fixture pages as a golden file, and checks that the graph
+// describes the item list of its package by id, that each item of the list
+// is a node of the graph, and that the dependencies the rows name are the
+// edges of the drawing.
+func TestTheGraphOfEachPackageShowsWhatItsItemListSays(t *testing.T) {
 	for _, c := range []struct {
-		name   string
-		s      snapshot.Snapshot
-		path   string
-		blocks func(site) []block
-		edges  int
+		name string
+		s    snapshot.Snapshot
+		path string
 	}{
-		{"order-refunds", r, "/work/", work(""), 1},
-		{"payments-api", f, "/payments-api/work/", work("payments-api"), 0},
-		{"shop", f, "/", family, 1},
+		{"order-refunds", refunds(t), "/work/"},
+		{"payments-api", shop(t), "/payments-api/work/"},
+		{"loyalty-points", loyalty(t), "/work/"},
 	} {
-		page, v := pageGraph(t, c.s, c.path, c.blocks)
-		goldenGraph(t, c.name, page, v, c.edges)
+		page := rendered(t, c.s, c.path)
+		lists := map[string]string{}
+		for _, l := range itemList.FindAllStringSubmatch(page, -1) {
+			lists[l[1]] = l[0]
+		}
+		figures := figure.FindAllStringSubmatch(page, -1)
+		if len(figures) == 0 || len(figures) != len(lists) {
+			t.Fatalf("%s: %d graphs for %d item lists", c.name, len(figures), len(lists))
+		}
+		var all bytes.Buffer
+		for _, f := range figures {
+			list, found := lists[f[2]]
+			if !found {
+				t.Errorf("%s: the graph %s describes %s, which is no item list", c.name, f[1], f[2])
+				continue
+			}
+			drawing, named := f[0], 0
+			for _, title := range rowTitle.FindAllStringSubmatch(list, -1) {
+				if !strings.Contains(drawing, "<title>"+title[1]+": ") {
+					t.Errorf("%s: the graph %s lacks the item %s", c.name, f[1], title[1])
+				}
+			}
+			for _, deps := range rowDeps.FindAllStringSubmatch(list, -1) {
+				named += strings.Count(deps[1], "<a ") + strings.Count(deps[1], "<code>")
+			}
+			if paths := len(edgePath.FindAllString(drawing, -1)); paths != named {
+				t.Errorf("%s: the graph %s draws %d edges and the rows name %d dependencies", c.name, f[1], paths, named)
+			}
+			all.WriteString(drawing + "\n")
+		}
+		golden(t, "graphs/"+c.name, all.Bytes())
 	}
-}
-
-// drawn renders a graph through the "dependencies" template alone.
-func drawn(t *testing.T, d *dependencies) (string, *graphView) {
-	t.Helper()
-	v := d.view()
-	var out bytes.Buffer
-	if err := templates["section"].ExecuteTemplate(&out, "dependencies", v); err != nil {
-		t.Fatal(err)
-	}
-	return out.String(), v
 }
 
 // workflowView is the work of the bundle plans/workflow-view: 13 work items
 // and 16 dependencies over ten layers.
 var workflowView = []struct {
-	id, title string
-	stage     value
-	dependsOn []string
+	title, status string
+	tone          screen.Tone
+	dependsOn     []int
 }{
-	{"change-detection-wga3", "Change detection port", word("validated", positive), []string{"cli-snapshot-oj2g"}},
-	{"cli-snapshot-oj2g", "Snapshot of a bundle in agent-cli", word("delivery prepared", positive), []string{"library-derivations-grhm"}},
-	{"dependency-graphs-e5dp", "Dependency graphs", word("ready", positive), []string{"viewer-pages-uakt"}},
-	{"key-migration-672g", "Key migration of the bundles in this repository", word("validated", positive), nil},
-	{"library-derivations-grhm", "Library derivations of the skills' rules", word("validated", positive), []string{"library-parity-tz4d"}},
-	{"library-parity-tz4d", "Typed model and key contract", word("validated", positive), []string{"typed-bundle-keys-tx6x", "typed-roadmap-okbb"}},
-	{"skill-eval-baselines-g2wf", "Evaluation baselines of the changed skills", word("failing", risk), []string{"key-migration-672g"}},
-	{"tree-check-port-3txn", "Tree check port with a git adapter", word("implemented", neutral), []string{"cli-snapshot-oj2g", "vcs-neutral-skills-k3ir"}},
-	{"typed-bundle-keys-tx6x", "Typed bundle keys in the skills and both checkers", word("validated", positive), []string{"skill-eval-baselines-g2wf"}},
-	{"typed-roadmap-okbb", "Typed family roadmap", word("validated", positive), []string{"skill-eval-baselines-g2wf"}},
-	{"vcs-neutral-skills-k3ir", "Version-control operations in the workflow skills", word("validated", positive), []string{"typed-bundle-keys-tx6x"}},
-	{"viewer-pages-uakt", "Viewer pages", word("implemented", neutral), []string{"workflow-serve-t6to", "tree-check-port-3txn"}},
-	{"workflow-serve-t6to", "The workflow serve command", word("waiting", neutral), []string{"cli-snapshot-oj2g", "change-detection-wga3"}},
+	{"Change detection port", "delivered", screen.Positive, []int{1}},
+	{"Snapshot of a bundle in agent-cli", "to apply", screen.Attention, []int{4}},
+	{"Dependency graphs", "to implement", screen.Neutral, []int{11}},
+	{"Key migration of the bundles in this repository", "delivered", screen.Positive, nil},
+	{"Library derivations of the skills' rules", "delivered", screen.Positive, []int{5}},
+	{"Typed model and key contract", "delivered", screen.Positive, []int{8, 9}},
+	{"Evaluation baselines of the changed skills", "failing", screen.Risk, []int{3}},
+	{"Tree check port with a git adapter", "to validate", screen.Attention, []int{1, 10}},
+	{"Typed bundle keys in the skills and both checkers", "delivered", screen.Positive, []int{6}},
+	{"Typed family roadmap", "delivered", screen.Positive, []int{6}},
+	{"Version-control operations in the workflow skills", "delivered", screen.Positive, []int{8}},
+	{"Viewer pages", "to validate", screen.Attention, []int{12, 7}},
+	{"The workflow serve command", "waiting", screen.Neutral, []int{1, 0}},
 }
 
-func TestTheGraphsOfALargeBundleLongTitlesAndNoEdgesShowEveryEdgeOnce(t *testing.T) {
-	large := newDependencies("work-graph", "work item", "work items")
-	for _, w := range workflowView {
-		large.node(w.id, link(w.title, "/work/"+w.id), w.stage)
+// graphOf builds the graph of the nodes and the edges from each dependency
+// to the node that depends on it, done when the dependency is delivered.
+func graphOf(id string, nodes []screen.Node, dependsOn [][]int) *screen.Graph {
+	g := &screen.Graph{ID: "graph-" + id, Caption: "Dependency graph of " + id, Describes: "items-" + id, Nodes: nodes}
+	var shapes []graph.Node
+	for _, n := range nodes {
+		shapes = append(shapes, graph.Node{Title: n.Title, Status: n.Status})
 	}
-	for _, w := range workflowView {
-		for _, on := range w.dependsOn {
-			large.depend(large.node(w.id, value{}, value{}), large.node(on, value{}, value{}))
+	var edges []graph.Edge
+	for to, list := range dependsOn {
+		for _, from := range list {
+			edges = append(edges, graph.Edge{From: from, To: to})
+			g.Edges = append(g.Edges, screen.Edge{Done: nodes[from].Tone == screen.Positive})
 		}
 	}
-	long := newDependencies("work-graph", "work item", "work items")
-	first := long.node("a", link("Typed bundle keys in the skills and both checkers, with the parity cases of every rule that the recording-handoff skill states", "/work/a"), word("delivery prepared", positive))
-	second := long.node("b", link("A title with a word wider than its box: Supercalifragilisticexpialidociousandevenlonger", "/work/b"), word("verified before its last change", attention))
-	third := long.node("c", link("Überprüfung der Abhängigkeiten zwischen den Änderungen & <Werkzeugen>", "/work/c"), word("not in the bundle", attention))
-	long.depend(second, first)
-	long.depend(third, first)
-	long.depend(third, second)
-	none := newDependencies("change-graph", "change", "changes")
-	for _, name := range []string{"payments-api", "checkout-ui", "refunds"} {
-		none.node(name, link(name, "/"+name+"/"), word("Plan: done", positive))
+	g.Layout = graph.Lay(shapes, edges)
+	return g
+}
+
+func TestTheGraphsOfALargeBundleLongTitlesAndOtherPackagesShowEveryEdgeOnce(t *testing.T) {
+	var nodes []screen.Node
+	var dependsOn [][]int
+	for i, w := range workflowView {
+		nodes = append(nodes, screen.Node{URL: "/work/item-" + string(rune('a'+i)), Title: w.title, Status: w.status, Tone: w.tone})
+		dependsOn = append(dependsOn, w.dependsOn)
+	}
+	long := []screen.Node{
+		{URL: "/work/a", Title: "Typed bundle keys in the skills and both checkers, with the parity cases of every rule that the recording-handoff skill states", Status: "to deliver, accepted", Tone: screen.Attention},
+		{URL: "/work/b", Title: "A title with a word wider than its box: Supercalifragilisticexpialidociousandevenlonger", Status: "to validate", Tone: screen.Attention},
+		{Title: "work/missing-zz9z", Status: "not in the bundle", Tone: screen.Attention},
+		{URL: "/work/c", Title: "Überprüfung der Abhängigkeiten zwischen den Änderungen & <Werkzeugen>", Status: "delivered, in Other package", Tone: screen.Positive, External: "in Other package"},
 	}
 	for name, c := range map[string]struct {
-		d     *dependencies
+		g     *screen.Graph
 		edges int
-	}{"workflow-view": {large, 16}, "long-titles": {long, 3}, "no-edges": {none, 0}} {
-		page, v := drawn(t, c.d)
-		goldenGraph(t, name, page, v, c.edges)
-	}
-}
-
-func TestAnEdgeThatIsNamedTwiceIsDrawnOnceAndAGraphWithoutNodesIsNotDrawn(t *testing.T) {
-	d := newDependencies("work-graph", "work item", "work items")
-	a, b := d.node("a", text("A"), word("ready", positive)), d.node("b", text("B"), word("ready", positive))
-	d.depend(b, a)
-	d.depend(b, a)
-	if again := d.node("a", text("other"), word("failing", risk)); again != a || len(d.nodes) != 2 || len(d.edges) != 1 {
-		t.Errorf("nodes %+v, edges %+v", d.nodes, d.edges)
-	}
-	if v := newDependencies("work-graph", "work item", "work items").view(); v != nil {
-		t.Errorf("an empty graph has the view %+v", v)
-	}
-}
-
-func TestAWorkItemThatDependsOnADeprecatedOrAMissingItemDrawsBoth(t *testing.T) {
-	s := refunds(t)
-	m := &s.Bundles[0].View.Model
-	for i, w := range m.WorkItems {
-		if w.ID == "work/refund-email-c5rt" {
-			m.WorkItems[i].DependsOn = []workflow.ConceptID{"work/refund-bundle-p4kg", "work/missing-zz9z"}
-		}
-	}
-	page := render(t, s, "/work/")
-	list := textList.FindString(page)
-	for _, want := range []string{
-		`<li class="item-list__item"><a href="/work/refund-email-c5rt">Refund email</a> <span class="badge badge--green">validated</span>: depends on <a href="/work/refund-bundle-p4kg">Refund package</a>, <code>work/missing-zz9z</code></li>`,
-		`<li class="item-list__item"><a href="/work/refund-bundle-p4kg">Refund package</a> <span class="badge">deprecated</span>: depends on no other work item</li>`,
-		`<li class="item-list__item"><code>work/missing-zz9z</code> <span class="badge badge--blue">not in the bundle</span>: depends on no other work item</li>`,
+	}{
+		"workflow-view": {graphOf("workflow-view", nodes, dependsOn), 16},
+		"long-titles":   {graphOf("long-titles", long, [][]int{{3}, {0, 2}, nil, nil}), 3},
+		"no-edges":      {graphOf("no-edges", long[:2], [][]int{nil, nil}), 0},
 	} {
-		if !strings.Contains(list, want) {
-			t.Errorf("the text list lacks %s:\n%s", want, list)
+		drawing := drawn(t, c.g)
+		golden(t, "graphs/"+name, []byte(drawing))
+		if len(c.g.Edges) != c.edges {
+			t.Errorf("%s: %d edges, want %d", name, len(c.g.Edges), c.edges)
+		}
+		edgesOf(t, name, drawing, c.g)
+		if open := strings.HasPrefix(drawing, `<details class="work-package__graph disclosure" open>`); open != (c.edges > 0) {
+			t.Errorf("%s: the graph is open %v with %d edges", name, open, c.edges)
 		}
 	}
-	if svg := drawing.FindString(page); !strings.Contains(svg, ">work/missing-zz9z</text>") || len(edgePath.FindAllString(svg, -1)) != 3 {
-		t.Errorf("the drawing lacks the missing item or an edge:\n%s", svg)
-	}
-}
-
-func TestAFamilyWithoutAValidRoadmapDrawsNoGraph(t *testing.T) {
-	if page := render(t, invalidRoadmap(t), "/"); strings.Contains(page, "dependency-graph") {
-		t.Errorf("the family page draws dependencies it does not know:\n%s", page)
-	}
-}
-
-func TestAChangeWhoseEveryPhaseIsNotStartedHasThatStatus(t *testing.T) {
-	b := &bundle{Bundle: snapshot.Bundle{View: &snapshot.View{Phases: []snapshot.Phase{{Name: snapshot.Research, Status: snapshot.NotStarted}}}}}
-	if got := changeStatus(b); got != word("not started", neutral) {
-		t.Errorf("changeStatus %+v", got)
+	external := drawn(t, graphOf("long-titles", long, [][]int{nil, nil, nil, nil}))
+	if !strings.Contains(external, `<a class="dependency-graph__node" href="/work/c" data-tone="positive" data-external="true">`) || !strings.Contains(external, `<g class="dependency-graph__node" data-tone="attention">`) {
+		t.Errorf("the graph does not mark the item of another package or the missing item:\n%s", external)
 	}
 }

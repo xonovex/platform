@@ -7,6 +7,10 @@
   list-style: none;
 }
 
+.diagram-list__name {
+  margin: 0 0 var(--sp-2);
+}
+
 .diagram-list__image {
   display: block;
   border: 1px solid var(--border);

@@ -1,0 +1,41 @@
+<figure class="dependency-graph" aria-labelledby="graph-without-a-package-caption" aria-describedby="items-without-a-package">
+<figcaption class="dependency-graph__caption visually-hidden" id="graph-without-a-package-caption">Dependency graph of the work items without a package</figcaption>
+<div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-without-a-package-caption">
+<svg class="dependency-graph__drawing" role="group" aria-labelledby="graph-without-a-package-caption" width="800" height="200" viewBox="0 0 800 200" font-size="14">
+<g aria-hidden="true">
+<path class="dependency-graph__edge" data-done="false" d="M664 76 C664 100 664 100 664 124"/>
+<polygon class="dependency-graph__head" data-done="false" points="659,115 664,124 669,115"/>
+</g>
+<a class="dependency-graph__node" href="/work/refund-api-k3ne" data-tone="attention">
+<title>Refund API: to validate</title>
+<rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="30" y="39">Refund API</text>
+<text class="dependency-graph__state" x="30" y="61">to validate</text>
+</a>
+<a class="dependency-graph__node" href="/work/refund-email-c5rt" data-tone="attention">
+<title>Refund email: to validate</title>
+<rect class="dependency-graph__box" x="280" y="16" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="294" y="39">Refund email</text>
+<text class="dependency-graph__state" x="294" y="61">to validate</text>
+</a>
+<a class="dependency-graph__node" href="/work/refund-ledger-q7wd" data-tone="risk">
+<title>Refund ledger entry: failing</title>
+<rect class="dependency-graph__box" x="544" y="16" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="558" y="39">Refund ledger entry</text>
+<text class="dependency-graph__state" x="558" y="61">failing</text>
+</a>
+<a class="dependency-graph__node" href="/work/refund-report-x4dn" data-tone="neutral">
+<title>Refund report: waiting</title>
+<rect class="dependency-graph__box" x="544" y="124" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="558" y="147">Refund report</text>
+<text class="dependency-graph__state" x="558" y="169">waiting</text>
+</a>
+</svg>
+</div>
+<dl class="dependency-graph__legend">
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
+</dl>
+</figure>

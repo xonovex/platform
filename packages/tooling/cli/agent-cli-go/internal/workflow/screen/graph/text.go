@@ -71,3 +71,22 @@ func wrap(s string, room int) []string {
 	}
 	return lines
 }
+
+// ellipsis ends a title that clip cuts.
+const ellipsis = "..."
+
+// clip keeps the first max lines and ends the last one kept with an
+// ellipsis when it cuts lines, shortening that line until the ellipsis fits
+// the room.
+func clip(lines []string, max, room int) []string {
+	if len(lines) <= max {
+		return lines
+	}
+	out := append([]string{}, lines[:max]...)
+	last := []rune(out[max-1])
+	for len(last) > 0 && width(string(last)+ellipsis) > room {
+		last = last[:len(last)-1]
+	}
+	out[max-1] = strings.TrimRight(string(last), " ") + ellipsis
+	return out
+}

@@ -1,0 +1,8 @@
+{{define "main" -}}
+{{template "section" (part "critiques" "Critiques")}}
+{{template "entries" .Critiques}}
+</section>
+{{template "section" (part "findings-of-critiques" "Findings")}}
+{{template "table" .Findings}}
+</section>
+{{- end}}

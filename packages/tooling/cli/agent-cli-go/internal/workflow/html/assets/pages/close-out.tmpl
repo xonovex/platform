@@ -1,0 +1,23 @@
+{{define "main" -}}
+{{template "notices" .Notices}}
+{{template "section" (part "close-out-criteria" "Criteria")}}
+{{template "table" .Criteria}}
+</section>
+{{- with .Blockers}}
+{{template "section" (part "blockers" "Blockers")}}
+{{template "entries" .}}
+</section>
+{{- end}}
+{{- with .Register}}
+{{template "section" (part "register" "Register")}}
+{{template "entries" .}}
+</section>
+{{- end}}
+{{- with .Seeds}}
+{{template "section" (part "seeds" "Follow-up seeds")}}
+{{template "entries" .}}
+</section>
+{{- end}}
+{{template "details" .Facts}}
+{{template "record" .Record}}
+{{- end}}

@@ -1,0 +1,21 @@
+<figure class="dependency-graph" aria-labelledby="graph-without-a-package-caption" aria-describedby="items-without-a-package">
+<figcaption class="dependency-graph__caption visually-hidden" id="graph-without-a-package-caption">Dependency graph of the work items without a package</figcaption>
+<div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-without-a-package-caption">
+<svg class="dependency-graph__drawing" role="group" aria-labelledby="graph-without-a-package-caption" width="272" height="92" viewBox="0 0 272 92" font-size="14">
+<g aria-hidden="true">
+</g>
+<a class="dependency-graph__node" href="/payments-api/work/charge-k3ne" data-tone="attention">
+<title>Charge a card: to implement</title>
+<rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="30" y="39">Charge a card</text>
+<text class="dependency-graph__state" x="30" y="61">to implement</text>
+</a>
+</svg>
+</div>
+<dl class="dependency-graph__legend">
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
+</dl>
+</figure>

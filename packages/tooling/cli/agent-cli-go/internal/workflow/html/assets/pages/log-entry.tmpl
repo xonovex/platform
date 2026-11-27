@@ -1,0 +1,8 @@
+{{define "main" -}}
+{{template "notices" .Notices}}
+{{template "section" (part "dispositions" "Dispositions")}}
+{{template "entries" .Dispositions}}
+</section>
+{{template "details" .Facts}}
+{{template "record" .Record}}
+{{- end}}

@@ -1,0 +1,39 @@
+{{define "main" -}}
+{{template "section" (part "changes" "Changes")}}
+<div class="catalog">
+<ul class="catalog__grid">
+{{- range .Cards}}
+<li class="card card--interactive">
+<h3 class="card__title">{{template "value" .Title}}</h3>
+<p class="card__meta"><code>{{.Name}}</code><span>read {{template "value" .Read}}</span></p>
+<dl class="card__body facts facts--stacked">
+<div class="facts__item"><dt class="facts__term">Phase</dt><dd class="facts__value">{{template "words" .Phase}}</dd></div>
+{{- with .Counts}}
+<div class="facts__item"><dt class="facts__term">Work items</dt><dd class="facts__value">{{join .}}</dd></div>
+{{- end}}
+<div class="facts__item"><dt class="facts__term">Needs you</dt><dd class="facts__value">{{.NeedsYou}}</dd></div>
+<div class="facts__item"><dt class="facts__term">Close-out</dt><dd class="facts__value">{{template "value" .CloseOut}}</dd></div>
+{{- with .DependsOn}}
+<div class="facts__item"><dt class="facts__term">Depends on</dt><dd class="facts__value">{{template "values" .}}</dd></div>
+{{- end}}
+</dl>
+</li>
+{{- end}}
+</ul>
+</div>
+</section>
+{{- with .Findings}}
+{{template "section" (part "roadmap-findings" "Roadmap findings")}}
+<p>{{template "sentence" .Lead}}</p>
+{{template "finding-files" .Files}}
+</section>
+{{- end}}
+{{- with .Roadmap}}
+{{template "section" (part "roadmap" "Roadmap")}}
+{{template "facts" .Facts}}
+<div class="prose">
+{{render .Body}}
+</div>
+</section>
+{{- end}}
+{{- end}}

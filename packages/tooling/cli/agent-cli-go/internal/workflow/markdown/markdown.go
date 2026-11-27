@@ -85,32 +85,146 @@ var engine = goldmark.New(
 	goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(hintRenderer{}, 500))),
 )
 
-// Render renders the Markdown body with the resolver. The headings move one
-// level down, because the title of the document is the one top heading of
-// the page.
-func Render(markdown string, r Resolver) Rendered {
-	source := []byte(markdown)
-	document := engine.Parser().Parse(text.NewReader(source), parser.WithContext(parser.NewContext()))
-	ids := rewrite(document, source, r)
+// Part is the part of a body that a page shows in one place.
+type Part int
+
+const (
+	// Whole is the whole body, under a heading of the page.
+	Whole Part = iota
+	// Opening is the first section of a body that opens with a heading,
+	// without that heading: the page shows the heading as the title of a
+	// part of its own.
+	Opening
+	// Rest is the body after its opening section, under a heading of the
+	// page.
+	Rest
+)
+
+// Section is the opening section of a body: its heading, and whether more
+// of the body follows it.
+type Section struct {
+	Heading Heading
+	More    bool
+}
+
+// Render renders the part of the Markdown body with the resolver. The
+// headings of the whole body and of its rest move two levels down, below the
+// title of the document and the heading of the page around them; those of
+// the opening section move to below its heading, which the page shows as a
+// part of level 2.
+func Render(markdown string, r Resolver, part Part) Rendered {
+	source, document, outline := parse(markdown, r, part)
 	var out bytes.Buffer
 	// A buffer takes every write, and no node renderer returns an error.
 	_ = engine.Renderer().Render(&out, source, document)
 	// The engine escapes the text of the body and renders none of its HTML.
-	rendered := Rendered{HTML: template.HTML(out.String())}
+	return Rendered{HTML: template.HTML(out.String()), Outline: outline}
+}
+
+// Outline returns the outline that Render gives the part of the markdown,
+// without rendering it.
+func Outline(markdown string, r Resolver, part Part) []Heading {
+	_, _, outline := parse(markdown, r, part)
+	return outline
+}
+
+// OpeningOf returns the opening section of a body. A body has one when its
+// first block is a heading with a text, and a block follows that heading
+// before the next heading of the same or a higher level.
+func OpeningOf(markdown string, r Resolver) (Section, bool) {
+	source, document := rewritten(markdown, r)
+	opening, rest := sections(document, source)
+	if opening == nil {
+		return Section{}, false
+	}
+	id, _ := opening.AttributeString("id")
+	return Section{Heading: Heading{Level: opening.Level, Text: plain(opening, source), ID: string(id.([]byte))}, More: rest != nil}, true
+}
+
+// parse parses the markdown, resolves its links and images, gives every
+// heading of the whole body its id and keeps the part. The ids depend on the
+// resolved images, so the outline needs the same resolver as the rendering.
+func parse(markdown string, r Resolver, part Part) ([]byte, ast.Node, []Heading) {
+	source, document := rewritten(markdown, r)
+	levels := keep(document, source, part)
+	kept := map[int]heading{}
+	_ = ast.Walk(document, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if h, ok := n.(*ast.Heading); ok && entering {
+			id, _ := h.AttributeString("id")
+			if lines := h.Lines(); lines.Len() > 0 {
+				kept[bytes.Count(source[:lines.At(0).Start], []byte("\n"))+1] = heading{text: plain(h, source), id: string(id.([]byte))}
+			}
+			h.Level = min(h.Level+levels, 6)
+		}
+		return ast.WalkContinue, nil
+	})
+	var outline []Heading
 	for _, h := range body.Outline(markdown) {
-		if heading, found := ids[h.Line]; found {
-			rendered.Outline = append(rendered.Outline, Heading{Level: h.Level, Text: heading.text, ID: heading.id})
+		if heading, found := kept[h.Line]; found {
+			outline = append(outline, Heading{Level: h.Level, Text: heading.text, ID: heading.id})
 		}
 	}
-	return rendered
+	return source, document, outline
 }
 
 // heading is a rendered heading by the line of the body it starts on.
 type heading struct{ text, id string }
 
-// rewrite resolves the links and images of the document, gives each heading
-// an id and moves it one level down. It returns the headings by line.
-func rewrite(document ast.Node, source []byte, r Resolver) map[int]heading {
+// rewritten is the parsed markdown with its links and images resolved and
+// an id on every heading.
+func rewritten(markdown string, r Resolver) ([]byte, ast.Node) {
+	source := []byte(markdown)
+	document := engine.Parser().Parse(text.NewReader(source), parser.WithContext(parser.NewContext()))
+	rewrite(document, source, r)
+	return source, document
+}
+
+// sections returns the heading that opens the document and the first block
+// of the rest, nil when the body ends with the opening section. The heading
+// is nil when the document has no opening section.
+func sections(document ast.Node, source []byte) (*ast.Heading, ast.Node) {
+	opening, ok := document.FirstChild().(*ast.Heading)
+	if !ok || plain(opening, source) == "" {
+		return nil, nil
+	}
+	rest := opening.NextSibling()
+	for ; rest != nil; rest = rest.NextSibling() {
+		if h, ok := rest.(*ast.Heading); ok && h.Level <= opening.Level {
+			break
+		}
+	}
+	if rest == opening.NextSibling() {
+		return nil, nil
+	}
+	return opening, rest
+}
+
+// keep removes from the document every block outside the part, and returns
+// how many levels the headings of the part move down.
+func keep(document ast.Node, source []byte, part Part) int {
+	opening, rest := sections(document, source)
+	switch {
+	case part == Opening && opening == nil:
+		document.RemoveChildren(document)
+	case part == Opening:
+		for rest != nil {
+			next := rest.NextSibling()
+			document.RemoveChild(document, rest)
+			rest = next
+		}
+		document.RemoveChild(document, opening)
+		return 2 - opening.Level
+	case part == Rest && opening != nil:
+		for n := document.FirstChild(); n != rest; n = document.FirstChild() {
+			document.RemoveChild(document, n)
+		}
+	}
+	return 2
+}
+
+// rewrite resolves the links and images of the document and gives each
+// heading an id.
+func rewrite(document ast.Node, source []byte, r Resolver) {
 	var images []*ast.Image
 	var links []ast.Node
 	var headings []*ast.Heading
@@ -133,18 +247,10 @@ func rewrite(document ast.Node, source []byte, r Resolver) map[int]heading {
 	for _, link := range links {
 		resolveLink(link, source, r)
 	}
-	out := map[int]heading{}
 	used := map[string]bool{}
 	for _, h := range headings {
-		label := plain(h, source)
-		id := unique(used, headingPrefix+slug(label))
-		h.SetAttributeString("id", []byte(id))
-		h.Level = min(h.Level+1, 6)
-		if lines := h.Lines(); lines.Len() > 0 {
-			out[bytes.Count(source[:lines.At(0).Start], []byte("\n"))+1] = heading{text: label, id: id}
-		}
+		h.SetAttributeString("id", []byte(unique(used, headingPrefix+slug(plain(h, source)))))
 	}
-	return out
 }
 
 func resolveImage(image *ast.Image, source []byte, r Resolver) {

@@ -1,14 +1,10 @@
 /* A dependency graph keeps the size its text is laid out for, so a wide one
-   scrolls in its own focusable frame instead of shrinking its text. Its
-   nodes take the fill, border and text of the diagram role of their tone,
-   and a risk keeps the dashed border of its role in grayscale. */
+   scrolls in its own focusable region instead of shrinking its text. A node
+   takes the fill and border of the diagram role of its tone; an item of
+   another package takes the panel role. An edge whose dependency is not done
+   is thick, and the legend and the item rows say the same in words. */
 .dependency-graph {
-  margin: var(--sp-6) 0;
-}
-
-.dependency-graph__caption {
-  padding-bottom: var(--sp-2);
-  font-weight: var(--fw-semibold);
+  margin: var(--sp-2) 0 0;
 }
 
 .dependency-graph__canvas {
@@ -20,23 +16,60 @@
 
 .dependency-graph__drawing {
   display: block;
+  margin-inline: auto;
   font-family: var(--font-body);
 }
 
 .dependency-graph__edge {
   fill: none;
-  stroke: var(--secondary);
-  stroke-width: 1.5;
+  stroke: var(--strong);
+  stroke-width: 2;
+}
+.dependency-graph__edge[data-done="true"] {
+  stroke: var(--border-strong);
+  stroke-width: 1;
 }
 
 .dependency-graph__head {
-  fill: var(--secondary);
+  fill: var(--strong);
+}
+.dependency-graph__head[data-done="true"] {
+  fill: var(--border-strong);
+}
+
+.dependency-graph__node {
+  text-decoration: none;
+}
+.dependency-graph__node:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.dependency-graph__node:hover .dependency-graph__title {
+  text-decoration: underline;
 }
 
 .dependency-graph__box {
   fill: var(--canvas);
   stroke: var(--border);
   stroke-width: 1;
+}
+.dependency-graph__node[data-tone="positive"] .dependency-graph__box {
+  fill: var(--green-soft);
+  stroke: var(--green-strong);
+}
+.dependency-graph__node[data-tone="attention"] .dependency-graph__box {
+  fill: var(--blue-soft);
+  stroke: var(--blue-strong);
+}
+.dependency-graph__node[data-tone="risk"] .dependency-graph__box {
+  fill: var(--red-soft);
+  stroke: var(--red-strong);
+  stroke-dasharray: 6 4;
+}
+.dependency-graph__node[data-external="true"] .dependency-graph__box {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-dasharray: none;
 }
 
 .dependency-graph__title {
@@ -48,21 +81,29 @@
   fill: var(--secondary);
 }
 
-.dependency-graph__node--positive .dependency-graph__box {
-  fill: var(--green-soft);
-  stroke: var(--green-strong);
+.dependency-graph__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-6);
+  margin: var(--sp-3) 0 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
 }
 
-.dependency-graph__node--attention .dependency-graph__box {
-  fill: var(--blue-soft);
-  stroke: var(--blue-strong);
+.dependency-graph__key {
+  display: flex;
+  gap: var(--sp-1);
 }
 
-.dependency-graph__node--risk .dependency-graph__box {
-  fill: var(--red-soft);
-  stroke: var(--red-strong);
-  stroke-dasharray: 6 4;
+.dependency-graph__term {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
 }
-.dependency-graph__node--risk .dependency-graph__title {
-  fill: var(--red-strong);
+.dependency-graph__term::after {
+  content: ":";
+}
+
+.dependency-graph__meaning {
+  margin: 0;
 }

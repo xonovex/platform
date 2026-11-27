@@ -1,0 +1,9 @@
+{{define "main" -}}
+{{- range .Days}}
+{{template "section" (part (print "day-" .Date) .Date)}}
+{{template "runs" .Runs}}
+</section>
+{{- else}}
+<p class="page-section__empty">No run is recorded yet.</p>
+{{- end}}
+{{- end}}

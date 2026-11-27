@@ -1,8 +1,42 @@
 .disclosure {
-  margin: var(--sp-4) 0;
+  margin: var(--sp-6) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
 }
 
 .disclosure__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-min);
+  padding: var(--sp-2) var(--sp-4);
   font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
   cursor: pointer;
+}
+
+/* A flex summary loses the marker of a list item, so it draws a chevron that
+   points down when the disclosure is open. */
+.disclosure__summary::before {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+.disclosure[open] > .disclosure__summary::before {
+  transform: rotate(45deg);
+}
+
+.disclosure__body {
+  padding: 0 var(--sp-4) var(--sp-4);
+}
+
+.disclosure__label {
+  margin: var(--sp-3) 0 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
 }

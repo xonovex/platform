@@ -164,17 +164,17 @@ func boxOf(n Node) Box {
 	room := boxWidth - padX - padRight
 	b := Box{Width: boxWidth}
 	y := padY
-	lines := func(text string) []Line {
+	lines := func(wrapped []string) []Line {
 		var out []Line
-		for _, s := range wrap(text, room) {
+		for _, s := range wrapped {
 			out = append(out, Line{Text: s, At: Point{padX, y + baseline}})
 			y += lineHeight
 		}
 		return out
 	}
-	b.Title = lines(n.Title)
+	b.Title = lines(clip(wrap(n.Title, room), titleLines, room))
 	y += statusGap
-	b.Status = lines(n.Status)
+	b.Status = lines(wrap(n.Status, room))
 	b.Height = y + padY
 	return b
 }

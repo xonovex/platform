@@ -1,8 +1,13 @@
-/* A wide table scrolls in its own focusable frame, so a cell breaks only a
+/* A wide table scrolls in its own focusable region, so a cell breaks only a
    word that cannot fit, never an ordinary word. */
 .record-table {
-  margin: var(--sp-6) 0;
+  margin: var(--sp-4) 0;
+}
+
+.record-table__scroll {
   overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
 }
 
 .record-table__table {
@@ -11,26 +16,44 @@
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
 }
-.record-table__table th,
-.record-table__table td {
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--border);
-  overflow-wrap: break-word;
-  text-align: left;
-  vertical-align: top;
-}
-.record-table__table th {
-  background: var(--surface);
-  color: var(--secondary);
-  font-weight: var(--fw-semibold);
-}
 .record-table__table tr:target {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
+.record-table__table tbody tr:last-child > .record-table__cell {
+  border-bottom: 0;
+}
 
-.record-table__caption {
-  padding-bottom: var(--sp-2);
-  font-weight: var(--fw-semibold);
+.record-table__cell {
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
   text-align: left;
+  vertical-align: top;
+}
+
+.record-table__cell--status {
+  white-space: nowrap;
+}
+
+.record-table__cell--prose {
+  min-width: 12rem;
+  overflow-wrap: break-word;
+}
+
+.record-table__cell--key {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.record-table__cell--plain {
+  overflow-wrap: break-word;
+}
+
+/* After the cell modifiers, so a heading keeps the body font over a key column. */
+.record-table__head {
+  background: var(--surface);
+  color: var(--secondary);
+  font-family: var(--font-body);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
 }

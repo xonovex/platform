@@ -1,0 +1,47 @@
+.work-package {
+  margin-block: var(--sp-12) 0;
+}
+
+.work-package__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.work-package__title {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+}
+
+.work-package__file {
+  margin-inline-start: auto;
+  font-size: var(--fs-sm);
+}
+
+.work-package__next {
+  max-width: var(--content);
+  margin: var(--sp-2) 0 var(--sp-4);
+  color: var(--secondary);
+}
+
+/* The rows lay out by the width of the list, so they fit the main column
+   at any viewport. */
+.work-package__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+
+.work-package__graph {
+  margin: var(--sp-4) 0 0;
+  border: 0;
+}
+.work-package__graph > .disclosure__summary {
+  padding-inline: 0;
+}

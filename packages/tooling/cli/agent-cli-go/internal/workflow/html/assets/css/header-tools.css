@@ -1,0 +1,10 @@
+/* The live state and the mode switch sit together at the end of the header,
+   and move to a row of their own when the header has no room for them. */
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-inline-start: auto;
+}

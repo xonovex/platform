@@ -1,0 +1,53 @@
+.state-legend {
+  margin: 0 0 var(--sp-6);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.state-legend__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-min);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.state-legend__summary::before {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+.state-legend[open] > .state-legend__summary::before {
+  transform: rotate(45deg);
+}
+
+.state-legend__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  max-width: var(--content);
+  margin: var(--sp-2) 0 var(--sp-4);
+}
+
+.state-legend__entry {
+  display: contents;
+}
+
+.state-legend__term {
+  margin: 0;
+}
+
+.state-legend__meaning {
+  margin: 0;
+  color: var(--secondary);
+}
+
+.state-legend__heading {
+  margin: var(--sp-4) 0 0;
+  font-weight: var(--fw-semibold);
+}

@@ -1,0 +1,9 @@
+{{define "main" -}}
+{{template "status-panel" .Status}}
+{{template "notices" .Notices}}
+{{template "section" (part "results" "Results")}}
+{{template "table" .Results}}
+</section>
+{{template "details" .Facts}}
+{{template "record" .Record}}
+{{- end}}

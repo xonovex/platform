@@ -1,0 +1,21 @@
+{{define "main" -}}
+{{template "state-summary" .States}}
+{{template "state-legend" .Legend}}
+{{- range .Packages}}
+<section class="work-package" id="{{.ID}}" aria-labelledby="{{.ID}}-title"{{with .State.Text}} data-state="{{.}}"{{end}}>
+<div class="work-package__head"><h2 class="work-package__title" id="{{.ID}}-title">{{.Title}}</h2>{{if .State.Text}}<span class="work-package__state">{{template "value" .State}}</span>{{end}}{{with .File.URL}}<a class="work-package__file" href="{{.}}">Package file</a>{{end}}</div>
+{{- with .Next}}
+<p class="work-package__next">{{template "sentence" .}}</p>
+{{- end}}
+{{template "package-items" .}}
+</section>
+{{- else}}
+<div class="empty-state"><p class="empty-state__title">The change has no current work item.</p></div>
+{{- end}}
+{{- with .Deprecated}}
+<details class="disclosure" id="deprecated">
+<summary class="disclosure__summary">Deprecated work items ({{len .}})</summary>
+<div class="disclosure__body">{{template "entries" .}}</div>
+</details>
+{{- end}}
+{{- end}}

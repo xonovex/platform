@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Findings of plans/order-refunds: plans/order-refunds</title>
+<title>Findings of Order refunds: Order refunds</title>
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <script src="/_/live.js" defer></script>
@@ -13,45 +13,60 @@
 <a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-header site-header--flat">
 <div class="site-header__inner">
-<a class="site-header__brand" href="/">Workflow viewer</a>
-<div class="site-header__actions">
+<a class="site-header__brand" href="/">Order refunds</a>
+<div class="header-tools">
 <div class="live" data-live hidden>
-<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
+<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
 </div>
+<div class="site-header__actions">
 <button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
 <svg class="theme-toggle__icon--light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 <svg class="theme-toggle__icon--dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
 </button>
 </div>
 </div>
+</div>
 </header>
-<div class="layout layout--sidebar">
-<nav class="layout__sidebar sidebar-nav" aria-label="Pages of the bundle">
-<ul class="sidebar-nav__list">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/">Overview</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/">Research</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/">Decisions</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan">Plan</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/">Critiques</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/">Work</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/">Validation</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/">Delivery</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out">Close-out</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/">Log</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/">Diagrams and extensions</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/findings/" aria-current="page">Findings</a></li>
+<div class="layout">
+<details class="layout__nav sidebar-nav">
+<summary class="sidebar-nav__summary">Pages of this change</summary>
+<nav class="sidebar-nav__body" aria-label="Pages of this change">
+<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-change">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">3</span><span class="sidebar-nav__note">3 open</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__text">Decisions</span><span class="sidebar-nav__count">4</span><span class="sidebar-nav__note">1 open</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__text">Plan</span><span class="sidebar-nav__note">1 open</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__text">Critique</span><span class="sidebar-nav__count">1</span><span class="sidebar-nav__note">1 open</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__text">Work</span><span class="sidebar-nav__count">4</span><span class="sidebar-nav__note">1 failing</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__text">Validation</span><span class="sidebar-nav__count">3</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__text">Delivery</span><span class="sidebar-nav__count">4</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__text">Close-out</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">9</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">4</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/findings/" aria-current="page"><span class="sidebar-nav__text">Findings</span><span class="sidebar-nav__count">0</span></a></li>
 </ul>
 </nav>
-<main class="layout__content" id="main" tabindex="-1">
+</details>
+<main class="layout__main" id="main" tabindex="-1">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
-<li class="breadcrumb__item"><a href="/">Overview of plans/order-refunds</a></li>
+<li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
+<li class="breadcrumb__item"><span aria-current="page">Findings</span></li>
 </ol>
 </nav>
-<h1 class="page-title">Findings of plans/order-refunds</h1>
-<p class="lead">The latest read of plans/order-refunds is valid. It has 0 findings.</p>
+<header class="page-head">
+<p class="page-head__eyebrow eyebrow">Change: Order refunds</p>
+<div class="page-head__heading">
+<h1 class="page-head__title">Findings of Order refunds</h1>
+</div>
+<p class="page-head__lead">The latest read has 0 findings.</p>
+</header>
+<div class="notice" data-tone="success">
+<p class="notice__body">The latest read is valid.</p>
+</div>
 </main>
 </div>
 <footer class="page-footer">

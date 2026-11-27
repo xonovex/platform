@@ -1,0 +1,236 @@
+package screen
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/markdown"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
+)
+
+// values collects every Value that a page shows, at any depth of its model,
+// except the legend, which shows every word with its meaning.
+func values(v reflect.Value, out *[]Value) {
+	switch v.Kind() {
+	case reflect.Pointer, reflect.Interface:
+		if !v.IsNil() {
+			values(v.Elem(), out)
+		}
+	case reflect.Slice, reflect.Array:
+		for i := range v.Len() {
+			values(v.Index(i), out)
+		}
+	case reflect.Struct:
+		switch x := v.Interface().(type) {
+		case Value:
+			*out = append(*out, x)
+			return
+		case Legend:
+			return
+		}
+		for i := range v.NumField() {
+			if v.Type().Field(i).IsExported() {
+				values(v.Field(i), out)
+			}
+		}
+	}
+}
+
+// TestAnAcceptedFailureNeverShowsAsAFailure walks every page of
+// loyalty-points, whose one failed criterion a decision accepts, and checks
+// each place of the accepted state.
+func TestAnAcceptedFailureNeverShowsAsAFailure(t *testing.T) {
+	s := loyalty(t)
+	for _, p := range documentPaths(s) {
+		var all []Value
+		values(reflect.ValueOf(build(t, s, p)), &all)
+		for _, v := range all {
+			if v.Tone == Risk {
+				t.Errorf("%s shows %q as a risk", p, v.Text)
+			}
+		}
+	}
+	accepted := Result{Word: word("accepted", Positive), Verdict: "verdict: fail", By: link("The slow points API ships as it is", "/decisions/points-latency-kept-q3fa")}
+	item := build(t, s, "/work/points-api-r2xk").Body.(WorkItem)
+	if got := *item.Criteria.Rows[1].Cells[3].Result; !reflect.DeepEqual(got, accepted) {
+		t.Errorf("the criterion of the work item is %+v", got)
+	}
+	if item.Status.State != word("to deliver", Attention) || item.Status.Track[1].Word != word("accepted", Positive) || len(item.Notices) != 1 || !strings.HasSuffix(item.Notices[0].Text[1].Text, "The item does not count as failing.") {
+		t.Errorf("the status of the work item is %+v with %+v", item.Status.State, item.Notices)
+	}
+	verdict := build(t, s, "/verdicts/points-api-r2xk").Body.(Verdict)
+	if got := *verdict.Results.Rows[1].Cells[1].Result; !reflect.DeepEqual(got, accepted) || verdict.Status.State != word("accepted", Positive) {
+		t.Errorf("the verdict shows %+v and %+v", verdict.Status.State, got)
+	}
+	if got := verdict.Status.Next; got[0].Text != "1 of 2 criteria pass." || got[2].Text != "c2 fails, and " || got[3] != accepted.By {
+		t.Errorf("the findings of the verdict are %v", got)
+	}
+	decision := build(t, s, "/decisions/points-latency-kept-q3fa").Body.(Decision)
+	if got := decision.Accepts.Rows[0].Cells[3].Values[0]; got != word("in force", Positive) {
+		t.Errorf("the acceptance is %+v", got)
+	}
+	validation := build(t, s, "/verdicts/").Body.(ValidationSection)
+	for _, r := range validation.Items.Rows {
+		if r.Cells[0].Values[0].Text == "Points API" && r.Cells[1].Values[0] != word("accepted", Positive) {
+			t.Errorf("the validation row is %+v", r.Cells[1])
+		}
+	}
+	overview := build(t, s, "/")
+	for _, p := range overview.Body.(Overview).Phases {
+		if p.Key == "" || p.Name.Text == "Validation" && p.Fact != "1 of 3 work items passed, proven or accepted" {
+			t.Errorf("the validation phase is %+v", p)
+		}
+	}
+	for _, n := range overview.Frame.Nav {
+		if n.Text == "Work" && n.Note != "" {
+			t.Errorf("the work section notes %q", n.Note)
+		}
+	}
+}
+
+func TestAWithdrawnAcceptanceShowsTheFailureAndWhyTheAcceptanceDoesNotHold(t *testing.T) {
+	s := credit(t)
+	item := build(t, s, "/work/credit-api-c5rt").Body.(WorkItem)
+	blocked := *item.Criteria.Rows[2].Cells[3].Result
+	if blocked.Word != word("blocked", Risk) || len(blocked.Withdrawn) != 1 {
+		t.Errorf("the blocked criterion is %+v", blocked)
+	}
+	deprecated := build(t, s, "/decisions/credit-latency-first-m2qd").Body.(Decision)
+	if got := deprecated.Notices[0]; got.Tone != Attention || !strings.HasSuffix(got.Text[len(got.Text)-1].Text, "Its acceptance of c3 is withdrawn.") {
+		t.Errorf("the notice of the deprecated decision is %+v", got)
+	}
+	if got := deprecated.Accepts.Rows[0].Cells[3].Values[0]; got != word("withdrawn: the decision is deprecated", Neutral) {
+		t.Errorf("the withdrawn acceptance is %+v", got)
+	}
+}
+
+func TestADecisionStatesItsDecisionBeforeWhatItAcceptsAndShowsTheRestOfItsBodyAfter(t *testing.T) {
+	page := build(t, refunds(t), "/decisions/hostile-hst2")
+	d := page.Body.(Decision)
+	if d.Text.Heading != "Decision" || d.Text.ID != "section-decision" || d.Text.Part != markdown.Opening || d.Body.ID != bodyID || d.Body.Part != markdown.Rest {
+		t.Errorf("the decision text is %s %s %v, the rest %s %v", d.Text.Heading, d.Text.ID, d.Text.Part, d.Body.ID, d.Body.Part)
+	}
+	if !reflect.DeepEqual(d.Body.Outline, []markdown.Heading{{Level: 1, Text: "Reason", ID: "section-reason"}}) {
+		t.Errorf("the outline of the rest is %+v", d.Body.Outline)
+	}
+	if got := page.Frame.Outline[0]; got != part("Decision", "section-decision") {
+		t.Errorf("the outline opens with %+v", got)
+	}
+	short := build(t, refunds(t), "/decisions/old-window-awz4").Body.(Decision)
+	if short.Text.Heading != "Decision" || short.Body.Markdown != "" {
+		t.Errorf("a decision whose body is its decision shows the rest %q", short.Body.Markdown)
+	}
+}
+
+func TestEachAcceptanceSaysWhyItHoldsOrHasNoEffect(t *testing.T) {
+	const id = "decisions/kept"
+	for _, c := range []struct {
+		standing progress.Standing
+		current  bool
+		c        progress.Criterion
+		want     Value
+	}{
+		{progress.NotVerified, true, progress.Criterion{}, word("no effect: no person verified the decision", Neutral)},
+		{progress.InForce, false, progress.Criterion{}, word("no effect: the work item is deprecated", Neutral)},
+		{progress.InForce, true, progress.Criterion{AcceptedBy: id, Outcome: workflow.Fail}, word("in force", Positive)},
+		{progress.InForce, true, progress.Criterion{AcceptedBy: "decisions/other", Outcome: workflow.Fail}, word("no effect: another decision accepts it", Neutral)},
+		{progress.InForce, true, progress.Criterion{}, word("no verdict yet", Neutral)},
+		{progress.InForce, true, progress.Criterion{Outcome: workflow.Pass}, word("no effect: the criterion passes", Neutral)},
+	} {
+		if got := acceptance(id, c.standing, c.current, c.c); got != c.want {
+			t.Errorf("%s %v %+v: %+v, want %+v", c.standing, c.current, c.c, got, c.want)
+		}
+	}
+	for st, want := range map[progress.Standing]string{progress.Deprecated: "the decision is deprecated", progress.NotSettled: "the decision is not settled", progress.NotVerified: "no person verified the decision"} {
+		if got := standingReason(st); got != want {
+			t.Errorf("%s: %q", st, got)
+		}
+	}
+}
+
+// states are a tree check of the API item in each state that the item page
+// tells apart, with the word it shows.
+var states = []struct {
+	name, word string
+	check      *treecheck.Result
+}{
+	{"matches", "matches", &treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}, Path: "/work/refund-api", At: checked}},
+	{"differs", "differs", &treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"}, Path: "/work/refund-api", At: checked}},
+	{"delivered", "delivered in a commit", &treecheck.Result{State: treecheck.Delivered, Current: progress.Current{Target: progress.Change, Method: workflow.HashGit, Hash: "c3c3c3c3"}, Revision: "e5e5e5e5e5e5", At: checked}},
+	{"not-provable", "not provable", &treecheck.Result{State: treecheck.NotProvable, Reason: "no revision on the main line has the change hash", At: checked}},
+	{"not-checkable", "not checkable", &treecheck.Result{State: treecheck.NotCheckable, Current: progress.Current{Method: workflow.HashNone}, At: checked}},
+	{"elsewhere", "worktree elsewhere", &treecheck.Result{State: treecheck.Elsewhere, Path: "/work/moved", Reason: "the branch is checked out at another path", At: checked}},
+	{"not-checked", "not checked", &treecheck.Result{State: treecheck.NotChecked, Reason: "no adapter serves the method git", At: checked}},
+	{"never-checked", "not checked", nil},
+}
+
+func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T) {
+	for _, state := range states {
+		read := readOf(t, "plans/order-refunds", "", files(t))
+		read.Checks = checks()
+		delete(read.Checks, "work/refund-api-k3ne")
+		if state.check != nil {
+			read.Checks["work/refund-api-k3ne"] = *state.check
+		}
+		c := build(t, snapshot.OfBundle(snapshot.Snapshot{}, read, now), "/work/refund-api-k3ne").Body.(WorkItem).Status.Check
+		if c.State.Text != state.word || c.Action != "/_/check?bundle=&item=work%2Frefund-api-k3ne&return=%2Fwork%2Frefund-api-k3ne" {
+			t.Errorf("%s: the check is %+v", state.name, c)
+		}
+		if (state.check == nil) != (c.At == text("never")) || state.check != nil && !c.At.At.Equal(checked) {
+			t.Errorf("%s: checked %+v", state.name, c.At)
+		}
+	}
+}
+
+func TestADocumentThatIsNotCurrentSaysSo(t *testing.T) {
+	s, b := refundsBundle(t)
+	gone := workflow.WorkItem{Meta: workflow.Meta{ID: "work/gone-zzz2"}, SkillsToConsult: []string{"implementing-work-item"}}
+	item := s.workItem(b, document{meta: gone.Meta, typed: gone}, gone).body.(WorkItem)
+	if item.Status.State != word("deprecated", Neutral) || item.Status.Check != nil || item.Details[1].Label != "Skills to consult" {
+		t.Errorf("the work item that is not current is %+v with %+v", item.Status, item.Details)
+	}
+	old := workflow.Verdict{Meta: workflow.Meta{ID: "verdicts/refund-api-old"}, Work: "work/refund-api-k3ne"}
+	if got := s.verdict(b, document{meta: old.Meta, typed: old}, old).body.(Verdict).Status; got.State != word("not the latest verdict", Neutral) || got.Next[1] != link("Verdict of Refund API", "/verdicts/refund-api-k3ne") && got.Next[1].URL != "/verdicts/refund-api-k3ne" {
+		t.Errorf("an older verdict is %+v", got)
+	}
+	orphan := workflow.Verdict{Meta: workflow.Meta{ID: "verdicts/gone-zzz2"}, Work: "work/gone-zzz2"}
+	if got := s.verdict(b, document{meta: orphan.Meta, typed: orphan}, orphan).body.(Verdict).Status.Next; !reflect.DeepEqual(got, []Value{text("The work item is deprecated.")}) {
+		t.Errorf("a verdict of a missing item says %+v", got)
+	}
+	if got := packageOf(b, "work/gone-zzz2"); got.File != nil || got.Items != nil {
+		t.Errorf("the package of a missing file is %+v", got)
+	}
+}
+
+func TestTheFactsOfDocumentsTheFixturesDoNotHold(t *testing.T) {
+	s, b := refundsBundle(t)
+	notes := workflow.ImplementationNotes{Meta: workflow.Meta{ID: "implementation/refund-api-k3ne/notes"}, Work: "work/refund-api-k3ne", DecisionNotes: []workflow.DecisionNote{{Decision: "decisions/refund-window-7k2f", Location: "src/refund.ts", Note: "The window."}}}
+	d := document{meta: notes.Meta, typed: notes}
+	if refs := references(d); len(refs) != 2 || refs[1].label != "notes the use of" {
+		t.Errorf("references %+v", refs)
+	}
+	if got := s.notes(b, d, notes).body.(Notes).DecisionNotes; len(got) != 1 || got[0].Label != "Refund within one day" {
+		t.Errorf("decision notes %+v", got)
+	}
+	closeOut := workflow.CloseOut{Meta: workflow.Meta{ID: "close-out"}, Register: []workflow.Registration{{Question: "Who?", Recorded: true}}}
+	if got := s.closeOut(b, document{meta: closeOut.Meta, typed: closeOut}, closeOut).body.(CloseOut).Register[0].Meta[2]; got != text("recorded") {
+		t.Errorf("a recorded question is %+v", got)
+	}
+	if got := findingsTable(b, "critiques/other-zzz2"); len(got.Rows) != 0 {
+		t.Errorf("the findings of another critique are %+v", got.Rows)
+	}
+	if _, current, c := b.criterion(workflow.Acceptance{Work: "work/refund-api-k3ne", Criterion: "c9"}); !current || c.Criterion.ID != "" {
+		t.Errorf("a missing criterion of a current item is %+v", c)
+	}
+	if got := external("tracker", "not a link"); got != text("tracker") {
+		t.Errorf("external %+v", got)
+	}
+	if got := (Links{Out: []Entry{{}}, In: []Entry{{}, {}}}).Count(); got != 3 {
+		t.Errorf("the count of the links is %d", got)
+	}
+}

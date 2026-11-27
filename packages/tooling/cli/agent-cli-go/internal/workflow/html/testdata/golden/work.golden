@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Work of plans/order-refunds: plans/order-refunds</title>
+<title>Work: Order refunds</title>
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <script src="/_/live.js" defer></script>
@@ -13,143 +13,199 @@
 <a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-header site-header--flat">
 <div class="site-header__inner">
-<a class="site-header__brand" href="/">Workflow viewer</a>
-<div class="site-header__actions">
+<a class="site-header__brand" href="/">Order refunds</a>
+<div class="header-tools">
 <div class="live" data-live hidden>
-<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
+<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
 </div>
+<div class="site-header__actions">
 <button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
 <svg class="theme-toggle__icon--light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 <svg class="theme-toggle__icon--dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
 </button>
 </div>
 </div>
+</div>
 </header>
-<div class="layout layout--sidebar">
-<nav class="layout__sidebar sidebar-nav" aria-label="Pages of the bundle">
-<ul class="sidebar-nav__list">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/">Overview</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/">Research</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/">Decisions</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan">Plan</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/">Critiques</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/" aria-current="page">Work</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/">Validation</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/">Delivery</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out">Close-out</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/">Log</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/">Diagrams and extensions</a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/findings/">Findings</a></li>
+<div class="layout">
+<details class="layout__nav sidebar-nav">
+<summary class="sidebar-nav__summary">Pages of this change</summary>
+<nav class="sidebar-nav__body" aria-label="Pages of this change">
+<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-change">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">3</span><span class="sidebar-nav__note">3 open</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__text">Decisions</span><span class="sidebar-nav__count">4</span><span class="sidebar-nav__note">1 open</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__text">Plan</span><span class="sidebar-nav__note">1 open</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__text">Critique</span><span class="sidebar-nav__count">1</span><span class="sidebar-nav__note">1 open</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/" aria-current="page"><span class="sidebar-nav__text">Work</span><span class="sidebar-nav__count">4</span><span class="sidebar-nav__note">1 failing</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__text">Validation</span><span class="sidebar-nav__count">3</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__text">Delivery</span><span class="sidebar-nav__count">4</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__text">Close-out</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">9</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">4</span></a></li>
+</ul>
+<h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#package-work-refund-bundle-p4kg"><span class="sidebar-nav__text">Refund package</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#without-a-package"><span class="sidebar-nav__text">Work items without a package</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#deprecated"><span class="sidebar-nav__text">Deprecated work items</span></a></li>
 </ul>
 </nav>
-<main class="layout__content" id="main" tabindex="-1">
+</details>
+<main class="layout__main" id="main" tabindex="-1">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
-<li class="breadcrumb__item"><a href="/">Overview of plans/order-refunds</a></li>
+<li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
+<li class="breadcrumb__item"><span aria-current="page">Work</span></li>
 </ol>
 </nav>
-<h1 class="page-title">Work of plans/order-refunds</h1>
+<header class="page-head">
+<p class="page-head__eyebrow eyebrow">Change: Order refunds</p>
+<div class="page-head__heading">
+<h1 class="page-head__title">Work</h1>
+</div>
+<p class="page-head__lead">4 work items, none of them in a package.</p>
+</header>
 
-<section class="page-section" aria-labelledby="packages">
-<h2 class="page-section__title" id="packages">Work packages</h2>
-<div class="record-table" role="region" tabindex="0" aria-label="The work packages and their next step">
-<table class="record-table__table" id="package-list">
-<caption class="record-table__caption">The work packages and their next step</caption>
-<thead>
-<tr><th scope="col">Package</th><th scope="col">Next step</th><th scope="col">Reason</th></tr>
-</thead>
-<tbody>
-<tr><td><a href="/work/refund-bundle-p4kg">Refund package</a></td><td>nothing</td><td>deprecated</td></tr>
-<tr><td>the work items outside a package</td><td>wait</td><td>items in progress</td></tr>
-</tbody>
-</table>
-</div>
-</section>
-<section class="page-section" aria-labelledby="work-items">
-<h2 class="page-section__title" id="work-items">Work items</h2>
-<div class="record-table" role="region" tabindex="0" aria-label="The current work items">
-<table class="record-table__table" id="work-list">
-<caption class="record-table__caption">The current work items</caption>
-<thead>
-<tr><th scope="col">Document</th><th scope="col">Kind</th><th scope="col">Team</th><th scope="col">Readiness</th><th scope="col">Stage</th><th scope="col">Proof</th><th scope="col">Next step</th><th scope="col">Depends on</th><th scope="col">Verified</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
-</thead>
-<tbody>
-<tr><td><a href="/work/refund-api-k3ne">Refund API</a></td><td>work item</td><td>payments</td><td><span class="badge badge--green">ready</span></td><td><span class="badge badge--green">delivery prepared</span></td><td><span class="badge badge--blue">self checked</span></td><td>validating work item</td><td></td><td><span class="badge badge--green">verified by dana</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
-<tr><td><a href="/work/refund-email-c5rt">Refund email</a></td><td>work item</td><td>payments</td><td><span class="badge badge--green">ready</span></td><td><span class="badge badge--green">validated</span></td><td><span class="badge badge--red">changed</span></td><td>validating work item</td><td></td><td><span class="badge badge--green">verified by dana</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
-<tr><td><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></td><td>work item</td><td>payments</td><td><span class="badge badge--green">ready</span></td><td><span class="badge badge--red">failing</span></td><td><span class="badge badge--red">failing</span></td><td>implementing work item</td><td></td><td><span class="badge badge--green">verified by dana</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
-<tr><td><a href="/work/refund-report-x4dn">Refund report</a></td><td>work item</td><td>payments</td><td><span class="badge">waiting</span></td><td><span class="badge">defined</span></td><td><span class="badge">not validated</span></td><td>settling questions</td><td><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></td><td><span class="badge badge--green">verified by dana</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
-</tbody>
-</table>
-</div>
-<details class="disclosure">
-<summary class="disclosure__summary">Deprecated work items (1)</summary>
-<div class="record-table" role="region" tabindex="0" aria-label="The deprecated work items">
-<table class="record-table__table" id="deprecated-work">
-<caption class="record-table__caption">The deprecated work items</caption>
-<thead>
-<tr><th scope="col">Document</th><th scope="col">Kind</th><th scope="col">Team</th><th scope="col">Readiness</th><th scope="col">Stage</th><th scope="col">Proof</th><th scope="col">Next step</th><th scope="col">Depends on</th><th scope="col">Verified</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
-</thead>
-<tbody>
-<tr><td><a href="/work/refund-bundle-p4kg">Refund package</a></td><td>work package</td><td>payments</td><td><span class="badge badge--green">ready</span></td><td></td><td></td><td></td><td></td><td><span class="badge">not verified</span></td><td>agent defining-work-items 7.0.0</td><td><time datetime="2026-11-12T10:00:00Z">2026-11-12 10:00 UTC</time> (8 days ago)</td></tr>
-</tbody>
-</table>
-</div>
+<ul class="state-summary" aria-label="Work items by state">
+<li class="state-summary__item"><span class="badge badge--blue">to validate</span><span class="state-summary__count">2</span></li>
+<li class="state-summary__item"><span class="badge badge--red">failing</span><span class="state-summary__count">1</span></li>
+<li class="state-summary__item"><span class="badge">waiting</span><span class="state-summary__count">1</span></li>
+</ul>
+<details class="state-legend">
+<summary class="state-legend__summary">What the states mean</summary>
+<dl class="state-legend__list">
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">delivered</span></dt><dd class="state-legend__meaning">The delivery is applied, or the work has no version control to apply it to. Nothing is left to do.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">to apply</span></dt><dd class="state-legend__meaning">The delivery is prepared. Commit the change and open the pull request.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">to deliver</span></dt><dd class="state-legend__meaning">The verdict passes, or a decision accepts its failures. Prepare the delivery.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">to validate</span></dt><dd class="state-legend__meaning">The item has no independent verdict that holds for the work now. Validate it.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">to implement</span></dt><dd class="state-legend__meaning">The item is ready and has no implementation yet. Implement it.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--red">failing</span></dt><dd class="state-legend__meaning">The verdict fails a criterion that no decision accepts. Fix the item.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">to define</span></dt><dd class="state-legend__meaning">A criterion does not say how it is verified, or the item names no repository. Define the item.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge">waiting</span></dt><dd class="state-legend__meaning">The item waits on work items that are not done, or on decisions that are not settled.</dd></div>
+</dl>
+<p class="state-legend__heading">The words of the Validate step</p>
+<dl class="state-legend__list">
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge">not validated</span></dt><dd class="state-legend__meaning">The item has no verdict.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--red">failing</span></dt><dd class="state-legend__meaning">The verdict fails a criterion that no decision accepts.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">incomplete</span></dt><dd class="state-legend__meaning">The verdict has no result for a criterion.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">self-checked</span></dt><dd class="state-legend__meaning">The implementer wrote the verdict, so the item needs an independent verdict.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">changed</span></dt><dd class="state-legend__meaning">The work changed after the verdict, so the item needs a new verdict.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">passed</span></dt><dd class="state-legend__meaning">An independent verdict passes. No tree check proves that it matches the work now.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">proven</span></dt><dd class="state-legend__meaning">An independent verdict passes, and the tree check proves that it matches the work now.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">accepted</span></dt><dd class="state-legend__meaning">The verdict fails a criterion, and a decision that a person verified accepts the failure. The command workflow status keeps the stage failing.</dd></div>
+</dl>
 </details>
-<figure class="dependency-graph">
-<figcaption class="dependency-graph__caption" id="work-graph-caption">Dependency graph of 4 work items and 1 dependency. An arrow leads from a work item to each work item that depends on it.</figcaption>
-<div class="dependency-graph__canvas" tabindex="0" role="group" aria-labelledby="work-graph-caption">
-<svg class="dependency-graph__drawing" role="img" aria-labelledby="work-graph-caption" width="800" height="200" viewBox="0 0 800 200" font-size="14">
-<path class="dependency-graph__edge" d="M664 76 C664 100 664 100 664 124"/>
-<polygon class="dependency-graph__head" points="659,115 664,124 669,115"/>
-<g class="dependency-graph__node dependency-graph__node--positive">
+<section class="work-package" id="package-work-refund-bundle-p4kg" aria-labelledby="package-work-refund-bundle-p4kg-title" data-state="deprecated">
+<div class="work-package__head"><h2 class="work-package__title" id="package-work-refund-bundle-p4kg-title">Refund package</h2><span class="work-package__state"><span class="badge">deprecated</span></span><a class="work-package__file" href="/work/refund-bundle-p4kg">Package file</a></div>
+<p class="work-package__next">Nothing to do. The package is deprecated.</p>
+
+<p class="page-section__empty">The package has no current work item.</p>
+</section>
+<section class="work-package" id="without-a-package" aria-labelledby="without-a-package-title">
+<div class="work-package__head"><h2 class="work-package__title" id="without-a-package-title">Work items without a package</h2></div>
+
+<ol class="work-package__items" id="items-without-a-package" aria-label="Work items of Work items without a package">
+<li class="work-row" id="item-work-refund-api-k3ne" data-state="to validate">
+<div class="work-row__state"><span class="badge badge--blue">to validate</span><span class="work-row__age"><time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></span></div>
+<div class="work-row__main"><a class="work-row__title" href="/work/refund-api-k3ne">Refund API</a><code class="work-row__code">work/refund-api-k3ne</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
+<div class="work-row__track"><ol class="work-track">
+<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-api-k3ne/notes">Implementation notes</a></li>
+<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-api-k3ne">Verdict, self check</a></li>
+<li class="work-track__step" data-phase="pending" data-tone="positive"><span class="work-track__label">Deliver</span> <span class="work-track__word">prepared</span> <a class="work-track__link" href="/deliveries/refund-api-k3ne/pull-request">Pull request description</a></li>
+</ol></div>
+<p class="work-row__next">Validate the item (<code>validating-work-item</code>): the implementer wrote the verdict.</p>
+</li>
+<li class="work-row" id="item-work-refund-email-c5rt" data-state="to validate">
+<div class="work-row__state"><span class="badge badge--blue">to validate</span><span class="work-row__age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></div>
+<div class="work-row__main"><a class="work-row__title" href="/work/refund-email-c5rt">Refund email</a><code class="work-row__code">work/refund-email-c5rt</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
+<div class="work-row__track"><ol class="work-track">
+<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-email-c5rt/notes">Implementation notes</a></li>
+<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__word">changed</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-email-c5rt">Verdict, independent</a></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span></li>
+</ol></div>
+<p class="work-row__next">Validate the item (<code>validating-work-item</code>): the work changed after the verdict.</p>
+</li>
+<li class="work-row" id="item-work-refund-ledger-q7wd" data-state="failing">
+<div class="work-row__state"><span class="badge badge--red">failing</span><span class="work-row__age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></div>
+<div class="work-row__main"><a class="work-row__title" href="/work/refund-ledger-q7wd">Refund ledger entry</a><code class="work-row__code">work/refund-ledger-q7wd</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
+<div class="work-row__track"><ol class="work-track">
+<li class="work-track__step" data-phase="current" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/implementation/refund-ledger-q7wd/notes">Implementation notes</a></li>
+<li class="work-track__step" data-phase="pending" data-tone="risk"><span class="work-track__label">Validate</span> <span class="work-track__word">failing</span> <a class="work-track__link" href="/verdicts/refund-ledger-q7wd">Verdict, independent</a></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span></li>
+</ol></div>
+<p class="work-row__next">Fix the item (<code>implementing-work-item</code>): c2 fails.</p>
+</li>
+<li class="work-row" id="item-work-refund-report-x4dn" data-state="waiting">
+<div class="work-row__state"><span class="badge">waiting</span><span class="work-row__age"><time datetime="2026-11-12T10:00:00Z" title="2026-11-12 10:00 UTC">8 days ago</time></span></div>
+<div class="work-row__main"><a class="work-row__title" href="/work/refund-report-x4dn">Refund report</a><code class="work-row__code">work/refund-report-x4dn</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
+<div class="work-row__track"><ol class="work-track">
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Implement</span> <span class="work-track__word">not started</span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Validate</span> <span class="work-track__word">not validated</span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span></li>
+</ol></div>
+<p class="work-row__next">Settle the decisions it waits on (<code>settling-questions</code>): <a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a>.</p>
+<p class="work-row__deps">Depends on: <span class="work-row__dep" data-done="false"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a>: not done (failing)</span></p>
+</li>
+</ol>
+<details class="work-package__graph disclosure" open>
+<summary class="disclosure__summary">Dependency graph of the work items without a package</summary>
+<figure class="dependency-graph" aria-labelledby="graph-without-a-package-caption" aria-describedby="items-without-a-package">
+<figcaption class="dependency-graph__caption visually-hidden" id="graph-without-a-package-caption">Dependency graph of the work items without a package</figcaption>
+<div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-without-a-package-caption">
+<svg class="dependency-graph__drawing" role="group" aria-labelledby="graph-without-a-package-caption" width="800" height="200" viewBox="0 0 800 200" font-size="14">
+<g aria-hidden="true">
+<path class="dependency-graph__edge" data-done="false" d="M664 76 C664 100 664 100 664 124"/>
+<polygon class="dependency-graph__head" data-done="false" points="659,115 664,124 669,115"/>
+</g>
+<a class="dependency-graph__node" href="/work/refund-api-k3ne" data-tone="attention">
+<title>Refund API: to validate</title>
 <rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="39">Refund API</text>
-<text class="dependency-graph__state" x="30" y="61">delivery prepared</text>
-</g>
-<g class="dependency-graph__node dependency-graph__node--positive">
+<text class="dependency-graph__state" x="30" y="61">to validate</text>
+</a>
+<a class="dependency-graph__node" href="/work/refund-email-c5rt" data-tone="attention">
+<title>Refund email: to validate</title>
 <rect class="dependency-graph__box" x="280" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="294" y="39">Refund email</text>
-<text class="dependency-graph__state" x="294" y="61">validated</text>
-</g>
-<g class="dependency-graph__node dependency-graph__node--risk">
+<text class="dependency-graph__state" x="294" y="61">to validate</text>
+</a>
+<a class="dependency-graph__node" href="/work/refund-ledger-q7wd" data-tone="risk">
+<title>Refund ledger entry: failing</title>
 <rect class="dependency-graph__box" x="544" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="558" y="39">Refund ledger entry</text>
 <text class="dependency-graph__state" x="558" y="61">failing</text>
-</g>
-<g class="dependency-graph__node dependency-graph__node--neutral">
+</a>
+<a class="dependency-graph__node" href="/work/refund-report-x4dn" data-tone="neutral">
+<title>Refund report: waiting</title>
 <rect class="dependency-graph__box" x="544" y="124" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="558" y="147">Refund report</text>
 <text class="dependency-graph__state" x="558" y="169">waiting</text>
-</g>
+</a>
 </svg>
 </div>
+<dl class="dependency-graph__legend">
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
+<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
+</dl>
 </figure>
-<h3 class="page-section__subtitle" id="work-graph-text">The dependency graph as text</h3>
-<ul class="item-list" aria-labelledby="work-graph-text">
-<li class="item-list__item"><a href="/work/refund-api-k3ne">Refund API</a> <span class="badge badge--green">delivery prepared</span>: depends on no other work item</li>
-<li class="item-list__item"><a href="/work/refund-email-c5rt">Refund email</a> <span class="badge badge--green">validated</span>: depends on no other work item</li>
-<li class="item-list__item"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a> <span class="badge badge--red">failing</span>: depends on no other work item</li>
-<li class="item-list__item"><a href="/work/refund-report-x4dn">Refund report</a> <span class="badge">waiting</span>: depends on <a href="/work/refund-ledger-q7wd">Refund ledger entry</a></li>
-</ul>
+</details>
 </section>
-<section class="page-section" aria-labelledby="implementation-notes">
-<h2 class="page-section__title" id="implementation-notes">Implementation notes</h2>
-<div class="record-table" role="region" tabindex="0" aria-label="The implementation notes of the work items">
-<table class="record-table__table" id="notes-list">
-<caption class="record-table__caption">The implementation notes of the work items</caption>
-<thead>
-<tr><th scope="col">Document</th><th scope="col">Work item</th><th scope="col">Branch</th><th scope="col">Written by</th><th scope="col">Last change</th></tr>
-</thead>
-<tbody>
-<tr><td><a href="/implementation/refund-api-k3ne/notes">Notes for refund-api-k3ne</a></td><td><a href="/work/refund-api-k3ne">Refund API</a></td><td><code>feature/refund-api-k3ne</code></td><td>agent implementing-work-item 7.0.0</td><td><time datetime="2026-11-14T10:00:00Z">2026-11-14 10:00 UTC</time> (6 days ago)</td></tr>
-<tr><td><a href="/implementation/refund-email-c5rt/notes">Notes for refund-email-c5rt</a></td><td><a href="/work/refund-email-c5rt">Refund email</a></td><td><code>feature/refund-email-c5rt</code></td><td>agent implementing-work-item 7.0.0</td><td><time datetime="2026-11-14T10:00:00Z">2026-11-14 10:00 UTC</time> (6 days ago)</td></tr>
-<tr><td><a href="/implementation/refund-ledger-q7wd/notes">Notes for refund-ledger-q7wd</a></td><td><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></td><td><code>feature/refund-ledger-q7wd</code></td><td>agent implementing-work-item 7.0.0</td><td><time datetime="2026-11-14T10:00:00Z">2026-11-14 10:00 UTC</time> (6 days ago)</td></tr>
-</tbody>
-</table>
-</div>
-</section>
+<details class="disclosure" id="deprecated">
+<summary class="disclosure__summary">Deprecated work items (1)</summary>
+<div class="disclosure__body">
+<ul class="item-list">
+<li class="item-list__item">
+<span class="item-list__main"><a href="/work/refund-bundle-p4kg">Refund package</a></span>
+<span class="item-list__meta"><code>work/refund-bundle-p4kg</code></span>
+</li>
+</ul></div>
+</details>
 </main>
 </div>
 <footer class="page-footer">
