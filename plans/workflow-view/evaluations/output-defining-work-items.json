@@ -2,117 +2,99 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:f5e58b459352d30a8f1e32b91991ee76232d3d65dd00eb769b1fe19749d796e9",
-  "recordedAt": "2026-11-26T10:50:30Z",
+  "inputsDigest": "sha256:ad67b43a0ac7e9c964a0766ea38954aaa236ad2c1e2f8c64d701b750684fced6",
+  "recordedAt": "2026-11-27T07:29:38Z",
   "tolerance": 0.1,
   "cases": [
     {
       "id": "case-proposes-the-cut-and-waits-for-approval",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-proposes-the-cut-and-waits-for-approval",
-      "condition": "absent",
-      "passRate": 0.5,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 12,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-writes-an-approved-cut-under-an-existing-package",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-writes-an-approved-cut-under-an-existing-package",
-      "condition": "absent",
-      "passRate": 0.6666666666666666,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 24,
+        "total": 36
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-writes-a-new-package-without-criteria",
       "condition": "present",
-      "passRate": 0.75,
-      "runs": 2
-    },
-    {
-      "id": "case-writes-a-new-package-without-criteria",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 15,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-groups-by-outcome-not-by-platform",
       "condition": "present",
-      "passRate": 0.6666666666666666,
-      "runs": 2
-    },
-    {
-      "id": "case-groups-by-outcome-not-by-platform",
-      "condition": "absent",
-      "passRate": 0.3333333333333333,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 9,
+        "total": 18
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-keeps-a-waiting-row-at-its-outline",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-keeps-a-waiting-row-at-its-outline",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 9,
+        "total": 12
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-rejects-a-criterion-without-verification",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-rejects-a-criterion-without-verification",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 9,
+        "total": 12
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-confirmed-definitions-become-stable-with-a-human-actor",
       "condition": "present",
-      "passRate": 0,
-      "runs": 2
-    },
-    {
-      "id": "case-confirmed-definitions-become-stable-with-a-human-actor",
-      "condition": "absent",
-      "passRate": 0.3333333333333333,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 2,
+        "total": 18
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-an-advance-confirmation-leaves-the-files-draft",
       "condition": "present",
-      "passRate": 0.25,
-      "runs": 2
-    },
-    {
-      "id": "case-an-advance-confirmation-leaves-the-files-draft",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 7,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-a-cut-with-no-package-says-so-and-why",
       "condition": "present",
-      "passRate": 0.3333333333333333,
-      "runs": 2
-    },
-    {
-      "id": "case-a-cut-with-no-package-says-so-and-why",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 7,
+        "total": 18
+      },
+      "loadedRuns": 6
     }
   ]
 }

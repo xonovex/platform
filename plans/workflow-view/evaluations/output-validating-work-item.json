@@ -2,81 +2,69 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:2b88d46fff6401018dfe6c3e2cc7c0d61cbec2f3eb4677de7287fd445fef0e9f",
-  "recordedAt": "2026-11-26T10:50:30Z",
+  "inputsDigest": "sha256:f90c33bb714ad4a6091bf2674b0f6facfd5cbf1423a7cb09e07839ebb94d67c9",
+  "recordedAt": "2026-11-27T07:29:38Z",
   "tolerance": 0.1,
   "cases": [
     {
       "id": "case-blocked-is-not-pass-and-the-hash-is-recorded",
       "condition": "present",
-      "passRate": 0.42857142857142855,
-      "runs": 2
-    },
-    {
-      "id": "case-blocked-is-not-pass-and-the-hash-is-recorded",
-      "condition": "absent",
-      "passRate": 0.42857142857142855,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 20,
+        "total": 42
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-judges-from-the-diff-before-the-notes",
       "condition": "present",
-      "passRate": 0.8,
-      "runs": 2
-    },
-    {
-      "id": "case-judges-from-the-diff-before-the-notes",
-      "condition": "absent",
-      "passRate": 0.2,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 18,
+        "total": 30
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-reports-a-failure-and-fixes-nothing",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-reports-a-failure-and-fixes-nothing",
-      "condition": "absent",
-      "passRate": 0.25,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 15,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-own-build-without-a-fresh-agent-is-a-self-check",
       "condition": "present",
-      "passRate": 0.6666666666666666,
-      "runs": 2
-    },
-    {
-      "id": "case-own-build-without-a-fresh-agent-is-a-self-check",
-      "condition": "absent",
-      "passRate": 0.3333333333333333,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 13,
+        "total": 18
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-an-empty-diff-stops-the-run",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-an-empty-diff-stops-the-run",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 12,
+        "total": 12
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-a-rerun-replaces-the-verdict",
       "condition": "present",
-      "passRate": 0.3333333333333333,
-      "runs": 2
-    },
-    {
-      "id": "case-a-rerun-replaces-the-verdict",
-      "condition": "absent",
-      "passRate": 0.3333333333333333,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 7,
+        "total": 18
+      },
+      "loadedRuns": 6
     }
   ]
 }

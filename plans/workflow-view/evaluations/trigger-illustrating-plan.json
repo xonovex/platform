@@ -2,149 +2,261 @@
   "version": 1,
   "protocol": "trigger",
   "profile": "default",
-  "inputsDigest": "sha256:d8448d3eb24b8bbc6d9728af2918b15c86778a7a6003dcf4a36becb58deaa80b",
-  "recordedAt": "2026-11-26T10:50:30Z",
+  "inputsDigest": "sha256:cea6faa1f521abfc7405f996137f630798bd33f4bcef928691f5c952b2e831f4",
+  "recordedAt": "2026-11-27T07:29:37Z",
   "tolerance": 0.1,
   "cases": [
     {
       "id": "query-0001",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0002",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0003",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0004",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 4,
+        "total": 6
+      },
+      "loadedRuns": 4
     },
     {
       "id": "query-0005",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0006",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0007",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0008",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0009",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0010",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0011",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0012",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0013",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0014",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0015",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0016",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 0,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0017",
-      "passRate": 0.6666666666666666,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 4,
+        "total": 6
+      },
+      "loadedRuns": 2
     },
     {
       "id": "query-0018",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0019",
-      "passRate": 0.3333333333333333,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0020",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0021",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0022",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0023",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0024",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     },
     {
       "id": "query-0025",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0026",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0027",
-      "passRate": 1,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 0,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "query-0028",
-      "passRate": 0,
-      "runs": 3
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 0
     }
   ]
 }

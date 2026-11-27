@@ -2,93 +2,79 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:2c4ef3af0dfaa0785aee7b6bd5fdfd443856000d2ea2b12f35d3386775ad69a9",
-  "recordedAt": "2026-11-26T10:50:30Z",
+  "inputsDigest": "sha256:deaf97ddfcc8635473e00f0689504447e5e78ea80e6fb7606f5b659f9952602f",
+  "recordedAt": "2026-11-27T07:29:38Z",
   "tolerance": 0.1,
   "cases": [
     {
       "id": "case-1",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-1",
-      "condition": "absent",
-      "passRate": 1,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 12,
+        "total": 12
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-2",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-2",
-      "condition": "absent",
-      "passRate": 0.3333333333333333,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 18,
+        "total": 18
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-3",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-3",
-      "condition": "absent",
-      "passRate": 0.5,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 12,
+        "total": 12
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-4",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-4",
-      "condition": "absent",
-      "passRate": 1,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 6
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-5",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-5",
-      "condition": "absent",
-      "passRate": 0.5,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 12
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-6",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-6",
-      "condition": "absent",
-      "passRate": 0.5,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 12
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-7",
       "condition": "present",
-      "passRate": 0,
-      "runs": 2
-    },
-    {
-      "id": "case-7",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 8,
+        "total": 12
+      },
+      "loadedRuns": 6
     }
   ]
 }

@@ -2,105 +2,89 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:a037f759dd4f27e2dc1e4975d55e90c388b56062a9b67b80f1f013e9da929c0e",
-  "recordedAt": "2026-11-26T11:58:26Z",
+  "inputsDigest": "sha256:dc2078c3dcdd084fe1fcf8c8a734a1a84f901d225cef02ccef2468089aa02bb5",
+  "recordedAt": "2026-11-27T07:29:38Z",
   "tolerance": 0.1,
   "cases": [
     {
       "id": "case-asks-one-question-when-the-intent-is-vague",
       "condition": "present",
-      "passRate": 0.3333333333333333,
-      "runs": 2
-    },
-    {
-      "id": "case-asks-one-question-when-the-intent-is-vague",
-      "condition": "absent",
-      "passRate": 0.3333333333333333,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 16,
+        "total": 18
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-new-project-has-no-invented-system",
       "condition": "present",
-      "passRate": 0.3333333333333333,
-      "runs": 2
-    },
-    {
-      "id": "case-new-project-has-no-invented-system",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 22,
+        "total": 36
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-page-that-disagrees-with-code-is-a-correction",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-page-that-disagrees-with-code-is-a-correction",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 30,
+        "total": 30
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-correction-is-a-new-file",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-correction-is-a-new-file",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 27,
+        "total": 30
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-one-brief-per-role",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-one-brief-per-role",
-      "condition": "absent",
-      "passRate": 0.2857142857142857,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 42,
+        "total": 42
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-gap-table-and-corrections",
       "condition": "present",
-      "passRate": 0.625,
-      "runs": 2
-    },
-    {
-      "id": "case-gap-table-and-corrections",
-      "condition": "absent",
-      "passRate": 0.125,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 38,
+        "total": 48
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-asks-for-the-missing-consumer",
       "condition": "present",
-      "passRate": 0.3333333333333333,
-      "runs": 2
-    },
-    {
-      "id": "case-asks-for-the-missing-consumer",
-      "condition": "absent",
-      "passRate": 0.3333333333333333,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 12,
+        "total": 18
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-design-record-target-and-missing-clone",
       "condition": "present",
-      "passRate": 0.75,
-      "runs": 2
-    },
-    {
-      "id": "case-design-record-target-and-missing-clone",
-      "condition": "absent",
-      "passRate": 0.5,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 24,
+        "total": 24
+      },
+      "loadedRuns": 6
     }
   ]
 }

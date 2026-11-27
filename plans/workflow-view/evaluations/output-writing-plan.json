@@ -2,57 +2,49 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:a507213814deb4bdfa920163f7c8b294e2101ed94ab0be6de734fcd7ed076ac4",
-  "recordedAt": "2026-11-26T10:50:30Z",
+  "inputsDigest": "sha256:c5b6420bed2a7593e82888d5baf2caacbf079c035f79667882776ffcef729858",
+  "recordedAt": "2026-11-27T07:29:38Z",
   "tolerance": 0.1,
   "cases": [
     {
       "id": "case-outline-splits-ready-and-waiting",
       "condition": "present",
-      "passRate": 0.3333333333333333,
-      "runs": 2
-    },
-    {
-      "id": "case-outline-splits-ready-and-waiting",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 30,
+        "total": 36
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-plan-links-decisions-and-states-the-settled-state-flat",
       "condition": "present",
-      "passRate": 0.8,
-      "runs": 2
-    },
-    {
-      "id": "case-plan-links-decisions-and-states-the-settled-state-flat",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 26,
+        "total": 30
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-variants-table-and-sensitive-finding",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-variants-table-and-sensitive-finding",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 23,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-existing-plan-stops-the-run",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-existing-plan-stops-the-run",
-      "condition": "absent",
-      "passRate": 0.3333333333333333,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 17,
+        "total": 18
+      },
+      "loadedRuns": 6
     }
   ]
 }

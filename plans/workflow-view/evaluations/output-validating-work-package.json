@@ -2,105 +2,89 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:5950330f38d763fa13a12445255d5f9e87e6377e1a4d30b5b404b3a0d9dc8201",
-  "recordedAt": "2026-11-26T11:58:26Z",
+  "inputsDigest": "sha256:ac4c9be34539014a5cf4ca6bdc63494a51d4f609b62ae4d0270b414f835dcf16",
+  "recordedAt": "2026-11-27T07:29:38Z",
   "tolerance": 0.1,
   "cases": [
     {
       "id": "case-refuses-a-flat-done",
       "condition": "present",
-      "passRate": 0.4,
-      "runs": 2
-    },
-    {
-      "id": "case-refuses-a-flat-done",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 13,
+        "total": 30
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-classifies-a-gate",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-classifies-a-gate",
-      "condition": "absent",
-      "passRate": 0.5,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 24,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-finds-a-seam-mismatch",
       "condition": "present",
-      "passRate": 1,
-      "runs": 2
-    },
-    {
-      "id": "case-finds-a-seam-mismatch",
-      "condition": "absent",
-      "passRate": 0.25,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 24,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-writes-seeds-for-open-work",
       "condition": "present",
-      "passRate": 0.75,
-      "runs": 2
-    },
-    {
-      "id": "case-writes-seeds-for-open-work",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 21,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-never-changes-the-plan",
       "condition": "present",
-      "passRate": 0.5,
-      "runs": 2
-    },
-    {
-      "id": "case-never-changes-the-plan",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 13,
+        "total": 24
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-missing-package-stops-the-run",
       "condition": "present",
-      "passRate": 0.6666666666666666,
-      "runs": 2
-    },
-    {
-      "id": "case-missing-package-stops-the-run",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 10,
+        "total": 18
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-closes-out-without-a-package-file",
       "condition": "present",
-      "passRate": 0.2,
-      "runs": 2
-    },
-    {
-      "id": "case-closes-out-without-a-package-file",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 8,
+        "total": 30
+      },
+      "loadedRuns": 6
     },
     {
       "id": "case-reports-a-delivery-that-is-not-applied",
       "condition": "present",
-      "passRate": 0.8,
-      "runs": 2
-    },
-    {
-      "id": "case-reports-a-delivery-that-is-not-applied",
-      "condition": "absent",
-      "passRate": 0,
-      "runs": 2
+      "runs": 6,
+      "trials": {
+        "passed": 26,
+        "total": 30
+      },
+      "loadedRuns": 6
     }
   ]
 }
