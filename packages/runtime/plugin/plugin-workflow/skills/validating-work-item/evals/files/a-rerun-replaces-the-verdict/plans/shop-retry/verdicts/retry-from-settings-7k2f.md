@@ -5,7 +5,7 @@ title: Verdict
 description: Verdict for retry-from-settings-7k2f.
 generated: {by: validating-work-item/0.1.0, at: 2026-10-21T10:00:00+02:00}
 work: work/retry-from-settings-7k2f
-worktree_hash: 1111111111111111111111111111111111111111
+worktree_hash: "1111111111111111111111111111111111111111"
 source: independent
 results:
   - criterion: c1

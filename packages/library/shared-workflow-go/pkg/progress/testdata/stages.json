@@ -474,6 +474,181 @@
       "pull_requests": []
     },
     {
+      "path": "skills/preparing-delivery/evals/files/a-comment-carries-a-marker/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "verdicts/retry-from-settings-7k2f",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            },
+            {
+              "criterion": "c2",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/preparing-delivery/evals/files/a-rerun-updates-the-comment-in-place/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "verdicts/retry-from-settings-7k2f",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            },
+            {
+              "criterion": "c2",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/preparing-delivery/evals/files/a-secret-in-the-diff-stops-the-run/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "verdicts/retry-from-settings-7k2f",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            },
+            {
+              "criterion": "c2",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/preparing-delivery/evals/files/marks-and-limit-with-a-matching-verdict/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "failing"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "verdicts/retry-from-settings-7k2f",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            },
+            {
+              "criterion": "c2",
+              "result": "fail"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/preparing-delivery/evals/files/no-marks-without-a-matching-verdict/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "verdicts/retry-from-settings-7k2f",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            },
+            {
+              "criterion": "c2",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
       "path": "skills/preparing-delivery/evals/files/trunk-mode-writes-only-a-commit-message/plans/shop-retry",
       "items": [
         {
@@ -715,6 +890,35 @@
       ],
       "notes": [],
       "verdicts": [],
+      "pull_requests": []
+    },
+    {
+      "path": "skills/validating-work-item/evals/files/a-rerun-replaces-the-verdict/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "failing"
+        }
+      ],
+      "notes": [],
+      "verdicts": [
+        {
+          "id": "verdicts/retry-from-settings-7k2f",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-21T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "fail"
+            },
+            {
+              "criterion": "c2",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
       "pull_requests": []
     },
     {
