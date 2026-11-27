@@ -102,18 +102,18 @@ func TestItemFollowsThePreconditionsOfTheSkills(t *testing.T) {
 		}), progress.Current{},
 			next.Next{Step: next.SettleQuestions, Reason: next.WaitsOnDecisions, Decisions: []workflow.ConceptID{"decisions/a-aaaa", "decisions/b-aaaa"}}},
 		{"a dependency without a verdict", workflow.Model{WorkItems: []workflow.WorkItem{item(dependency)}}, dependsOn, progress.Current{},
-			blocked(progress.Proof{Outcome: progress.Unvalidated, Freshness: progress.NotCheckable})},
+			blocked(progress.Proof{Outcome: progress.Unvalidated, Effective: progress.Unvalidated, Freshness: progress.NotCheckable})},
 		{"a dependency that is not in the bundle", workflow.Model{}, dependsOn, progress.Current{},
-			blocked(progress.Proof{Outcome: progress.Unvalidated, Freshness: progress.NotCheckable})},
+			blocked(progress.Proof{Outcome: progress.Unvalidated, Effective: progress.Unvalidated, Freshness: progress.NotCheckable})},
 		{"a dependency with a self-checked verdict", workflow.Model{WorkItems: []workflow.WorkItem{item(dependency)},
 			Verdicts: []workflow.Verdict{verdict(dependency, workflow.SelfCheck, result("c1", workflow.Pass), result("c2", workflow.Pass))}}, dependsOn, progress.Current{},
-			blocked(progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Passed, Freshness: progress.NotChecked})},
+			blocked(progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotChecked})},
 		{"a dependency with a failing verdict", workflow.Model{WorkItems: []workflow.WorkItem{item(dependency)},
 			Verdicts: []workflow.Verdict{verdict(dependency, workflow.Independent, result("c1", workflow.Pass), result("c2", workflow.Blocked))}}, dependsOn, progress.Current{},
-			blocked(progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Freshness: progress.NotChecked})},
+			blocked(progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Effective: progress.Failed, Freshness: progress.NotChecked})},
 		{"a dependency with an incomplete verdict", workflow.Model{WorkItems: []workflow.WorkItem{item(dependency)},
 			Verdicts: []workflow.Verdict{verdict(dependency, workflow.Independent, result("c1", workflow.Pass))}}, dependsOn, progress.Current{},
-			blocked(progress.Proof{Source: workflow.Independent, Outcome: progress.Incomplete, Freshness: progress.NotChecked})},
+			blocked(progress.Proof{Source: workflow.Independent, Outcome: progress.Incomplete, Effective: progress.Incomplete, Freshness: progress.NotChecked})},
 		{"a dependency with an independent passing verdict", workflow.Model{WorkItems: []workflow.WorkItem{item(dependency)},
 			Verdicts: []workflow.Verdict{passing(dependency)}}, dependsOn, progress.Current{},
 			next.Next{Step: next.ImplementWork, Reason: next.NotImplemented}},
@@ -135,7 +135,7 @@ func TestItemFollowsThePreconditionsOfTheSkills(t *testing.T) {
 			next.Next{Step: next.ImplementWork, Reason: next.VerdictFails, Criteria: []string{"c2", "c9"}}},
 		{"a failing verdict on a blocked item", workflow.Model{Verdicts: []workflow.Verdict{verdict(work, workflow.SelfCheck, result("c1", workflow.Fail))}},
 			dependsOn, progress.Current{},
-			blocked(progress.Proof{Outcome: progress.Unvalidated, Freshness: progress.NotCheckable})},
+			blocked(progress.Proof{Outcome: progress.Unvalidated, Effective: progress.Unvalidated, Freshness: progress.NotCheckable})},
 		{"an incomplete verdict", workflow.Model{Verdicts: []workflow.Verdict{verdict(work, workflow.Independent, result("c1", workflow.Pass))}},
 			item(work), progress.Current{},
 			next.Next{Step: next.ValidateWork, Reason: next.VerdictIncomplete, Criteria: []string{"c2"}}},
@@ -190,6 +190,86 @@ func TestItemFollowsThePreconditionsOfTheSkills(t *testing.T) {
 		{"work without version control, not delivered", workflow.Model{ImplementationNotes: []workflow.ImplementationNotes{notes(work)}, Verdicts: []workflow.Verdict{unhashed(passing(work))}},
 			item(work), progress.Current{},
 			next.Next{Step: next.PrepareDelivery, Reason: next.VerdictPasses}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := next.Item(tt.model, tt.work, tt.current); !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("next\n got %+v\nwant %+v", got, tt.want)
+			}
+		})
+	}
+}
+
+// accepting is a settled decision that a person verified and that accepts
+// criteria of a work item.
+func accepting(id workflow.ConceptID, of workflow.ConceptID, criteria ...string) workflow.Decision {
+	d := workflow.Decision{Meta: meta(id, 0), State: workflow.Settled}
+	d.Header.Verified = []workflow.Event{{By: "human:dana"}}
+	for _, c := range criteria {
+		d.Accepts = append(d.Accepts, workflow.Acceptance{Work: of, Criterion: c})
+	}
+	return d
+}
+
+// TestAcceptedVerdicts covers a verdict whose failed or blocked criteria a
+// decision accepts: it goes on to delivery unless a criterion still fails or
+// has no result, and it counts as done for the items that depend on it.
+func TestAcceptedVerdicts(t *testing.T) {
+	three := with(func(w *workflow.WorkItem) {
+		w.Criteria = append(w.Criteria, workflow.Criterion{ID: "c3", Verification: "go test -run C3"})
+	})
+	failsC2 := verdict(work, workflow.Independent, result("c1", workflow.Pass), result("c2", workflow.Fail))
+	blocksC2 := verdict(work, workflow.Independent, result("c1", workflow.Pass), result("c2", workflow.Blocked))
+	acceptsC2 := []workflow.Decision{accepting("decisions/latency-kept", work, "c2")}
+	withdrawn := accepting("decisions/latency-first", work, "c2")
+	withdrawn.Header.Status = workflow.Deprecated
+	notesOf := []workflow.ImplementationNotes{notes(work)}
+	accepted := func(model workflow.Model) workflow.Model {
+		model.Decisions, model.ImplementationNotes = acceptsC2, notesOf
+		return model
+	}
+	dependsOn := with(func(w *workflow.WorkItem) { w.DependsOn = []workflow.ConceptID{dependency} })
+	acceptedDependency := verdict(dependency, workflow.Independent, result("c1", workflow.Pass), result("c2", workflow.Fail))
+	tests := []struct {
+		name    string
+		model   workflow.Model
+		work    workflow.WorkItem
+		current progress.Current
+		want    next.Next
+	}{
+		{"a failed criterion accepted", accepted(workflow.Model{Verdicts: []workflow.Verdict{failsC2}}), item(work), git(progress.Worktree, treeHash),
+			next.Next{Step: next.PrepareDelivery, Reason: next.VerdictAccepted, Criteria: []string{"c2"}}},
+		{"a blocked criterion accepted, not checked", accepted(workflow.Model{Verdicts: []workflow.Verdict{blocksC2}}), item(work), progress.Current{},
+			next.Next{Step: next.PrepareDelivery, Reason: next.VerdictAccepted, Criteria: []string{"c2"}}},
+		{"an accepted verdict without notes", workflow.Model{Decisions: acceptsC2, Verdicts: []workflow.Verdict{failsC2}}, item(work), progress.Current{},
+			next.Next{Step: next.ImplementWork, Reason: next.NotesMissing}},
+		{"an accepted and a failed criterion", accepted(workflow.Model{Verdicts: []workflow.Verdict{verdict(work, workflow.Independent,
+			result("c1", workflow.Pass), result("c2", workflow.Fail), result("c3", workflow.Fail))}}), three, progress.Current{},
+			next.Next{Step: next.ImplementWork, Reason: next.VerdictFails, Criteria: []string{"c3"}}},
+		{"an accepted criterion and one without a result", accepted(workflow.Model{Verdicts: []workflow.Verdict{failsC2}}), three, progress.Current{},
+			next.Next{Step: next.ValidateWork, Reason: next.VerdictIncomplete, Criteria: []string{"c3"}}},
+		{"a withdrawn acceptance", workflow.Model{Decisions: []workflow.Decision{withdrawn}, ImplementationNotes: notesOf, Verdicts: []workflow.Verdict{failsC2}}, item(work), progress.Current{},
+			next.Next{Step: next.ImplementWork, Reason: next.VerdictFails, Criteria: []string{"c2"}}},
+		{"an accepted self-checked verdict", accepted(workflow.Model{Verdicts: []workflow.Verdict{verdict(work, workflow.SelfCheck, result("c1", workflow.Pass), result("c2", workflow.Fail))}}), item(work), progress.Current{},
+			next.Next{Step: next.ValidateWork, Reason: next.SelfChecked}},
+		{"an accepted verdict whose worktree changed", accepted(workflow.Model{Verdicts: []workflow.Verdict{failsC2}}), item(work), git(progress.Worktree, otherHash),
+			next.Next{Step: next.ValidateWork, Reason: next.WorkChanged}},
+		{"an accepted verdict newer than the delivery", accepted(workflow.Model{Verdicts: []workflow.Verdict{failsC2}, CommitMessages: []workflow.CommitMessage{commit(1)}}), item(work), progress.Current{},
+			next.Next{Step: next.PrepareDelivery, Reason: next.VerdictAfterDelivery}},
+		{"an accepted verdict with its delivery prepared", accepted(workflow.Model{Verdicts: []workflow.Verdict{failsC2}, CommitMessages: []workflow.CommitMessage{commit(3)}}), item(work), git(progress.Worktree, treeHash),
+			next.Next{Step: next.ApplyDelivery, Reason: next.DeliveryPrepared}},
+		{"an accepted verdict whose change is delivered", accepted(workflow.Model{Verdicts: []workflow.Verdict{failsC2}, CommitMessages: []workflow.CommitMessage{commit(3)}}), item(work), git(progress.Change, changeHash),
+			next.Next{Step: next.Done, Reason: next.Delivered}},
+		{"a dependent of an accepted item", workflow.Model{WorkItems: []workflow.WorkItem{item(dependency)}, Decisions: []workflow.Decision{accepting("decisions/latency-kept", dependency, "c2")},
+			Verdicts: []workflow.Verdict{acceptedDependency}}, dependsOn, progress.Current{},
+			next.Next{Step: next.ImplementWork, Reason: next.NotImplemented}},
+		{"a dependent of an item whose acceptance is withdrawn", func() workflow.Model {
+			d := accepting("decisions/latency-first", dependency, "c2")
+			d.Header.Status = workflow.Deprecated
+			return workflow.Model{WorkItems: []workflow.WorkItem{item(dependency)}, Decisions: []workflow.Decision{d}, Verdicts: []workflow.Verdict{acceptedDependency}}
+		}(), dependsOn, progress.Current{},
+			next.Next{Step: next.Wait, Reason: next.DependenciesNotDone, Blockers: []next.Blocker{{Work: dependency,
+				Proof: progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Effective: progress.Failed, Freshness: progress.NotChecked}}}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -182,12 +182,14 @@ func TestAcceptedCriteria(t *testing.T) {
 		name      string
 		decisions []workflow.Decision
 		want      map[string]workflow.ConceptID
+		effective progress.Outcome
 	}{
-		{"a failed and a blocked criterion that a decision accepts", []workflow.Decision{accepting("decisions/a", "c2", "c3")}, map[string]workflow.ConceptID{"c2": "decisions/a", "c3": "decisions/a"}},
-		{"a passing or uncovered criterion that a decision names", []workflow.Decision{accepting("decisions/a", "c1", "c5")}, map[string]workflow.ConceptID{}},
-		{"the first decision by concept ID", []workflow.Decision{accepting("decisions/a", "c4"), accepting("decisions/b", "c2", "c4")}, map[string]workflow.ConceptID{"c2": "decisions/b", "c4": "decisions/a"}},
-		{"a decision that is deprecated, not settled, not verified by a person or about other work", []workflow.Decision{deprecated, open, unverified, other}, map[string]workflow.ConceptID{}},
-		{"no decision", nil, map[string]workflow.ConceptID{}},
+		{"a failed and a blocked criterion that a decision accepts", []workflow.Decision{accepting("decisions/a", "c2", "c3")}, map[string]workflow.ConceptID{"c2": "decisions/a", "c3": "decisions/a"}, progress.Failed},
+		{"every failed and blocked criterion accepted, one without a result", []workflow.Decision{accepting("decisions/a", "c2", "c3", "c4")}, map[string]workflow.ConceptID{"c2": "decisions/a", "c3": "decisions/a", "c4": "decisions/a"}, progress.Incomplete},
+		{"a passing or uncovered criterion that a decision names", []workflow.Decision{accepting("decisions/a", "c1", "c5")}, map[string]workflow.ConceptID{}, progress.Failed},
+		{"the first decision by concept ID", []workflow.Decision{accepting("decisions/a", "c4"), accepting("decisions/b", "c2", "c4")}, map[string]workflow.ConceptID{"c2": "decisions/b", "c4": "decisions/a"}, progress.Failed},
+		{"a decision that is deprecated, not settled, not verified by a person or about other work", []workflow.Decision{deprecated, open, unverified, other}, map[string]workflow.ConceptID{}, progress.Failed},
+		{"no decision", nil, map[string]workflow.ConceptID{}, progress.Failed},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -201,9 +203,145 @@ func TestAcceptedCriteria(t *testing.T) {
 			if !reflect.DeepEqual(accepted, tt.want) {
 				t.Errorf("accepted %v, want %v", accepted, tt.want)
 			}
-			if got.Criteria[1].Outcome != workflow.Fail || got.Stage() != progress.Failing || got.Proof(progress.Current{}).Outcome != progress.Failed {
-				t.Errorf("an acceptance changed the outcome %q, the stage %q or the proof %q", got.Criteria[1].Outcome, got.Stage(), got.Proof(progress.Current{}).Outcome)
+			proof := got.Proof(progress.Current{})
+			if got.Criteria[1].Outcome != workflow.Fail || got.Stage() != progress.Failing || proof.Outcome != progress.Failed {
+				t.Errorf("an acceptance changed the outcome %q, the stage %q or the proof %q", got.Criteria[1].Outcome, got.Stage(), proof.Outcome)
+			}
+			if proof.Effective != tt.effective || proof.Accepted() {
+				t.Errorf("effective %q, accepted %v, want %q and not accepted", proof.Effective, proof.Accepted(), tt.effective)
 			}
 		})
+	}
+}
+
+func TestStandingOf(t *testing.T) {
+	deprecatedOpen := accepting("decisions/a")
+	deprecatedOpen.Header.Status, deprecatedOpen.State = workflow.Deprecated, workflow.Open
+	paused := accepting("decisions/b")
+	paused.State, paused.Header.Verified = workflow.Paused, nil
+	unverified := accepting("decisions/c")
+	unverified.Header.Verified = []workflow.Event{{By: "tester/1.0.0"}}
+	tests := []struct {
+		name     string
+		decision workflow.Decision
+		want     progress.Standing
+	}{
+		{"settled, current and verified by a person", accepting("decisions/d"), progress.InForce},
+		{"deprecated before not settled", deprecatedOpen, progress.Deprecated},
+		{"not settled before not verified", paused, progress.NotSettled},
+		{"verified by a producer only", unverified, progress.NotVerified},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := progress.StandingOf(tt.decision); got != tt.want {
+				t.Errorf("standing %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// acceptanceCase is one case of the acceptance axis: the results of an
+// independent verdict hashed with git on the criteria c1 to c3, the decisions
+// of the bundle and the hash the caller gives.
+type acceptanceCase struct {
+	name      string
+	source    workflow.CheckSource
+	results   []workflow.Result
+	decisions []workflow.Decision
+	current   progress.Current
+	outcome   progress.Outcome
+	effective progress.Outcome
+	accepted  bool
+	proven    bool
+	done      bool
+	by        map[string]workflow.ConceptID
+	withdrawn map[string][]progress.Withdrawal
+}
+
+// TestTheAcceptanceAxis covers each case of the accepted state: the verdict
+// outcome stays as the verdict gives it, the effective outcome counts the
+// acceptances in force, an accepted verdict is never proven, an independent
+// accepted verdict is done, and the stage does not change.
+func TestTheAcceptanceAxis(t *testing.T) {
+	blocked := func(c string) workflow.Result { return workflow.Result{Criterion: c, Outcome: workflow.Blocked} }
+	superseded := accepting("decisions/latency-first", "c3")
+	superseded.Header.Status = workflow.Deprecated
+	unsettled := accepting("decisions/open", "c2")
+	unsettled.State = workflow.Open
+	unverified := accepting("decisions/unverified", "c2")
+	unverified.Header.Verified = nil
+	twice := accepting("decisions/twice", "c3", "c3")
+	twice.Header.Status = workflow.Deprecated
+	worktree := progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: treeHash}
+	none := map[string][]progress.Withdrawal{}
+	tests := []acceptanceCase{
+		{name: "every result passes", results: []workflow.Result{pass("c1"), pass("c2"), pass("c3")}, current: worktree,
+			outcome: progress.Passed, effective: progress.Passed, proven: true, done: true, by: map[string]workflow.ConceptID{}, withdrawn: none},
+		{name: "a failed criterion accepted in force", results: []workflow.Result{pass("c1"), failed("c2"), pass("c3")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c2")}, current: worktree,
+			outcome: progress.Failed, effective: progress.Passed, accepted: true, done: true, by: map[string]workflow.ConceptID{"c2": "decisions/latency-kept"}, withdrawn: none},
+		{name: "a blocked criterion accepted in force", results: []workflow.Result{pass("c1"), blocked("c2"), pass("c3")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c2")}, current: worktree,
+			outcome: progress.Failed, effective: progress.Passed, accepted: true, done: true, by: map[string]workflow.ConceptID{"c2": "decisions/latency-kept"}, withdrawn: none},
+		{name: "an accepted and a failed criterion", results: []workflow.Result{pass("c1"), failed("c2"), failed("c3")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c2")},
+			outcome: progress.Failed, effective: progress.Failed, by: map[string]workflow.ConceptID{"c2": "decisions/latency-kept"}, withdrawn: none},
+		{name: "an accepted criterion and one without a result", results: []workflow.Result{pass("c1"), failed("c2")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c2")},
+			outcome: progress.Failed, effective: progress.Incomplete, by: map[string]workflow.ConceptID{"c2": "decisions/latency-kept"}, withdrawn: none},
+		{name: "a blocked criterion whose accepting decision is deprecated", results: []workflow.Result{pass("c1"), pass("c2"), blocked("c3")}, decisions: []workflow.Decision{superseded},
+			outcome: progress.Failed, effective: progress.Failed, by: map[string]workflow.ConceptID{}, withdrawn: map[string][]progress.Withdrawal{"c3": {{Decision: "decisions/latency-first", Standing: progress.Deprecated}}}},
+		{name: "acceptances on decisions not settled and not verified", results: []workflow.Result{pass("c1"), failed("c2"), pass("c3")}, decisions: []workflow.Decision{unsettled, unverified},
+			outcome: progress.Failed, effective: progress.Failed, by: map[string]workflow.ConceptID{}, withdrawn: map[string][]progress.Withdrawal{"c2": {{Decision: "decisions/open", Standing: progress.NotSettled}, {Decision: "decisions/unverified", Standing: progress.NotVerified}}}},
+		{name: "a deprecated decision that names a criterion twice", results: []workflow.Result{pass("c1"), pass("c2"), blocked("c3")}, decisions: []workflow.Decision{twice},
+			outcome: progress.Failed, effective: progress.Failed, by: map[string]workflow.ConceptID{}, withdrawn: map[string][]progress.Withdrawal{"c3": {{Decision: "decisions/twice", Standing: progress.Deprecated}}}},
+		{name: "an acceptance in force beside a withdrawn one", results: []workflow.Result{pass("c1"), pass("c2"), blocked("c3")}, decisions: []workflow.Decision{superseded, accepting("decisions/latency-kept", "c3")},
+			outcome: progress.Failed, effective: progress.Passed, accepted: true, done: true, by: map[string]workflow.ConceptID{"c3": "decisions/latency-kept"}, withdrawn: map[string][]progress.Withdrawal{"c3": {{Decision: "decisions/latency-first", Standing: progress.Deprecated}}}},
+		{name: "an acceptance of a passing criterion has no effect", results: []workflow.Result{pass("c1"), pass("c2"), pass("c3")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c2"), superseded}, current: worktree,
+			outcome: progress.Passed, effective: progress.Passed, proven: true, done: true, by: map[string]workflow.ConceptID{}, withdrawn: none},
+		{name: "an accepted self-checked verdict", source: workflow.SelfCheck, results: []workflow.Result{pass("c1"), failed("c2"), pass("c3")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c2")}, current: worktree,
+			outcome: progress.Failed, effective: progress.Passed, accepted: true, by: map[string]workflow.ConceptID{"c2": "decisions/latency-kept"}, withdrawn: none},
+		{name: "an accepted verdict whose worktree changed", results: []workflow.Result{pass("c1"), failed("c2"), pass("c3")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c2")}, current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: otherHash},
+			outcome: progress.Failed, effective: progress.Passed, accepted: true, done: true, by: map[string]workflow.ConceptID{"c2": "decisions/latency-kept"}, withdrawn: none},
+		{name: "an accepted verdict whose change matches", results: []workflow.Result{pass("c1"), failed("c2"), pass("c3")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c2")}, current: progress.Current{Target: progress.Change, Method: workflow.HashGit, Hash: changeHash},
+			outcome: progress.Failed, effective: progress.Passed, accepted: true, done: true, by: map[string]workflow.ConceptID{"c2": "decisions/latency-kept"}, withdrawn: none},
+		{name: "a failed result for an id the item lacks is never accepted", results: []workflow.Result{pass("c1"), pass("c2"), pass("c3"), failed("c9")}, decisions: []workflow.Decision{accepting("decisions/latency-kept", "c9")},
+			outcome: progress.Failed, effective: progress.Failed, by: map[string]workflow.ConceptID{}, withdrawn: none},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) { checkAcceptance(t, tt) })
+	}
+}
+
+func checkAcceptance(t *testing.T, tt acceptanceCase) {
+	t.Helper()
+	source := tt.source
+	if source == "" {
+		source = workflow.Independent
+	}
+	got := progress.Of(workflow.Model{Decisions: tt.decisions, Verdicts: []workflow.Verdict{hashed(source, workflow.HashGit, tt.results...)}}, item("c1", "c2", "c3"))
+	proof := got.Proof(tt.current)
+	if proof.Outcome != tt.outcome || proof.Effective != tt.effective || proof.Accepted() != tt.accepted {
+		t.Errorf("outcome %q, effective %q, accepted %v; want %q, %q, %v", proof.Outcome, proof.Effective, proof.Accepted(), tt.outcome, tt.effective, tt.accepted)
+	}
+	if proof.Proven() != tt.proven || proof.Done() != tt.done {
+		t.Errorf("proven %v, done %v; want %v, %v", proof.Proven(), proof.Done(), tt.proven, tt.done)
+	}
+	by, withdrawn := map[string]workflow.ConceptID{}, map[string][]progress.Withdrawal{}
+	for _, c := range got.Criteria {
+		if c.Accepted() {
+			by[c.Criterion.ID] = c.AcceptedBy
+		}
+		if c.Withdrawn != nil {
+			withdrawn[c.Criterion.ID] = c.Withdrawn
+		}
+	}
+	if !reflect.DeepEqual(by, tt.by) || !reflect.DeepEqual(withdrawn, tt.withdrawn) {
+		t.Errorf("accepted by %v, withdrawn %v; want %v, %v", by, withdrawn, tt.by, tt.withdrawn)
+	}
+	wantStage := progress.Validated
+	for _, c := range got.Criteria {
+		if c.Outcome != workflow.Pass {
+			wantStage = progress.Failing
+		}
+	}
+	if got.Stage() != wantStage {
+		t.Errorf("stage %q, want %q", got.Stage(), wantStage)
 	}
 }

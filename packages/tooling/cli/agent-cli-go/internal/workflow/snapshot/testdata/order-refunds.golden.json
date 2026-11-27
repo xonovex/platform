@@ -130,6 +130,7 @@
       "Proof": {
         "Source": "self-check",
         "Outcome": "passed",
+        "Effective": "passed",
         "Freshness": "not-checked",
         "Target": ""
       },
@@ -143,6 +144,7 @@
       "Proof": {
         "Source": "independent",
         "Outcome": "passed",
+        "Effective": "passed",
         "Freshness": "differs",
         "Target": "worktree"
       },
@@ -156,6 +158,7 @@
       "Proof": {
         "Source": "independent",
         "Outcome": "failed",
+        "Effective": "failed",
         "Freshness": "not-checked",
         "Target": ""
       },
@@ -169,6 +172,7 @@
       "Proof": {
         "Source": "",
         "Outcome": "unvalidated",
+        "Effective": "unvalidated",
         "Freshness": "not-checkable",
         "Target": ""
       },

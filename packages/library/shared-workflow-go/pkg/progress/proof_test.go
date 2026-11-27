@@ -47,37 +47,37 @@ func TestProofIsProvenOnlyWhenIndependentPassingAndMatching(t *testing.T) {
 		want    progress.Proof
 	}{
 		{"an independent passing verdict whose worktree hash matches", independent, git(progress.Worktree, treeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.Matches, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.Matches, Target: progress.Worktree}},
 		{"an independent passing verdict whose change hash matches", independent, git(progress.Change, changeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.Matches, Target: progress.Change}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.Matches, Target: progress.Change}},
 		{"a worktree that changed after the verdict", independent, git(progress.Worktree, otherHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.Differs, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.Differs, Target: progress.Worktree}},
 		{"a delivered change that differs", independent, git(progress.Change, treeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.Differs, Target: progress.Change}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.Differs, Target: progress.Change}},
 		{"no given hash", independent, progress.Current{},
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotChecked}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotChecked}},
 		{"a given hash of another method", independent, progress.Current{Target: progress.Worktree, Method: "fossil", Hash: treeHash},
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotCheckable, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotCheckable, Target: progress.Worktree}},
 		{"a given hash without a method", independent, progress.Current{Target: progress.Worktree, Hash: treeHash},
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotCheckable, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotCheckable, Target: progress.Worktree}},
 		{"a given hash of an unknown target", independent, git("tarball", treeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotCheckable, Target: "tarball"}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotCheckable, Target: "tarball"}},
 		{"a self-checked verdict that matches", hashed(workflow.SelfCheck, workflow.HashGit, pass("c1"), pass("c2")), git(progress.Worktree, treeHash),
-			progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Passed, Freshness: progress.Matches, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.Matches, Target: progress.Worktree}},
 		{"a failing verdict that matches", hashed(workflow.Independent, workflow.HashGit, pass("c1"), failed("c2")), git(progress.Worktree, treeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Freshness: progress.Matches, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Effective: progress.Failed, Freshness: progress.Matches, Target: progress.Worktree}},
 		{"a blocked result", hashed(workflow.Independent, workflow.HashGit, pass("c1"), workflow.Result{Criterion: "c2", Outcome: workflow.Blocked}), git(progress.Worktree, treeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Freshness: progress.Matches, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Effective: progress.Failed, Freshness: progress.Matches, Target: progress.Worktree}},
 		{"a failing result for an id the item lacks", hashed(workflow.Independent, workflow.HashGit, pass("c1"), pass("c2"), failed("c9")), git(progress.Worktree, treeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Freshness: progress.Matches, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Effective: progress.Failed, Freshness: progress.Matches, Target: progress.Worktree}},
 		{"a verdict without a result for a criterion", hashed(workflow.Independent, workflow.HashGit, pass("c1")), git(progress.Worktree, treeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Incomplete, Freshness: progress.Matches, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Incomplete, Effective: progress.Incomplete, Freshness: progress.Matches, Target: progress.Worktree}},
 		{"a verdict of method none, given no hash", hashed(workflow.Independent, workflow.HashNone, pass("c1"), pass("c2")), progress.Current{},
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotCheckable}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotCheckable}},
 		{"a verdict of method none, given a git hash", hashed(workflow.Independent, workflow.HashNone, pass("c1"), pass("c2")), git(progress.Worktree, treeHash),
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotCheckable, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotCheckable, Target: progress.Worktree}},
 		{"a verdict of method none, given a hash of method none", hashed(workflow.Independent, workflow.HashNone, pass("c1"), pass("c2")), progress.Current{Target: progress.Worktree, Method: workflow.HashNone},
-			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotCheckable, Target: progress.Worktree}},
+			progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotCheckable, Target: progress.Worktree}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -111,25 +111,29 @@ func TestProofOfAnEmptyDiff(t *testing.T) {
 
 func TestProofWithoutAVerdict(t *testing.T) {
 	got := progress.Of(workflow.Model{}, item("c1")).Proof(progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: treeHash})
-	want := progress.Proof{Outcome: progress.Unvalidated, Freshness: progress.NotCheckable, Target: progress.Worktree}
+	want := progress.Proof{Outcome: progress.Unvalidated, Effective: progress.Unvalidated, Freshness: progress.NotCheckable, Target: progress.Worktree}
 	if got != want || got.Proven() || got.Done() {
 		t.Errorf("proof %+v, want %+v, neither proven nor done", got, want)
 	}
 }
 
 // TestDoneIgnoresFreshness keeps the rule of implementing-work-item for a
-// dependency: an independent passing verdict, however old.
+// dependency: an independent verdict that passes once its acceptances count,
+// however old.
 func TestDoneIgnoresFreshness(t *testing.T) {
 	tests := []struct {
 		name  string
 		proof progress.Proof
 		want  bool
 	}{
-		{"independent and passing", progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.Differs}, true},
-		{"independent and not checkable", progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotCheckable}, true},
-		{"self-checked", progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Passed}, false},
-		{"failing", progress.Proof{Source: workflow.Independent, Outcome: progress.Failed}, false},
-		{"incomplete", progress.Proof{Source: workflow.Independent, Outcome: progress.Incomplete}, false},
+		{"independent and passing", progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.Differs}, true},
+		{"independent and not checkable", progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.NotCheckable}, true},
+		{"independent and accepted", progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Effective: progress.Passed, Freshness: progress.Differs}, true},
+		{"self-checked", progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Passed, Effective: progress.Passed}, false},
+		{"self-checked and accepted", progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Failed, Effective: progress.Passed}, false},
+		{"failing", progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Effective: progress.Failed}, false},
+		{"incomplete", progress.Proof{Source: workflow.Independent, Outcome: progress.Incomplete, Effective: progress.Incomplete}, false},
+		{"accepted and incomplete", progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Effective: progress.Incomplete}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

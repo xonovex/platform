@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
@@ -115,10 +116,10 @@ func TestTheFactsOfDocumentsTheFixturesDoNotHold(t *testing.T) {
 	if got := external("tracker", "not a link"); got != text("tracker") {
 		t.Errorf("external %+v", got)
 	}
-	if got := b.criterion("work/gone-zzz2", "c1"); got != (progress.Criterion{}) {
+	if got := b.criterion("work/gone-zzz2", "c1"); !reflect.DeepEqual(got, progress.Criterion{}) {
 		t.Errorf("a criterion of a missing work item %+v", got)
 	}
-	if got := b.criterion("work/refund-api-k3ne", "c9"); got != (progress.Criterion{}) {
+	if got := b.criterion("work/refund-api-k3ne", "c9"); !reflect.DeepEqual(got, progress.Criterion{}) {
 		t.Errorf("a missing criterion %+v", got)
 	}
 	if b.latest(workflow.Verdict{Work: "work/gone-zzz2"}) {

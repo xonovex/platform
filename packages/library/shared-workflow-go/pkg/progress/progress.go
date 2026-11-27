@@ -1,8 +1,10 @@
 // Package progress answers how far a work item has come: its implementation
-// notes, its latest verdict with the result of each acceptance criterion and
-// the decision that accepts a failed one, and its delivery text. Beside the
-// stage it derives the proof state: the source, the outcome and the freshness
-// of the verdict, compared with a hash that the caller computes. It reads the typed model and the values it is given only.
+// notes, its latest verdict with the result of each acceptance criterion, the
+// decision that accepts a failed one and the acceptances that do not hold, and
+// its delivery text. Beside the stage it derives the proof state: the source,
+// the outcome of the verdict, the outcome that stands after the acceptances,
+// and the freshness of the verdict, compared with a hash that the caller
+// computes. It reads the typed model and the values it is given only.
 package progress
 
 import (
@@ -31,12 +33,39 @@ const (
 // Outcome and Evidence are empty when the verdict does not cover it.
 // AcceptedBy is the decision that accepts a criterion the verdict fails or
 // blocks, and empty for every other criterion; the outcome stays as the
-// verdict gives it.
+// verdict gives it. Withdrawn names each decision whose accepts names this
+// failed or blocked criterion but does not hold, in concept ID order.
 type Criterion struct {
 	Criterion  workflow.Criterion
 	Outcome    workflow.Outcome
 	Evidence   string
 	AcceptedBy workflow.ConceptID
+	Withdrawn  []Withdrawal
+}
+
+// Standing is why the acceptances of a decision hold or do not hold.
+type Standing string
+
+const (
+	// InForce is a settled decision that is not deprecated and that a person
+	// verified: its acceptances hold.
+	InForce Standing = "in-force"
+	// Deprecated is a superseded decision, which withdraws its acceptances.
+	// It is the only withdrawal in a bundle that the validator passes.
+	Deprecated Standing = "deprecated"
+	// NotSettled is a decision in a state other than settled; the validator
+	// reports its acceptances as an error.
+	NotSettled Standing = "not-settled"
+	// NotVerified is a decision that no person verified; the validator reports
+	// its acceptances as an error.
+	NotVerified Standing = "not-verified"
+)
+
+// Withdrawal is a decision whose acceptance of a criterion does not hold, with
+// the reason.
+type Withdrawal struct {
+	Decision workflow.ConceptID
+	Standing Standing
 }
 
 // Accepted reports a failed or blocked criterion that a decision accepts.
@@ -76,12 +105,12 @@ func Of(m workflow.Model, work workflow.WorkItem) Item {
 			results[result.Criterion] = result
 		}
 	}
-	accepted := acceptances(m, work.ID)
+	accepted, withdrawn := acceptances(m, work.ID)
 	for _, criterion := range work.Criteria {
 		result := results[criterion.ID]
 		c := Criterion{Criterion: criterion, Outcome: result.Outcome, Evidence: result.Evidence}
 		if result.Outcome == workflow.Fail || result.Outcome == workflow.Blocked {
-			c.AcceptedBy = accepted[criterion.ID]
+			c.AcceptedBy, c.Withdrawn = accepted[criterion.ID], withdrawn[criterion.ID]
 		}
 		item.Criteria = append(item.Criteria, c)
 	}
@@ -89,34 +118,53 @@ func Of(m workflow.Model, work workflow.WorkItem) Item {
 }
 
 // acceptances maps each criterion of a work item that an acceptance in force
-// names to its decision, the first in concept ID order when several name it.
-func acceptances(m workflow.Model, work workflow.ConceptID) map[string]workflow.ConceptID {
-	out := map[string]workflow.ConceptID{}
+// names to its decision, the first in concept ID order when several name it,
+// and to the decisions whose acceptance of it does not hold, in concept ID
+// order.
+func acceptances(m workflow.Model, work workflow.ConceptID) (map[string]workflow.ConceptID, map[string][]Withdrawal) {
+	accepted, withdrawn := map[string]workflow.ConceptID{}, map[string][]Withdrawal{}
 	for _, d := range m.Decisions {
-		if !inForce(d) {
-			continue
-		}
+		standing := StandingOf(d)
 		for _, a := range d.Accepts {
-			if _, taken := out[a.Criterion]; a.Work == work && !taken {
-				out[a.Criterion] = d.ID
+			if a.Work != work {
+				continue
+			}
+			_, taken := accepted[a.Criterion]
+			switch {
+			case standing == InForce && !taken:
+				accepted[a.Criterion] = d.ID
+			case standing != InForce && !names(withdrawn[a.Criterion], d.ID):
+				withdrawn[a.Criterion] = append(withdrawn[a.Criterion], Withdrawal{Decision: d.ID, Standing: standing})
 			}
 		}
 	}
-	return out
+	return accepted, withdrawn
 }
 
-// inForce reports a decision whose acceptances hold: settled, not deprecated,
-// and verified by a person, so superseding it withdraws them.
-func inForce(d workflow.Decision) bool {
-	if d.State != workflow.Settled || d.Header.Status == workflow.Deprecated {
-		return false
+// names reports a list whose last entry is the decision: the entries of one
+// decision come one after the other, so a decision that names a criterion
+// twice is listed once.
+func names(list []Withdrawal, decision workflow.ConceptID) bool {
+	return len(list) > 0 && list[len(list)-1].Decision == decision
+}
+
+// StandingOf tells whether the acceptances of a decision hold: settled, not
+// deprecated, and verified by a person, so superseding it withdraws them. Of
+// several reasons it gives the first in that order: deprecated, not settled,
+// not verified.
+func StandingOf(d workflow.Decision) Standing {
+	switch {
+	case d.Header.Status == workflow.Deprecated:
+		return Deprecated
+	case d.State != workflow.Settled:
+		return NotSettled
 	}
 	for _, e := range d.Header.Verified {
 		if provenance.ParseActor(e.By).Kind == provenance.Person {
-			return true
+			return InForce
 		}
 	}
-	return false
+	return NotVerified
 }
 
 // Stage returns the furthest step the item has reached.

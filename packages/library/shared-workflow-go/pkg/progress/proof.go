@@ -58,35 +58,46 @@ type Current struct {
 }
 
 // Proof is the proof state of a work item: who checked it, what the check
-// found and whether the check still describes the work. Target is the kind of
-// the given hash, empty when the caller gave none.
+// found, what stands after the acceptances, and whether the check still
+// describes the work. Outcome is what the verdict gives: any result that is
+// not pass makes it Failed. Effective is the outcome when each result that an
+// acceptance in force covers counts as pass. Target is the kind of the given
+// hash, empty when the caller gave none.
 type Proof struct {
 	Source    workflow.CheckSource
 	Outcome   Outcome
+	Effective Outcome
 	Freshness Freshness
 	Target    Target
 }
 
+// Accepted reports a verdict that fails and that passes when its acceptances
+// count.
+func (p Proof) Accepted() bool { return p.Outcome == Failed && p.Effective == Passed }
+
 // Proven reports an item whose verdict is independent, passes every criterion
-// and has a hash equal to a given hash made by the same method.
+// and has a hash equal to a given hash made by the same method. An accepted
+// verdict is never proven, because a failed criterion is not proof.
 func (p Proof) Proven() bool {
 	return p.Source == workflow.Independent && p.Outcome == Passed && p.Freshness == Matches
 }
 
 // Done reports an item that counts as done for the items that depend on it,
 // as the preconditions of implementing-work-item define it: an independent
-// verdict that passes. Freshness is not part of that rule.
+// verdict that passes once its acceptances count, because a person already
+// accepted each failure in a verified decision. Freshness is not part of that
+// rule.
 func (p Proof) Done() bool {
-	return p.Source == workflow.Independent && p.Outcome == Passed
+	return p.Source == workflow.Independent && p.Effective == Passed
 }
 
 // Proof derives the proof state of the item from its latest verdict and the
 // hash the caller gives; the library itself computes no hash.
 func (i Item) Proof(current Current) Proof {
 	if i.Verdict == nil {
-		return Proof{Outcome: Unvalidated, Freshness: NotCheckable, Target: current.Target}
+		return Proof{Outcome: Unvalidated, Effective: Unvalidated, Freshness: NotCheckable, Target: current.Target}
 	}
-	return Proof{Source: i.Verdict.Source, Outcome: i.outcome(), Freshness: freshness(*i.Verdict, current), Target: current.Target}
+	return Proof{Source: i.Verdict.Source, Outcome: i.outcome(), Effective: i.effective(), Freshness: freshness(*i.Verdict, current), Target: current.Target}
 }
 
 func (i Item) outcome() Outcome {
@@ -97,6 +108,27 @@ func (i Item) outcome() Outcome {
 	}
 	for _, criterion := range i.Criteria {
 		if criterion.Outcome != workflow.Pass {
+			return Incomplete
+		}
+	}
+	return Passed
+}
+
+// effective is the outcome when each failed or blocked criterion that an
+// acceptance in force covers counts as pass. A result for an id the item does
+// not have is never accepted, so it keeps the outcome Failed.
+func (i Item) effective() Outcome {
+	accepted := map[string]bool{}
+	for _, c := range i.Criteria {
+		accepted[c.Criterion.ID] = c.Accepted()
+	}
+	for _, result := range i.Verdict.Results {
+		if result.Outcome != workflow.Pass && !accepted[result.Criterion] {
+			return Failed
+		}
+	}
+	for _, criterion := range i.Criteria {
+		if criterion.Outcome == "" {
 			return Incomplete
 		}
 	}

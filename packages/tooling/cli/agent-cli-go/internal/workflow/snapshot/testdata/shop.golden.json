@@ -85,6 +85,7 @@
         "Proof": {
           "Source": "",
           "Outcome": "unvalidated",
+          "Effective": "unvalidated",
           "Freshness": "not-checkable",
           "Target": ""
         },

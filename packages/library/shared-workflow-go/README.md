@@ -43,7 +43,7 @@ Import the package that owns the concern.
 | `pkg/workflow` | Typed model: one type for each document type of schema version 1 |
 | `pkg/contract` | Checks loaded schemas against `workflow.ReadKeys`, the list of keys the typed model reads, and names each type and key a schema lacks |
 | `pkg/workpackage` | Explicit and implicit work packages, ready and waiting work, order by `depends_on`, close-out |
-| `pkg/progress` | Implementation notes, latest verdict, result of each criterion with the decision that accepts a failed one, delivery text and stage of a work item, and its proof state: source, outcome and freshness against a hash the caller computes |
+| `pkg/progress` | Implementation notes, latest verdict, result of each criterion with the decision that accepts a failed one and the acceptances that do not hold, delivery text and stage of a work item, and its proof state: source, verdict outcome, outcome after the acceptances and freshness against a hash the caller computes |
 | `pkg/next` | Next workflow step of a work item or a work package and its reason, from the preconditions of the workflow skills |
 | `pkg/trace` | Research questions with their answering decisions; FIXME notes, critique findings, page corrections and research corrections with their dispositions; success criteria and decisions with what cites them |
 | `pkg/provenance` | Who wrote and who confirmed each document, from `generated` and `verified` |

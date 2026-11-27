@@ -73,7 +73,8 @@ const (
 	// the decisions of its waits_on.
 	WaitsOnDecisions Reason = "waits-on-decisions"
 	// DependenciesNotDone is a work item with a dependency that has no
-	// independent passing verdict; Next.Blockers names them.
+	// independent verdict that passes once its acceptances count;
+	// Next.Blockers names them.
 	DependenciesNotDone Reason = "dependencies-not-done"
 	// NoRepository is a work item that names no repository to work in.
 	NoRepository Reason = "no-repository"
@@ -81,11 +82,12 @@ const (
 	NotImplemented Reason = "not-implemented"
 	// NotValidated is an implemented work item without a verdict.
 	NotValidated Reason = "not-validated"
-	// VerdictFails is a verdict with a criterion that fails or is blocked;
-	// Next.Criteria names every criterion that does not pass.
+	// VerdictFails is a verdict with a criterion that fails or is blocked and
+	// that no acceptance in force covers; Next.Criteria names every criterion
+	// that does not pass and is not accepted.
 	VerdictFails Reason = "verdict-fails"
 	// VerdictIncomplete is a verdict without a result for a criterion of the
-	// work item; Next.Criteria names them.
+	// work item; Next.Criteria names them, and leaves out the accepted ones.
 	VerdictIncomplete Reason = "verdict-incomplete"
 	// SelfChecked is a passing verdict that the implementer wrote.
 	SelfChecked Reason = "self-checked"
@@ -97,6 +99,10 @@ const (
 	NotesMissing Reason = "notes-missing"
 	// VerdictPasses is an independent passing verdict without a delivery.
 	VerdictPasses Reason = "verdict-passes"
+	// VerdictAccepted is an independent verdict without a delivery whose
+	// failed and blocked criteria an acceptance in force covers;
+	// Next.Criteria names the accepted criteria.
+	VerdictAccepted Reason = "verdict-accepted"
 	// VerdictAfterDelivery is a verdict newer than the delivery prepared
 	// before it.
 	VerdictAfterDelivery Reason = "verdict-after-delivery"
@@ -129,7 +135,7 @@ const (
 
 // Blocker is a dependency that does not count as done, with its proof state,
 // which tells whether it has no verdict, a self-checked one or one that does
-// not pass.
+// not pass once its acceptances count.
 type Blocker struct {
 	Work  workflow.ConceptID
 	Proof progress.Proof
@@ -162,9 +168,9 @@ func Item(m workflow.Model, work workflow.WorkItem, current progress.Current) Ne
 		return implement(m, work, Next{Step: ImplementWork, Reason: NotImplemented})
 	case state.Verdict == nil:
 		return validate(work, Next{Step: ValidateWork, Reason: NotValidated})
-	case proof.Outcome == progress.Failed:
+	case proof.Effective == progress.Failed:
 		return implement(m, work, Next{Step: ImplementWork, Reason: VerdictFails, Criteria: unmet(state)})
-	case proof.Outcome == progress.Incomplete:
+	case proof.Effective == progress.Incomplete:
 		return validate(work, Next{Step: ValidateWork, Reason: VerdictIncomplete, Criteria: unmet(state)})
 	case proof.Source != workflow.Independent:
 		return validate(work, Next{Step: ValidateWork, Reason: SelfChecked})
@@ -174,10 +180,12 @@ func Item(m workflow.Model, work workflow.WorkItem, current progress.Current) Ne
 	verdict := state.Verdict
 	prepared, at := delivery(state)
 	switch {
+	case !prepared && proof.Accepted():
+		return prepare(m, work, state, Next{Step: PrepareDelivery, Reason: VerdictAccepted, Criteria: accepted(state)})
 	case !prepared:
-		return prepare(m, work, state, VerdictPasses)
+		return prepare(m, work, state, Next{Step: PrepareDelivery, Reason: VerdictPasses})
 	case at.Before(verdict.Header.Generated.At):
-		return prepare(m, work, state, VerdictAfterDelivery)
+		return prepare(m, work, state, Next{Step: PrepareDelivery, Reason: VerdictAfterDelivery})
 	case state.PullRequest != nil && !state.PullRequest.VerdictMatches:
 		return validate(work, Next{Step: ValidateWork, Reason: DeliveryUnmatched})
 	case proof.Freshness == progress.Matches && proof.Target == progress.Change:
@@ -247,15 +255,15 @@ func validate(work workflow.WorkItem, step Next) Next {
 
 // prepare checks the precondition of preparing-delivery that the bundle can
 // tell: the implementation notes, which only implementing-work-item writes.
-func prepare(m workflow.Model, work workflow.WorkItem, state progress.Item, reason Reason) Next {
+func prepare(m workflow.Model, work workflow.WorkItem, state progress.Item, step Next) Next {
 	if state.Notes == nil {
 		return implement(m, work, Next{Step: ImplementWork, Reason: NotesMissing})
 	}
-	return Next{Step: PrepareDelivery, Reason: reason}
+	return step
 }
 
-// blockers lists the dependencies without an independent passing verdict, in
-// the order of depends_on.
+// blockers lists the dependencies that are not done, in the order of
+// depends_on.
 func blockers(m workflow.Model, work workflow.WorkItem) []Blocker {
 	var out []Blocker
 	for _, id := range work.DependsOn {
@@ -280,20 +288,32 @@ func unverifiable(work workflow.WorkItem) []string {
 	return out
 }
 
-// unmet lists the criteria of the work item that do not pass, then the
-// results of the verdict for other ids that do not pass.
+// unmet lists the criteria of the work item that do not pass and that no
+// acceptance covers, then the results of the verdict for other ids that do
+// not pass.
 func unmet(state progress.Item) []string {
 	var out []string
 	known := map[string]bool{}
 	for _, c := range state.Criteria {
 		known[c.Criterion.ID] = true
-		if c.Outcome != workflow.Pass {
+		if c.Outcome != workflow.Pass && !c.Accepted() {
 			out = append(out, c.Criterion.ID)
 		}
 	}
 	for _, r := range state.Verdict.Results {
 		if !known[r.Criterion] && r.Outcome != workflow.Pass && !slices.Contains(out, r.Criterion) {
 			out = append(out, r.Criterion)
+		}
+	}
+	return out
+}
+
+// accepted lists the criteria of the work item that an acceptance covers.
+func accepted(state progress.Item) []string {
+	var out []string
+	for _, c := range state.Criteria {
+		if c.Accepted() {
+			out = append(out, c.Criterion.ID)
 		}
 	}
 	return out
