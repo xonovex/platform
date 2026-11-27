@@ -1,0 +1,156 @@
+/* Generated from tokens.json by design-tokens. Do not edit. */
+
+:root {
+  /* Page and diagram background. */
+  --canvas: #ffffff;
+  /* Phase panels, secondary sections, code blocks and inline code. */
+  --surface: #f9fafb;
+  /* Titles, labels and primary prose. */
+  --text: #000000;
+  /* Supporting text, code text and normal flow arrows. */
+  --secondary: #374151;
+  /* Metadata on canvas and surface only. */
+  --muted: #6b7280;
+  /* Cards, nodes and phase boundaries. Decoration only: below 3:1 on canvas. */
+  --border: #d1d5db;
+  /* The boundary of inputs and selects. */
+  --border-strong: #6b7280;
+  /* Selected stages, handoffs and terminal outcomes, with canvas-coloured text. */
+  --strong: #111827;
+  /* Small brand accents. Decoration and large text only. */
+  --blue: #3b82f6;
+  /* Links, decision borders, retry arrows and the hover fill of the primary button. */
+  --blue-strong: #2563eb;
+  /* Decision surfaces and the hover fill of the secondary button. */
+  --blue-soft: #eff6ff;
+  /* Small positive accents. Decoration only. */
+  --green: #22c55e;
+  /* Borders and text of an improved or completed result. */
+  --green-strong: #15803d;
+  /* Quiet positive surfaces, with primary text. */
+  --green-soft: #f0fdf4;
+  /* Small danger accents. Decoration and large text only. */
+  --red: #ef4444;
+  /* Errors, danger borders and danger text. */
+  --red-strong: #b91c1c;
+  /* Error and danger surfaces. */
+  --red-soft: #fef2f2;
+  /* The focus outline: 2px solid, offset 3px. */
+  --focus: var(--blue-strong);
+  /* Colour of shadow-md and shadow-lg: the website only, in light mode. Dark mode draws no shadow. */
+  --shadow-ink: rgba(0, 0, 0, 0.1);
+  /* Code text that has no other syntax colour. */
+  --syntax-text: var(--secondary);
+  /* Keywords and tags in code. */
+  --syntax-keyword: var(--blue-strong);
+  /* Strings in code. */
+  --syntax-string: var(--green-strong);
+  /* Comments in code. */
+  --syntax-comment: var(--muted);
+  /* Function names and constants in code. */
+  --syntax-name: var(--text);
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono NL", ui-monospace, monospace;
+  --fs-display: clamp(2.25rem, 1.2rem + 3.5vw, 3.75rem);
+  --fs-section: clamp(1.875rem, 1rem + 2.5vw, 3rem);
+  --fs-h1: 2rem;
+  --fs-h2: 1.5rem;
+  --fs-h3: 1.25rem;
+  --fs-lead: 1.25rem;
+  --fs-body: 1rem;
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.75rem;
+  --fs-eyebrow: 0.6875rem;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-tight: 1.25;
+  --lh-ui: 1.5;
+  --lh-prose: 1.75;
+  --tracking: 0em;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-28: 112px;
+  --container: 1280px;
+  --content: 960px;
+  --touch-min: 44px;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-pill: 999px;
+
+  --dur-fast: 150ms;
+  --dur: 300ms;
+  --dur-slow: 500ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+[data-theme="dark"] {
+  --canvas: #0b0f19;
+  --surface: #111827;
+  --text: #f9fafb;
+  --secondary: #d1d5db;
+  --muted: #9ca3af;
+  --border: #374151;
+  --strong: #f9fafb;
+  --blue: #60a5fa;
+  --blue-strong: #93c5fd;
+  --blue-soft: #172554;
+  --green: #4ade80;
+  --green-strong: #86efac;
+  --green-soft: #052e16;
+  --red: #f87171;
+  --red-strong: #fca5a5;
+  --red-soft: #450a0a;
+  --focus: var(--blue-strong);
+  --shadow-ink: rgba(0, 0, 0, 0);
+  --syntax-text: var(--secondary);
+  --syntax-keyword: var(--blue-strong);
+  --syntax-string: var(--green-strong);
+  --syntax-comment: var(--muted);
+  --syntax-name: var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --canvas: #0b0f19;
+    --surface: #111827;
+    --text: #f9fafb;
+    --secondary: #d1d5db;
+    --muted: #9ca3af;
+    --border: #374151;
+    --strong: #f9fafb;
+    --blue: #60a5fa;
+    --blue-strong: #93c5fd;
+    --blue-soft: #172554;
+    --green: #4ade80;
+    --green-strong: #86efac;
+    --green-soft: #052e16;
+    --red: #f87171;
+    --red-strong: #fca5a5;
+    --red-soft: #450a0a;
+    --focus: var(--blue-strong);
+    --shadow-ink: rgba(0, 0, 0, 0);
+    --syntax-text: var(--secondary);
+    --syntax-keyword: var(--blue-strong);
+    --syntax-string: var(--green-strong);
+    --syntax-comment: var(--muted);
+    --syntax-name: var(--text);
+  }
+}

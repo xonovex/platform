@@ -1,0 +1,238 @@
+/* Chrome: the skip link, the site header, the mode switch and the site footer. */
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    z-index: 100;
+    top: var(--sp-2);
+    left: var(--sp-2);
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--r-md);
+    background: var(--text);
+    color: var(--canvas);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  .site-header {
+    position: sticky;
+    z-index: 50;
+    top: 0;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--canvas) 90%, transparent);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(12px);
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  /* The documentation has no shadow. */
+  .site-header--flat {
+    box-shadow: none;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-6);
+    width: 100%;
+    max-width: var(--container);
+    min-height: 64px;
+    margin-inline: auto;
+    padding-inline: var(--sp-4);
+  }
+
+  /* The logo and the wordmark. The logo rules belong to the assets package. */
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-3);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-tight);
+    text-decoration: none;
+  }
+
+  .site-header__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-6);
+    margin-inline-start: auto;
+  }
+
+  .site-header__link {
+    color: var(--text);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-ui);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .site-header__link:hover {
+    color: var(--blue-strong);
+  }
+  .site-header__link[aria-current="page"] {
+    color: var(--blue-strong);
+    text-decoration-line: underline;
+    text-decoration-color: var(--blue);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  /* Below 768px the links sit behind the menu button, an icon-button whose aria-expanded opens them. The button comes before the nav in the markup, so the opened links follow it in the focus order. The mode switch stays in view. */
+  .site-header__menu {
+    display: none;
+  }
+  @media (max-width: 767.98px) {
+    .site-header__inner {
+      flex-wrap: wrap;
+      column-gap: var(--sp-4);
+      row-gap: 0;
+    }
+    .site-header__menu {
+      display: inline-flex;
+      margin-inline-start: auto;
+    }
+    .site-header__nav {
+      display: none;
+      flex-basis: 100%;
+      flex-direction: column;
+      order: 1;
+      gap: var(--sp-1);
+      margin-inline-start: 0;
+      padding-block: var(--sp-2) var(--sp-4);
+    }
+    .site-header:has(.site-header__menu[aria-expanded="true"])
+      .site-header__nav {
+      display: flex;
+    }
+    .site-header__link {
+      display: flex;
+      align-items: center;
+      min-height: var(--touch-min);
+    }
+  }
+
+  /* The switch shows the icon of the mode that is active now. Its label stays "Dark mode", and aria-pressed is true while the dark mode is active. */
+  .theme-toggle__icon--dark {
+    display: none;
+  }
+  [data-theme="dark"] .theme-toggle__icon--light {
+    display: none;
+  }
+  [data-theme="dark"] .theme-toggle__icon--dark {
+    display: inline;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle__icon--light {
+      display: none;
+    }
+    :root:not([data-theme="light"]) .theme-toggle__icon--dark {
+      display: inline;
+    }
+  }
+
+  /* The brand logo comes in a light and an on-dark version. Each switch below follows the mode of the nearest data-theme, so an explicit choice of the visitor wins over the system scheme. */
+  .brand-logo__image--dark {
+    display: none;
+  }
+  [data-theme="dark"] .brand-logo__image--light {
+    display: none;
+  }
+  [data-theme="dark"] .brand-logo__image--dark {
+    display: inline;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .brand-logo__image--light {
+      display: none;
+    }
+    :root:not([data-theme="light"]) .brand-logo__image--dark {
+      display: inline;
+    }
+  }
+
+  /* The markup sets data-theme="dark" on the footer, so it draws on the dark canvas in both modes. */
+  .site-footer {
+    padding-block: var(--sp-16) var(--sp-8);
+    background: var(--canvas);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--sp-8);
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--sp-4);
+  }
+
+  .site-footer__title {
+    margin: 0 0 var(--sp-4);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+  }
+
+  .site-footer__tagline {
+    max-width: 28rem;
+    margin: var(--sp-4) 0 0;
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__link {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .site-footer__link:hover {
+    color: var(--text);
+  }
+
+  .site-footer__social {
+    display: flex;
+    gap: var(--sp-4);
+  }
+  .site-footer__social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    color: var(--muted);
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .site-footer__social a:hover {
+    color: var(--blue-strong);
+  }
+
+  .site-footer__base {
+    width: 100%;
+    max-width: var(--container);
+    margin: var(--sp-12) auto 0;
+    padding: var(--sp-6) var(--sp-4) 0;
+    border-top: 1px solid var(--border);
+  }
+}

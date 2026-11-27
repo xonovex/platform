@@ -1,0 +1,77 @@
+/* Feedback: a notice in a tone, and the empty state of a list. */
+
+@layer components {
+  /* The tone comes from data-tone. The text stays the text colour; the border and the title carry the tone. */
+  .notice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    padding: var(--sp-4);
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+  .notice[data-tone="info"] {
+    border-color: var(--blue-strong);
+    background: var(--blue-soft);
+  }
+  .notice[data-tone="success"] {
+    border-color: var(--green-strong);
+    background: var(--green-soft);
+  }
+  .notice[data-tone="error"] {
+    border-color: var(--red-strong);
+    background: var(--red-soft);
+  }
+
+  .notice__title {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+  }
+  .notice[data-tone="info"] .notice__title {
+    color: var(--blue-strong);
+  }
+  .notice[data-tone="success"] .notice__title {
+    color: var(--green-strong);
+  }
+  .notice[data-tone="error"] .notice__title {
+    color: var(--red-strong);
+  }
+
+  .notice__body {
+    margin: 0;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-12) var(--sp-6);
+    border: 1px dashed var(--border);
+    border-radius: var(--r-lg);
+    text-align: center;
+  }
+
+  .empty-state__title {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-tight);
+  }
+
+  .empty-state__body {
+    max-width: 48ch;
+    margin: 0;
+    color: var(--secondary);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+}

@@ -1,3 +1,16 @@
 $schema: https://moonrepo.dev/schemas/v2/project.json
-language: unknown
-tags: [asset-mirror]
+language: go
+layer: library
+tags: [asset-mirror, go]
+fileGroups:
+  # The package embeds the mirrored design system, so a change to one of its
+  # files is a change of the build.
+  sources:
+    - "**/*.go"
+    - design-system/**/*
+tasks:
+  go-test-coverage:
+    env:
+      GO_COVERAGE_MIN: "100"
+      GO_PACKAGE_FLOORS: |
+        .=100

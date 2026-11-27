@@ -1,0 +1,90 @@
+/* Actions: button and icon-button. */
+
+@layer components {
+  /* A button renders as <button> or <a>. */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-height: var(--touch-min);
+    padding: var(--sp-3) var(--sp-6);
+    border: 2px solid transparent;
+    border-radius: var(--r-md);
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-ui);
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease),
+      box-shadow var(--dur-fast) var(--ease);
+  }
+  .button:hover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .button--primary {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--canvas);
+  }
+  .button--primary:hover {
+    border-color: var(--blue-strong);
+    background: var(--blue-strong);
+    color: var(--canvas);
+  }
+
+  .button--secondary {
+    border-color: var(--text);
+    background: var(--canvas);
+    color: var(--text);
+  }
+  .button--secondary:hover {
+    border-color: var(--blue-strong);
+    background: var(--blue-soft);
+    color: var(--blue-strong);
+  }
+
+  .button--sm {
+    padding: var(--sp-2) var(--sp-4);
+    font-size: var(--fs-sm);
+  }
+
+  .button[disabled],
+  .button[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+    box-shadow: none;
+  }
+
+  /* An icon-button holds one icon and has an accessible name from aria-label. */
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+  .icon-button:hover {
+    border-color: var(--blue-strong);
+    color: var(--blue-strong);
+  }
+  .icon-button svg {
+    width: 20px;
+    height: 20px;
+  }
+}

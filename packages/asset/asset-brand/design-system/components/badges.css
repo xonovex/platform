@@ -1,0 +1,37 @@
+/* Badges: short labels for a kind, a version, a harness or a state. */
+
+@layer components {
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: 0 var(--sp-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    color: var(--secondary);
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-ui);
+    white-space: nowrap;
+  }
+
+  .badge--blue {
+    border-color: var(--blue-strong);
+    background: var(--blue-soft);
+    color: var(--blue-strong);
+  }
+
+  .badge--green {
+    border-color: var(--green-strong);
+    background: var(--green-soft);
+    color: var(--green-strong);
+  }
+
+  .badge--red {
+    border-color: var(--red-strong);
+    background: var(--red-soft);
+    color: var(--red-strong);
+  }
+}

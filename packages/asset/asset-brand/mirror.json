@@ -1,9 +1,81 @@
 {
   "source": {
     "repository": "drodan/drodan-platform",
-    "commit": "896f438867a2d87a84bc5313b8622572dd69b81a"
+    "commit": "be59ec800790b628384ea0921ef9423a2c34c27d"
   },
   "files": {
+    "design-system/assets/fonts/Inter-OFL.txt": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/Inter-OFL.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    "design-system/assets/fonts/InterVariable-Italic.woff2": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/InterVariable-Italic.woff2",
+      "sha256": "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a"
+    },
+    "design-system/assets/fonts/InterVariable.woff2": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/InterVariable.woff2",
+      "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"
+    },
+    "design-system/assets/fonts/JetBrainsMono-OFL.txt": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/JetBrainsMono-OFL.txt",
+      "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
+    },
+    "design-system/assets/fonts/JetBrainsMonoNL-Bold.ttf": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/JetBrainsMonoNL-Bold.ttf",
+      "sha256": "0198e841824025f8876e5c297f0b9b497ee8d6eb9969710a3328e1303f996ec3"
+    },
+    "design-system/assets/fonts/JetBrainsMonoNL-Italic.ttf": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/JetBrainsMonoNL-Italic.ttf",
+      "sha256": "c7392a134293e1af1d36fbf04940dd844f632afbf97f8325d1591d3af5096cb8"
+    },
+    "design-system/assets/fonts/JetBrainsMonoNL-Regular.ttf": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/JetBrainsMonoNL-Regular.ttf",
+      "sha256": "fb3b2575d7b0657359707993288f12a7360344d39387bb26050e276d61f6bd2a"
+    },
+    "design-system/assets/fonts/README.md": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/README.md",
+      "sha256": "2cf14f4af6fda1af4c01735f4038f01bc548848c15d2edce284d023749edf757"
+    },
+    "design-system/assets/fonts/SpaceGrotesk-OFL.txt": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/SpaceGrotesk-OFL.txt",
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72"
+    },
+    "design-system/assets/fonts/SpaceGrotesk-Variable.woff2": {
+      "source": "packages/xonovex/xonovex-design-system/src/assets/fonts/SpaceGrotesk-Variable.woff2",
+      "sha256": "8e085aa438094f11487a836652edd5c054fa6a96f63fc7c282105ee3a4b08c07"
+    },
+    "design-system/base.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/base.css",
+      "sha256": "c2661b9daeb553a7096e9308d8319318886a3893793e2d9bdaf2e78e3cc60494"
+    },
+    "design-system/chrome.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/chrome.css",
+      "sha256": "5dfb22d12ee3bb5b0e51656cf6a389ef5643b2da6049f0a0ec1ecc985a662a80"
+    },
+    "design-system/components/actions.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/components/actions.css",
+      "sha256": "efceebc884a53ef31830901b65087e983813ee0ba195ee04711af0f5adadd6de"
+    },
+    "design-system/components/badges.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/components/badges.css",
+      "sha256": "db6c7ac4c3d9fb78525b6e93829d5794f62d98e6082d977f95c3fbc429a25ad0"
+    },
+    "design-system/components/code.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/components/code.css",
+      "sha256": "bdf1a39ed0b564b31ea8b49661808ee8e38ab397f2fdad5fa0bab7efb8467571"
+    },
+    "design-system/components/feedback.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/components/feedback.css",
+      "sha256": "0666fa366367e2aa454218fed4e12626ddb0c8851010b425a3b056eeffc24beb"
+    },
+    "design-system/tokens.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/tokens.css",
+      "sha256": "a5e849605322f31d71eb659e58f7664a9d37ac75e0a48d31c31bdfb956e83212"
+    },
+    "design-system/typography.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/typography.css",
+      "sha256": "a718fae7a9c1ba0b2bc91b1b8af2a748ac2bbfe71765f7be2d24a9722d0a55a9"
+    },
     "diagrams/style.gvpr": {
       "source": "packages/xonovex/xonovex-design-system/src/diagrams/style.gvpr",
       "sha256": "28fa2bcaa935af92ec09c6a17bf7d2b01907b91202d5913ca953466baaef5ef8"

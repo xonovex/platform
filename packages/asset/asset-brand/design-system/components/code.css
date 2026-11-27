@@ -1,0 +1,47 @@
+/* Code: a code block on the surface with the syntax colours of the tokens. */
+
+@layer components {
+  .code-block {
+    margin: var(--sp-4) 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  .code-block__label {
+    display: block;
+    padding: var(--sp-2) var(--sp-4) 0;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-ui);
+  }
+
+  .code-block__body {
+    margin: 0;
+    padding: var(--sp-4);
+    overflow-x: auto;
+    color: var(--syntax-text);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+    tab-size: 2;
+  }
+
+  .code-block__keyword {
+    color: var(--syntax-keyword);
+  }
+
+  .code-block__string {
+    color: var(--syntax-string);
+  }
+
+  .code-block__comment {
+    color: var(--syntax-comment);
+  }
+
+  .code-block__name {
+    color: var(--syntax-name);
+  }
+}
