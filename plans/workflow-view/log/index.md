@@ -1,5 +1,6 @@
 # Log entries
 
+* [Validate the quoted fixture hashes again](2026-11-27-validating-work-item-khyo.md) - An independent read-only validator checked work/fixture-hashes-43sa again after more halves narrowed the bounds; all three criteria pass at tree 42f4e99f3cec.
 * [Narrow the bounds of the fixture baselines](2026-11-27-implementing-work-item-gwgg.md) - Ran more halves of validating-work-item and of the old recording-handoff text, and updated the notes of work/fixture-hashes-43sa; all four pooled comparisons pass.
 * [Link the accepted comparison failure](2026-11-27-revising-plan-ucad.md) - Added decisions/fixture-comparison-accepted-ymll to the generated block of the plan; no text outside the block changed.
 * [Accept the comparison failure of the fixture baselines](2026-11-27-settling-questions-ayxk.md) - Recorded the operator's acceptance of criterion c3 of work/fixture-hashes-43sa as a typed accepts key on a new settled decision.

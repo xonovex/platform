@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Update**: Replaced the verdict of work/fixture-hashes-43sa: all three criteria pass at tree 42f4e99f3cec. [2026-11-27-validating-work-item-khyo](/log/2026-11-27-validating-work-item-khyo.md)
 * **Update**: Two more current halves of validating-work-item and three halves of the recording-handoff text at d97e87d9 brought both failed bounds inside the tolerance; c3 is self-checked as met. [2026-11-27-implementing-work-item-gwgg](/log/2026-11-27-implementing-work-item-gwgg.md)
 * **Update**: Regenerated the decision links of the plan for the new accepted failure; the plan text the operator verified is unchanged. [2026-11-27-revising-plan-ucad](/log/2026-11-27-revising-plan-ucad.md)
 * **Creation**: Settled one question: the failed pooled comparison of validating-work-item stays on record as a typed acceptance. Next: the plan's generated block and the close-out. [2026-11-27-settling-questions-ayxk](/log/2026-11-27-settling-questions-ayxk.md)
