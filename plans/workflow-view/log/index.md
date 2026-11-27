@@ -1,5 +1,8 @@
 # Log entries
 
+* [Validate the typed bundle keys again](2026-11-27-validating-work-item-orzi.md) - An independent read-only validator checked work/typed-bundle-keys-tx6x again at its delivered commit, with the runs of the pooled comparison; all six criteria pass at tree b9c1bcf1b593.
+* [Validate the version-control-neutral skills again](2026-11-27-validating-work-item-lhyx.md) - An independent read-only validator checked work/vcs-neutral-skills-k3ir again at its delivered commit, with the runs of the pooled comparison; all six criteria pass at tree 6d3e07dcdb0a.
+* [Validate the typed roadmap again](2026-11-27-validating-work-item-vr4j.md) - An independent read-only validator checked work/typed-roadmap-okbb again at its delivered commit, with the runs of the pooled comparison; all five criteria pass at tree 3721c557fdbb.
 * [Validate the pooled comparison](2026-11-27-validating-work-item-zfjb.md) - An independent read-only validator checked the pooled comparison of the skill evaluations; c1 to c6 pass.
 * [Record the pooled baselines and compare the current skill text](2026-11-27-implementing-work-item-5yg7.md) - Recorded 26 baselines with six runs from d97e87d9, compared the current skill text with each and wrote the implementation notes of the pooled comparison.
 * [Confirm the raised cost cap](2026-11-27-revising-plan-3wwu.md) - The operator confirmed the amended definition of the pooled comparison work item.

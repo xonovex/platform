@@ -1,6 +1,9 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Update**: Replaced the verdict of work/typed-bundle-keys-tx6x with a new run at its delivered commit: all six criteria pass at tree b9c1bcf1b593. [2026-11-27-validating-work-item-orzi](/log/2026-11-27-validating-work-item-orzi.md)
+* **Update**: Replaced the verdict of work/vcs-neutral-skills-k3ir with a new run at its delivered commit: all six criteria pass at tree 6d3e07dcdb0a. [2026-11-27-validating-work-item-lhyx](/log/2026-11-27-validating-work-item-lhyx.md)
+* **Update**: Replaced the verdict of work/typed-roadmap-okbb with a new run at its delivered commit: all five criteria pass at tree 3721c557fdbb. [2026-11-27-validating-work-item-vr4j](/log/2026-11-27-validating-work-item-vr4j.md)
 * **Creation**: Wrote the verdict of work/pooled-eval-comparison-qjqz: all six criteria pass at tree 382cba52dd15. [2026-11-27-validating-work-item-zfjb](/log/2026-11-27-validating-work-item-zfjb.md)
 * **Creation**: The 26 baselines of the touched skills were recorded from d97e87d9 and compared with six runs of the current skill text, and every comparison reports no regression; nine halves voided by infrastructure faults were run again within the cap. [2026-11-27-implementing-work-item-5yg7](/log/2026-11-27-implementing-work-item-5yg7.md)
 * **Update**: # Summary [2026-11-27-revising-plan-3wwu](/log/2026-11-27-revising-plan-3wwu.md)
