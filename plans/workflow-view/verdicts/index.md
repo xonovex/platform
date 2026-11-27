@@ -1,5 +1,6 @@
 # Verdicts
 
+* [Verdict for the run-in-progress mark](run-in-progress-mark-zesa.md) - The first read never marks a run, a change after the latest log entry marks only its bundle until a log entry at or after the newest change, and the server shows and drops the mark on a fresh copy; all three criteria pass at tree 65a73e4a45f4, delivered as commit 97d9abca.
 * [Verdict for the key migration](key-migration-672g.md) - The migration adds only frontmatter keys, keeps every finding, has one commit per class with one Update log entry per bundle, and every migrated value matches its body; all four criteria pass at the delivered commit 574ad0db.
 * [Verdict for the viewer pages](viewer-pages-uakt.md) - Every concept has a page, bodies render no raw HTML, the pages pass axe-core in light and dark, each item page shows its tree check, and the close-out cites the platform review; all five criteria pass at the delivered commit 949c0b01.
 * [Verdict for the typed bundle keys](typed-bundle-keys-tx6x.md) - The schemas, both checkers, the unchanged findings, the research actor, the pooled comparison of the ten changed skills and the FIXME rule all pass at the delivered commit 1a009692.

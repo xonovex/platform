@@ -1,5 +1,6 @@
 # Log entries
 
+* [Validate the run-in-progress mark](2026-11-27-validating-work-item-5xy2.md) - An independent read-only validator checked work/run-in-progress-mark-zesa twice; after the overlap fix all three criteria pass at tree 65a73e4a45f4.
 * [Keep the newest change of a run in progress](2026-11-27-implementing-work-item-z4qw.md) - Fixed the defect the first validation of work/run-in-progress-mark-zesa found, so a log entry dated between two changes no longer clears the mark, and updated the notes.
 * [Implement the run-in-progress mark](2026-11-27-implementing-work-item-uk56.md) - Built work/run-in-progress-mark-zesa in its own worktree, uncommitted, and recorded the notes.
 * [Confirm the run-in-progress item](2026-11-27-defining-work-items-uip2.md) - The operator confirmed the written definition of work/run-in-progress-mark-zesa.
