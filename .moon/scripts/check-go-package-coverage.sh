@@ -147,9 +147,17 @@ for requirement in "${requirements[@]}"; do
   check_floor "$package_path" "$coverage" "$minimum" || failed=1
 done
 
+# A module whose code is declarations only, such as a package of embedded
+# files, has nothing to measure. When exempt packages leave nothing, the floor
+# would be empty by configuration, so that stops the check.
 select_packages 0 "$exempt"
 coverage="$(coverage_of)"
-[ -n "$coverage" ] || die "the module has no statements outside generated code and exempt packages"
-check_floor "module (without the exempt packages)" "$coverage" "$module_minimum" || failed=1
+if [ -n "$coverage" ]; then
+  check_floor "module (without the exempt packages)" "$coverage" "$module_minimum" || failed=1
+elif [ -s "$exempt" ]; then
+  die "the module has no statements outside generated code and exempt packages"
+else
+  printf 'the module has no statements outside generated code\n'
+fi
 
 [ "$failed" -eq 0 ] || die "coverage is below a floor"
