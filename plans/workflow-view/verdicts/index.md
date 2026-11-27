@@ -1,5 +1,6 @@
 # Verdicts
 
+* [Verdict for typed acceptances](typed-acceptances-cjkl.md) - Both checkers validate the accepts key of a decision, the library marks accepted criteria, the attention list leaves them out, pages and status show them beside the failed result, and this bundle shows c2 of the evaluation baselines as accepted; all six criteria pass at the delivered commit b8d1cf76.
 * [Verdict for the Snapshot of a bundle in agent-cli](cli-snapshot-oj2g.md) - The Snapshot keeps the last valid view, counts by its rules, stops on older schemas, keeps the status output, lists attention in roadmap order and marks a run in progress by the changes it saw; all six criteria pass at the head of main c9888045.
 * [Verdict for the run-in-progress mark](run-in-progress-mark-zesa.md) - The first read never marks a run, a change after the latest log entry marks only its bundle until a log entry at or after the newest change, and the server shows and drops the mark on a fresh copy; all three criteria pass at tree 65a73e4a45f4, delivered as commit 97d9abca.
 * [Verdict for the key migration](key-migration-672g.md) - The migration adds only frontmatter keys, keeps every finding, has one commit per class with one Update log entry per bundle, and every migrated value matches its body; all four criteria pass at the delivered commit 574ad0db.

@@ -1,5 +1,6 @@
 # Log entries
 
+* [Validate typed acceptances](2026-11-27-validating-work-item-tq7o.md) - An independent read-only validator checked work/typed-acceptances-cjkl at its delivered commit; all six criteria pass at tree 30bc5785dcca.
 * [Link the typed acceptance of the cost failure](2026-11-27-revising-plan-koce.md) - The generated block of the plan links the decision that supersedes decisions/baselines-failure-kept-2bel.
 * [Type the acceptance of the cost failure](2026-11-27-settling-questions-ytaw.md) - Recorded the operator's acceptance of criterion c2 of work/skill-eval-baselines-g2wf as a typed accepts key on a decision that supersedes decisions/baselines-failure-kept-2bel.
 * [Implement typed acceptances](2026-11-27-implementing-work-item-5sv7.md) - Built the accepts key of a decision in the schema, both checkers, the library, the viewer and status, and described it in the skills; c6 waits on the decision that accepts the cost failure of the evaluation baselines.
