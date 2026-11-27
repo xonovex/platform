@@ -10,7 +10,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/pages/markdown"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
@@ -30,7 +30,7 @@ func TestTheLinksOfABodyOfALoneBundleLeadToItsPages(t *testing.T) {
 		{in("decisions"), "../other/", markdown.Link{}},
 		{in("decisions"), "../work/index.md", markdown.Link{Href: "/work/"}},
 		{in("decisions"), "../implementation/refund-api-k3ne/", markdown.Link{Href: "/work/"}},
-		{in("decisions"), "../diagrams/flow.svg", markdown.Link{Href: serve.FileURL(s.bundles[0].Bundle, "flow.svg")}},
+		{in("decisions"), "../diagrams/flow.svg", markdown.Link{Href: route.FileURL(s.bundles[0].Name, "flow.svg")}},
 		{in("decisions"), "../diagrams/gone.svg", markdown.Link{}},
 		{in("decisions"), "refund-window-7k2f", markdown.Link{Href: "/decisions/refund-window-7k2f"}},
 		{in("."), "decisions", markdown.Link{Href: "/decisions/"}},

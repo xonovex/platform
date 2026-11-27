@@ -17,7 +17,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
@@ -35,8 +35,8 @@ var goldens embed.FS
 // golden pages do not show, so it is written as a placeholder.
 func golden(t *testing.T, name string, got []byte) {
 	t.Helper()
-	digest := path.Dir(strings.TrimPrefix(siteAssets.style, serve.AssetsPath))
-	got = bytes.ReplaceAll(got, []byte(serve.AssetsPath+digest+"/"), []byte(serve.AssetsPath+"DIGEST/"))
+	digest := path.Dir(strings.TrimPrefix(siteAssets.style, route.Assets))
+	got = bytes.ReplaceAll(got, []byte(route.Assets+digest+"/"), []byte(route.Assets+"DIGEST/"))
 	file := path.Join("testdata", "golden", name+".golden")
 	if *updateGolden {
 		if err := os.MkdirAll(path.Dir(file), 0o755); err != nil {
@@ -56,9 +56,18 @@ func golden(t *testing.T, name string, got []byte) {
 	}
 }
 
+// pageAt parses the URL path as the server does and renders its page.
+func pageAt(s snapshot.Snapshot, version uint64, p string) ([]byte, bool, error) {
+	key, found := route.Parse(p, s.Family != nil)
+	if !found {
+		return nil, false, nil
+	}
+	return Renderer{}.Page(s, version, key)
+}
+
 func render(t *testing.T, s snapshot.Snapshot, p string) string {
 	t.Helper()
-	html, found, err := Renderer{}.Page(s, 7, p)
+	html, found, err := pageAt(s, 7, p)
 	if err != nil || !found {
 		t.Fatalf("%s: found %v, error %v", p, found, err)
 	}
@@ -172,16 +181,24 @@ func TestAPathOutsideThePagesIsNotFound(t *testing.T) {
 	}
 	for name, s := range map[string]snapshot.Snapshot{"lone": refunds(t), "family": shop(t), "never": neverValid(t)} {
 		for _, p := range cases[name] {
-			if html, found, err := (Renderer{}).Page(s, 1, p); found || err != nil || html != nil {
+			if html, found, err := pageAt(s, 1, p); found || err != nil || html != nil {
 				t.Errorf("%s %q: found %v, error %v", name, p, found, err)
 			}
 		}
 	}
 }
 
+func TestAKeyThatNamesNoPageOfTheSnapshotIsNotFound(t *testing.T) {
+	for _, key := range []route.Page{{Kind: route.Family}, {Kind: route.Section, Section: "nope"}, {}} {
+		if html, found, err := (Renderer{}).Page(refunds(t), 1, key); found || err != nil || html != nil {
+			t.Errorf("%v: found %v, error %v", key, found, err)
+		}
+	}
+}
+
 func TestEveryPageLinksTheStylesheetAndTheScriptsAndNamesItsVersion(t *testing.T) {
 	page := render(t, refunds(t), "/")
-	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<script src="` + serve.ScriptPath + `" defer></script>`, `<a class="skip-link" href="#main">`, `<main class="layout__content" id="main" tabindex="-1">`, `data-live hidden`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch`} {
+	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<script src="` + route.Script + `" defer></script>`, `<a class="skip-link" href="#main">`, `<main class="layout__content" id="main" tabindex="-1">`, `data-live hidden`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
@@ -190,12 +207,12 @@ func TestEveryPageLinksTheStylesheetAndTheScriptsAndNamesItsVersion(t *testing.T
 
 func TestTheAssetsOfThePagesAreServedUnderTheirDigest(t *testing.T) {
 	for _, link := range []string{siteAssets.style, siteAssets.chrome} {
-		if _, found := (Renderer{}).Asset(strings.TrimPrefix(link, serve.AssetsPath)); !found {
+		if _, found := (Renderer{}).Asset(strings.TrimPrefix(link, route.Assets)); !found {
 			t.Errorf("%s is not an asset", link)
 		}
 	}
-	style, _ := (Renderer{}).Asset(strings.TrimPrefix(siteAssets.style, serve.AssetsPath))
-	digest := path.Dir(strings.TrimPrefix(siteAssets.style, serve.AssetsPath))
+	style, _ := (Renderer{}).Asset(strings.TrimPrefix(siteAssets.style, route.Assets))
+	digest := path.Dir(strings.TrimPrefix(siteAssets.style, route.Assets))
 	for _, font := range regexp.MustCompile(`url\("\./([^"]+)"\)`).FindAllStringSubmatch(string(style.Body), -1) {
 		if asset, found := (Renderer{}).Asset(digest + "/" + font[1]); !found || !strings.HasPrefix(asset.Type, "font/") {
 			t.Errorf("the font %s of the stylesheet is not served as a font", font[1])
@@ -223,7 +240,7 @@ func TestTheAssetsNeedEveryFileTheyAreBuiltFrom(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	digest := path.Dir(strings.TrimPrefix(set.style, serve.AssetsPath))
+	digest := path.Dir(strings.TrimPrefix(set.style, route.Assets))
 	if len(set.files) != 3 || set.files[digest+"/"+fontsDir+"/A.woff2"].Type != "font/woff2" || string(set.files[digest+"/style.css"].Body) != strings.Repeat("a {}\n", len(designSystem))+"b {}\n" {
 		t.Errorf("the assets are %v", set.files)
 	}
@@ -273,7 +290,7 @@ func TestNoBodyRendersRawHTMLOrAScriptAndEveryLinkToAnotherSiteSendsNoReferrer(t
 			}
 		}
 		for _, element := range tag.FindAllString(page, -1) {
-			if strings.HasPrefix(element, "<img") && !strings.Contains(element, `src="`+serve.FilesPath) {
+			if strings.HasPrefix(element, "<img") && !strings.Contains(element, `src="`+route.Files) {
 				t.Errorf("%s: %s is not an image of the bundle", p, element)
 			}
 		}
@@ -285,7 +302,7 @@ func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
 	b := r.Bundles[0]
 	page := render(t, r, "/decisions/hostile-hst2")
 	for _, want := range []string{
-		`<img src="` + serve.FileURL(b, "flow.svg") + `" alt="The flow">`,
+		`<img src="` + route.FileURL(b.Name, "flow.svg") + `" alt="The flow">`,
 		`<span class="lfs-hint">The order: ` + "diagram not fetched; run git lfs pull" + `</span>`,
 		"The source", "Another site", "A missing diagram",
 		`<a href="https://example.com/page" rel="noreferrer">link to another site</a>`,
@@ -299,18 +316,18 @@ func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
 			t.Errorf("the hostile decision lacks %s", want)
 		}
 	}
-	for _, gone := range []string{`<img src="` + serve.FileURL(b, "flow.puml"), "https://example.com/tracker.png", "missing-x1y2", "other/plan"} {
+	for _, gone := range []string{`<img src="` + route.FileURL(b.Name, "flow.puml"), "https://example.com/tracker.png", "missing-x1y2", "other/plan"} {
 		if strings.Contains(page, gone) {
 			t.Errorf("the hostile decision holds %s", gone)
 		}
 	}
 	diagrams := render(t, r, "/diagrams/")
-	for _, want := range []string{`<img class="diagram-list__image" src="` + serve.FileURL(b, "flow.svg") + `" alt="Diagram flow.svg">`, `<div class="notice" data-tone="info"><p class="notice__body">order.png: diagram not fetched; run git lfs pull</p></div>`, `<a href="` + serve.FileURL(b, "flow.puml") + `">Download flow.puml</a>`} {
+	for _, want := range []string{`<img class="diagram-list__image" src="` + route.FileURL(b.Name, "flow.svg") + `" alt="Diagram flow.svg">`, `<div class="notice" data-tone="info"><p class="notice__body">order.png: diagram not fetched; run git lfs pull</p></div>`, `<a href="` + route.FileURL(b.Name, "flow.puml") + `">Download flow.puml</a>`} {
 		if !strings.Contains(diagrams, want) {
 			t.Errorf("the diagrams page lacks %s", want)
 		}
 	}
-	if strings.Contains(diagrams, serve.FileURL(b, "order.png")) {
+	if strings.Contains(diagrams, route.FileURL(b.Name, "order.png")) {
 		t.Error("the diagrams page links a Git LFS pointer")
 	}
 }

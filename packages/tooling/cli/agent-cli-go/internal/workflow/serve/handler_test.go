@@ -10,6 +10,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
@@ -17,7 +18,7 @@ import (
 func TestOnlyAGetIsAnswered(t *testing.T) {
 	f := newFixture(t, lone())
 	for _, method := range []string{http.MethodPost, http.MethodHead, http.MethodPut, http.MethodDelete, http.MethodPatch, http.MethodOptions} {
-		for _, target := range []string{"/", CheckPath + "?item=work/api-k3ne", "/?token=" + token} {
+		for _, target := range []string{"/", route.Check + "?item=work/api-k3ne", "/?token=" + token} {
 			r := get(target)
 			r.Method = method
 			w := f.serve(r)
@@ -90,6 +91,7 @@ func TestARefusalIsADocumentWithItsStatusNameOnly(t *testing.T) {
 		"host":      {foreign, http.StatusForbidden},
 		"no cookie": {bare("/missing-marker"), http.StatusForbidden},
 		"missing":   {get("/missing-marker"), http.StatusNotFound},
+		"no page":   {get("/nothing/"), http.StatusNotFound},
 		"broken":    {get("/broken"), http.StatusInternalServerError},
 	} {
 		w := f.serve(c.request)
@@ -116,13 +118,13 @@ func TestEveryResponseSendsNoReferrer(t *testing.T) {
 		"page":      get("/"),
 		"missing":   get("/missing"),
 		"broken":    get("/broken"),
-		"script":    get(ScriptPath),
-		"asset":     get(AssetsPath + "d1/style.css"),
-		"no asset":  get(AssetsPath + "d0/style.css"),
-		"file":      get(FileURL(lone().Bundles[0], "lead.svg")),
-		"no file":   get(FileURL(lone().Bundles[0], "gone.svg")),
-		"check":     get(CheckPath),
-		"no item":   get(CheckPath + "?item=work/none-x1y2"),
+		"script":    get(route.Script),
+		"asset":     get(route.Assets + "d1/style.css"),
+		"no asset":  get(route.Assets + "d0/style.css"),
+		"file":      get(route.FileURL(lone().Bundles[0].Name, "lead.svg")),
+		"no file":   get(route.FileURL(lone().Bundles[0].Name, "gone.svg")),
+		"check":     get(route.Check),
+		"no item":   get(route.Check + "?item=work/none-x1y2"),
 		"token":     bare("/?token=" + token),
 		"post":      post,
 		"host":      foreign,
@@ -167,11 +169,11 @@ func TestAPageThatIsMissingOrFailsShowsNoDetail(t *testing.T) {
 
 func TestTheLiveScriptListensToTheEventsOfTheServer(t *testing.T) {
 	f := newFixture(t, lone())
-	w := f.serve(get(ScriptPath))
+	w := f.serve(get(route.Script))
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/javascript; charset=utf-8" || w.Body.String() != string(script) {
 		t.Fatalf("status %d, headers %v", w.Code, w.Header())
 	}
-	for _, want := range []string{`new EventSource("` + EventsPath + `?since="`, `dataset.version`, `addEventListener("change"`, "location.reload()", `"[data-live]"`, `"[data-live-pause]"`, `"[data-live-status]"`, `"[data-live-reload]"`, "sessionStorage"} {
+	for _, want := range []string{`new EventSource("` + route.Events + `?since="`, `dataset.version`, `addEventListener("change"`, "location.reload()", `"[data-live]"`, `"[data-live-pause]"`, `"[data-live-status]"`, `"[data-live-reload]"`, "sessionStorage"} {
 		if !strings.Contains(string(script), want) {
 			t.Errorf("the script lacks %s", want)
 		}
@@ -179,14 +181,14 @@ func TestTheLiveScriptListensToTheEventsOfTheServer(t *testing.T) {
 }
 
 func TestAnAssetOfThePagesIsServedForTheBrowserToKeep(t *testing.T) {
-	w := newFixture(t, lone()).serve(get(AssetsPath + "d1/style.css"))
+	w := newFixture(t, lone()).serve(get(route.Assets + "d1/style.css"))
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/css; charset=utf-8" || w.Header().Get("Cache-Control") != assetCache || w.Body.String() != stylesheet {
 		t.Fatalf("status %d, headers %v, body %q", w.Code, w.Header(), w.Body.String())
 	}
 }
 
 func TestAnAssetThatThePagesDoNotHaveIsNotFound(t *testing.T) {
-	w := newFixture(t, lone()).serve(get(AssetsPath + "d0/style.css"))
+	w := newFixture(t, lone()).serve(get(route.Assets + "d0/style.css"))
 	if w.Code != http.StatusNotFound || w.Header().Get("Content-Security-Policy") != refusalPolicy || w.Header().Get("Cache-Control") != "no-store" {
 		t.Fatalf("status %d, headers %v", w.Code, w.Header())
 	}
@@ -198,14 +200,14 @@ func TestACheckOfAnItemKeepsItsResultForEveryLaterRead(t *testing.T) {
 	api := treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1"}}
 	email := treecheck.Result{State: treecheck.Elsewhere, Path: "/elsewhere"}
 	f.checker.results = map[workflow.ConceptID]treecheck.Result{"work/api-k3ne": api, "work/email-c5rt": email}
-	w := f.serve(get(CheckPath + "?item=work/api-k3ne&return=/work/api-k3ne"))
+	w := f.serve(get(route.Check + "?item=work/api-k3ne&return=/work/api-k3ne"))
 	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/work/api-k3ne" {
 		t.Fatalf("status %d, location %q", w.Code, w.Header().Get("Location"))
 	}
 	if len(f.checker.calls) != 1 || f.checker.calls[0] != (check{bundle: refunds.Path, item: "work/api-k3ne"}) {
 		t.Errorf("calls %v", f.checker.calls)
 	}
-	f.serve(get(CheckPath + "?item=work/email-c5rt"))
+	f.serve(get(route.Check + "?item=work/email-c5rt"))
 	reads := f.snapshots.all()
 	if len(reads) != 3 {
 		t.Fatalf("%d reads", len(reads))
@@ -225,7 +227,7 @@ func TestACheckOfABundleChecksEveryItemOfItsDirectory(t *testing.T) {
 	f := newFixture(t, family())
 	charge := treecheck.Result{State: treecheck.NotProvable, Reason: "rebased"}
 	f.checker.results = map[workflow.ConceptID]treecheck.Result{"work/charge-k3ne": charge}
-	w := f.serve(get(CheckPath + "?bundle=payments&return=//evil.example"))
+	w := f.serve(get(route.Check + "?bundle=payments&return=//evil.example"))
 	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/evil.example" {
 		t.Errorf("status %d, location %q", w.Code, w.Header().Get("Location"))
 	}
@@ -235,7 +237,7 @@ func TestACheckOfABundleChecksEveryItemOfItsDirectory(t *testing.T) {
 	if got := f.snapshots.all()[1].checks["/work/plans/shop/payments"]["work/charge-k3ne"]; got != charge {
 		t.Errorf("the read after the check had %v", got)
 	}
-	if w := f.serve(get(CheckPath + "?bundle=payments")); w.Header().Get("Location") != "/" {
+	if w := f.serve(get(route.Check + "?bundle=payments")); w.Header().Get("Location") != "/" {
 		t.Errorf("a check without a return goes to %q", w.Header().Get("Location"))
 	}
 }
@@ -243,7 +245,7 @@ func TestACheckOfABundleChecksEveryItemOfItsDirectory(t *testing.T) {
 func TestACheckOfWhatTheSnapshotDoesNotHoldIsNotFound(t *testing.T) {
 	f := newFixture(t, family())
 	for _, query := range []string{"", "?bundle=nowhere", "?bundle=checkout", "?bundle=payments&item=work/none-x1y2"} {
-		if w := f.serve(get(CheckPath + query)); w.Code != http.StatusNotFound {
+		if w := f.serve(get(route.Check + query)); w.Code != http.StatusNotFound {
 			t.Errorf("%q: status %d", query, w.Code)
 		}
 	}
@@ -255,7 +257,7 @@ func TestACheckOfWhatTheSnapshotDoesNotHoldIsNotFound(t *testing.T) {
 func TestACheckWhoseReadFailsKeepsTheSnapshot(t *testing.T) {
 	f := newFixture(t, lone())
 	f.snapshots.fail(errors.New("plan.md is unreadable"))
-	w := f.serve(get(CheckPath))
+	w := f.serve(get(route.Check))
 	if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "unreadable") {
 		t.Errorf("status %d, body %q", w.Code, w.Body.String())
 	}

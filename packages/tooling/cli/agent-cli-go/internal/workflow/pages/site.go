@@ -7,38 +7,26 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/pages/markdown"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
-// The URL scheme of the pages of a bundle, below its base: the base of a lone
-// bundle is empty and that of a member of a family is /<name>.
-//
-//	<base>/              the overview
-//	<base>/<section>/    a page of one type, such as /decisions/
-//	<base>/<concept ID>  the page of a document, such as /decisions/web-pages-epb2
-//	<base>/findings/     the findings of the latest read
-//
-// A concept ID never ends in a slash, so no document page has the URL of a
-// section page. The plan and the close-out are one document each, so the page
-// of the document is the page of its type. The page of a family is /.
-
 // section is one page of a bundle that lists the documents of a type.
 type section struct {
-	slug  string
+	slug  route.Slug
 	label string
 }
 
 var (
-	researchSection   = &section{"research", "Research"}
-	decisionsSection  = &section{"decisions", "Decisions"}
-	critiquesSection  = &section{"critiques", "Critiques"}
-	workSection       = &section{"work", "Work"}
-	validationSection = &section{"verdicts", "Validation"}
-	deliverySection   = &section{"deliveries", "Delivery"}
-	logSection        = &section{"log", "Log"}
-	diagramsSection   = &section{"diagrams", "Diagrams and extensions"}
-	findingsSection   = &section{"findings", "Findings"}
+	researchSection   = &section{route.Research, "Research"}
+	decisionsSection  = &section{route.Decisions, "Decisions"}
+	critiquesSection  = &section{route.Critiques, "Critiques"}
+	workSection       = &section{route.Work, "Work"}
+	validationSection = &section{route.Validation, "Validation"}
+	deliverySection   = &section{route.Delivery, "Delivery"}
+	logSection        = &section{route.Log, "Log"}
+	diagramsSection   = &section{route.Diagrams, "Diagrams and extensions"}
+	findingsSection   = &section{route.Findings, "Findings"}
 )
 
 // sections are the section pages of a bundle with a valid read, and the
@@ -131,20 +119,16 @@ func indexOf(b snapshot.Bundle) *bundle {
 	return out
 }
 
-// base is the URL path that every page of the bundle starts with.
-func (b *bundle) base() string {
-	if b.Name == "" {
-		return ""
-	}
-	return "/" + escapePath(b.Name)
+func (b *bundle) overviewURL() string {
+	return route.Page{Kind: route.Overview, Bundle: b.Name}.URL()
 }
 
-func (b *bundle) overviewURL() string { return b.base() + "/" }
-
-func (b *bundle) sectionURL(s *section) string { return b.base() + "/" + s.slug + "/" }
+func (b *bundle) sectionURL(s *section) string {
+	return route.Page{Kind: route.Section, Bundle: b.Name, Section: s.slug}.URL()
+}
 
 func (b *bundle) documentURL(id workflow.ConceptID) string {
-	return b.base() + "/" + escapePath(string(id))
+	return route.Page{Kind: route.Document, Bundle: b.Name, Document: id}.URL()
 }
 
 // link is a link to the page of a document of the bundle, named by its title,
@@ -167,11 +151,7 @@ func (b *bundle) links(ids []workflow.ConceptID) []value {
 // checkURL runs the tree check of the item, or of every item when item is
 // empty, and returns to the page at back.
 func (b *bundle) checkURL(item workflow.ConceptID, back string) string {
-	query := "?bundle=" + escapeQuery(b.Name)
-	if item != "" {
-		query += "&item=" + escapeQuery(string(item))
-	}
-	return serve.CheckPath + query + "&return=" + escapeQuery(back)
+	return route.CheckURL(b.Name, item, back)
 }
 
 // diagram returns the diagram file name of the bundle.
@@ -191,8 +171,8 @@ func (b *bundle) image(d snapshot.Diagram) markdown.Image {
 	switch {
 	case d.Pointer:
 		return markdown.Image{Kind: markdown.Pointer}
-	case serve.Image(d.Name):
-		return markdown.Image{Kind: markdown.Shown, Source: serve.FileURL(b.Bundle, d.Name)}
+	case d.Image():
+		return markdown.Image{Kind: markdown.Shown, Source: route.FileURL(b.Name, d.Name)}
 	}
 	return markdown.Image{}
 }
@@ -326,7 +306,7 @@ func (b *bundle) fileURL(p string) (string, bool) {
 	}
 	if name, isDiagram := strings.CutPrefix(p, snapshot.DiagramsDirectory+"/"); isDiagram && name != "" {
 		_, found := b.diagram(name)
-		return serve.FileURL(b.Bundle, name), found
+		return route.FileURL(b.Name, name), found
 	}
 	top, _, _ := strings.Cut(p, "/")
 	switch {
@@ -361,29 +341,4 @@ func schemeOf(destination string) (string, bool) {
 		}
 	}
 	return strings.ToLower(scheme), true
-}
-
-// escapePath escapes a path for a URL, keeping its slashes.
-func escapePath(p string) string { return escape(p, "/") }
-
-// escapeQuery escapes a value of a query parameter.
-func escapeQuery(v string) string { return escape(v, "") }
-
-const hexDigits = "0123456789ABCDEF"
-
-// escape percent-encodes every byte of s but the unreserved characters of
-// RFC 3986 and the bytes in keep.
-func escape(s, keep string) string {
-	var out strings.Builder
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("-._~"+keep, c) >= 0 {
-			out.WriteByte(c)
-			continue
-		}
-		out.WriteByte('%')
-		out.WriteByte(hexDigits[c>>4])
-		out.WriteByte(hexDigits[c&0xf])
-	}
-	return out.String()
 }

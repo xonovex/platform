@@ -373,6 +373,7 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		"workflow/workflowtest":   below,
 		"workflow/serve":          append([]string{modPath + "/internal/workflow/pages"}, workflowAdapters...),
 		"workflow/pages":          append([]string{"net", "net/http"}, workflowAdapters...),
+		"workflow/route":          append([]string{"net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/pages", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
 		"workflow/pages/markdown": append([]string{"net", "net/http", modPath + "/internal/workflow/serve"}, workflowAdapters...),
 		"workflow/pages/graph":    append([]string{"net", "net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/pages", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
 	} {

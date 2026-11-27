@@ -9,7 +9,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/pages/markdown"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 )
 
 type sectionPage struct {
@@ -352,7 +352,7 @@ func (s site) diagramBlocks(b *bundle) []block {
 	diagrams := block{ID: "diagram-files", Heading: "Diagrams"}
 	for _, d := range b.View.Diagrams {
 		shown := b.image(d)
-		diagrams.Diagrams = append(diagrams.Diagrams, diagramEntry{Name: d.Name, URL: serve.FileURL(b.Bundle, d.Name), Image: shown.Kind == markdown.Shown, Pointer: d.Pointer, Hint: d.Name + ": " + markdown.PointerHint})
+		diagrams.Diagrams = append(diagrams.Diagrams, diagramEntry{Name: d.Name, URL: route.FileURL(b.Name, d.Name), Image: shown.Kind == markdown.Shown, Pointer: d.Pointer, Hint: d.Name + ": " + markdown.PointerHint})
 	}
 	if len(diagrams.Diagrams) == 0 {
 		diagrams.Intro = []value{text("The bundle has no diagram.")}

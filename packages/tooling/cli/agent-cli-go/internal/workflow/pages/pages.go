@@ -11,12 +11,9 @@ import (
 	"bytes"
 	"embed"
 	"html/template"
-	"strings"
 	"time"
 
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
-
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
@@ -42,10 +39,9 @@ func init() {
 // Renderer renders the pages of the viewer.
 type Renderer struct{}
 
-// Page implements serve.Pages: the page at the URL path of the Snapshot, as
-// the URL scheme of the section type lays them out.
-func (Renderer) Page(s snapshot.Snapshot, version uint64, path string) ([]byte, bool, error) {
-	pg, found := siteOf(s, version).route(path)
+// Page implements serve.Pages: the page of the Snapshot that the key names.
+func (Renderer) Page(s snapshot.Snapshot, version uint64, key route.Page) ([]byte, bool, error) {
+	pg, found := siteOf(s, version).find(key)
 	if !found {
 		return nil, false, nil
 	}
@@ -98,43 +94,46 @@ type content struct {
 }
 
 func (s site) frame(c content) page {
-	return page{template: c.template, frame: frame{Title: c.title, Site: s.snapshot.Path, Version: s.version, Script: serve.ScriptPath, Chrome: siteAssets.chrome, Style: siteAssets.style, Read: instant(s.snapshot.At, s.snapshot.At), Main: c.main}}
+	return page{template: c.template, frame: frame{Title: c.title, Site: s.snapshot.Path, Version: s.version, Script: route.Script, Chrome: siteAssets.chrome, Style: siteAssets.style, Read: instant(s.snapshot.At, s.snapshot.At), Main: c.main}}
 }
 
-// route finds the page at the path: the family page at the root of a family,
-// and otherwise a page of the bundle the path names.
-func (s site) route(p string) (page, bool) {
+// find finds the page that the key names: the family page of a family, and
+// otherwise a page of the bundle the key names. A bundle without a valid read
+// shows its findings at its overview too.
+func (s site) find(key route.Page) (page, bool) {
 	if s.snapshot.Family == nil {
-		return s.bundlePage(s.bundles[0], p)
+		return s.bundlePage(s.bundles[0], key)
 	}
-	if p == "/" {
+	if key.Kind == route.Family {
 		return s.frame(s.familyPage()), true
 	}
-	name, rest, _ := strings.Cut(strings.TrimPrefix(p, "/"), "/")
-	b, found := s.member(name)
-	if !found || !strings.HasPrefix(p, "/"+name+"/") {
+	b, found := s.member(key.Bundle)
+	if !found {
 		return page{}, false
 	}
-	return s.bundlePage(b, "/"+rest)
+	return s.bundlePage(b, key)
 }
 
-// bundlePage finds the page of the bundle at the path below its base. A
-// bundle without a valid read shows its findings at its overview too.
-func (s site) bundlePage(b *bundle, p string) (page, bool) {
+// bundlePage finds the page of the bundle that the key names.
+func (s site) bundlePage(b *bundle, key route.Page) (page, bool) {
 	switch {
-	case p == "/"+findingsSection.slug+"/", b.View == nil && p == "/":
+	case key.Kind == route.Family:
+		return page{}, false
+	case key.Kind == route.Section && key.Section == findingsSection.slug, b.View == nil && key.Kind == route.Overview:
 		return s.within(b, findingsSection, nil, findingsPage(b)), true
 	case b.View == nil:
 		return page{}, false
-	case p == "/":
+	case key.Kind == route.Overview:
 		return s.within(b, nil, nil, s.overview(b)), true
-	}
-	for _, sec := range sections {
-		if p == "/"+sec.slug+"/" {
-			return s.within(b, sec, nil, s.sectionPage(b, sec)), true
+	case key.Kind == route.Section:
+		for _, sec := range sections {
+			if key.Section == sec.slug {
+				return s.within(b, sec, nil, s.sectionPage(b, sec)), true
+			}
 		}
+		return page{}, false
 	}
-	if d, found := b.documents[workflow.ConceptID(strings.TrimPrefix(p, "/"))]; found {
+	if d, found := b.documents[key.Document]; found {
 		return s.within(b, d.home, &d, s.documentPage(b, d)), true
 	}
 	return page{}, false

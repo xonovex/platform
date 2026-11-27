@@ -25,3 +25,11 @@ func TestTheViewKeepsTheDiagramsOfItsRead(t *testing.T) {
 		t.Errorf("diagrams %+v, extensions %+v; want a copy of the diagrams of the read and no extension", view.Diagrams, view.Extensions)
 	}
 }
+
+func TestOnlyTheImageTypesOfThePagesAreImages(t *testing.T) {
+	for name, want := range map[string]bool{"flow.svg": true, "FLOW.PNG": true, "flow.puml": false, "flow.dot": false, "flow.jpg": false, "flow": false} {
+		if got := (Diagram{Name: name}).Image(); got != want {
+			t.Errorf("Image of %q = %v, want %v", name, got, want)
+		}
+	}
+}

@@ -22,6 +22,15 @@ type Diagram struct {
 	Pointer bool
 }
 
+// imageExtensions are the extensions of the diagram files that a page shows in
+// an img element; any other diagram file is only a download.
+var imageExtensions = map[string]bool{".svg": true, ".png": true}
+
+// Image reports whether a page shows the diagram in an img element.
+func (d Diagram) Image() bool {
+	return imageExtensions[strings.ToLower(path.Ext(d.Name))]
+}
+
 // Extension is a Markdown document of a bundle whose type the workflow library
 // does not read. Its frontmatter is kept as the text of the file, because the
 // viewer reads facts only from the keys of the types it knows.

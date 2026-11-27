@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 )
 
 // stream is a response writer that hands each flushed chunk to the test, and
@@ -66,7 +68,7 @@ func next(w *stream) string {
 func TestAStreamWithoutAVersionStartsWithTheLatest(t *testing.T) {
 	f := newFixture(t, lone())
 	w := newStream()
-	end := f.open(t, get(EventsPath), w)
+	end := f.open(t, get(route.Events), w)
 	defer end()
 	if chunk := next(w); chunk != "id: 1\nevent: change\ndata: 1\n\n" {
 		t.Errorf("first chunk %q", chunk)
@@ -85,7 +87,7 @@ func TestAStreamWithoutAVersionStartsWithTheLatest(t *testing.T) {
 func TestAPageGetsAnEventOnlyForAVersionItDoesNotShow(t *testing.T) {
 	f := newFixture(t, lone())
 	w := newStream()
-	end := f.open(t, get(EventsPath+"?since=1"), w)
+	end := f.open(t, get(route.Events+"?since=1"), w)
 	defer end()
 	if chunk := next(w); chunk != "" {
 		t.Errorf("the stream of a page at the latest version began with %q", chunk)
@@ -100,7 +102,7 @@ func TestAPageGetsAnEventOnlyForAVersionItDoesNotShow(t *testing.T) {
 
 func TestAReconnectingBrowserNamesTheLastEventItGot(t *testing.T) {
 	f := newFixture(t, lone())
-	r := get(EventsPath + "?since=0")
+	r := get(route.Events + "?since=0")
 	r.Header.Set("Last-Event-ID", "1")
 	w := newStream()
 	end := f.open(t, r, w)
@@ -113,7 +115,7 @@ func TestAReconnectingBrowserNamesTheLastEventItGot(t *testing.T) {
 func TestAStreamEndsWhenItsRequestEnds(t *testing.T) {
 	f := newFixture(t, lone())
 	w := newStream()
-	end := f.open(t, get(EventsPath), w)
+	end := f.open(t, get(route.Events), w)
 	next(w)
 	end()
 }
@@ -127,7 +129,7 @@ func TestAStreamEndsWhenTheBrowserIsGone(t *testing.T) {
 		done := make(chan struct{})
 		go func() {
 			defer close(done)
-			f.handler.ServeHTTP(w, get(EventsPath))
+			f.handler.ServeHTTP(w, get(route.Events))
 		}()
 		<-done
 		if w.status != http.StatusOK {

@@ -15,6 +15,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
 
 	agentworkflow "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
@@ -127,7 +128,7 @@ func TestAChangeReachesAnOpenEventStream(t *testing.T) {
 	if _, err := r.client.Get(r.url); err != nil {
 		t.Fatal(err)
 	}
-	response, err := r.client.Get("http://127.0.0.1:" + port + EventsPath)
+	response, err := r.client.Get("http://127.0.0.1:" + port + route.Events)
 	if err != nil {
 		t.Fatal(err)
 	}

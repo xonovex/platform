@@ -84,6 +84,7 @@ tasks:
         ./internal/workflow/pages=100
         ./internal/workflow/pages/graph=100
         ./internal/workflow/pages/markdown=100
+        ./internal/workflow/route=100
         ./internal/workflow/serve=100
         ./internal/workflow/snapshot=100
         ./internal/workflow/treecheck=100

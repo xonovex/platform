@@ -17,6 +17,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
 	agentworkflow "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
@@ -86,7 +87,8 @@ func (pages) Asset(name string) (Asset, bool) {
 	return Asset{Type: "text/css; charset=utf-8", Body: []byte(stylesheet)}, true
 }
 
-func (pages) Page(s snapshot.Snapshot, version uint64, path string) ([]byte, bool, error) {
+func (pages) Page(s snapshot.Snapshot, version uint64, page route.Page) ([]byte, bool, error) {
+	path := page.URL()
 	switch {
 	case strings.HasPrefix(path, "/missing"):
 		return nil, false, nil

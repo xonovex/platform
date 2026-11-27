@@ -2,11 +2,11 @@ package serve
 
 import (
 	"net/http"
-	"net/url"
 	"path"
 	"path/filepath"
 	"strings"
 
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
@@ -24,29 +24,12 @@ var fileTypes = map[string]string{
 	".dot":  "text/plain; charset=utf-8",
 }
 
-// FileURL is the URL path of the file name in the diagrams directory of the
-// bundle.
-func FileURL(b snapshot.Bundle, name string) string {
-	return FilesPath + path.Join(url.PathEscape(b.Name), snapshot.DiagramsDirectory, url.PathEscape(name))
-}
-
-// Image reports whether the server serves the file name with the media type
-// of an image, so that a page can show it in an img element; any other file
-// is only a download.
-func Image(name string) bool {
-	return strings.HasPrefix(fileTypes[strings.ToLower(path.Ext(name))], "image/")
-}
-
 // file serves a regular file directly inside the diagrams directory of a
 // bundle of the latest Snapshot, the bundle by its member name in a family,
 // and refuses any other file and every link on the way to it.
 func (h handler) file(w http.ResponseWriter, rest string) {
 	latest, _ := h.live.current()
-	name, member := rest, ""
-	if latest.snapshot.Family != nil {
-		member, name, _ = strings.Cut(rest, "/")
-	}
-	name, inDiagrams := strings.CutPrefix(name, snapshot.DiagramsDirectory+"/")
+	member, name, inDiagrams := route.ParseFile(rest, latest.snapshot.Family != nil)
 	b, found := latest.bundle(member)
 	if !inDiagrams || !found || !plainName(name) {
 		refuse(w, http.StatusNotFound)

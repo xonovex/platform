@@ -3,9 +3,14 @@ package serve
 import (
 	"errors"
 	"net/http"
+	"path"
+	"strings"
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
 // evil is an SVG whose script would run if a browser opened it as a document
@@ -15,7 +20,7 @@ const evil = `<svg xmlns="http://www.w3.org/2000/svg"><script>document.title = "
 func TestADiagramIsServedInert(t *testing.T) {
 	f := newFixture(t, lone())
 	f.host.AddFile("/work/plans/refunds/diagrams/lead.svg", evil, 0o644)
-	w := f.serve(get(FileURL(lone().Bundles[0], "lead.svg")))
+	w := f.serve(get(route.FileURL(lone().Bundles[0].Name, "lead.svg")))
 	if w.Code != http.StatusOK || w.Body.String() != evil {
 		t.Fatalf("status %d, body %q", w.Code, w.Body.String())
 	}
@@ -45,7 +50,7 @@ func TestEachDiagramHasTheTypeOfItsExtension(t *testing.T) {
 		"..lead.svg": "image/svg+xml",
 	} {
 		f.host.AddFile("/work/plans/refunds/diagrams/"+name, "x", 0o644)
-		w := f.serve(get(FileURL(lone().Bundles[0], name)))
+		w := f.serve(get(route.FileURL(lone().Bundles[0].Name, name)))
 		if w.Code != http.StatusOK || w.Header().Get("Content-Type") != want || w.Header().Get("Content-Disposition") != "attachment" {
 			t.Errorf("%s: status %d, headers %v", name, w.Code, w.Header())
 		}
@@ -55,8 +60,8 @@ func TestEachDiagramHasTheTypeOfItsExtension(t *testing.T) {
 func TestAFileURLEscapesTheNamesItJoins(t *testing.T) {
 	f := newFixture(t, lone())
 	f.host.AddFile("/work/plans/refunds/diagrams/order #2?.svg", "<svg/>", 0o644)
-	u := FileURL(lone().Bundles[0], "order #2?.svg")
-	if u != FilesPath+"diagrams/order%20%232%3F.svg" {
+	u := route.FileURL(lone().Bundles[0].Name, "order #2?.svg")
+	if u != route.Files+"diagrams/order%20%232%3F.svg" {
 		t.Errorf("FileURL = %q", u)
 	}
 	if w := f.serve(get(u)); w.Code != http.StatusOK || w.Body.String() != "<svg/>" {
@@ -64,10 +69,10 @@ func TestAFileURLEscapesTheNamesItJoins(t *testing.T) {
 	}
 }
 
-func TestOnlyTheImageTypesOfTheServerAreImages(t *testing.T) {
-	for name, want := range map[string]bool{"flow.svg": true, "FLOW.PNG": true, "flow.puml": false, "flow.dot": false, "flow.jpg": false, "flow": false} {
-		if got := Image(name); got != want {
-			t.Errorf("Image(%q) = %v, want %v", name, got, want)
+func TestEveryImageDiagramIsServedWithAnImageType(t *testing.T) {
+	for _, name := range []string{"flow.svg", "FLOW.PNG"} {
+		if !(snapshot.Diagram{Name: name}).Image() || !strings.HasPrefix(fileTypes[strings.ToLower(path.Ext(name))], "image/") {
+			t.Errorf("%s is shown as an image but served with the type %q", name, fileTypes[strings.ToLower(path.Ext(name))])
 		}
 	}
 }
@@ -76,8 +81,8 @@ func TestADiagramOfAFamilyMemberIsServedByTheMemberName(t *testing.T) {
 	shop := family()
 	f := newFixture(t, shop)
 	f.host.AddFile("/work/plans/shop/checkout/diagrams/flow.png", "png", 0o644)
-	url := FileURL(shop.Bundles[1], "flow.png")
-	if url != FilesPath+"checkout/diagrams/flow.png" {
+	url := route.FileURL(shop.Bundles[1].Name, "flow.png")
+	if url != route.Files+"checkout/diagrams/flow.png" {
 		t.Errorf("FileURL = %q", url)
 	}
 	if w := f.serve(get(url)); w.Code != http.StatusOK || w.Body.String() != "png" {
@@ -107,7 +112,7 @@ func TestOnlyARegularFileDirectlyInTheDiagramsDirectoryIsServed(t *testing.T) {
 		"../secret.svg",
 	} {
 		r := get("/")
-		r.URL.Path = FilesPath + rest
+		r.URL.Path = route.Files + rest
 		if w := f.serve(r); w.Code != http.StatusNotFound || w.Header().Get("Content-Disposition") != "" {
 			t.Errorf("%q: status %d, body %q", rest, w.Code, w.Body.String())
 		}
@@ -123,11 +128,11 @@ func TestNoLinkOnTheWayToADiagramIsFollowed(t *testing.T) {
 	f.host.AddDir("/work/plans/shop/payments")
 	f.host.AddLink("/work/plans/shop/payments/diagrams", "/other")
 	for _, b := range shop.Bundles {
-		if w := f.serve(get(FileURL(b, "flow.svg"))); w.Code != http.StatusNotFound {
+		if w := f.serve(get(route.FileURL(b.Name, "flow.svg"))); w.Code != http.StatusNotFound {
 			t.Errorf("%s: status %d", b.Name, w.Code)
 		}
 	}
-	if w := f.serve(get(FilesPath + "nobody/diagrams/flow.svg")); w.Code != http.StatusNotFound {
+	if w := f.serve(get(route.Files + "nobody/diagrams/flow.svg")); w.Code != http.StatusNotFound {
 		t.Errorf("an unknown member: status %d", w.Code)
 	}
 }
@@ -141,7 +146,7 @@ func TestADiagramThatCannotBeReadIsNotFound(t *testing.T) {
 	f := newFixture(t, lone())
 	f.host.AddFile("/work/plans/refunds/diagrams/lead.svg", "x", 0o644)
 	f.handler.host = unreadable{f.host}
-	if w := f.serve(get(FileURL(lone().Bundles[0], "lead.svg"))); w.Code != http.StatusNotFound {
+	if w := f.serve(get(route.FileURL(lone().Bundles[0].Name, "lead.svg"))); w.Code != http.StatusNotFound {
 		t.Errorf("status %d", w.Code)
 	}
 }

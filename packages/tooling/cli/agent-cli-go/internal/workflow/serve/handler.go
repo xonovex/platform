@@ -10,22 +10,8 @@ import (
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
-)
 
-// The routes of the server. Every other path is a page.
-const (
-	// EventsPath streams a server-sent event for each new Snapshot.
-	EventsPath = "/_/events"
-	// CheckPath runs a tree check and returns to a page.
-	CheckPath = "/_/check"
-	// ScriptPath serves the live script that reloads a page on an event.
-	ScriptPath = "/_/live.js"
-	// AssetsPath is the prefix of the stylesheet, the scripts and the fonts
-	// that the pages load.
-	AssetsPath = "/_/assets/"
-	// FilesPath is the prefix of the diagram files.
-	FilesPath = "/_/files/"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 )
 
 // pagePolicy is the Content-Security-Policy of a page: its own scripts, style,
@@ -81,17 +67,17 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch path := r.URL.Path; {
-	case path == EventsPath:
+	case path == route.Events:
 		h.events(w, r)
-	case path == CheckPath:
+	case path == route.Check:
 		h.check(w, r)
-	case path == ScriptPath:
+	case path == route.Script:
 		header.Set("Content-Type", "text/javascript; charset=utf-8")
 		_, _ = w.Write(script)
-	case strings.HasPrefix(path, AssetsPath):
-		h.asset(w, strings.TrimPrefix(path, AssetsPath))
-	case strings.HasPrefix(path, FilesPath):
-		h.file(w, strings.TrimPrefix(path, FilesPath))
+	case strings.HasPrefix(path, route.Assets):
+		h.asset(w, strings.TrimPrefix(path, route.Assets))
+	case strings.HasPrefix(path, route.Files):
+		h.file(w, strings.TrimPrefix(path, route.Files))
 	default:
 		h.page(w, path)
 	}
@@ -118,7 +104,12 @@ func (h handler) redeem(w http.ResponseWriter, r *http.Request, query url.Values
 
 func (h handler) page(w http.ResponseWriter, path string) {
 	latest, _ := h.live.current()
-	html, found, err := h.pages.Page(latest.snapshot, latest.version, path)
+	page, found := route.Parse(path, latest.snapshot.Family != nil)
+	if !found {
+		refuse(w, http.StatusNotFound)
+		return
+	}
+	html, found, err := h.pages.Page(latest.snapshot, latest.version, page)
 	switch {
 	case err != nil:
 		h.log.Error("Rendering the page " + path + " failed: " + err.Error())
@@ -179,8 +170,8 @@ func (h handler) events(w http.ResponseWriter, r *http.Request) {
 // check runs the tree check of the bundle and item of the query and returns
 // to the page the return parameter names.
 func (h handler) check(w http.ResponseWriter, r *http.Request) {
-	query := r.URL.Query()
-	err := h.live.check(r.Context(), query.Get("bundle"), workflow.ConceptID(query.Get("item")))
+	bundle, item, back := route.ParseCheck(r.URL.Query())
+	err := h.live.check(r.Context(), bundle, item)
 	switch {
 	case errors.Is(err, errUnknown):
 		refuse(w, http.StatusNotFound)
@@ -188,7 +179,7 @@ func (h handler) check(w http.ResponseWriter, r *http.Request) {
 		h.log.Error("Reading the bundle after the tree check failed: " + err.Error())
 		refuse(w, http.StatusInternalServerError)
 	default:
-		redirect(w, local(query.Get("return")))
+		redirect(w, local(back))
 	}
 }
 

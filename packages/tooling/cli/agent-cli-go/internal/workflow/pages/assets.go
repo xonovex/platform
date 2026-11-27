@@ -9,6 +9,7 @@ import (
 
 	brand "github.com/xonovex/platform/packages/asset/asset-brand"
 
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
 )
 
@@ -80,7 +81,7 @@ func newAssets(system, own fs.FS) (assetSet, error) {
 		}
 	}
 	digest := digestOf(bodies)
-	set := assetSet{style: serve.AssetsPath + digest + "/style.css", chrome: serve.AssetsPath + digest + "/chrome.js", files: map[string]serve.Asset{}}
+	set := assetSet{style: route.Assets + digest + "/style.css", chrome: route.Assets + digest + "/chrome.js", files: map[string]serve.Asset{}}
 	for name, body := range bodies {
 		set.files[digest+"/"+name] = serve.Asset{Type: mediaTypes[path.Ext(name)], Body: body}
 	}
