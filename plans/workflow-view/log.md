@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Creation**: Settled three questions the close-out raised: the false mark of a run in progress is fixed in this change and the other follow-ups go to a new one, a run in progress is a change the server saw after the latest log entry, and the cost failure of the evaluation baselines stays on record. Next: revising-plan for the work file of the snapshot, then a work item for the new signal. [2026-11-27-settling-questions-uihy](/log/2026-11-27-settling-questions-uihy.md)
 * **Update**: Replaced the verdict of work/key-migration-672g with a new run at its delivered commit: all four criteria pass at tree a585e1b33dff. [2026-11-27-validating-work-item-4hzz](/log/2026-11-27-validating-work-item-4hzz.md)
 * **Update**: Replaced the verdict of work/viewer-pages-uakt with a new run at its delivered commit: all five criteria pass at tree b95cea2ddc10. [2026-11-27-validating-work-item-h7fx](/log/2026-11-27-validating-work-item-h7fx.md)
 * **Creation**: Wrote the close-out of plans/workflow-view: result met, ten criteria met, none gated and none open; publication of the 74 unpushed commits is the one human gate, and the record lists five follow-up seeds. [2026-11-27-validating-work-package-2dpe](/log/2026-11-27-validating-work-package-2dpe.md)

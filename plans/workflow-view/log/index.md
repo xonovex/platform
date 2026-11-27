@@ -1,5 +1,6 @@
 # Log entries
 
+* [Settle the follow-ups of the close-out](2026-11-27-settling-questions-uihy.md) - Recorded the operator's answers on the scope of the follow-ups, the signal of a run in progress and the cost failure of the evaluation baselines.
 * [Validate the key migration again](2026-11-27-validating-work-item-4hzz.md) - An independent read-only validator checked work/key-migration-672g again at its delivered commit and compared every migrated key with its body; all four criteria pass at tree a585e1b33dff.
 * [Validate the viewer pages again](2026-11-27-validating-work-item-h7fx.md) - An independent read-only validator checked work/viewer-pages-uakt again at its delivered commit, with the close-out that cites the platform review; all five criteria pass at tree b95cea2ddc10.
 * [Close out the workflow viewer](2026-11-27-validating-work-package-2dpe.md) - A fresh read-only assessor and the lead checked the ten success criteria of the plan; all ten are met at f7560da8, and five follow-up seeds and three register entries remain.
