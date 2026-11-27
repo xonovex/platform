@@ -352,6 +352,27 @@ test_FAULT_2_file_not_in_manifest() {
   assert_stderr_is "mirror-check: file is not in mirror.json: extra.txt" "file outside the manifest"
 }
 
+test_check_passes_beside_the_go_module_and_ignored_outputs() {
+  synced_world go-module
+  printf 'module example.com/brand\n' >"$pkg/go.mod"
+  printf 'package brand\n' >"$pkg/brand.go"
+  printf 'package brand\n' >"$pkg/brand_test.go"
+  printf 'linters: {}\n' >"$pkg/.golangci.yml"
+  git -C "$ws" init -q
+  printf 'coverage.out\n' >"$ws/.gitignore"
+  printf 'mode: set\n' >"$pkg/coverage.out"
+  check
+  assert_status 0 "the package's own Go module and an ignored output"
+}
+
+test_FAULT_2b_go_file_below_the_package_root() {
+  synced_world fault-2b
+  printf 'package nested\n' >"$pkg/nested/extra.go"
+  check
+  assert_status 1 "Go file below the package root"
+  assert_stderr_is "mirror-check: file is not in mirror.json: nested/extra.go" "Go file below the package root"
+}
+
 test_FAULT_3_source_differs_at_the_recorded_commit() {
   synced_world fault-3
   set_manifest_commit "$c1"
