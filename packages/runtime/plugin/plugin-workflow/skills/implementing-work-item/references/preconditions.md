@@ -28,7 +28,7 @@ Report in a few lines: which precondition, what you found, and the step or the p
 
 A blocker in `depends_on` is done when either holds:
 
-- `verdicts/<work-id>.md` exists for it and every entry of its `results` is `pass`. A `blocked` or `fail` result, or a verdict file with a `source` of `self-check`, does not count.
+- `verdicts/<work-id>.md` exists for it with `source: independent`, and every entry of its `results` is `pass` or has an acceptance in force: a `settled` decision of the bundle that is not deprecated, that a `human:` actor verified, and whose `accepts` lists that work item and that criterion. A `blocked` or `fail` result without an acceptance in force, or a verdict file with a `source` of `self-check`, does not count.
 - The invoker says so in the request. Record the words in the log entry's `authorization`, in single quotes when they contain a colon followed by a space.
 
 A blocker whose work is merged but has no verdict needs the invoker's word. Do not infer done from a status on a host or a green build.

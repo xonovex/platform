@@ -46,6 +46,6 @@ The next run of this skill for the same work item replaces the file, because ver
 
 ## Who reads the verdict
 
-- **preparing-delivery** marks criteria from it only when `worktree_hash` equals the worktree's hash at delivery, taken by the same method. A `none` method never matches. Otherwise the description shows the criteria unmarked. A matching verdict with `source: self-check` marks them with the label `self-check`, never as validated.
-- **implementing-work-item** treats a work item as done for its dependents when its verdict has `pass` for every criterion and `source: independent`.
+- **preparing-delivery** marks criteria from it only when `worktree_hash` equals the worktree's hash at delivery, taken by the same method. A `none` method never matches. Otherwise the description shows the criteria unmarked. A `fail` or `blocked` result with an acceptance in force is marked accepted with the concept ID of its decision. A matching verdict with `source: self-check` marks them with the label `self-check`, never as validated.
+- **implementing-work-item** treats a work item as done for its dependents when its verdict has `source: independent` and every result that is not `pass` has an acceptance in force, a `settled` decision that is not deprecated, that a `human:` actor verified, and whose `accepts` lists the work item and the criterion.
 - **validating-work-package** reads the verdicts of the package's items.

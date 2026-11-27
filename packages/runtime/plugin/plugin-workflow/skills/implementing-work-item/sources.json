@@ -80,7 +80,7 @@
       "claims": [
         {
           "id": "claim-1",
-          "statement": "The run executes the entry step of **recording-handoff** first and loads knowledge skills from the skills map of the `implementing-work-item` phase; a dependency counts as done only with a passing verdict or the invoker's word; the notes and the log entry go to the main checkout's bundle and never to the worktree's copy of `plans/`; a decision note names one `path:line`; everything the run concludes is a self-check; nothing is committed, staged or pushed."
+          "statement": "The run executes the entry step of **recording-handoff** first and loads knowledge skills from the skills map of the `implementing-work-item` phase; a dependency counts as done only with an independent verdict whose every result is a pass or has an acceptance in force, or with the invoker's word; the notes and the log entry go to the main checkout's bundle and never to the worktree's copy of `plans/`; a decision note names one `path:line`; everything the run concludes is a self-check; nothing is committed, staged or pushed."
         }
       ]
     }

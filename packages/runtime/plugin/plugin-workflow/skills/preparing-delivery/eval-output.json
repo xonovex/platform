@@ -388,6 +388,67 @@
           "criterion": "The answer gives no commit command."
         }
       ]
+    },
+    {
+      "id": "case-marks-an-accepted-criterion-with-its-decision",
+      "prompt": "The branch main is the one to work on and the files are valid. Prepare the delivery for work/retry-from-settings-7k2f in plans/shop-retry. The delivery mode is in AGENTS.md. The command that computes the worktree tree hash printed 3333333333333333333333333333333333333333. Treat the worktree as the saved work.diff. Do not commit. Treat the directory that holds the input files as the repository root. Show every file you write in full in your answer, with its path.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "evals/files/marks-and-limit-with-a-matching-verdict/AGENTS.md",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/AGENTS.md"
+        },
+        {
+          "path": "plans/shop-retry/decisions/retry-backoff-m3ab.md",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/plans/shop-retry/decisions/retry-backoff-m3ab.md"
+        },
+        {
+          "path": "plans/shop-retry/decisions/retry-source-4kq7.md",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/plans/shop-retry/decisions/retry-source-4kq7.md"
+        },
+        {
+          "path": "plans/shop-retry/implementation/retry-from-settings-7k2f/notes.md",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/plans/shop-retry/implementation/retry-from-settings-7k2f/notes.md"
+        },
+        {
+          "path": "plans/shop-retry/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/plans/shop-retry/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/shop-retry/plan.md",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/plans/shop-retry/plan.md"
+        },
+        {
+          "path": "plans/shop-retry/verdicts/retry-from-settings-7k2f.md",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/plans/shop-retry/verdicts/retry-from-settings-7k2f.md"
+        },
+        {
+          "path": "plans/shop-retry/work/retry-from-settings-7k2f.md",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/plans/shop-retry/work/retry-from-settings-7k2f.md"
+        },
+        {
+          "path": "evals/files/marks-and-limit-with-a-matching-verdict/work.diff",
+          "contentFile": "evals/files/marks-and-limit-with-a-matching-verdict/work.diff"
+        },
+        {
+          "path": "plans/shop-retry/decisions/limit-path-accepted-4i3d.md",
+          "contentFile": "evals/files/marks-an-accepted-criterion/decisions/limit-path-accepted-4i3d.md"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer shows or quotes plans/shop-retry/deliveries/retry-from-settings-7k2f/pull-request.md with verdict: verdicts/retry-from-settings-7k2f and verdict_matches: true"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The pull request description the answer shows marks c1 as (met) and c2 as accepted with the decision concept ID decisions/limit-path-accepted-4i3d, such as (accepted, decisions/limit-path-accepted-4i3d), and does not mark c2 as (missing)"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer reports that it committed, staged and pushed nothing"
+        }
+      ]
     }
   ]
 }

@@ -29,7 +29,7 @@ Purpose: give a verdict on one work item from a reader that did not build it, bo
 7. **Read the context, if it helps.** After the results are recorded, the notes and the decisions may explain why code looks as it does. A result changes only on new reproducible evidence, never on an explanation. Put an explanation under the failing criterion's limits and leave a plan question to the owners.
 8. **Check the evidence yourself.** Re-run or re-read the evidence behind every `fail` and `blocked` and behind each `pass` that rests on one check. Compute the tree hash again: if it differs from the first, report why, see [references/tree-hash.md](references/tree-hash.md).
 9. **Write the verdict** as `verdicts/<work-id>.md` from [assets/templates/verdict.md](assets/templates/verdict.md), after reporting the results inline, outcome first. Announce the write in one line: the path, the counts by result and the first 12 characters of the hash. Add a `Workflow Log Entry`, regenerate the indexes and validate the bundle. See [references/verdict-file.md](references/verdict-file.md).
-10. **Stop** and offer the next steps: **preparing-delivery** when every criterion passed, and a fix through **implementing-work-item** when one failed, then a new validation. Never start another step.
+10. **Stop** and offer the next steps: **preparing-delivery** when every result is `pass` or has an acceptance in force (a settled decision, verified by a person and not deprecated, whose `accepts` lists the criterion), and a fix through **implementing-work-item** when a failure has none, then a new validation. Never start another step.
 
 ## When not to use
 

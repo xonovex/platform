@@ -40,7 +40,7 @@
       "claims": [
         {
           "id": "claim-1",
-          "statement": "The step runs the entry step of **recording-handoff** first; the delivery files carry the shared header with a skill actor and no `verified` entry and are replaced in place on a rerun; criteria are marked only from a verdict whose tree hash equals the worktree's; the report gives the commit step only under that same equality, taken by the same method; the words follow **authoring-pull-requests** and the project's commit convention, else the conventional commit rules of **using-git**; the step commits, pushes and opens nothing."
+          "statement": "The step runs the entry step of **recording-handoff** first; the delivery files carry the shared header with a skill actor and no `verified` entry and are replaced in place on a rerun; criteria are marked only from a verdict whose tree hash equals the worktree's, and a failed or blocked criterion that a decision in force accepts is marked accepted with that decision's concept ID; the report gives the commit step only under that same equality, taken by the same method; the words follow **authoring-pull-requests** and the project's commit convention, else the conventional commit rules of **using-git**; the step commits, pushes and opens nothing."
         }
       ]
     }

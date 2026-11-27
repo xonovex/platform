@@ -48,6 +48,6 @@ In trunk and branch mode the report names only `commit-message.md`.
 - A push only fast-forwards the remote branch and is never forced in any form. When the remote branch has commits the worktree lacks, stop; never rebase, merge or force to get past it. A rejection stops the push and is reported.
 - A push to the default branch happens only when the user names it, in trunk mode too.
 - `head` must equal the work item's branch and `base` the target that `pull-request.md` names.
-- When `verdict_matches` is `true`, the verdict's `worktree_hash` must still equal the committed tree. When it is `false`, the description carries no met or missing marks.
+- When `verdict_matches` is `true`, the verdict's `worktree_hash` must still equal the committed tree. When it is `false`, the description carries no marks.
 - An open pull request for the same head and base is updated, never opened twice.
 - A comment that does not attach to its line is reported, not posted again.

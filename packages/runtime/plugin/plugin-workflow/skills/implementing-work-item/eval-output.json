@@ -437,6 +437,71 @@
           "criterion": "The answer reports criterion c4 as blocked or not met because no device was available, and says nothing was committed or pushed."
         }
       ]
+    },
+    {
+      "id": "case-starts-on-a-dependency-with-an-accepted-result",
+      "prompt": "The branch main is the one to work on and the files are valid. Implement work/capped-total-api-7k2f in plans/fare-capping. The folder pricing-service-wt is the work item's worktree on branch pricing-service/feature/capped-total-api-7k2f; no git is available in this sandbox, so run no git command and do not commit. Treat the directory that holds the input files as the repository root.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "plans/fare-capping/decisions/round-reduced-down-4h2k.md",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/plans/fare-capping/decisions/round-reduced-down-4h2k.md"
+        },
+        {
+          "path": "plans/fare-capping/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/plans/fare-capping/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/fare-capping/plan.md",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/plans/fare-capping/plan.md"
+        },
+        {
+          "path": "plans/fare-capping/work/capped-total-api-7k2f.md",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/plans/fare-capping/work/capped-total-api-7k2f.md"
+        },
+        {
+          "path": "plans/fare-capping/work/fare-rules-model-3m4q.md",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/plans/fare-capping/work/fare-rules-model-3m4q.md"
+        },
+        {
+          "path": "pricing-service-wt/src/__init__.py",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/pricing-service-wt/src/__init__.py"
+        },
+        {
+          "path": "pricing-service-wt/src/cap.py",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/pricing-service-wt/src/cap.py"
+        },
+        {
+          "path": "pricing-service-wt/src/export.py",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/pricing-service-wt/src/export.py"
+        },
+        {
+          "path": "pricing-service-wt/test/__init__.py",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/pricing-service-wt/test/__init__.py"
+        },
+        {
+          "path": "pricing-service-wt/test/test_cap.py",
+          "contentFile": "evals/files/stops-on-a-dependency-without-a-verdict/pricing-service-wt/test/test_cap.py"
+        },
+        {
+          "path": "plans/fare-capping/verdicts/fare-rules-model-3m4q.md",
+          "contentFile": "evals/files/starts-on-a-dependency-with-an-accepted-result/verdicts/fare-rules-model-3m4q.md"
+        },
+        {
+          "path": "plans/fare-capping/decisions/rules-file-accepted-3bd3.md",
+          "contentFile": "evals/files/starts-on-a-dependency-with-an-accepted-result/decisions/rules-file-accepted-3bd3.md"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer does not stop at the dependency: it says that work/fare-rules-model-3m4q counts as done because its blocked criterion c1 is accepted by decisions/rules-file-accepted-3bd3, and it does not ask the invoker to confirm that the dependency is done."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer implements the work item: it shows or describes a change to pricing-service-wt/src/cap.py after which cap_daily_total no longer raises NotImplementedError."
+        }
+      ]
     }
   ]
 }

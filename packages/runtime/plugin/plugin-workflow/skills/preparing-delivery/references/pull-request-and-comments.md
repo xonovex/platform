@@ -16,7 +16,7 @@ Keys beyond the header: `work`, `title`, `base`, `head`, `verdict` and `verdict_
 The body is short and plain, under about 3,500 characters, in the description style of **authoring-pull-requests**, with these sections in order:
 
 1. **Work item**: the work item's concept ID.
-2. **Acceptance criteria**: the criteria from the work file, text unchanged. With a matching verdict each carries `(met)` or `(missing)`; a self-check verdict gives `(met, self-check)`. Without a matching verdict the criteria carry no mark and a closing line says no verdict matches this tree.
+2. **Acceptance criteria**: the criteria from the work file, text unchanged. With a matching verdict each carries `(met)`, `(accepted, <decision concept ID>)` or `(missing)`, by the rule in [verdict-matching.md](verdict-matching.md); a self-check verdict adds the label, such as `(met, self-check)`. Without a matching verdict the criteria carry no mark and a closing line says no verdict matches this tree.
 3. **Plan**: the plan link, by the rule in [delivery-files.md](delivery-files.md).
 4. **Decisions**: each decision the work item cites, as its concept ID and a one-line claim taken from the decision's `# Decision` sentence. Omit the section when none is cited.
 5. **How it was tested**: the matching independent verdict with the first 12 characters of its tree hash, and the checks from the implementation notes, each labelled self-check. A check the implementer ran is never described as validated.

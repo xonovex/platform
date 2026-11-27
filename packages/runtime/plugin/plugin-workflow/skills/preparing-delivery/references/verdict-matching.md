@@ -28,7 +28,7 @@ A verdict records the hash of the content it checked. A verdict about earlier co
 2. Read `verdicts/<work-id>.md`. When it is missing, `verdict` is `none` and `verdict_matches` is `false`.
 3. Compare a hash only with a hash of the same method. When the verdict's `worktree_hash_method` and the current method are the same and not `none`, compare `worktree_hash` with the current hash as plain strings. Equal: `verdict_matches` is `true`. Different: `false`, and the verdict is stale.
 4. A `none` method on either side, or two different methods, is never a match and never stale: `verdict_matches` is `false`, and the freshness is not checkable.
-5. Only when `verdict_matches` is `true` may the description mark a criterion. A criterion is `met` when the verdict has a result `pass` for its `id`, and `missing` when the result is `fail` or `blocked` or when none is present.
+5. Only when `verdict_matches` is `true` may the description mark a criterion. A criterion is `met` when the verdict has a result `pass` for its `id`. It is `accepted, <decision concept ID>` when the result is `fail` or `blocked` and an acceptance is in force for it: a `settled` decision of the bundle that is not deprecated, that a `human:` actor verified, and whose `accepts` lists the work item and the criterion. It is `missing` when the result is `fail` or `blocked` without an acceptance in force, or when no result is present.
 
 Never copy marks from a verdict that does not match, never adjust a hash to make it match, and never mark a criterion from the implementation notes.
 
@@ -43,4 +43,4 @@ A hash computed after the files are written is the one that counts. When the inv
 
 ## Self-checks
 
-A verdict with `source: self-check`, and every check in the implementation notes, comes from the implementer, not from an independent reader. It may appear in the description only with the label `self-check`. A matching self-check verdict marks criteria as `(met, self-check)`. The description never uses the word validated for it.
+A verdict with `source: self-check`, and every check in the implementation notes, comes from the implementer, not from an independent reader. It may appear in the description only with the label `self-check`. A matching self-check verdict adds the label to each mark, such as `(met, self-check)`. The description never uses the word validated for it.
