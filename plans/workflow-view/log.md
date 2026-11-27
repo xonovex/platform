@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Update**: Regenerated the decision links of the plan for the new accepted failure; the plan text the operator verified is unchanged. [2026-11-27-revising-plan-ucad](/log/2026-11-27-revising-plan-ucad.md)
+* **Creation**: Settled one question: the failed pooled comparison of validating-work-item stays on record as a typed acceptance. Next: the plan's generated block and the close-out. [2026-11-27-settling-questions-ayxk](/log/2026-11-27-settling-questions-ayxk.md)
 * **Creation**: Recorded the verdict of work/fixture-hashes-43sa: two pass and one fail at tree 42f4e99f3cec. [2026-11-27-validating-work-item-oeqg](/log/2026-11-27-validating-work-item-oeqg.md)
 * **Creation**: Built work/fixture-hashes-43sa and recorded the four output baselines; c1 and c2 are self-checked as met and c3 as not met. [2026-11-27-implementing-work-item-nlhj](/log/2026-11-27-implementing-work-item-nlhj.md)
 * **Update**: Restated two criteria after the implementation found that an integer hash hid a missing generated file of the same bundle; both files stay stable with the operator's confirmation. [2026-11-27-revising-plan-2fm5](/log/2026-11-27-revising-plan-2fm5.md)
