@@ -1,5 +1,6 @@
 # Log entries
 
+* [Implement typed acceptances](2026-11-27-implementing-work-item-5sv7.md) - Built the accepts key of a decision in the schema, both checkers, the library, the viewer and status, and described it in the skills; c6 waits on the decision that accepts the cost failure of the evaluation baselines.
 * [Confirm typed acceptances and the fixture hashes](2026-11-27-defining-work-items-eplx.md) - The operator confirmed the written definitions of work/typed-acceptances-cjkl and work/fixture-hashes-43sa.
 * [Define typed acceptances and the fixture hashes](2026-11-27-defining-work-items-2czk.md) - Wrote the criteria, dependencies and skills of work/typed-acceptances-cjkl and work/fixture-hashes-43sa as drafts from the cut the operator approved.
 * [Confirm the plan with typed acceptances and quoted fixture hashes](2026-11-27-revising-plan-3fxq.md) - The operator confirmed the revised plan with its twelfth and thirteenth success criteria.

@@ -10,6 +10,7 @@
 * [run-in-progress-mark-zesa](run-in-progress-mark-zesa/) - A run in progress from the changes the server saw
 * [skill-eval-baselines-g2wf](skill-eval-baselines-g2wf/) - Evaluation baselines of the changed skills
 * [tree-check-port-3txn](tree-check-port-3txn/) - Tree check port with a git adapter
+* [typed-acceptances-cjkl](typed-acceptances-cjkl/) - Typed acceptance of a failed criterion
 * [typed-bundle-keys-tx6x](typed-bundle-keys-tx6x/) - Typed bundle keys in the skills and both checkers
 * [typed-roadmap-okbb](typed-roadmap-okbb/) - Typed family roadmap
 * [vcs-neutral-skills-k3ir](vcs-neutral-skills-k3ir/) - Version-control operations in the workflow skills
