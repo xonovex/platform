@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Update**: Marked work/run-in-progress-mark-zesa stable with the operator's confirmation. [2026-11-27-defining-work-items-uip2](/log/2026-11-27-defining-work-items-uip2.md)
 * **Update**: Defined one ready item of team platform with three criteria and their verification; the plan's items have no package, and this one needs none. [2026-11-27-defining-work-items-fvak](/log/2026-11-27-defining-work-items-fvak.md)
 * **Update**: Marked the revised plan stable with the operator's confirmation. [2026-11-27-revising-plan-qg7y](/log/2026-11-27-revising-plan-qg7y.md)
 * **Update**: Processed three settled decisions; the plan has a new success criterion and a new work row, and returns to draft until the operator confirms it. [2026-11-27-revising-plan-vxtk](/log/2026-11-27-revising-plan-vxtk.md)

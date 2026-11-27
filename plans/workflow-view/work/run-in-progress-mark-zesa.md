@@ -3,8 +3,9 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: A run in progress from the changes the server saw
 description: The Snapshot marks a run in progress only after a bundle file changed between two reads of the server, so a fresh checkout shows no mark.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-27T11:32:54Z}
-status: draft
+generated: {by: defining-work-items/7.0.0, at: 2026-11-27T11:35:51Z}
+verified: {by: human:deorder, at: 2026-11-27T11:35:51Z}
+status: stable
 kind: work-item
 team: platform
 repository: xonovex-platform

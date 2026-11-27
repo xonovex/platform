@@ -1,5 +1,6 @@
 # Log entries
 
+* [Confirm the run-in-progress item](2026-11-27-defining-work-items-uip2.md) - The operator confirmed the written definition of work/run-in-progress-mark-zesa.
 * [Define the run-in-progress item](2026-11-27-defining-work-items-fvak.md) - Defined work/run-in-progress-mark-zesa from the approved cut, with no work package; the definition stays draft until the operator confirms it.
 * [Confirm the plan with the run-in-progress criterion](2026-11-27-revising-plan-qg7y.md) - The operator confirmed the revised plan with its eleventh success criterion.
 * [Fold the follow-up decisions into the plan](2026-11-27-revising-plan-vxtk.md) - Added the eleventh success criterion and a work row for the run-in-progress mark, and linked the three follow-up decisions in the plan.
