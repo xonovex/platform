@@ -2,8 +2,8 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:f48b6bf8b2f196f97528b94d15592244e4cf9e4186fcd3974350577ff79fa606",
-  "recordedAt": "2026-11-27T07:29:38Z",
+  "inputsDigest": "sha256:eec32f592b1af9e3eb14590607eab207874435be1b38742a00d2d90cf8db70f8",
+  "recordedAt": "2026-11-27T15:38:15Z",
   "tolerance": 0.1,
   "cases": [
     {
@@ -21,7 +21,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 42,
+        "passed": 40,
         "total": 54
       },
       "loadedRuns": 6
@@ -31,7 +31,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 24,
+        "passed": 26,
         "total": 30
       },
       "loadedRuns": 6
@@ -41,7 +41,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 16,
+        "passed": 15,
         "total": 18
       },
       "loadedRuns": 6
@@ -51,7 +51,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 10,
+        "passed": 12,
         "total": 18
       },
       "loadedRuns": 6

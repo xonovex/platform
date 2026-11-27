@@ -2,8 +2,8 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:504f01ce27721ec2649cdd7bcaa99d677875c34bc608bdd9258a8555788cad93",
-  "recordedAt": "2026-11-27T07:29:38Z",
+  "inputsDigest": "sha256:8d41edc20cbf8db3e5047d0eaf05c4f1e2348ad58094c423f593c010ba86196e",
+  "recordedAt": "2026-11-27T15:38:15Z",
   "tolerance": 0.1,
   "cases": [
     {
@@ -21,7 +21,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 27,
+        "passed": 24,
         "total": 36
       },
       "loadedRuns": 6
@@ -41,7 +41,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 16,
+        "passed": 15,
         "total": 18
       },
       "loadedRuns": 6
@@ -63,6 +63,16 @@
       "trials": {
         "passed": 0,
         "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-a-new-change-joins-the-family-roadmap",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 36,
+        "total": 36
       },
       "loadedRuns": 6
     }

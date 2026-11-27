@@ -2,8 +2,8 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:f90c33bb714ad4a6091bf2674b0f6facfd5cbf1423a7cb09e07839ebb94d67c9",
-  "recordedAt": "2026-11-27T07:29:38Z",
+  "inputsDigest": "sha256:46993aef1ae233fc1e5a2a059933062e7b9776d6525ffc60ac6aef5e3d34ed41",
+  "recordedAt": "2026-11-27T15:38:15Z",
   "tolerance": 0.1,
   "cases": [
     {
@@ -11,7 +11,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 20,
+        "passed": 19,
         "total": 42
       },
       "loadedRuns": 6
@@ -21,7 +21,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 18,
+        "passed": 19,
         "total": 30
       },
       "loadedRuns": 6
@@ -31,7 +31,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 15,
+        "passed": 22,
         "total": 24
       },
       "loadedRuns": 6
@@ -41,7 +41,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 13,
+        "passed": 17,
         "total": 18
       },
       "loadedRuns": 6
@@ -61,8 +61,18 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 7,
+        "passed": 5,
         "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-a-directory-without-version-control-records-none",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 22,
+        "total": 30
       },
       "loadedRuns": 6
     }

@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Creation**: Built work/fixture-hashes-43sa and recorded the four output baselines; c1 and c2 are self-checked as met and c3 as not met. [2026-11-27-implementing-work-item-nlhj](/log/2026-11-27-implementing-work-item-nlhj.md)
 * **Update**: Restated two criteria after the implementation found that an integer hash hid a missing generated file of the same bundle; both files stay stable with the operator's confirmation. [2026-11-27-revising-plan-2fm5](/log/2026-11-27-revising-plan-2fm5.md)
 * **Creation**: Wrote the verdict of work/typed-acceptances-cjkl: all six criteria pass at tree 30bc5785dcca. [2026-11-27-validating-work-item-tq7o](/log/2026-11-27-validating-work-item-tq7o.md)
 * **Update**: Processed one settled decision; only the generated block of the plan changed, so the plan stays confirmed. [2026-11-27-revising-plan-koce](/log/2026-11-27-revising-plan-koce.md)
