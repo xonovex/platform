@@ -79,7 +79,7 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case strings.HasPrefix(path, route.Files):
 		h.file(w, strings.TrimPrefix(path, route.Files))
 	default:
-		h.page(w, path)
+		h.page(w, path, r.URL.RawQuery)
 	}
 }
 
@@ -99,15 +99,30 @@ func (h handler) redeem(w http.ResponseWriter, r *http.Request, query url.Values
 	if len(query) > 0 {
 		target += "?" + query.Encode()
 	}
-	redirect(w, target)
+	redirect(w, http.StatusSeeOther, target)
 }
 
-func (h handler) page(w http.ResponseWriter, path string) {
+// page renders the page at the path. The query of the flow page holds its
+// view: a query outside the canonical form goes to the canonical URL, so each
+// view has one URL. Every other page has no query and ignores one.
+func (h handler) page(w http.ResponseWriter, path, query string) {
 	latest, _ := h.live.current()
 	page, found := route.Parse(path, latest.snapshot.Family != nil)
 	if !found {
 		refuse(w, http.StatusNotFound)
 		return
+	}
+	if page.Kind == route.Flow {
+		view, canonical, valid := route.ParseFlow(query)
+		page.View = view
+		switch {
+		case !valid:
+			refuse(w, http.StatusNotFound)
+			return
+		case !canonical:
+			redirect(w, http.StatusFound, page.URL())
+			return
+		}
 	}
 	html, found, err := h.pages.Page(latest.snapshot, latest.version, page)
 	switch {
@@ -179,7 +194,7 @@ func (h handler) check(w http.ResponseWriter, r *http.Request) {
 		h.log.Error("Reading the bundle after the tree check failed: " + err.Error())
 		refuse(w, http.StatusInternalServerError)
 	default:
-		redirect(w, local(back))
+		redirect(w, http.StatusSeeOther, local(back))
 	}
 }
 
@@ -187,9 +202,9 @@ func (h handler) check(w http.ResponseWriter, r *http.Request) {
 // single slash, which a browser cannot read as the start of another host.
 func local(path string) string { return "/" + strings.TrimLeft(path, `/\`) }
 
-func redirect(w http.ResponseWriter, target string) {
+func redirect(w http.ResponseWriter, status int, target string) {
 	w.Header().Set("Location", target)
-	w.WriteHeader(http.StatusSeeOther)
+	w.WriteHeader(status)
 }
 
 // refusalPolicy is the Content-Security-Policy of a refusal, which loads

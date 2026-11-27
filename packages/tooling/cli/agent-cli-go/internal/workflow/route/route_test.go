@@ -2,6 +2,7 @@ package route
 
 import (
 	"net/url"
+	"reflect"
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
@@ -23,6 +24,8 @@ func pages() map[bool][]Page {
 			Page{Kind: Overview, Bundle: bundle},
 			Page{Kind: Document, Bundle: bundle, Document: "decisions/web pages-epb2"},
 			Page{Kind: Document, Bundle: bundle, Document: "plan"},
+			Page{Kind: Document, Bundle: bundle, Document: "flow"},
+			Page{Kind: Flow, Bundle: bundle},
 		)
 		for _, slug := range allSlugs {
 			out[family] = append(out[family], Page{Kind: Section, Bundle: bundle, Section: slug})
@@ -40,7 +43,7 @@ func TestParseGivesBackThePageOfEveryURL(t *testing.T) {
 				t.Fatalf("%v: %v", want, err)
 			}
 			got, ok := Parse(decoded, family)
-			if !ok || got != want {
+			if !ok || !reflect.DeepEqual(got, want) {
 				t.Errorf("Parse(%q, family %v) = %v, %v; want %v", decoded, family, got, ok, want)
 			}
 		}
@@ -48,17 +51,22 @@ func TestParseGivesBackThePageOfEveryURL(t *testing.T) {
 }
 
 func TestTheURLOfEveryKindIsTheSchemeOfItsPath(t *testing.T) {
-	for page, want := range map[Page]string{
-		{Kind: Family}:                                    "/",
-		{Kind: Overview}:                                  "/",
-		{Kind: Overview, Bundle: "a b"}:                   "/a%20b/",
-		{Kind: Section, Section: Work}:                    "/work/",
-		{Kind: Section, Bundle: "m", Section: Validation}: "/m/verdicts/",
-		{Kind: Document, Document: "decisions/x y-k3ne"}:  "/decisions/x%20y-k3ne",
-		{Kind: Document, Bundle: "m", Document: "plan"}:   "/m/plan",
+	for _, tc := range []struct {
+		page Page
+		want string
+	}{
+		{Page{Kind: Family}, "/"},
+		{Page{Kind: Overview}, "/"},
+		{Page{Kind: Overview, Bundle: "a b"}, "/a%20b/"},
+		{Page{Kind: Section, Section: Work}, "/work/"},
+		{Page{Kind: Section, Bundle: "m", Section: Validation}, "/m/verdicts/"},
+		{Page{Kind: Document, Document: "decisions/x y-k3ne"}, "/decisions/x%20y-k3ne"},
+		{Page{Kind: Document, Bundle: "m", Document: "plan"}, "/m/plan"},
+		{Page{Kind: Flow}, "/flow/"},
+		{Page{Kind: Flow, Bundle: "m", View: FlowView{Old: true}}, "/m/flow/?old=show"},
 	} {
-		if got := page.URL(); got != want {
-			t.Errorf("%v: URL = %q, want %q", page, got, want)
+		if got := tc.page.URL(); got != tc.want {
+			t.Errorf("%v: URL = %q, want %q", tc.page, got, tc.want)
 		}
 	}
 }
@@ -72,6 +80,7 @@ func TestAnUnknownPathIsNotFound(t *testing.T) {
 		{"decisions/", false},
 		{"/unknown/", false},
 		{"/decisions/web/", false},
+		{"/flow/x/", false},
 		{"", true},
 		{"/member", true},
 		{"//work/", true},

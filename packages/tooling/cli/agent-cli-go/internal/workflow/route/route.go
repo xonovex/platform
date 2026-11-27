@@ -9,10 +9,11 @@
 //
 //	<base>/              the overview
 //	<base>/<section>/    a page of one type, such as /decisions/
+//	<base>/flow/         the flow of the documents, with the view in its query
 //	<base>/<concept ID>  the page of a document, such as /decisions/web-pages-epb2
 //
 // A concept ID never ends in a slash, so no document page has the URL of a
-// section page. The plan and the close-out are one document each, so the page
+// section page or of the flow page. The plan and the close-out are one document each, so the page
 // of the document is the page of its type. The page of a family is /.
 package route
 
@@ -51,6 +52,8 @@ const (
 	Section
 	// Document is the page of one document of a bundle.
 	Document
+	// Flow is the page of the flow of the documents of a bundle.
+	Flow
 )
 
 // Slug is the path element of a section page.
@@ -79,14 +82,18 @@ var slugs = map[Slug]bool{
 	Delivery: true, Log: true, Diagrams: true, Findings: true,
 }
 
+// flowSlug is the path element of the flow page.
+const flowSlug = "flow"
+
 // Page is the key of a page: its kind, the member of the family that holds it
-// (empty for a lone bundle), and for a Section page its slug or for a Document
-// page its concept ID.
+// (empty for a lone bundle), and for a Section page its slug, for a Document
+// page its concept ID or for the Flow page its view.
 type Page struct {
 	Kind     Kind
 	Bundle   string
 	Section  Slug
 	Document workflow.ConceptID
+	View     FlowView
 }
 
 // Parse returns the page at the decoded URL path. family tells whether the
@@ -116,6 +123,8 @@ func inBundle(bundle, p string) (Page, bool) {
 	switch {
 	case rest == "":
 		return Page{Kind: Overview, Bundle: bundle}, true
+	case rest == flowSlug+"/":
+		return Page{Kind: Flow, Bundle: bundle}, true
 	case strings.HasSuffix(rest, "/"):
 		slug := Slug(strings.TrimSuffix(rest, "/"))
 		return Page{Kind: Section, Bundle: bundle, Section: slug}, slugs[slug]
@@ -123,9 +132,15 @@ func inBundle(bundle, p string) (Page, bool) {
 	return Page{Kind: Document, Bundle: bundle, Document: workflow.ConceptID(rest)}, true
 }
 
-// URL is the URL path of the page.
+// URL is the URL of the page: its path, and for the Flow page the query of
+// the canonical form of its view.
 func (p Page) URL() string {
 	switch p.Kind {
+	case Flow:
+		if q := p.View.query(); q != "" {
+			return base(p.Bundle) + "/" + flowSlug + "/?" + q
+		}
+		return base(p.Bundle) + "/" + flowSlug + "/"
 	case Overview:
 		return base(p.Bundle) + "/"
 	case Section:
