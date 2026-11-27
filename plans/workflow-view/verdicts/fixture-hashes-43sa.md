@@ -19,6 +19,7 @@ results:
     result: fail
     evidence: "The four baselines in evaluations/ at 534dfead carry the inputs digest that a dry run of the current skill directory gives, and the 21 cost histories under .agent-eval/results/pooled/rebase-43sa sum to 29.7464 of the approved 35 US dollars; agent-eval baseline compare passes for preparing-delivery (bound -0.024), recording-handoff (-0.088) and settling-questions (-0.073) and reports a regression for validating-work-item, difference -0.046 and lower bound -0.1212 over three current halves against the tolerance of -0.10."
 change_hash: 4ea71b8be9b38b67ea2baee17f5c41d597b899f5
+change_hash_method: git
 ---
 
 # Result
