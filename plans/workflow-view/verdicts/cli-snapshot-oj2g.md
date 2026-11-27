@@ -1,78 +1,72 @@
 ---
 type: Workflow Verdict
 schema: workflow/verdict/1
-title: Verdict for the snapshot of a bundle
-description: The snapshot keeps the last valid view, follows each count and attention rule, stops on outdated schemas, keeps the status output and marks a run in progress; every criterion passes.
-generated: {by: validating-work-item/7.0.0, at: 2026-11-26T19:38:55Z}
+title: Verdict for the Snapshot of a bundle in agent-cli
+description: The Snapshot keeps the last valid view, counts by its rules, stops on older schemas, keeps the status output, lists attention in roadmap order and marks a run in progress by the changes it saw; all six criteria pass at the head of main c9888045.
+generated: {by: validating-work-item/7.0.0, at: 2026-11-27T12:05:57Z}
 work: work/cli-snapshot-oj2g
-worktree_hash: 2d2cbb74ec37d95fed1a46ff2c8d07d82ab3054b
+worktree_hash: 5a3d4cf611a43d8b1e12efb8de6ea5460e6eed60
 worktree_hash_method: git
 source: independent
 results:
   - criterion: c1
     result: pass
-    evidence: "go test ./internal/workflow/... in packages/tooling/cli/agent-cli-go passes TestAnInvalidReadKeepsTheLastValidView, TestABundleThatWasNeverValidHoldsOnlyItsFindings, TestEachMemberOfAFamilyKeepsItsOwnView and TestSnapshotKeepsTheLastValidViewOfABundle with a fake host."
+    evidence: "go test -count=1 -v ./internal/workflow/ ./internal/workflow/snapshot/ at c9888045: TestAnInvalidReadKeepsTheLastValidView, TestABundleThatWasNeverValidHoldsOnlyItsFindings and TestEachMemberOfAFamilyKeepsItsOwnView pass, and TestSnapshotKeepsTheLastValidViewOfABundle and TestSnapshotOfAFamilyFollowsTheRoadmap pass through the fake host."
   - criterion: c2
     result: pass
-    evidence: "TestSnapshotOfTheFixtureBundle and TestEveryCountFollowsItsRule pass, and the counts of internal/workflow/snapshot/testdata/order-refunds.golden.json agree with a count by hand of the order-refunds fixture files."
+    evidence: "TestSnapshotOfTheFixtureBundle against snapshot/testdata/order-refunds.golden.json and TestEveryCountFollowsItsRule pass, and every count re-derived by hand from the order-refunds fixture matches the golden file."
   - criterion: c3
     result: pass
-    evidence: "npx moon run agent-cli-go:ci-integration passes TestWorkflowStatusStopsOnSchemasThatLackAKey; by hand, a skills copy without source in the verdict schema exits 1 naming xonovex-workflow, also for a missing bundle path."
+    evidence: "TestWorkflowStatusStopsOnSchemasThatLackAKey in agent-cli-go:ci-integration at c9888045 exits 1 for status and serve with a verdict schema that lacks source, names the key and the xonovex-workflow plugin, and does not mention the bundle; the TestOutdatedSchemas unit tests pass."
   - criterion: c4
     result: pass
-    evidence: "workflow status built at 9b0ebd8a and at this tree prints byte-equal text and JSON for the order-refunds and shop fixtures, equal to internal/cmd/testdata/workflow-status/."
+    evidence: "TestWorkflowStatusKeepsItsOutput passes 4 of 4 and its plugin-schema integration twin 4 of 4, and binaries built from 9b0ebd8a and from c9888045 print byte-identical text and JSON status for order-refunds and shop."
   - criterion: c5
     result: pass
-    evidence: "TestTheAttentionListHoldsEveryOpenEntry and TestSnapshotOfTheFixtureFamily pass; the six attention entries of order-refunds are each open in the fixture, and shop lists payments-api before checkout-ui as its roadmap does."
+    evidence: "TestTheAttentionListHoldsEveryOpenEntry, TestSnapshotOfTheFixtureFamily, TestSnapshotOfAFamilyFollowsTheRoadmap and TestSnapshotOfTheEvalFamilyFollowsItsRoadmap pass; the attention list of order-refunds holds exactly its open entries and the family follows its roadmap, not name order."
   - criterion: c6
     result: pass
-    evidence: "TestARunIsInProgressWhenAFileIsNewerThanTheLatestLogEntry and TestSnapshotMarksARunInProgressByTheFileTimes with a fake host of file times pass."
+    evidence: "TestSnapshotMarksARunInProgressWhenAFileChangesBetweenReads through the fake host with file times, and the fold tests over sequences of reads in snapshot/fold_test.go, pass at c9888045: no mark on a first read or for log, index.md and log.md, a mark after a change, kept until a log entry not older than the newest change."
 change_hash: 45185f2f9c1c00708b3d222c00deff4f601d7e8f
 change_hash_method: git
 ---
 
 # Result
 
-All six criteria pass at this tree. The status command now stops on schemas that lack a key the library reads, where the code before the change printed the status; with complete schemas its output is byte-equal to the output before the change.
+All six criteria pass at the head of main c9888045 on Linux; ci-check (63 tasks) and ci-integration pass in the Nix shell. This verdict replaces the verdict at the delivered commit 98dea852, because c6 was restated by decisions/run-in-progress-signal-3inw and its rule was replaced in commit 97d9abca, whose change hash is e7af0eb9f334; the change hash above is the one of 98dea852.
 
 # Criteria
 
 ## c1
 
-- Command: `go test ./internal/workflow/... -count=1 -v` in `packages/tooling/cli/agent-cli-go`.
-- Observed: a failing read keeps the earlier view with the time of the first failing read and the findings; a never-valid bundle holds only findings; family members keep their own views.
-- Limits: in-memory files only; a first read that fails with an error returns the error.
+- Observed: a failing read keeps the last valid view with the instant it went out of date and the findings, for a bundle and for each member of a family.
+- Limits: the fake host covers a family only on valid reads; the failing member is covered in memory.
 
 ## c2
 
-- Command: the golden and rule tests of `internal/workflow/snapshot`, and a count by hand of the fixture.
-- Observed: questions, decisions, success criteria, revisions, findings, work items, attention and proof classes in the golden equal the counts of the fixture files.
-- Limits: counts that are zero in the fixtures, such as prepared, met and proven, are not checked against a non-zero golden.
+- Observed: the counts of the fixture bundle match the golden file and a count by hand.
+- Limits: one fixture bundle; zero counts are covered by the phase tests.
 
 ## c3
 
-- Command: `npx moon run agent-cli-go:ci-integration` and a run by hand on a skills copy without `source` in the verdict schema.
-- Observed: exit 1 with a message that names the missing key and the xonovex-workflow plugin; the binary at 9b0ebd8a printed the status on the same schemas.
-- Limits: the installed-plugin branch is covered by a unit test only.
+- Observed: the stop comes before any read of a bundle.
+- Limits: one missing key was exercised end to end.
 
 ## c4
 
-- Command: `workflow status` with and without `--json` from binaries built at 9b0ebd8a and at this tree, compared with `cmp`.
-- Observed: all eight outputs are byte-equal to each other and to the goldens.
-- Limits: only valid fixture bundles were compared.
+- Observed: the status output of the code before the delivery and of the head of main is byte-identical.
+- Limits: the golden files came with the delivery.
 
 ## c5
 
-- Command: the attention and family golden tests of `internal/workflow/snapshot`, and a reading of the fixture files.
-- Observed: one open decision, failing criterion, finding, question, page correction and FIXME note, each open in the fixture; the family follows its roadmap.
-- Limits: the fixture goldens hold no research correction; a unit test covers that case.
+- Observed: the attention list holds every open entry and no settled one.
+- Limits: a blocked criterion also counts as failing, which is stricter than the criterion and tested.
 
 ## c6
 
-- Command: `go test ./internal/workflow/... -run 'RunIsInProgress|MarksARunInProgress'`.
-- Observed: a file a second or more newer than the latest log entry marks a run; the log and the generated indexes do not.
-- Limits: no real file system and clock; times compare in whole seconds.
+- Observed: the rule of the restated criterion, including a removed file and a family member.
+- Limits: fake times and in-memory reads; the server run is covered by the verdict of work/run-in-progress-mark-zesa.
 
 # Could not check
 
-- Counts beyond the fixtures, such as prepared, met and proven with non-zero values.
+- A mutation of the code, which the run did not edit.
