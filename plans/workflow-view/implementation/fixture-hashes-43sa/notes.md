@@ -2,8 +2,8 @@
 type: Workflow Implementation Notes
 schema: workflow/implementation-notes/1
 title: Notes for the quoted fixture hashes
-description: The six fixture verdicts quote their worktree hash in commit 9b07d111, cherry-picked to main as 48571831, and the four output baselines are recorded again; three pooled comparisons pass and validating-work-item fails on its bound, for 29.75 of the approved 35 US dollars.
-generated: {by: implementing-work-item/7.0.0, at: 2026-11-27T15:44:58Z}
+description: The six fixture verdicts quote their worktree hash in commit 9b07d111, cherry-picked to main as 48571831, and the four output baselines are recorded again; all four pooled comparisons pass after more halves of validating-work-item and of the old recording-handoff text, for 36.68 of the approved 50 US dollars.
+generated: {by: implementing-work-item/7.0.0, at: 2026-11-27T16:34:00Z}
 work: work/fixture-hashes-43sa
 worktree: ../xonovex-platform-feature-fixture-hashes-43sa
 branch: xonovex-platform/feature/fixture-hashes-43sa
@@ -13,7 +13,7 @@ tasks:
     summary: Quoted the worktree_hash of five preparing-delivery verdicts and one validating-work-item verdict under evals/files, and added the six bundles that now yield a model to the stage record of shared-workflow-go; done by the supervisor.
   - id: baselines
     concern: paid output baselines
-    summary: Ran a base and a current pair of with-skill halves for preparing-delivery, validating-work-item, recording-handoff and settling-questions on Sonnet 5.5 at 48571831, recorded the four baselines from the base halves and compared the current halves; one more current half of validating-work-item ran after the operator approved it.
+    summary: Ran a base and a current pair of with-skill halves for preparing-delivery, validating-work-item, recording-handoff and settling-questions on Sonnet 5.5 at 48571831, recorded the four baselines from the base halves and compared the current halves; after the operator approved them, three more current halves of validating-work-item ran, and three more halves of the recording-handoff text at d97e87d9 ran to compare the text after b8d1cf76 with the text before it.
 decision_notes: []
 checks:
   - command: nix develop --offline --command npx moon run shared-workflow-go:ci-integration --force
@@ -27,21 +27,23 @@ checks:
   - command: agent-eval baseline record <base half 1> <base half 2> --file plans/workflow-view/evaluations/output-<skill>.json, for the four skills
     result: passed, four baselines with six runs of every case
   - command: agent-eval baseline compare <current halves> --file plans/workflow-view/evaluations/output-<skill>.json, for the four skills
-    result: "preparing-delivery, recording-handoff and settling-questions report no regression, lower bounds -0.0244, -0.0882 and -0.0733; validating-work-item reports a regression, lower bound -0.1293 with two halves and -0.1212 with three"
+    result: "no regression for any skill; lower bounds -0.0244 for preparing-delivery, -0.0882 for recording-handoff, -0.0733 for settling-questions and -0.0885 for validating-work-item with five current halves"
+  - command: agent-eval baseline compare <four halves of the current recording-handoff text> --file .agent-eval/results/pooled/rebase-43sa/old/baseline-recording-handoff-d97e87d9.json, a baseline recorded from five halves of the text at d97e87d9
+    result: "no regression, difference -0.0205 and lower bound -0.0863"
   - command: sum of the cost histories under .agent-eval/results/pooled/rebase-43sa
-    result: 29.7464 US dollars, voided halves included
+    result: 36.6791 US dollars, voided halves included
 self_check:
   - criterion: c1
     result: met
   - criterion: c2
     result: met
   - criterion: c3
-    result: not-met
+    result: met
 ---
 
 # Summary
 
-The fixture verdicts quote their hashes, and the four output baselines describe the final skill directories. Both sides of each comparison ran the same skill text, so the failed bound of validating-work-item is noise of the few runs; the operator chose to record it as failed rather than spend more.
+The fixture verdicts quote their hashes, and the four output baselines describe the final skill directories. The first comparison of validating-work-item failed on its bound with three current halves, and the comparison of the recording-handoff text after the typed acceptances with its earlier baseline also failed on its bound; the operator raised the cap to 50 US dollars, and the comparisons pass with more halves.
 
 # Self-check against the criteria
 
