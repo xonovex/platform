@@ -1,0 +1,68 @@
+/* A dependency graph keeps the size its text is laid out for, so a wide one
+   scrolls in its own focusable frame instead of shrinking its text. Its
+   nodes take the fill, border and text of the diagram role of their tone,
+   and a risk keeps the dashed border of its role in grayscale. */
+.dependency-graph {
+  margin: var(--sp-6) 0;
+}
+
+.dependency-graph__caption {
+  padding-bottom: var(--sp-2);
+  font-weight: var(--fw-semibold);
+}
+
+.dependency-graph__canvas {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+}
+
+.dependency-graph__drawing {
+  display: block;
+  font-family: var(--font-body);
+}
+
+.dependency-graph__edge {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+}
+
+.dependency-graph__head {
+  fill: var(--secondary);
+}
+
+.dependency-graph__box {
+  fill: var(--canvas);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.dependency-graph__title {
+  fill: var(--text);
+  font-weight: var(--fw-semibold);
+}
+
+.dependency-graph__state {
+  fill: var(--secondary);
+}
+
+.dependency-graph__node--positive .dependency-graph__box {
+  fill: var(--green-soft);
+  stroke: var(--green-strong);
+}
+
+.dependency-graph__node--attention .dependency-graph__box {
+  fill: var(--blue-soft);
+  stroke: var(--blue-strong);
+}
+
+.dependency-graph__node--risk .dependency-graph__box {
+  fill: var(--red-soft);
+  stroke: var(--red-strong);
+  stroke-dasharray: 6 4;
+}
+.dependency-graph__node--risk .dependency-graph__title {
+  fill: var(--red-strong);
+}

@@ -1,0 +1,8 @@
+.disclosure {
+  margin: var(--sp-4) 0;
+}
+
+.disclosure__summary {
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}

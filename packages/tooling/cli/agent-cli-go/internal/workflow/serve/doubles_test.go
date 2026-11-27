@@ -80,11 +80,11 @@ type pages struct{}
 
 const stylesheet = "body { margin: 0; }\n"
 
-func (pages) Asset(name string) (Asset, bool) {
+func (pages) Asset(name string) ([]byte, string, bool) {
 	if name != "d1/style.css" {
-		return Asset{}, false
+		return nil, "", false
 	}
-	return Asset{Type: "text/css; charset=utf-8", Body: []byte(stylesheet)}, true
+	return []byte(stylesheet), "text/css; charset=utf-8", true
 }
 
 func (pages) Page(s snapshot.Snapshot, version uint64, page route.Page) ([]byte, bool, error) {

@@ -1,8 +1,8 @@
 // Package graph lays out a directed graph in layers, top to bottom, for the
 // dependency graphs of the viewer. It draws nothing: it returns the boxes, the
 // wrapped lines of text and the curves of the edges in whole pixels, and the
-// pages render them. The layout is a pure function of the order of its input,
-// so the same graph always gets the same picture.
+// html package renders them. The layout is a pure function of the order of its
+// input, so the same graph always gets the same picture.
 package graph
 
 // Node is one node to draw: a title and a status, each wrapped to the width of

@@ -24,11 +24,12 @@
 //   - TestApplicationCoreNamesNoAdapter: the launch and workflow cores and the
 //     cobra adapter name no concrete plugin, no OS adapter, no origin leaf and
 //     no overlay adapter, and the workflow core, its Snapshot core, its change
-//     and tree-check ports, its server, its pages and its test inputs no disk,
-//     YAML, change detection or tree-check adapter; the Snapshot core and the
-//     ports do not reach back into the reader, nothing below the server reaches
-//     up into it, the server names no page renderer, the pages serve
-//     nothing and the graph layout of the pages writes no markup.
+//     and tree-check ports, its server, its HTML adapter and its test inputs no
+//     disk, YAML, change detection or tree-check adapter; the Snapshot core and
+//     the ports do not reach back into the reader, nothing below the server
+//     reaches up into it, the server names no page renderer, the HTML adapter
+//     and the Markdown renderer serve nothing, and the URL scheme and the graph
+//     layout write no markup.
 //   - TestCommandLayerUsesOnlyItsEntryPoints: the cobra adapter reaches the
 //     application through the launch, plugin and workflow entry points, and names of
 //     any other package only what it prints or parses.
@@ -177,7 +178,7 @@ var concrete = map[string][]string{
 	"internal/sandbox/plugins":                       {"cmd/agent-cli"},
 	"internal/workflow/change/polling":               {"cmd/agent-cli"},
 	"internal/workflow/change/osnotify":              {"cmd/agent-cli"},
-	"internal/workflow/pages":                        {"cmd/agent-cli"},
+	"internal/workflow/html":                         {"cmd/agent-cli"},
 	// osnotify implements the notifier port that the watching adapter declares.
 	"internal/workflow/change/watching": {"cmd/agent-cli", "internal/workflow/change/osnotify"},
 	"internal/workflow/treecheck/git":   {"cmd/agent-cli"},
@@ -359,23 +360,23 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		modPath + "/internal/workflow/change/watching",
 		modPath + "/internal/workflow/treecheck/git",
 	}
-	// The server and the pages sit above the reader, the Snapshot core and the
+	// The server and the HTML adapter sit above the reader, the Snapshot core and the
 	// ports, which therefore name neither.
-	viewer := []string{modPath + "/internal/workflow/serve", modPath + "/internal/workflow/pages"}
+	viewer := []string{modPath + "/internal/workflow/serve", modPath + "/internal/workflow/html"}
 	below := append(append([]string{}, workflowAdapters...), viewer...)
 	for pkg, extra := range map[string][]string{
-		"launch":                  {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
-		"cmd":                     nil,
-		"workflow":                below,
-		"workflow/snapshot":       append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/change":         append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/treecheck":      append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/workflowtest":   below,
-		"workflow/serve":          append([]string{modPath + "/internal/workflow/pages"}, workflowAdapters...),
-		"workflow/pages":          append([]string{"net", "net/http"}, workflowAdapters...),
-		"workflow/route":          append([]string{"net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/pages", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
-		"workflow/pages/markdown": append([]string{"net", "net/http", modPath + "/internal/workflow/serve"}, workflowAdapters...),
-		"workflow/pages/graph":    append([]string{"net", "net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/pages", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
+		"launch":                {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
+		"cmd":                   nil,
+		"workflow":              below,
+		"workflow/snapshot":     append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/change":       append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/treecheck":    append([]string{modPath + "/internal/workflow"}, below...),
+		"workflow/workflowtest": below,
+		"workflow/serve":        append([]string{modPath + "/internal/workflow/html"}, workflowAdapters...),
+		"workflow/html":         append([]string{"net", "net/http", modPath + "/internal/workflow/serve"}, workflowAdapters...),
+		"workflow/route":        append([]string{"net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/html", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
+		"workflow/markdown":     append([]string{"net", "net/http", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/html"}, workflowAdapters...),
+		"workflow/screen/graph": append([]string{"net", "net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/html", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
 	} {
 		banned := append(append([]string{}, adapters...), extra...)
 		for _, imp := range dirImports(files, "internal/"+pkg) {

@@ -1,0 +1,19 @@
+.breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  list-style: none;
+}
+
+.breadcrumb__item {
+  overflow-wrap: break-word;
+}
+.breadcrumb__item + .breadcrumb__item::before {
+  margin-inline-end: var(--sp-3);
+  color: var(--muted);
+  content: "/";
+}

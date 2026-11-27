@@ -1,4 +1,4 @@
-package pages
+package html
 
 import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"

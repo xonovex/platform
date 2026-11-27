@@ -1,0 +1,13 @@
+.page-section {
+  margin-block: var(--sp-8);
+}
+
+.page-section__title {
+  margin: 0 0 var(--sp-4);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--border);
+}
+
+.page-section__subtitle {
+  margin: var(--sp-6) 0 var(--sp-3);
+}

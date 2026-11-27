@@ -1,11 +1,12 @@
-// Package pages renders the pages of the workflow viewer from a Snapshot
-// through html/template. It reads nothing and serves nothing: the server hands
-// it each Snapshot and writes the HTML it returns. A bundle gets an overview,
-// a page for each type of document, a page for each document and a page of
-// its findings; a family gets a page that follows its roadmap. A bundle that
-// no read has found valid has only its findings page, and one that is out of
-// date shows its last valid read under a banner.
-package pages
+// Package html renders the pages of the workflow viewer from a Snapshot
+// through html/template. It is the HTML adapter of the server: it reads
+// nothing and serves nothing, and the server hands it each Snapshot and writes
+// the HTML it returns. A bundle gets an overview, a page for each type of
+// document, a page for each document and a page of its findings; a family gets
+// a page that follows its roadmap. A bundle that no read has found valid has
+// only its findings page, and one that is out of date shows its last valid
+// read under a banner.
+package html
 
 import (
 	"bytes"

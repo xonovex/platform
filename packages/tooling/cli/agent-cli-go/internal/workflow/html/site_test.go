@@ -1,4 +1,4 @@
-package pages
+package html
 
 import (
 	"reflect"
@@ -9,7 +9,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/pages/markdown"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/markdown"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )

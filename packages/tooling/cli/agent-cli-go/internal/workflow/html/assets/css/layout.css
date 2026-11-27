@@ -1,0 +1,33 @@
+.layout {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--sp-4);
+}
+
+.layout--sidebar {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: var(--sp-8);
+}
+
+@media (max-width: 767.98px) {
+  .layout--sidebar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.layout__sidebar {
+  align-self: start;
+  margin-block: var(--sp-6) 0;
+}
+
+.layout__content {
+  min-width: 0;
+  padding-block: var(--sp-6) var(--sp-12);
+}
+
+.layout__content > .notice {
+  margin-block: var(--sp-4);
+}

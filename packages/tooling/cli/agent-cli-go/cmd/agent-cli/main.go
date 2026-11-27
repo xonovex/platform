@@ -34,7 +34,7 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/change/osnotify"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/change/polling"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/change/watching"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/pages"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/html"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 	treecheckgit "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck/git"
@@ -90,7 +90,7 @@ func main() {
 			watching.Detector{Dirs: host, Open: osnotify.Open, After: time.After},
 			polling.Detector{Files: host, After: time.After},
 			log),
-		Pages: pages.Renderer{},
+		Pages: html.Renderer{},
 		Checker: treecheck.Checker{
 			Adapters: map[sharedworkflow.HashMethod]treecheck.Adapter{sharedworkflow.HashGit: treecheckgit.Adapter{Host: host}},
 			Clock:    host,

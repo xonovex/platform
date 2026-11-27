@@ -1,4 +1,4 @@
-package pages
+package html
 
 import (
 	"bytes"
@@ -22,10 +22,10 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
 
-var updateGolden = flag.Bool("update-pages-golden", false, "regenerate the golden pages")
+var updateGolden = flag.Bool("update-html-golden", false, "regenerate the golden pages")
 
 // goldens holds the golden pages, so a normal run reads no file; only
-// -update-pages-golden writes to testdata.
+// -update-html-golden writes to testdata.
 //
 //go:embed testdata
 var goldens embed.FS
@@ -49,10 +49,10 @@ func golden(t *testing.T, name string, got []byte) {
 	}
 	want, err := goldens.ReadFile(file)
 	if err != nil {
-		t.Fatalf("read golden %s (run with -update-pages-golden to generate): %v", file, err)
+		t.Fatalf("read golden %s (run with -update-html-golden to generate): %v", file, err)
 	}
 	if !bytes.Equal(got, want) {
-		t.Errorf("%s differs from its golden file (run with -update-pages-golden to see the change):\n%s", name, got)
+		t.Errorf("%s differs from its golden file (run with -update-html-golden to see the change):\n%s", name, got)
 	}
 }
 
@@ -207,24 +207,44 @@ func TestEveryPageLinksTheStylesheetAndTheScriptsAndNamesItsVersion(t *testing.T
 
 func TestTheAssetsOfThePagesAreServedUnderTheirDigest(t *testing.T) {
 	for _, link := range []string{siteAssets.style, siteAssets.chrome} {
-		if _, found := (Renderer{}).Asset(strings.TrimPrefix(link, route.Assets)); !found {
+		if _, _, found := (Renderer{}).Asset(strings.TrimPrefix(link, route.Assets)); !found {
 			t.Errorf("%s is not an asset", link)
 		}
 	}
-	style, _ := (Renderer{}).Asset(strings.TrimPrefix(siteAssets.style, route.Assets))
+	style, _, _ := (Renderer{}).Asset(strings.TrimPrefix(siteAssets.style, route.Assets))
 	digest := path.Dir(strings.TrimPrefix(siteAssets.style, route.Assets))
-	for _, font := range regexp.MustCompile(`url\("\./([^"]+)"\)`).FindAllStringSubmatch(string(style.Body), -1) {
-		if asset, found := (Renderer{}).Asset(digest + "/" + font[1]); !found || !strings.HasPrefix(asset.Type, "font/") {
+	for _, font := range regexp.MustCompile(`url\("\./([^"]+)"\)`).FindAllStringSubmatch(string(style), -1) {
+		if _, mediaType, found := (Renderer{}).Asset(digest + "/" + font[1]); !found || !strings.HasPrefix(mediaType, "font/") {
 			t.Errorf("the font %s of the stylesheet is not served as a font", font[1])
 		}
 	}
 	for _, want := range []string{`[data-theme="dark"]`, "prefers-color-scheme: dark", ":focus-visible", ".dependency-graph__node--risk"} {
-		if !strings.Contains(string(style.Body), want) {
+		if !strings.Contains(string(style), want) {
 			t.Errorf("the stylesheet lacks %s", want)
 		}
 	}
-	if _, found := (Renderer{}).Asset("0000000000000000/style.css"); found {
+	if _, _, found := (Renderer{}).Asset("0000000000000000/style.css"); found {
 		t.Error("an asset is served under another digest")
+	}
+}
+
+func TestEveryStylesheetOfTheAssetsIsABlockOfTheList(t *testing.T) {
+	files, err := fs.ReadDir(assets, "assets/css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed := map[string]bool{"intro.css": true}
+	for _, block := range blocks {
+		listed[block+".css"] = true
+	}
+	for _, file := range files {
+		if !listed[file.Name()] {
+			t.Errorf("%s is no block of the list, so no page loads it", file.Name())
+		}
+		delete(listed, file.Name())
+	}
+	for name := range listed {
+		t.Errorf("the list names %s, which the assets do not hold", name)
 	}
 }
 
@@ -235,19 +255,23 @@ func TestTheAssetsNeedEveryFileTheyAreBuiltFrom(t *testing.T) {
 	}
 	system["design-system/"+fontsDir+"/A.woff2"] = &fstest.MapFile{Data: []byte("wOF2")}
 	system["design-system/"+fontsDir+"/README.md"] = &fstest.MapFile{Data: []byte("fonts")}
-	own := fstest.MapFS{"assets/style.css": {Data: []byte("b {}\n")}, "assets/chrome.js": {Data: []byte(";")}}
+	own := fstest.MapFS{"assets/css/intro.css": {Data: []byte("/* i */\n")}, "assets/chrome.js": {Data: []byte(";")}}
+	for _, block := range blocks {
+		own["assets/css/"+block+".css"] = &fstest.MapFile{Data: []byte("b {\n  c: d;\n}\n\ne {}\n")}
+	}
+	joined := "/* i */\n@layer components {\n" + strings.Repeat("  b {\n    c: d;\n  }\n\n  e {}\n\n", len(blocks)-1) + "  b {\n    c: d;\n  }\n\n  e {}\n}\n"
 	set, err := newAssets(system, own)
 	if err != nil {
 		t.Fatal(err)
 	}
 	digest := path.Dir(strings.TrimPrefix(set.style, route.Assets))
-	if len(set.files) != 3 || set.files[digest+"/"+fontsDir+"/A.woff2"].Type != "font/woff2" || string(set.files[digest+"/style.css"].Body) != strings.Repeat("a {}\n", len(designSystem))+"b {}\n" {
+	if len(set.files) != 3 || set.files[digest+"/"+fontsDir+"/A.woff2"].mediaType != "font/woff2" || string(set.files[digest+"/style.css"].body) != strings.Repeat("a {}\n", len(designSystem))+joined {
 		t.Errorf("the assets are %v", set.files)
 	}
 	for _, missing := range []struct {
 		files fstest.MapFS
 		name  string
-	}{{system, "design-system/tokens.css"}, {own, "assets/style.css"}, {own, "assets/chrome.js"}} {
+	}{{system, "design-system/tokens.css"}, {own, "assets/css/intro.css"}, {own, "assets/css/" + blocks[len(blocks)-1] + ".css"}, {own, "assets/chrome.js"}} {
 		saved := missing.files[missing.name]
 		delete(missing.files, missing.name)
 		if _, err := newAssets(system, own); err == nil {

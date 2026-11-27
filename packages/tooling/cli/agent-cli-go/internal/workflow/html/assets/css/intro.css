@@ -1,0 +1,4 @@
+/* The blocks of the workflow viewer that the Xonovex design system does not
+   define. The pages load them after the mirrored design system in the same
+   layer, and they read its role tokens only. A status is a word: its badge,
+   and the fill of a node in a dependency graph, only support it. */

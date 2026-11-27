@@ -1,0 +1,14 @@
+.diagram-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  margin: var(--sp-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diagram-list__image {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}

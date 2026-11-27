@@ -1,4 +1,4 @@
-package pages
+package html
 
 import (
 	"html/template"
@@ -8,7 +8,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
 
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/pages/markdown"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/markdown"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 

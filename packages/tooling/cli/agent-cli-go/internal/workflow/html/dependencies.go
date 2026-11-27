@@ -1,11 +1,11 @@
-package pages
+package html
 
 import (
 	"slices"
 	"strconv"
 	"strings"
 
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/pages/graph"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen/graph"
 )
 
 // dependencies collects the dependency graph of a page: each node once, in

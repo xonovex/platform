@@ -21,11 +21,11 @@ dependsOn:
   - id: vitest-config-node
     scope: development
 fileGroups:
-  # The server embeds its live script and the pages their templates and
-  # stylesheet, so a change to one is a change of the build.
+  # The server embeds its live script and the HTML adapter its templates and
+  # stylesheets, so a change to one is a change of the build.
   sources:
     - internal/workflow/serve/live.js
-    - internal/workflow/pages/assets/*
+    - internal/workflow/html/assets/**/*
   # The golden tests embed their goldens and the workflow tests their fixture
   # bundles, so a change to one invalidates the test and coverage runs.
   tests:
@@ -34,7 +34,7 @@ fileGroups:
     - internal/sandbox/plugins/testdata/*.golden.txt
     - internal/cmd/testdata/workflow-status/*
     - internal/workflow/snapshot/testdata/*
-    - internal/workflow/pages/testdata/**/*
+    - internal/workflow/html/testdata/**/*
     - internal/workflow/workflowtest/testdata/**/*
   # The src of every internal package this project reads: what dependsOn
   # reaches, plus the config packages its own config files name.
@@ -81,10 +81,10 @@ tasks:
         ./internal/workflow/change/osnotify=exempt
         ./internal/workflow/change/polling=100
         ./internal/workflow/change/watching=100
-        ./internal/workflow/pages=100
-        ./internal/workflow/pages/graph=100
-        ./internal/workflow/pages/markdown=100
+        ./internal/workflow/html=100
+        ./internal/workflow/markdown=100
         ./internal/workflow/route=100
+        ./internal/workflow/screen/graph=100
         ./internal/workflow/serve=100
         ./internal/workflow/snapshot=100
         ./internal/workflow/treecheck=100

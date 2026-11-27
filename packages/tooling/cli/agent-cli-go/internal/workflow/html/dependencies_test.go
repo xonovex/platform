@@ -1,4 +1,4 @@
-package pages
+package html
 
 import (
 	"bytes"
@@ -8,7 +8,7 @@ import (
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/pages/graph"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen/graph"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 

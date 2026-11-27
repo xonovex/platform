@@ -1,0 +1,9 @@
+.item-list {
+  margin: var(--sp-4) 0;
+  padding-inline-start: var(--sp-6);
+  line-height: var(--lh-ui);
+}
+
+.item-list__item + .item-list__item {
+  margin-top: var(--sp-2);
+}

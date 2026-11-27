@@ -1,6 +1,7 @@
-package pages
+package html
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"io/fs"
@@ -10,7 +11,6 @@ import (
 	brand "github.com/xonovex/platform/packages/asset/asset-brand"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
 )
 
 // designSystem lists the stylesheets of the mirrored design system that the
@@ -24,6 +24,28 @@ var designSystem = []string{
 	"components/feedback.css",
 	"chrome.css",
 	"typography.css",
+}
+
+// blocks lists the stylesheets of the viewer's own blocks under assets/css, in
+// their cascade order. Each file holds the rules of one block, and all of them
+// load in the components layer of the design system after intro.css.
+var blocks = []string{
+	"layout",
+	"sidebar-nav",
+	"live",
+	"breadcrumb",
+	"page-title",
+	"lead",
+	"page-section",
+	"facts",
+	"record-table",
+	"item-list",
+	"disclosure",
+	"lfs-hint",
+	"diagram-list",
+	"dependency-graph",
+	"outline",
+	"page-footer",
 }
 
 // fontsDir is the directory of the fonts that typography.css names relative
@@ -43,7 +65,13 @@ var mediaTypes = map[string]string{
 type assetSet struct {
 	style  string
 	chrome string
-	files  map[string]serve.Asset
+	files  map[string]asset
+}
+
+// asset is a stylesheet, a script or a font that the pages load.
+type asset struct {
+	body      []byte
+	mediaType string
 }
 
 var siteAssets = mustAssets(newAssets(brand.DesignSystem, assets))
@@ -60,7 +88,7 @@ func newAssets(system, own fs.FS) (assetSet, error) {
 		}
 		style = append(style, css...)
 	}
-	viewer, err := fs.ReadFile(own, "assets/style.css")
+	viewer, err := viewerStyle(own)
 	if err != nil {
 		return assetSet{}, err
 	}
@@ -81,11 +109,38 @@ func newAssets(system, own fs.FS) (assetSet, error) {
 		}
 	}
 	digest := digestOf(bodies)
-	set := assetSet{style: route.Assets + digest + "/style.css", chrome: route.Assets + digest + "/chrome.js", files: map[string]serve.Asset{}}
+	set := assetSet{style: route.AssetURL(digest + "/style.css"), chrome: route.AssetURL(digest + "/chrome.js"), files: map[string]asset{}}
 	for name, body := range bodies {
-		set.files[digest+"/"+name] = serve.Asset{Type: mediaTypes[path.Ext(name)], Body: body}
+		set.files[digest+"/"+name] = asset{body: body, mediaType: mediaTypes[path.Ext(name)]}
 	}
 	return set, nil
+}
+
+// viewerStyle joins the stylesheets of the blocks in the order of blocks: the
+// introduction, then the rules of every block, indented one level inside one
+// components layer, with a blank line between two blocks.
+func viewerStyle(own fs.FS) ([]byte, error) {
+	out, err := fs.ReadFile(own, "assets/css/intro.css")
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, "@layer components {\n"...)
+	for i, name := range blocks {
+		css, err := fs.ReadFile(own, "assets/css/"+name+".css")
+		if err != nil {
+			return nil, err
+		}
+		if i > 0 {
+			out = append(out, '\n')
+		}
+		for _, line := range bytes.SplitAfter(css, []byte("\n")) {
+			if len(line) > 1 {
+				out = append(out, "  "...)
+			}
+			out = append(out, line...)
+		}
+	}
+	return append(out, "}\n"...), nil
 }
 
 // digestOf is the first 16 hexadecimal digits of the SHA-256 of the names and
@@ -114,8 +169,9 @@ func mustAssets(set assetSet, err error) assetSet {
 	return set
 }
 
-// Asset implements serve.Pages.
-func (Renderer) Asset(name string) (serve.Asset, bool) {
-	asset, found := siteAssets.files[name]
-	return asset, found
+// Asset implements serve.Pages: the asset at the name, which starts with the
+// digest of the assets.
+func (Renderer) Asset(name string) ([]byte, string, bool) {
+	a, found := siteAssets.files[name]
+	return a.body, a.mediaType, found
 }

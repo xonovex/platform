@@ -1,0 +1,36 @@
+/* A wide table scrolls in its own focusable frame, so a cell breaks only a
+   word that cannot fit, never an ordinary word. */
+.record-table {
+  margin: var(--sp-6) 0;
+  overflow-x: auto;
+}
+
+.record-table__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+.record-table__table th,
+.record-table__table td {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  overflow-wrap: break-word;
+  text-align: left;
+  vertical-align: top;
+}
+.record-table__table th {
+  background: var(--surface);
+  color: var(--secondary);
+  font-weight: var(--fw-semibold);
+}
+.record-table__table tr:target {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.record-table__caption {
+  padding-bottom: var(--sp-2);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+}

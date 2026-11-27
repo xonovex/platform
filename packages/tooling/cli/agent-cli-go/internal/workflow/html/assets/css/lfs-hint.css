@@ -1,0 +1,5 @@
+/* A Git LFS pointer in place of an image of a document body. */
+.lfs-hint {
+  color: var(--secondary);
+  font-style: italic;
+}

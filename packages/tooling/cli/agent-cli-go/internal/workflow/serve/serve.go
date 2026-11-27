@@ -55,16 +55,10 @@ type Pages interface {
 	// Snapshot, which the page hands to the live script so that it reloads on
 	// the next version.
 	Page(s snapshot.Snapshot, version uint64, page route.Page) (html []byte, found bool, err error)
-	// Asset returns the asset of the pages at the name under route.Assets, or
-	// found false. A name holds the digest of the assets, so the server lets
-	// the browser keep what it returns.
-	Asset(name string) (asset Asset, found bool)
-}
-
-// Asset is a stylesheet, a script or a font that the pages load.
-type Asset struct {
-	Type string
-	Body []byte
+	// Asset returns the body and the media type of the asset at the name
+	// under route.Assets, or found false. A name holds the digest of the
+	// assets, so the server lets the browser keep what it returns.
+	Asset(name string) (body []byte, mediaType string, found bool)
 }
 
 // Checker makes the tree checks of the work items of the model of the bundle

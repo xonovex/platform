@@ -1,0 +1,16 @@
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.live[hidden],
+.live [hidden] {
+  display: none;
+}
+
+.live__status {
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}

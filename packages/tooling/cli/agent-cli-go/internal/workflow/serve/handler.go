@@ -125,15 +125,15 @@ func (h handler) page(w http.ResponseWriter, path string) {
 }
 
 func (h handler) asset(w http.ResponseWriter, name string) {
-	asset, found := h.pages.Asset(name)
+	body, mediaType, found := h.pages.Asset(name)
 	if !found {
 		refuse(w, http.StatusNotFound)
 		return
 	}
 	header := w.Header()
-	header.Set("Content-Type", asset.Type)
+	header.Set("Content-Type", mediaType)
 	header.Set("Cache-Control", assetCache)
-	_, _ = w.Write(asset.Body)
+	_, _ = w.Write(body)
 }
 
 // events streams one event for each Snapshot the page has not shown. The
