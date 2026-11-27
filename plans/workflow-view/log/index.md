@@ -1,5 +1,9 @@
 # Log entries
 
+* [Confirm typed acceptances and the fixture hashes](2026-11-27-defining-work-items-eplx.md) - The operator confirmed the written definitions of work/typed-acceptances-cjkl and work/fixture-hashes-43sa.
+* [Define typed acceptances and the fixture hashes](2026-11-27-defining-work-items-2czk.md) - Wrote the criteria, dependencies and skills of work/typed-acceptances-cjkl and work/fixture-hashes-43sa as drafts from the cut the operator approved.
+* [Confirm the plan with typed acceptances and quoted fixture hashes](2026-11-27-revising-plan-3fxq.md) - The operator confirmed the revised plan with its twelfth and thirteenth success criteria.
+* [Fold the register decisions into the plan](2026-11-27-revising-plan-hc2b.md) - Added the twelfth and thirteenth success criteria and two work rows for typed acceptances and the fixture hashes, restated the first criterion, and linked the three new decisions in the plan.
 * [Settle the register of the close-out in this change](2026-11-27-settling-questions-jikw.md) - Recorded the operator's answers that bring the open register entries into this change, type an acceptance as a key on a decision, and keep the fixtures without generated files while their integer hashes are quoted.
 * [Close out the workflow viewer again](2026-11-27-validating-work-package-jts4.md) - Replaced the close-out after the run-in-progress fix; all eleven success criteria are met at eceecd30, and publication is the one blocker.
 * [Validate the Snapshot again](2026-11-27-validating-work-item-dame.md) - An independent read-only validator checked work/cli-snapshot-oj2g at the head of main after its run-in-progress criterion was restated; all six criteria pass at tree 5a3d4cf611a4.

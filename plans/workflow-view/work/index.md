@@ -15,3 +15,5 @@
 * [Viewer pages](viewer-pages-uakt.md) - The server renders the overview, a page per type, a page per document, a family page and a findings page from the Snapshot.
 * [Dependency graphs](dependency-graphs-e5dp.md) - The work page and the family page draw their dependencies as inline SVG laid out in Go, each with an equivalent text list.
 * [A run in progress from the changes the server saw](run-in-progress-mark-zesa.md) - The Snapshot marks a run in progress only after a bundle file changed between two reads of the server, so a fresh checkout shows no mark.
+* [Typed acceptance of a failed criterion](typed-acceptances-cjkl.md) - A settled decision accepts failed or blocked criteria in a typed key that both checkers validate and that status and the viewer show as accepted.
+* [Quoted hashes in the evaluation fixtures](fixture-hashes-43sa.md) - The fixture verdicts hold their worktree hash as text, and the output baselines of the skills whose fixtures change are recorded again.
