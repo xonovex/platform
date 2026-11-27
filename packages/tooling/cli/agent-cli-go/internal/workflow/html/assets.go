@@ -20,6 +20,8 @@ var designSystem = []string{
 	"base.css",
 	"components/actions.css",
 	"components/badges.css",
+	"components/cards.css",
+	"components/catalog.css",
 	"components/code.css",
 	"components/feedback.css",
 	"chrome.css",
