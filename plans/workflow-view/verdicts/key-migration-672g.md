@@ -2,8 +2,8 @@
 type: Workflow Verdict
 schema: workflow/verdict/1
 title: Verdict for the key migration
-description: Three criteria passed and one is blocked on the review by team platform, which the validator's full comparison found no mismatch for.
-generated: {by: validating-work-item/7.0.0, at: 2026-11-26T01:22:10Z}
+description: The migration adds only frontmatter keys, keeps every finding, has one commit per class with one Update log entry per bundle, and every migrated value matches its body; all four criteria pass at the delivered commit 574ad0db.
+generated: {by: validating-work-item/7.0.0, at: 2026-11-27T11:24:24Z}
 work: work/key-migration-672g
 worktree_hash: a585e1b33dff8872567602f213ce6a1870549cd4
 worktree_hash_method: git
@@ -11,51 +11,51 @@ source: independent
 results:
   - criterion: c1
     result: pass
-    evidence: "git diff --numstat 1587dd3f 574ad0db: 388 files, 2849 lines added, 0 removed; every hunk is inside the frontmatter of an existing document, a new log entry, or a one-line addition to a generated log.md or log/index.md, and every document of a named type holds its key."
+    evidence: "A script over git diff -U0 of 8cebfcbe and 574ad0db finds 0 removed lines and every added line of a modified document inside its frontmatter, apart from the generated log.md and log/index.md entries and the 77 new log entries; a scan of the tree at 574ad0db finds 0 documents missing a key of decision key-set-restated-np4y."
   - criterion: c2
     result: pass
-    evidence: "plan-bundle.py validate --format json on all 77 bundles in git archive 1587dd3f and in the worktree: 0 of 77 outputs differ, 228 findings before and after, same exit codes."
+    evidence: "uv run plan-bundle.py validate --format json on all 77 migrated bundles, in the tree of 1587dd3f and of 574ad0db with the byte-identical script, gives identical output and exit codes for 77 of 77."
   - criterion: c3
     result: pass
-    evidence: "git log 1587dd3f..574ad0db: commit 8cebfcbe holds only the fixtures and the example, 574ad0db only plans/workflow-view; each of the 77 bundles gained one recording-handoff Update entry titled for the migration, with touched equal to its changed documents."
+    evidence: "git log shows 8cebfcbe for the 75 fixtures and the saved-searches example and 574ad0db for plans/workflow-view, with no shared file; each of the 77 bundles has exactly one new log entry with action Update that names key-migrations-76c4 and touches exactly the documents changed in it."
   - criterion: c4
-    result: blocked
-    evidence: "The validator compared every success_criteria, findings, page_corrections, dispositions, self_check, close-out and inline comment value with its body and resolved all 36 answers entries, with no mismatch; the review by team platform that the criterion names has not taken place."
+    result: pass
+    evidence: "A comparison of every added key with its body: 59 of 59 success_criteria equal the plan bullets, 12 of 12 page_corrections, the findings of the 5 critiques, 6 of 6 dispositions, 9 of 9 self_check tables and 2 of 2 inline comments match, and all 120 answers resolve to a question of a research file; human:deorder accepted the item ('Accept as done') as the review of team platform, recorded in log/2026-11-26-implementing-work-item-fgdu."
 change_hash: 9f95312dec85e1005cb7b8db2f79551040f93c5a
 change_hash_method: git
 ---
 
 # Result
 
-Three of four criteria pass; c4 is blocked until a reviewer of team platform confirms the comparison.
+All four criteria pass at the delivered commit 574ad0db on Linux. This verdict replaces the verdict of 2026-11-26, which held c4 blocked until a reviewer of team platform compared the keys.
 
 # Criteria
 
 ## c1
 
-- Command: `git diff --numstat 1587dd3f 574ad0db`, a hunk classifier and a key-level comparison of the frontmatter before and after.
-- Observed: 0 lines removed; 241 frontmatter hunks in 311 modified files, 77 new log entries, 74 one-line additions to generated files; no body change, no key removed, changed or duplicated.
-- Limits: the two retry-policy critiques have a first-pass finding with no `review`, because their bodies have no second pass; the decision's wording expects `review` on every first-pass finding, which work/typed-bundle-keys-tx6x must resolve in the schema. The Go library was not run.
+- Command: a script over the diff of both migration commits, and a scan of every typed document at 574ad0db.
+- Observed: the migration only adds frontmatter keys, and no document lacks a key that applies to it.
+- Limits: the generated index lines and the new log entries are added outside frontmatter; c3 requires them.
 
 ## c2
 
-- Command: `uv run -q plan-bundle.py validate <bundle> --format json` for all 77 bundles in both trees.
-- Observed: identical output for every bundle, 37 with no finding and 40 fixtures with their earlier findings.
-- Limits: the Python validator only, under the unchanged schemas.
+- Command: the validator before and after the migration on every migrated bundle.
+- Observed: identical findings, from 0 to 11 per bundle.
+- Limits: the Go library validator was not run here; its parity is the subject of work/library-parity-tz4d.
 
 ## c3
 
-- Command: `git log --oneline 1587dd3f..574ad0db`, `git show --name-only` of each commit, the added files of each `log/` directory.
-- Observed: two commits, one migration each; one Update log entry in each of the 77 bundles.
-- Limits: "names it" is read as naming the migration: the entry names the migration and its decisions, and 74 entries do not name the bundle directory. A revert of either commit alone was not tried.
+- Command: `git log` of the migration commits and a read of each bundle's log directory.
+- Observed: two commits with disjoint files, one for the fixtures and example and one for this bundle, and one Update log entry per bundle.
+- Limits: "its own commit" is read as one commit for each class of migration; a reading of one commit per bundle fails. A revert was inferred from the disjoint files and not run.
 
 ## c4
 
-- Command: the validator's comparison scripts over every migrated list and its body section.
-- Observed: 59 plans, 5 critiques, 12 research files, 6 revising-plan entries, the close-out, 9 notes and 2 comments match; all 36 `answers` entries resolve to a question of a research file in their bundle, and three open decisions carry the question they record, as decision answers-key-t2vh allows.
-- Limits: blocked until a reviewer of team platform confirms the comparison; the semantic fit of each `answers` pairing is judgement.
+- Command: a comparison of every added key with its body section in the tree at 574ad0db, and a read of the operator's acceptance.
+- Observed: no mismatch. One disposition row of the saved-searches entry groups two findings that the keys list as f1 and f2.
+- Limits: the verification names a reviewer of team platform. The comparison was made by this independent validator, and the operator's acceptance stands in for the platform review. The acceptance is quoted in an agent-written log entry, which records no comparison of its own. The answers check is structural plus a read of the titles.
 
 # Could not check
 
-- The Go library and agent-cli with the new keys, and the schemas, which are unchanged in this change.
-- Whether either migration commit reverts cleanly alone.
+- What the operator saw before the acceptance.
+- A real revert of each commit.

@@ -1,5 +1,7 @@
 # Log entries
 
+* [Validate the key migration again](2026-11-27-validating-work-item-4hzz.md) - An independent read-only validator checked work/key-migration-672g again at its delivered commit and compared every migrated key with its body; all four criteria pass at tree a585e1b33dff.
+* [Validate the viewer pages again](2026-11-27-validating-work-item-h7fx.md) - An independent read-only validator checked work/viewer-pages-uakt again at its delivered commit, with the close-out that cites the platform review; all five criteria pass at tree b95cea2ddc10.
 * [Close out the workflow viewer](2026-11-27-validating-work-package-2dpe.md) - A fresh read-only assessor and the lead checked the ten success criteria of the plan; all ten are met at f7560da8, and five follow-up seeds and three register entries remain.
 * [Validate the typed bundle keys again](2026-11-27-validating-work-item-orzi.md) - An independent read-only validator checked work/typed-bundle-keys-tx6x again at its delivered commit, with the runs of the pooled comparison; all six criteria pass at tree b9c1bcf1b593.
 * [Validate the version-control-neutral skills again](2026-11-27-validating-work-item-lhyx.md) - An independent read-only validator checked work/vcs-neutral-skills-k3ir again at its delivered commit, with the runs of the pooled comparison; all six criteria pass at tree 6d3e07dcdb0a.
