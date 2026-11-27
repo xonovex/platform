@@ -1,5 +1,6 @@
 # Log entries
 
+* [Close out the workflow viewer](2026-11-27-validating-work-package-2dpe.md) - A fresh read-only assessor and the lead checked the ten success criteria of the plan; all ten are met at f7560da8, and five follow-up seeds and three register entries remain.
 * [Validate the typed bundle keys again](2026-11-27-validating-work-item-orzi.md) - An independent read-only validator checked work/typed-bundle-keys-tx6x again at its delivered commit, with the runs of the pooled comparison; all six criteria pass at tree b9c1bcf1b593.
 * [Validate the version-control-neutral skills again](2026-11-27-validating-work-item-lhyx.md) - An independent read-only validator checked work/vcs-neutral-skills-k3ir again at its delivered commit, with the runs of the pooled comparison; all six criteria pass at tree 6d3e07dcdb0a.
 * [Validate the typed roadmap again](2026-11-27-validating-work-item-vr4j.md) - An independent read-only validator checked work/typed-roadmap-okbb again at its delivered commit, with the runs of the pooled comparison; all five criteria pass at tree 3721c557fdbb.

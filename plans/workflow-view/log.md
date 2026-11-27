@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Creation**: Wrote the close-out of plans/workflow-view: result met, ten criteria met, none gated and none open; publication of the 74 unpushed commits is the one human gate, and the record lists five follow-up seeds. [2026-11-27-validating-work-package-2dpe](/log/2026-11-27-validating-work-package-2dpe.md)
 * **Update**: Replaced the verdict of work/typed-bundle-keys-tx6x with a new run at its delivered commit: all six criteria pass at tree b9c1bcf1b593. [2026-11-27-validating-work-item-orzi](/log/2026-11-27-validating-work-item-orzi.md)
 * **Update**: Replaced the verdict of work/vcs-neutral-skills-k3ir with a new run at its delivered commit: all six criteria pass at tree 6d3e07dcdb0a. [2026-11-27-validating-work-item-lhyx](/log/2026-11-27-validating-work-item-lhyx.md)
 * **Update**: Replaced the verdict of work/typed-roadmap-okbb with a new run at its delivered commit: all five criteria pass at tree 3721c557fdbb. [2026-11-27-validating-work-item-vr4j](/log/2026-11-27-validating-work-item-vr4j.md)
