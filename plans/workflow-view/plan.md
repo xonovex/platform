@@ -3,8 +3,8 @@ type: Workflow Plan
 schema: workflow/plan/1
 title: Live web viewer of a Workflow bundle
 description: A live, read-only web viewer shows everything a Workflow bundle or family holds, built on typed bundle data and a workflow independent of version control.
-generated: {by: revising-plan/7.0.0, at: 2026-11-26T22:58:51Z}
-verified: {by: human:deorder, at: 2026-11-26T22:58:51Z}
+generated: {by: revising-plan/7.0.0, at: 2026-11-27T11:32:54Z}
+verified: {by: human:deorder, at: 2026-11-27T11:32:54Z}
 status: stable
 owners:
   - platform
@@ -40,6 +40,8 @@ success_criteria:
     text: "No workflow skill names a version-control command, checked by the repository check, the workflow runs a step in a directory without version control, and no changed skill drops beyond tolerance against its evaluation baseline under the pooled comparison of its with-skill runs."
   - id: s10
     text: "axe-core finds no violation on the overview and one page of each type on Linux, and the platform team's dated review of the remaining WCAG 2.2 AA criteria is cited in the close-out."
+  - id: s11
+    text: "A bundle that no run writes to shows no run-in-progress mark when the viewer opens it, and a write to a document of a bundle while the viewer runs shows the mark until a newer log entry appears, checked by unit tests over sequences of reads and an integration test of the server."
 ---
 
 # Objective
@@ -97,6 +99,7 @@ Out of scope:
 - With older schemas loaded, agent-cli stops before reading a bundle and names the plugin to update, checked by an integration test.
 - No workflow skill names a version-control command, checked by the repository check, the workflow runs a step in a directory without version control, and no changed skill drops beyond tolerance against its evaluation baseline under the pooled comparison of its with-skill runs.
 - axe-core finds no violation on the overview and one page of each type on Linux, and the platform team's dated review of the remaining WCAG 2.2 AA criteria is cited in the close-out.
+- A bundle that no run writes to shows no run-in-progress mark when the viewer opens it, and a write to a document of a bundle while the viewer runs shows the mark until a newer log entry appears, checked by unit tests over sequences of reads and an integration test of the server.
 
 [^research]: Whole-bundle view facts, sections workflow-skills and workflow-library
 
@@ -135,6 +138,9 @@ Out of scope:
 - [Version control as a soft dependency](/decisions/soft-version-control-sqli.md)
 - [Operations without version control](/decisions/unserved-operations-rfr2.md)
 - [Roadmap check in the status of a family](/decisions/status-roadmap-key-snfc.md)
+- [The run-in-progress fix in this change, the rest in a new one](/decisions/follow-up-scope-lkvj.md)
+- [A run in progress is a change the server saw](/decisions/run-in-progress-signal-3inw.md)
+- [The cost failure of the evaluation baselines stays on record](/decisions/baselines-failure-kept-2bel.md)
 
 ## Work
 
@@ -152,5 +158,6 @@ Out of scope:
 - [Viewer pages](/work/viewer-pages-uakt.md)
 - [Dependency graphs](/work/dependency-graphs-e5dp.md)
 - [Pooled comparison of the skill evaluations](/work/pooled-eval-comparison-qjqz.md)
+- [A run in progress from the changes the server saw](/work/run-in-progress-mark-zesa.md)
 
 <!-- generated:end -->

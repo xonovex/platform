@@ -1,5 +1,8 @@
 # Log entries
 
+* [Define the run-in-progress item](2026-11-27-defining-work-items-fvak.md) - Defined work/run-in-progress-mark-zesa from the approved cut, with no work package; the definition stays draft until the operator confirms it.
+* [Confirm the plan with the run-in-progress criterion](2026-11-27-revising-plan-qg7y.md) - The operator confirmed the revised plan with its eleventh success criterion.
+* [Fold the follow-up decisions into the plan](2026-11-27-revising-plan-vxtk.md) - Added the eleventh success criterion and a work row for the run-in-progress mark, and linked the three follow-up decisions in the plan.
 * [Settle the follow-ups of the close-out](2026-11-27-settling-questions-uihy.md) - Recorded the operator's answers on the scope of the follow-ups, the signal of a run in progress and the cost failure of the evaluation baselines.
 * [Validate the key migration again](2026-11-27-validating-work-item-4hzz.md) - An independent read-only validator checked work/key-migration-672g again at its delivered commit and compared every migrated key with its body; all four criteria pass at tree a585e1b33dff.
 * [Validate the viewer pages again](2026-11-27-validating-work-item-h7fx.md) - An independent read-only validator checked work/viewer-pages-uakt again at its delivered commit, with the close-out that cites the platform review; all five criteria pass at tree b95cea2ddc10.
