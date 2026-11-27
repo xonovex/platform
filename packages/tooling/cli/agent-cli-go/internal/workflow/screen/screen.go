@@ -18,7 +18,7 @@ import (
 )
 
 // Page is one page: its frame, its head and its body, which is one of
-// Overview, Work, WorkItem, PackageFile, Verdict, Notes, Decision, Plan,
+// Overview, Flow, Work, WorkItem, PackageFile, Verdict, Notes, Decision, Plan,
 // ResearchFile, CritiqueFile, LogEntry, CloseOut, Delivery, Extension,
 // ResearchSection, DecisionsSection, CritiqueSection, ValidationSection,
 // DeliverySection, LogSection, DiagramsSection, Family or Findings.
@@ -78,6 +78,9 @@ func (s site) bundlePage(b *bundle, key route.Page) (Page, bool) {
 		return Page{}, false
 	case key.Kind == route.Overview:
 		return s.within(b, place{}, s.overview(b)), true
+	case key.Kind == route.Flow:
+		c, found := s.flowPage(b, key.View)
+		return s.within(b, place{flow: true}, c), found
 	case key.Kind == route.Section:
 		for _, sec := range sections {
 			if key.Section == sec.slug {

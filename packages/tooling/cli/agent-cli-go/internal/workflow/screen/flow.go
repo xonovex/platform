@@ -1,0 +1,488 @@
+package screen
+
+import (
+	"slices"
+
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen/graph"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
+)
+
+// Flow is the flow page of a bundle: one view of its documents as boxes in
+// the columns of their phases with the links between them, the focus panel
+// of a focus view, the notices, the controls that change the view, the
+// legend, the list that says what the drawing shows in words and what the
+// view hides.
+type Flow struct {
+	Focus    *FlowFocus
+	Notices  []Notice
+	Controls []ControlRow
+	Reset    Value
+	Graph    FlowGraph
+	Legend   FlowLegend
+	List     []FlowColumnList
+	Hidden   []Value
+}
+
+// ControlRow is one row of the controls: its label and its options.
+type ControlRow struct {
+	Label   string
+	Options []Control
+}
+
+// Control is one link that changes the view. Name is the accessible name,
+// which says what the link does; Current marks the option in force.
+type Control struct {
+	Text    string
+	Name    string
+	Href    string
+	Current bool
+}
+
+// FlowFocus is the panel of a focus view: the focused document, its page,
+// how many documents its path holds on each side and how many the view hides
+// or dims, the options of the path and the link that clears the focus.
+type FlowFocus struct {
+	Box    FlowBox
+	Page   Value
+	Counts string
+	Around []Control
+	Steps  []Control
+	Rest   []Control
+	Clear  Value
+}
+
+// FlowGraph is the drawing of a view: its caption, its size, the height of
+// the column titles above the boxes, the bands of the columns, the clusters
+// of the work packages, the boxes and the lines. The layout of the boxes,
+// clusters and lines starts below the column titles.
+type FlowGraph struct {
+	Caption  string
+	Width    int
+	Height   int
+	Head     int
+	Bands    []FlowBand
+	Clusters []FlowCluster
+	Boxes    []FlowBox
+	Lines    []FlowLine
+}
+
+// FlowBand is one column of the drawing: its title, the number of documents
+// it shows, the link that folds or unfolds its groups, its place, and whether
+// it takes the second fill.
+type FlowBand struct {
+	Column    snapshot.Column
+	Title     string
+	Count     int
+	Fold      *Control
+	X         int
+	Width     int
+	Alternate bool
+}
+
+// FlowCluster is the frame of an unfolded work package around its work
+// items, with the link that folds it again.
+type FlowCluster struct {
+	Title string
+	Fold  Control
+	Box   graph.Box
+}
+
+// BoxKind is what a box of the flow stands for.
+type BoxKind string
+
+// The kinds of boxes.
+const (
+	// DocumentBox is one document of the bundle.
+	DocumentBox BoxKind = "document"
+	// GroupBox is a folded group of documents of one column.
+	GroupBox BoxKind = "group"
+	// SeedBox is one follow-up seed of the close-out.
+	SeedBox BoxKind = "seed"
+	// MissingBox is a document that a link names and the bundle does not hold.
+	MissingBox BoxKind = "missing"
+)
+
+// FlowBox is one box of the drawing. Key names it in the view, Anchor is its
+// element ID. Href leads to the page of the document, or to the view with the
+// group unfolded. State holds the words of a document, or the counts by word
+// of a group, and Tone the most urgent tone of them. Inner counts the links
+// inside its column that the box stands for. FocusAt is the view focused on
+// the document, Old marks deprecated and corrected documents and the
+// documents outside the bundle, and Name is the accessible name of its link.
+type FlowBox struct {
+	Key     string
+	Anchor  string
+	Kind    BoxKind
+	Eyebrow string
+	Title   string
+	Name    string
+	Href    string
+	State   []Value
+	Tone    Tone
+	Inner   int
+	Focus   FocusRole
+	FocusAt string
+	Old     bool
+	Layout  graph.Box
+}
+
+// FlowLine is one line of the drawing: the keys of its boxes, the family of
+// its links, their kinds and their number, the count that it shows, its
+// title, whether it lies on the path of the focus or in its rest, and its
+// route.
+type FlowLine struct {
+	From   string
+	To     string
+	Family route.LinkFamily
+	Kinds  []string
+	Count  int
+	Label  string
+	Title  string
+	OnPath bool
+	Rest   bool
+	Route  graph.Route
+}
+
+// FlowLegend explains the drawing in words: each line style of the families
+// that the view shows, each role of a box, and the notes on counts and tones.
+type FlowLegend struct {
+	Lines []LegendLine
+	Boxes []LegendBox
+	Notes []string
+}
+
+// LegendLine is the line style of one family and what the family holds.
+type LegendLine struct {
+	Family  route.LinkFamily
+	Name    string
+	Meaning string
+}
+
+// LegendBox is one role of a box: its tone, whether it is the panel of old
+// and outside documents, the focus or the dimmed rest, and what it means.
+type LegendBox struct {
+	Tone    Tone
+	Old     bool
+	Focus   FocusRole
+	Meaning string
+}
+
+// FlowColumnList is the part of the list for one column.
+type FlowColumnList struct {
+	Title   string
+	Entries []FlowEntry
+}
+
+// FlowEntry is one box in the list: the box, the links that leave it in the
+// view and the words of the links inside its column that it counts.
+type FlowEntry struct {
+	Box     FlowBox
+	LeadsTo []FlowLeads
+	Inner   string
+}
+
+// FlowLeads is one line that leaves a box, in words: the key of its target
+// box and the link to it, the kinds and the details of its links, their
+// number, the words that sum them up, and whether the drawing counts the
+// line on the box instead of drawing it.
+type FlowLeads struct {
+	To     string
+	Target Value
+	Kinds  []string
+	Detail []string
+	Count  int
+	Words  string
+	Inside bool
+}
+
+// The sizes of the drawing of the flow, in pixels.
+const (
+	flowBoxWidth = 200
+	flowLayerGap = 64
+	flowNodeGap  = 16
+	// flowHead is the room of the column titles: the title and the line of
+	// the fold link.
+	flowHead = 48
+)
+
+// columnTitles are the titles of the columns.
+var columnTitles = map[snapshot.Column]string{
+	snapshot.ResearchColumn:       "Research",
+	snapshot.DecisionsColumn:      "Decisions",
+	snapshot.PlanColumn:           "Plan",
+	snapshot.CritiquesColumn:      "Critiques",
+	snapshot.WorkColumn:           "Work",
+	snapshot.ImplementationColumn: "Implementation notes",
+	snapshot.VerdictsColumn:       "Verdicts",
+	snapshot.DeliveriesColumn:     "Deliveries",
+	snapshot.CloseOutColumn:       "Close-out",
+	snapshot.SeedsColumn:          "Follow-up seeds",
+}
+
+// familyNames name the families in the controls, the legend and the list.
+var familyNames = map[route.LinkFamily]struct{ name, style, meaning string }{
+	route.FeedLinks:     {"Feeds", "Solid line", "cites, corrects, answers, reviews, closes out, seeds"},
+	route.ApplyLinks:    {"Applies", "Dashed line", "applies, waits on, accepts, used in code, explains"},
+	route.ChainLinks:    {"Work chain", "Thin line", "implements, validates, delivers, cites the verdict"},
+	route.OrderLinks:    {"Order and replacement", "Dotted line", "depends on, supersedes"},
+	route.RevisionLinks: {"Revisions", "Dash and dot line", "revises"},
+}
+
+// groupNouns name the documents of a group box of each column.
+var groupNouns = map[snapshot.Column][2]string{
+	snapshot.ResearchColumn:  {"research file", "research files"},
+	snapshot.DecisionsColumn: {"decision", "decisions"},
+	snapshot.CritiquesColumn: {"critique", "critiques"},
+	snapshot.WorkColumn:      {"work item", "work items"},
+}
+
+// toneRank orders the tones from the most urgent.
+var toneRank = map[Tone]int{Risk: 0, Attention: 1, Neutral: 2, Positive: 3}
+
+// flowPage builds the flow page of a bundle for a view. found is false for a
+// view that names a phase or a group of a column the flow does not have.
+func (s site) flowPage(b *bundle, view route.FlowView) (content, bool) {
+	sel, found := selectView(b, view)
+	if !found {
+		return content{}, false
+	}
+	f := flowBuilder{b: b, sel: &sel}
+	page := Flow{Notices: f.notices(), Controls: f.controls(), Reset: link("Reset the view", b.flowURL(route.FlowView{}, ""))}
+	f.boxes = make([]FlowBox, len(sel.boxes))
+	for i := range sel.boxes {
+		f.boxes[i] = f.box(i)
+	}
+	page.Graph = f.graph()
+	page.List = f.list()
+	page.Legend = f.legend()
+	page.Hidden = f.hidden()
+	if sel.view.Focus != "" {
+		page.Focus = f.focus()
+	}
+	h := Head{Eyebrow: []Value{text("Change: " + b.title())}, Title: "Flow", Lead: []Value{text(f.lead())}}
+	return content{head: h, body: page}, true
+}
+
+// flowURL is the URL of a view of the flow, with the fragment of a box when
+// key names one.
+func (b *bundle) flowURL(view route.FlowView, key string) string {
+	u := route.Page{Kind: route.Flow, Bundle: b.Name, View: view}.URL()
+	if key == "" {
+		return u
+	}
+	return u + "#" + route.FlowAnchor(key)
+}
+
+// controlsAnchor is the element ID of the controls, where a control link that
+// changes no single box leads back to.
+const controlsAnchor = "flow-controls"
+
+// controlURL is the URL of a view that a control of the controls leads to.
+func (b *bundle) controlURL(view route.FlowView) string {
+	return route.Page{Kind: route.Flow, Bundle: b.Name, View: view}.URL() + "#" + controlsAnchor
+}
+
+// flowBuilder builds the parts of the flow page from one selection.
+type flowBuilder struct {
+	b     *bundle
+	sel   *selection
+	boxes []FlowBox
+}
+
+// item is the item with the key.
+func (f flowBuilder) item(key string) flowItem { return f.sel.items[f.sel.byKey[key]] }
+
+// lead is the lead sentence of the page: what the view shows and how it
+// folds, or the path of the focus.
+func (f flowBuilder) lead() string {
+	s := f.sel
+	docs, seeds := 0, 0
+	for _, b := range s.boxes {
+		for _, key := range b.items {
+			if f.item(key).seed > 0 {
+				seeds++
+			} else {
+				docs++
+			}
+		}
+	}
+	if s.view.Focus != "" {
+		reach := "1 step"
+		switch n := s.view.StepCount(); {
+		case n == route.AllSteps:
+			reach = "every step"
+		case n > 1:
+			reach = itoa(n) + " steps"
+		}
+		side := map[route.Around]string{route.AroundBoth: " each way", route.AroundUp: " upstream", route.AroundDown: " downstream"}[s.view.Around]
+		rest := " The other documents are hidden."
+		if s.view.DimRest {
+			rest = " The other documents are dimmed."
+		}
+		return count(len(s.path), "document", "documents") + " on the path of " + f.title(string(s.view.Focus)) + ", " + reach + side + "." + rest
+	}
+	noun := "current document"
+	if s.view.Old {
+		noun = "document"
+	}
+	out := count(docs, noun, noun+"s")
+	if seeds > 0 {
+		out += " and " + count(seeds, "follow-up seed", "follow-up seeds")
+	}
+	out += " in " + count(len(f.bands()), "phase", "phases") + ", with " + count(f.links(), "link", "links") + "."
+	switch {
+	case s.view.Fold == route.FoldAll:
+		out += " Every group is folded."
+	case s.view.Fold == route.FoldNone:
+		out += " Every group is unfolded."
+	case s.byRule:
+		out += " Groups with more than " + itoa(foldAbove) + " documents are folded."
+	}
+	return out
+}
+
+// links counts the links that the view shows, in lines or on boxes.
+func (f flowBuilder) links() int {
+	n := 0
+	for _, b := range f.sel.boxes {
+		n += b.inner
+	}
+	for _, l := range f.sel.lines {
+		if !l.inside {
+			n += len(l.links)
+		}
+	}
+	return n
+}
+
+// title is the title of the box of an item of its own.
+func (f flowBuilder) title(key string) string {
+	_, title, _, _ := f.content(f.item(key))
+	return title
+}
+
+// notices tell why the view differs from what its URL asks: the focused
+// document that the bundle does not have now, or one that the view shows
+// although it hides its kind.
+func (f flowBuilder) notices() []Notice {
+	s := f.sel
+	switch {
+	case s.unknown != "" && s.notFlow:
+		return []Notice{{Tone: Neutral, Text: []Value{text("The flow does not show "), f.b.link(s.unknown), text(". It shows no log entries and no extension documents, so the view has no focus.")}}}
+	case s.unknown != "":
+		return []Notice{{Tone: Neutral, Text: []Value{text("The bundle has no document "), code(string(s.unknown)), text(" now, so the view has no focus.")}}}
+	case s.view.Focus != "" && f.item(string(s.view.Focus)).doc.Old && !s.view.Old:
+		return []Notice{{Tone: Neutral, Text: []Value{text("The focused document is deprecated or corrected. The view shows it, and hides the other deprecated and corrected documents.")}}}
+	}
+	return nil
+}
+
+// content is the eyebrow, the title, the page and the words of the box of
+// one item.
+func (f flowBuilder) content(it flowItem) (eyebrow, title, href string, state []Value) {
+	b := f.b
+	switch {
+	case it.missing:
+		return "Not in the bundle", string(it.doc.ID), "", []Value{word("not in the bundle", Attention)}
+	case it.seed > 0:
+		c := b.View.Model.CloseOut
+		return "Follow-up seed", b.View.Flow.Seeds[it.seed-1].Title, b.documentURL(c.ID), []Value{word("follow-up", Neutral)}
+	}
+	d := b.documents[it.doc.ID]
+	return d.kind, d.meta.Header.Title, b.documentURL(d.meta.ID), f.words(d, it.doc)
+}
+
+// words are the state words of a document in the flow.
+func (f flowBuilder) words(d document, at snapshot.FlowDocument) []Value {
+	v := f.b.View
+	if d.meta.Header.Status == workflow.Deprecated {
+		return []Value{word("deprecated", Neutral)}
+	}
+	switch t := d.typed.(type) {
+	case workflow.Research:
+		n := 0
+		for _, q := range v.Trace.Questions {
+			if q.Research == t.ID && q.Open() {
+				n++
+			}
+		}
+		switch {
+		case at.Group == snapshot.GroupCorrected:
+			return []Value{word("corrected", Neutral)}
+		case n > 0:
+			return []Value{word(count(n, "open question", "open questions"), Attention)}
+		}
+		return []Value{word("answered", Positive)}
+	case workflow.Decision:
+		return []Value{decisionState(t)}
+	case workflow.Plan:
+		switch provenance.Of(t.Meta).Standing() {
+		case provenance.WrittenByPerson, provenance.ConfirmedByPerson:
+			return []Value{word("verified", Positive)}
+		case provenance.ConfirmedBeforeChange:
+			return []Value{word("verified before its last change", Attention)}
+		}
+		return []Value{word("not verified", Attention)}
+	case workflow.Critique:
+		n := 0
+		for _, finding := range v.Trace.Findings {
+			if finding.Critique == t.ID && finding.Open() {
+				n++
+			}
+		}
+		if n > 0 {
+			return []Value{word(count(n, "open finding", "open findings"), Attention)}
+		}
+		return []Value{word("settled", Positive)}
+	case workflow.WorkItem:
+		return f.workWords(t)
+	case workflow.CloseOut:
+		return []Value{closeOutResult(t.Result)}
+	}
+	return f.chainWords(d, at)
+}
+
+// workWords are the words of a work item or of the file of a work package.
+func (f flowBuilder) workWords(w workflow.WorkItem) []Value {
+	if w.Kind == workflow.WorkPackage {
+		// Every package file that is not deprecated has its package.
+		at := slices.IndexFunc(f.b.View.Packages, func(p snapshot.Package) bool { return p.ID == w.ID })
+		return []Value{packageState(f.b.View.Packages[at].State)}
+	}
+	item, _ := f.b.item(w.ID)
+	out := []Value{itemState(item.State)}
+	if item.Class == snapshot.Accepted {
+		out = append(out, text("accepted"))
+	}
+	return out
+}
+
+// chainWords are the words of the notes, a verdict or a delivery document of
+// a work item: the step of its work item that it stands for.
+func (f flowBuilder) chainWords(d document, at snapshot.FlowDocument) []Value {
+	item, current := f.b.item(at.Work)
+	switch {
+	case !current && at.Old:
+		return []Value{word("of a deprecated work item", Neutral)}
+	case !current:
+		return []Value{word("no current work item", Neutral)}
+	}
+	switch t := d.typed.(type) {
+	case workflow.ImplementationNotes:
+		return []Value{word("done", Positive)}
+	case workflow.Verdict:
+		if item.Progress.Verdict != nil && item.Progress.Verdict.ID == t.ID {
+			return []Value{proofClass(item.Class)}
+		}
+		return []Value{word("not the latest verdict", Neutral)}
+	case workflow.PullRequest:
+		if !t.VerdictMatches {
+			return []Value{word("does not match the verdict", Attention)}
+		}
+	}
+	return []Value{deliveryWord(item)}
+}

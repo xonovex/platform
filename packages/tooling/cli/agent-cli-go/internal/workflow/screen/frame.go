@@ -48,10 +48,12 @@ type OutOfDate struct {
 }
 
 // place is where a page sits in its bundle: the section that lists it and
-// the document it shows, both nil for the overview.
+// the document it shows, both nil for the overview and the flow page, and
+// whether it is the flow page.
 type place struct {
 	section  *section
 	document *document
+	flow     bool
 }
 
 // within puts the content of a page of the bundle in its frame.
@@ -78,6 +80,9 @@ func (s site) crumbs(b *bundle, at place, title string) []Value {
 	if s.snapshot.Family != nil {
 		out = append(out, link(s.familyTitle(), "/"))
 		overview = b.title()
+	}
+	if at.flow {
+		return append(out, link(overview, b.overviewURL()), text(title))
 	}
 	if at.section == nil && at.document == nil {
 		return append(out, text(overview))
@@ -143,7 +148,7 @@ func (b *bundle) navigation(at place) []NavEntry {
 		logSection:        len(v.Activity),
 		diagramsSection:   len(v.Diagrams) + len(v.Extensions),
 	}
-	out := []NavEntry{{Text: "Overview", URL: b.overviewURL(), Current: at.section == nil && at.document == nil}}
+	out := []NavEntry{{Text: "Overview", URL: b.overviewURL(), Current: at.section == nil && at.document == nil && !at.flow}}
 	single := func(label string, id workflow.ConceptID, n string) {
 		out = append(out, NavEntry{Text: label, URL: b.documentURL(id), Note: n, Current: at.document != nil && at.document.meta.ID == id})
 	}

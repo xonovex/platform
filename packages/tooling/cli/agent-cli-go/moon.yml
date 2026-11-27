@@ -85,6 +85,7 @@ tasks:
         ./internal/workflow/markdown=100
         ./internal/workflow/route=100
         ./internal/workflow/screen=100
+        ./internal/workflow/screen/flowtest=100
         ./internal/workflow/screen/graph=100
         ./internal/workflow/serve=100
         ./internal/workflow/snapshot=100

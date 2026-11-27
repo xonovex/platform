@@ -1,0 +1,218 @@
+package screen
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
+)
+
+// shownWord says whether a phase, a family or a kind of document is shown.
+func shownWord(shown bool) string {
+	if shown {
+		return "shown"
+	}
+	return "hidden"
+}
+
+// toggle is a control that shows or hides one thing of the view.
+func toggle(title string, shown bool, href string) Control {
+	action := "Show "
+	if shown {
+		action = "Hide "
+	}
+	return Control{Text: title + ": " + shownWord(shown), Name: title + ": " + shownWord(shown) + ". " + action + title + ".", Href: href, Current: shown}
+}
+
+// controls are the rows of links that change the view: the phases, the link
+// families, the old documents and the links inside a phase, and the folding.
+func (f flowBuilder) controls() []ControlRow {
+	s := f.sel
+	phases := ControlRow{Label: "Phases"}
+	defaults := f.defaultColumns()
+	for _, c := range snapshot.Columns {
+		shown := slices.Contains(s.columns, c)
+		if !shown && !slices.Contains(defaults, c) && !f.hasColumn(c) {
+			continue
+		}
+		next := slices.DeleteFunc(slices.Clone(s.columns), func(x snapshot.Column) bool { return x == c })
+		if !shown {
+			next = append(next, c)
+		}
+		v := s.view
+		v.Phases = []string{}
+		for _, x := range next {
+			v.Phases = append(v.Phases, string(x))
+		}
+		if sameColumns(next, defaults) {
+			v.Phases = nil
+		}
+		phases.Options = append(phases.Options, toggle(columnTitles[c], shown, f.b.controlURL(v)))
+	}
+	families := ControlRow{Label: "Links"}
+	for _, family := range route.LinkFamilies {
+		shown := slices.Contains(s.view.Families(), family)
+		v := s.view
+		v.Links = slices.DeleteFunc(slices.Clone(s.view.Families()), func(x route.LinkFamily) bool { return x == family })
+		if !shown {
+			v.Links = append(v.Links, family)
+		}
+		families.Options = append(families.Options, toggle(familyNames[family].name, shown, f.b.controlURL(v)))
+	}
+	old := 0
+	for _, it := range s.items {
+		if it.doc.Old && !it.missing {
+			old++
+		}
+	}
+	withOld := s.view
+	withOld.Old = !s.view.Old
+	inner := s.view
+	inner.Inner, inner.Focus = route.InnerDraw, s.view.Focus
+	innerWord, innerAction := "counted", "Draw them."
+	if s.view.DrawsInner() {
+		inner.Inner, innerWord, innerAction = route.InnerCount, "drawn", "Count them."
+	}
+	oldTitle := "Deprecated and corrected (" + itoa(old) + ")"
+	show := ControlRow{Label: "Show", Options: []Control{
+		{Text: oldTitle + ": " + shownWord(s.view.Old), Name: count(old, "deprecated or corrected document", "deprecated and corrected documents") + ": " + shownWord(s.view.Old) + ". " + map[bool]string{true: "Hide", false: "Show"}[s.view.Old] + " them.", Href: f.b.controlURL(withOld), Current: s.view.Old},
+		{Text: "Links inside a phase: " + innerWord, Name: "Links inside a phase: " + innerWord + ". " + innerAction, Href: f.b.controlURL(inner), Current: s.view.DrawsInner()},
+	}}
+	byRule, unfolded, folded := s.view, s.view, s.view
+	byRule.Fold, byRule.Open, byRule.Closed = route.FoldByRule, nil, nil
+	unfolded.Fold, unfolded.Open, unfolded.Closed = route.FoldNone, nil, nil
+	folded.Fold, folded.Open, folded.Closed = route.FoldAll, nil, nil
+	all, _ := selectView(f.b, unfolded)
+	sizes := count(len(all.boxes), "box", "boxes") + ", " + count(len(all.drawnLines()), "line", "lines")
+	folding := ControlRow{Label: "Folding", Options: []Control{
+		{Text: "Default", Name: "Fold by the default rule", Href: f.b.controlURL(byRule), Current: s.view.Fold == route.FoldByRule && s.view.Open == nil && s.view.Closed == nil},
+		{Text: "Unfold all: " + sizes, Name: "Unfold all groups: " + sizes, Href: f.b.controlURL(unfolded), Current: s.view.Fold == route.FoldNone && s.view.Closed == nil},
+		{Text: "Fold all", Name: "Fold all groups", Href: f.b.controlURL(folded), Current: s.view.Fold == route.FoldAll && s.view.Open == nil},
+	}}
+	return []ControlRow{phases, families, show, folding}
+}
+
+// defaultColumns are the columns that the view shows without its phases.
+func (f flowBuilder) defaultColumns() []snapshot.Column {
+	s := *f.sel
+	s.view.Phases = nil
+	return s.shownColumns()
+}
+
+// hasColumn reports whether the flow has a document or a seed in the column.
+func (f flowBuilder) hasColumn(c snapshot.Column) bool {
+	return slices.ContainsFunc(f.sel.items, func(it flowItem) bool { return it.doc.Column == c })
+}
+
+// sameColumns reports whether two lists hold the same columns.
+func sameColumns(a, b []snapshot.Column) bool {
+	return len(a) == len(b) && !slices.ContainsFunc(a, func(c snapshot.Column) bool { return !slices.Contains(b, c) })
+}
+
+// focus is the panel of a focus view.
+func (f flowBuilder) focus() *FlowFocus {
+	s := f.sel
+	key := string(s.view.Focus)
+	box := f.boxes[s.boxOf[key]]
+	var parts []string
+	if s.view.Around != route.AroundDown {
+		parts = append(parts, itoa(s.upstream)+" upstream")
+	}
+	if s.view.Around != route.AroundUp {
+		parts = append(parts, itoa(s.downstream)+" downstream")
+	}
+	off := len(s.visible) - len(s.path)
+	if s.view.DimRest {
+		parts = append(parts, itoa(off)+" dimmed")
+	} else {
+		parts = append(parts, itoa(off)+" hidden")
+	}
+	counts := strings.Join(parts, ", ") + "."
+	if slices.Contains(s.view.Families(), route.ChainLinks) {
+		counts += " The work chain of each work item on the path comes with it."
+	}
+	out := &FlowFocus{Box: box, Page: link("Open the page", box.Href), Counts: counts}
+	for _, a := range []struct {
+		around route.Around
+		text   string
+	}{{route.AroundBoth, "Upstream and downstream"}, {route.AroundUp, "Upstream only"}, {route.AroundDown, "Downstream only"}} {
+		v := s.view
+		v.Around = a.around
+		out.Around = append(out.Around, Control{Text: a.text, Href: f.b.flowURL(v, key), Current: s.view.Around == a.around})
+	}
+	for _, n := range []struct {
+		steps int
+		text  string
+	}{{1, "1 step"}, {2, "2 steps"}, {route.AllSteps, "All steps"}} {
+		v := s.view
+		v.Steps = n.steps
+		out.Steps = append(out.Steps, Control{Text: n.text, Href: f.b.flowURL(v, key), Current: s.view.StepCount() == n.steps})
+	}
+	for _, r := range []struct {
+		dim  bool
+		text string
+	}{{false, "Hide the rest"}, {true, "Show the rest dimmed"}} {
+		v := s.view
+		v.DimRest = r.dim
+		out.Rest = append(out.Rest, Control{Text: r.text, Href: f.b.flowURL(v, key), Current: s.view.DimRest == r.dim})
+	}
+	clear := s.view
+	clear.Focus, clear.Around, clear.Steps, clear.DimRest = "", route.AroundBoth, 0, false
+	out.Clear = link("Clear the focus", f.b.flowURL(clear, key))
+	return out
+}
+
+// hidden says what the view hides, with a link that shows each part: the old
+// documents, the phases with documents that the view leaves out, and the
+// documents off the path of a focus.
+func (f flowBuilder) hidden() []Value {
+	s := f.sel
+	var things []string
+	var actions []Value
+	single := false
+	if s.hiddenOld > 0 {
+		v := s.view
+		v.Old = true
+		things = append(things, count(s.hiddenOld, "deprecated or corrected document", "deprecated and corrected documents"))
+		single = s.hiddenOld == 1
+		actions = append(actions, link("Show the deprecated and corrected documents.", f.b.controlURL(v)))
+	}
+	for _, c := range f.defaultColumns() {
+		if slices.Contains(s.columns, c) {
+			continue
+		}
+		v := s.view
+		v.Phases = append(slices.Clone(s.view.Phases), string(c))
+		things = append(things, "the "+columnTitles[c]+" phase")
+		single = true
+		actions = append(actions, link("Show "+columnTitles[c]+".", f.b.controlURL(v)))
+	}
+	if s.view.Focus != "" && !s.view.DimRest {
+		if off := len(s.visible) - len(s.path); off > 0 {
+			v := s.view
+			v.DimRest = true
+			things = append(things, count(off, "document off the path", "documents off the path"))
+			single = off == 1
+			actions = append(actions, link("Show the rest dimmed.", f.b.flowURL(v, string(s.view.Focus))))
+		}
+	}
+	if s.view.Focus != "" && s.view.StepCount() != route.AllSteps {
+		v := s.view
+		v.Steps = s.view.StepCount() + 1
+		actions = append(actions, link("Show "+itoa(v.Steps)+" steps.", f.b.flowURL(v, string(s.view.Focus))))
+	}
+	if len(things) == 0 {
+		return nil
+	}
+	verb := " are hidden."
+	if len(things) == 1 && single {
+		verb = " is hidden."
+	}
+	sentence := joinAnd(things) + verb
+	out := []Value{text(strings.ToUpper(sentence[:1]) + sentence[1:])}
+	for _, a := range actions {
+		out = append(out, text(" "), a)
+	}
+	return out
+}
