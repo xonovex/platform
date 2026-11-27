@@ -42,7 +42,7 @@ var phaseFacts = map[snapshot.PhaseName][2]string{
 	snapshot.Plan:       {"note or correction with a disposition", "notes and corrections with a disposition"},
 	snapshot.Critique:   {"finding with a disposition", "findings with a disposition"},
 	snapshot.Work:       {"work item ready", "work items ready"},
-	snapshot.Validation: {"work item passed or proven", "work items passed or proven"},
+	snapshot.Validation: {"work item passed, proven or accepted", "work items passed, proven or accepted"},
 	snapshot.Delivery:   {"work item with delivery text", "work items with delivery text"},
 	snapshot.CloseOut:   {"criterion met", "criteria met"},
 }

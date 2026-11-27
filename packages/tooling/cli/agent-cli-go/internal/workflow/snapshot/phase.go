@@ -18,7 +18,8 @@ const (
 	Critique PhaseName = "critique"
 	// Work is the work items and their readiness.
 	Work PhaseName = "work"
-	// Validation is the proof of the work items.
+	// Validation is the proof of the work items: an item counts when its
+	// verdict is passed, proven or accepted.
 	Validation PhaseName = "validation"
 	// Delivery is the delivery text of the work items.
 	Delivery PhaseName = "delivery"
@@ -83,7 +84,7 @@ func phases(m workflow.Model, v View) []Phase {
 		}
 		return Phase{Name: name, Status: status, Done: done, Total: total}
 	}
-	passing := c.Classes[Passed] + c.Classes[Proven]
+	passing := c.Classes[Passed] + c.Classes[Proven] + c.Classes[Accepted]
 	return []Phase{
 		phase(Research, len(m.Research) > 0, true, c.Answered, c.Questions),
 		phase(Decisions, c.Decisions > 0, true, c.Settled, c.Decisions),

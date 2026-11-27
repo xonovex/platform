@@ -35,23 +35,27 @@ type View struct {
 	Attention  []Attention
 }
 
-// Item is one current work item: how far it has come, the tree check the
-// caller made, its proof against the hash of that check, the class the view
-// sorts that proof into, and its next step.
+// Item is one current work item: its progress and how far it has come, the
+// tree check the caller made, its proof against the hash of that check, the
+// class the view sorts that proof into, its next step and the state that
+// step gives it.
 type Item struct {
-	Work  workflow.ConceptID
-	Stage progress.Stage
-	Check treecheck.Result
-	Proof progress.Proof
-	Class ProofClass
-	Next  next.Next
+	Work     workflow.ConceptID
+	Progress progress.Item
+	Stage    progress.Stage
+	Check    treecheck.Result
+	Proof    progress.Proof
+	Class    ProofClass
+	Next     next.Next
+	State    ItemState
 }
 
-// Package is one work package with its next step. ID is empty for the work
-// items that have no package.
+// Package is one work package with its next step and the state that step
+// gives it. ID is empty for the work items that have no package.
 type Package struct {
-	ID   workflow.ConceptID
-	Next next.Next
+	ID    workflow.ConceptID
+	Next  next.Next
+	State PackageState
 }
 
 // Trace holds the links of the library between what waits on a person and
@@ -96,10 +100,12 @@ func build(m workflow.Model, read Read, now time.Time) View {
 		state := progress.Of(m, work)
 		check := checks[work.ID]
 		proof := state.Proof(check.Current)
-		v.Items = append(v.Items, Item{Work: work.ID, Stage: state.Stage(), Check: check, Proof: proof, Class: classOf(proof), Next: next.Item(m, work, check.Current)})
+		step := next.Item(m, work, check.Current)
+		v.Items = append(v.Items, Item{Work: work.ID, Progress: state, Stage: state.Stage(), Check: check, Proof: proof, Class: classOf(proof), Next: step, State: itemStateOf(step)})
 	}
 	for _, p := range workpackage.Packages(m) {
-		v.Packages = append(v.Packages, Package{ID: p.ID(), Next: next.Package(m, p, hashes)})
+		step := next.Package(m, p, hashes)
+		v.Packages = append(v.Packages, Package{ID: p.ID(), Next: step, State: packageStateOf(step)})
 	}
 	v.Attention = attention(m, v)
 	v.Counts = count(m, v)

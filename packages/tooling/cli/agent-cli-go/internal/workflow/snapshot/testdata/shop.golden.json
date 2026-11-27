@@ -71,6 +71,9 @@
       "Classes": {
         "unvalidated": 1
       },
+      "States": {
+        "to-implement": 1
+      },
       "Prepared": 0,
       "CloseOutCriteria": 0,
       "Met": 0,
@@ -90,14 +93,16 @@
           "Target": ""
         },
         "Step": "implementing-work-item",
-        "Reason": "not-implemented"
+        "Reason": "not-implemented",
+        "State": "to-implement"
       }
     ],
     "Packages": [
       {
         "ID": "",
         "Step": "wait",
-        "Reason": "items-in-progress"
+        "Reason": "items-in-progress",
+        "State": "waiting"
       }
     ]
   },
@@ -171,6 +176,7 @@
       "Ready": 0,
       "Waiting": 0,
       "Classes": {},
+      "States": {},
       "Prepared": 0,
       "CloseOutCriteria": 0,
       "Met": 0,

@@ -133,6 +133,7 @@ func TestEveryStateHasItsWord(t *testing.T) {
 		{decisionState(workflow.Paused), word("paused", neutral)},
 		{proofClass(snapshot.Proven), word("proven", positive)},
 		{proofClass(snapshot.Passed), word("passed", neutral)},
+		{proofClass(snapshot.Accepted), word("accepted", positive)},
 		{criterionStatus(workflow.CriterionOpen), word("open", attention)},
 		{closeOutResult(workflow.Met), word("met", positive)},
 		{closeOutResult(workflow.NotMet), word("not met", risk)},

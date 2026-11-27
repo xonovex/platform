@@ -14,31 +14,38 @@ type ProofClass string
 const (
 	// Unvalidated is an item without a verdict.
 	Unvalidated ProofClass = "unvalidated"
-	// Failing is a verdict with a result that fails or is blocked.
+	// Failing is a verdict with a result that fails or is blocked and that no
+	// acceptance in force covers.
 	Failing ProofClass = "failing"
-	// Incomplete is a verdict without a result for a criterion.
+	// Incomplete is a verdict without a result for a criterion, and with no
+	// other failure than the accepted ones.
 	Incomplete ProofClass = "incomplete"
-	// SelfChecked is a passing verdict that the implementer wrote.
+	// SelfChecked is a verdict that the implementer wrote and that passes once
+	// its acceptances count.
 	SelfChecked ProofClass = "self-checked"
-	// Changed is an independent passing verdict whose work changed after it.
+	// Changed is an independent verdict that passes once its acceptances count
+	// and whose work changed after it.
 	Changed ProofClass = "changed"
 	// Passed is an independent passing verdict that was not compared with the
 	// work, or cannot be.
 	Passed ProofClass = "passed"
 	// Proven is an independent passing verdict whose hash matches the work.
 	Proven ProofClass = "proven"
+	// Accepted is an independent verdict that fails and that passes once its
+	// acceptances count; it is never proven.
+	Accepted ProofClass = "accepted"
 )
 
 // classOf takes the first class that applies, in the order of the reasons of
 // the next step: a failure before a gap, a gap before the source, the source
-// before the freshness.
+// before the freshness, each on the outcome after the acceptances.
 func classOf(p progress.Proof) ProofClass {
 	switch {
 	case p.Outcome == progress.Unvalidated:
 		return Unvalidated
-	case p.Outcome == progress.Failed:
+	case p.Effective == progress.Failed:
 		return Failing
-	case p.Outcome == progress.Incomplete:
+	case p.Effective == progress.Incomplete:
 		return Incomplete
 	case p.Source != workflow.Independent:
 		return SelfChecked
@@ -46,6 +53,8 @@ func classOf(p progress.Proof) ProofClass {
 		return Changed
 	case p.Proven():
 		return Proven
+	case p.Accepted():
+		return Accepted
 	}
 	return Passed
 }
@@ -75,6 +84,9 @@ type Counts struct {
 	// Classes is the number of current work items in each proof class; every
 	// current work item is in exactly one.
 	Classes map[ProofClass]int
+	// States is the number of current work items in each item state; every
+	// current work item is in exactly one.
+	States map[ItemState]int
 	// Prepared is the number of current work items with a commit message or a
 	// pull request description.
 	Prepared int
@@ -86,7 +98,7 @@ type Counts struct {
 }
 
 func count(m workflow.Model, v View) Counts {
-	c := Counts{Classes: map[ProofClass]int{}, NeedsYou: len(v.Attention)}
+	c := Counts{Classes: map[ProofClass]int{}, States: map[ItemState]int{}, NeedsYou: len(v.Attention)}
 	c.Questions, c.Answered = tally(v.Trace.Questions)
 	for _, d := range decisions(m) {
 		c.Decisions++
@@ -102,20 +114,19 @@ func count(m workflow.Model, v View) Counts {
 	research, researchRevised := tally(v.Trace.ResearchCorrections)
 	c.Revisions, c.Revised = notes+pages+research, notesRevised+pagesRevised+researchRevised
 	c.Findings, c.Dispositioned = tally(v.Trace.Findings)
-	for _, work := range current(m) {
+	for _, item := range v.Items {
 		c.WorkItems++
-		switch work.Readiness {
+		switch item.Progress.Work.Readiness {
 		case workflow.Ready:
 			c.Ready++
 		case workflow.Waiting:
 			c.Waiting++
 		}
-		if state := progress.Of(m, work); state.CommitMessage != nil || state.PullRequest != nil {
+		if item.Progress.CommitMessage != nil || item.Progress.PullRequest != nil {
 			c.Prepared++
 		}
-	}
-	for _, item := range v.Items {
 		c.Classes[item.Class]++
+		c.States[item.State]++
 	}
 	if m.CloseOut != nil {
 		for _, criterion := range m.CloseOut.Criteria {

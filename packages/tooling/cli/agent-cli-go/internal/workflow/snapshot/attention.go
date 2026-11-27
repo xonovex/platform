@@ -3,7 +3,6 @@ package snapshot
 import (
 	"strings"
 
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 )
@@ -52,10 +51,10 @@ func attention(m workflow.Model, v View) []Attention {
 			out = append(out, Attention{Need: DecisionOpen, Document: d.ID, Text: d.Header.Title})
 		}
 	}
-	for _, work := range current(m) {
-		for _, c := range progress.Of(m, work).Criteria {
+	for _, item := range v.Items {
+		for _, c := range item.Progress.Criteria {
 			if (c.Outcome == workflow.Fail || c.Outcome == workflow.Blocked) && !c.Accepted() {
-				out = append(out, Attention{Need: CriterionFailing, Document: work.ID, Item: c.Criterion.ID, Text: c.Criterion.Text})
+				out = append(out, Attention{Need: CriterionFailing, Document: item.Work, Item: c.Criterion.ID, Text: c.Criterion.Text})
 			}
 		}
 	}

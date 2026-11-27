@@ -105,12 +105,14 @@ type goldenItem struct {
 	Proof  progress.Proof
 	Step   next.Step
 	Reason next.Reason
+	State  ItemState
 }
 
 type goldenPackage struct {
 	ID     workflow.ConceptID
 	Step   next.Step
 	Reason next.Reason
+	State  PackageState
 }
 
 func project(b Bundle) golden {
@@ -123,10 +125,10 @@ func project(b Bundle) golden {
 	}
 	g.Phases, g.Counts, g.Attention = b.View.Phases, b.View.Counts, b.View.Attention
 	for _, item := range b.View.Items {
-		g.Items = append(g.Items, goldenItem{item.Work, item.Stage, item.Class, item.Proof, item.Next.Step, item.Next.Reason})
+		g.Items = append(g.Items, goldenItem{item.Work, item.Stage, item.Class, item.Proof, item.Next.Step, item.Next.Reason, item.State})
 	}
 	for _, p := range b.View.Packages {
-		g.Packages = append(g.Packages, goldenPackage{p.ID, p.Next.Step, p.Next.Reason})
+		g.Packages = append(g.Packages, goldenPackage{p.ID, p.Next.Step, p.Next.Reason, p.State})
 	}
 	return g
 }

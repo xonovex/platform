@@ -55,7 +55,7 @@
 <li class="item-list__item"><a href="/plan">Plan</a>: <span class="badge badge--blue">needs you</span>, 2 of 5 notes and corrections with a disposition</li>
 <li class="item-list__item"><a href="/critiques/">Critique</a>: <span class="badge badge--blue">needs you</span>, 1 of 2 findings with a disposition</li>
 <li class="item-list__item"><a href="/work/">Work</a>: <span class="badge">in progress</span>, 3 of 4 work items ready</li>
-<li class="item-list__item"><a href="/verdicts/">Validation</a>: <span class="badge badge--blue">needs you</span>, 0 of 4 work items passed or proven</li>
+<li class="item-list__item"><a href="/verdicts/">Validation</a>: <span class="badge badge--blue">needs you</span>, 0 of 4 work items passed, proven or accepted</li>
 <li class="item-list__item"><a href="/deliveries/">Delivery</a>: <span class="badge">in progress</span>, 1 of 4 work items with delivery text</li>
 <li class="item-list__item"><a href="/close-out">Close-out</a>: <span class="badge badge--green">done</span>, 1 of 2 criteria met</li>
 </ol>

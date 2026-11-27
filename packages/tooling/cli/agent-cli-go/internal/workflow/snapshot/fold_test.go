@@ -297,18 +297,27 @@ func TestOnlyTheMemberOfAFamilyThatChangedShowsTheRun(t *testing.T) {
 }
 
 func TestEveryProofFallsInOneClass(t *testing.T) {
+	independent := func(outcome, effective progress.Outcome, freshness progress.Freshness) progress.Proof {
+		return progress.Proof{Source: workflow.Independent, Outcome: outcome, Effective: effective, Freshness: freshness}
+	}
 	tests := []struct {
 		proof progress.Proof
 		want  ProofClass
 	}{
-		{progress.Proof{Outcome: progress.Unvalidated}, Unvalidated},
-		{progress.Proof{Source: workflow.Independent, Outcome: progress.Failed, Freshness: progress.Matches}, Failing},
-		{progress.Proof{Source: workflow.Independent, Outcome: progress.Incomplete, Freshness: progress.Matches}, Incomplete},
-		{progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Passed, Freshness: progress.Matches}, SelfChecked},
-		{progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.Differs}, Changed},
-		{progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotChecked}, Passed},
-		{progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.NotCheckable}, Passed},
-		{progress.Proof{Source: workflow.Independent, Outcome: progress.Passed, Freshness: progress.Matches}, Proven},
+		{progress.Proof{Outcome: progress.Unvalidated, Effective: progress.Unvalidated}, Unvalidated},
+		{independent(progress.Failed, progress.Failed, progress.Matches), Failing},
+		{independent(progress.Incomplete, progress.Incomplete, progress.Matches), Incomplete},
+		{independent(progress.Failed, progress.Incomplete, progress.Matches), Incomplete},
+		{progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Passed, Effective: progress.Passed, Freshness: progress.Matches}, SelfChecked},
+		{progress.Proof{Source: workflow.SelfCheck, Outcome: progress.Failed, Effective: progress.Passed, Freshness: progress.Matches}, SelfChecked},
+		{independent(progress.Passed, progress.Passed, progress.Differs), Changed},
+		{independent(progress.Failed, progress.Passed, progress.Differs), Changed},
+		{independent(progress.Passed, progress.Passed, progress.NotChecked), Passed},
+		{independent(progress.Passed, progress.Passed, progress.NotCheckable), Passed},
+		{independent(progress.Passed, progress.Passed, progress.Matches), Proven},
+		{independent(progress.Failed, progress.Passed, progress.Matches), Accepted},
+		{independent(progress.Failed, progress.Passed, progress.NotChecked), Accepted},
+		{independent(progress.Failed, progress.Passed, progress.NotCheckable), Accepted},
 	}
 	for _, tt := range tests {
 		if got := classOf(tt.proof); got != tt.want {

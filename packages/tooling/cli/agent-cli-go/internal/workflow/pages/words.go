@@ -181,11 +181,14 @@ func stage(s progress.Stage) value {
 }
 
 // proofClass names the class of the proof of an item. Only proven is proof;
-// passed is an independent verdict whose freshness is not known.
+// passed is an independent verdict whose freshness is not known, and accepted
+// a failed verdict whose failures a decision accepts.
 func proofClass(c snapshot.ProofClass) value {
 	switch c {
 	case snapshot.Proven:
 		return word("proven", positive)
+	case snapshot.Accepted:
+		return word("accepted", positive)
 	case snapshot.Passed:
 		return word("passed", neutral)
 	case snapshot.Failing, snapshot.Changed:

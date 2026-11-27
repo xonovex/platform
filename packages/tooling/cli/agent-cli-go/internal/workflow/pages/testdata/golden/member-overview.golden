@@ -59,7 +59,7 @@
 <li class="item-list__item"><a href="/checkout-ui/plan">Plan</a>: <span class="badge badge--green">done</span>, 0 of 0 notes and corrections with a disposition</li>
 <li class="item-list__item"><a href="/checkout-ui/critiques/">Critique</a>: <span class="badge">not started</span>, 0 of 0 findings with a disposition</li>
 <li class="item-list__item"><a href="/checkout-ui/work/">Work</a>: <span class="badge">not started</span>, 0 of 0 work items ready</li>
-<li class="item-list__item"><a href="/checkout-ui/verdicts/">Validation</a>: <span class="badge">not started</span>, 0 of 0 work items passed or proven</li>
+<li class="item-list__item"><a href="/checkout-ui/verdicts/">Validation</a>: <span class="badge">not started</span>, 0 of 0 work items passed, proven or accepted</li>
 <li class="item-list__item"><a href="/checkout-ui/deliveries/">Delivery</a>: <span class="badge">not started</span>, 0 of 0 work items with delivery text</li>
 <li class="item-list__item">Close-out: <span class="badge">not started</span>, 0 of 0 criteria met</li>
 </ol>

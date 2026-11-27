@@ -73,6 +73,11 @@
       "self-checked": 1,
       "unvalidated": 1
     },
+    "States": {
+      "failing": 1,
+      "to-validate": 2,
+      "waiting": 1
+    },
     "Prepared": 0,
     "CloseOutCriteria": 0,
     "Met": 0,
@@ -135,7 +140,8 @@
         "Target": ""
       },
       "Step": "validating-work-item",
-      "Reason": "self-checked"
+      "Reason": "self-checked",
+      "State": "to-validate"
     },
     {
       "Work": "work/refund-email-c5rt",
@@ -149,7 +155,8 @@
         "Target": "worktree"
       },
       "Step": "validating-work-item",
-      "Reason": "work-changed"
+      "Reason": "work-changed",
+      "State": "to-validate"
     },
     {
       "Work": "work/refund-ledger-q7wd",
@@ -163,7 +170,8 @@
         "Target": ""
       },
       "Step": "implementing-work-item",
-      "Reason": "verdict-fails"
+      "Reason": "verdict-fails",
+      "State": "failing"
     },
     {
       "Work": "work/refund-report-x4dn",
@@ -177,14 +185,16 @@
         "Target": ""
       },
       "Step": "settling-questions",
-      "Reason": "waits-on-decisions"
+      "Reason": "waits-on-decisions",
+      "State": "waiting"
     }
   ],
   "Packages": [
     {
       "ID": "",
       "Step": "wait",
-      "Reason": "items-in-progress"
+      "Reason": "items-in-progress",
+      "State": "waiting"
     }
   ]
 }
