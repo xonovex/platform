@@ -82,9 +82,9 @@ func texts(lines []Line) []string {
 
 func lay(t *testing.T, nodes []Node, edges []Edge) Layout {
 	t.Helper()
-	l := Lay(nodes, edges)
+	l := Lay(nodes, edges, Options{})
 	holds(t, nodes, edges, l)
-	if again := Lay(nodes, edges); !reflect.DeepEqual(l, again) {
+	if again := Lay(nodes, edges, Options{}); !reflect.DeepEqual(l, again) {
 		t.Error("the same graph got two layouts")
 	}
 	return l
@@ -99,7 +99,7 @@ func named(names ...string) []Node {
 }
 
 func TestAGraphWithoutNodesHasAnEmptyDrawing(t *testing.T) {
-	if l := Lay(nil, nil); !reflect.DeepEqual(l, Layout{}) {
+	if l := Lay(nil, nil, Options{}); !reflect.DeepEqual(l, Layout{}) {
 		t.Errorf("got %+v", l)
 	}
 }
@@ -236,19 +236,19 @@ var workflowView = struct {
 	edges []Edge
 }{
 	nodes: []Node{
-		{"Change detection port", "ready"},
-		{"Snapshot of a bundle in agent-cli", "ready"},
-		{"Dependency graphs", "ready"},
-		{"Key migration of the bundles in this repository", "validated"},
-		{"Library derivations of the skills' rules", "ready"},
-		{"Typed model and key contract", "ready"},
-		{"Evaluation baselines of the changed skills", "implemented"},
-		{"Tree check port with a git adapter", "ready"},
-		{"Typed bundle keys in the skills and both checkers", "ready"},
-		{"Typed family roadmap", "ready"},
-		{"Version-control operations in the workflow skills", "ready"},
-		{"Viewer pages", "ready"},
-		{"The workflow serve command", "ready"},
+		{Title: "Change detection port", Status: "ready"},
+		{Title: "Snapshot of a bundle in agent-cli", Status: "ready"},
+		{Title: "Dependency graphs", Status: "ready"},
+		{Title: "Key migration of the bundles in this repository", Status: "validated"},
+		{Title: "Library derivations of the skills' rules", Status: "ready"},
+		{Title: "Typed model and key contract", Status: "ready"},
+		{Title: "Evaluation baselines of the changed skills", Status: "implemented"},
+		{Title: "Tree check port with a git adapter", Status: "ready"},
+		{Title: "Typed bundle keys in the skills and both checkers", Status: "ready"},
+		{Title: "Typed family roadmap", Status: "ready"},
+		{Title: "Version-control operations in the workflow skills", Status: "ready"},
+		{Title: "Viewer pages", Status: "ready"},
+		{Title: "The workflow serve command", Status: "ready"},
 	},
 	edges: []Edge{{1, 0}, {4, 1}, {11, 2}, {5, 4}, {8, 5}, {9, 5}, {3, 6}, {1, 7}, {10, 7}, {6, 8}, {6, 9}, {8, 10}, {12, 11}, {7, 11}, {1, 12}, {0, 12}},
 }
@@ -256,7 +256,7 @@ var workflowView = struct {
 func TestTheWorkItemsOfALargeBundleGetTenLayersWithoutACrossing(t *testing.T) {
 	n, edges := len(workflowView.nodes), workflowView.edges
 	l := lay(t, workflowView.nodes, edges)
-	layer := layers(n, edges, orient(n, edges))
+	layer, _ := layers(n, edges, orient(n, edges, nil), nil)
 	middles := map[int]int{}
 	for i, b := range l.Boxes {
 		// A box sits in the middle of its row, to the pixel.
@@ -269,7 +269,7 @@ func TestTheWorkItemsOfALargeBundleGetTenLayersWithoutACrossing(t *testing.T) {
 		t.Errorf("%d rows, want 10", len(middles))
 	}
 	v := verticesOf(layer, edges, make([]bool, len(edges)))
-	rowsOf := order(v)
+	rowsOf := order(v, nil)
 	place := make([]int, len(v.layer))
 	for _, row := range rowsOf {
 		for i, x := range row {

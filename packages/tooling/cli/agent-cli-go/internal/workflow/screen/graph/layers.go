@@ -1,15 +1,21 @@
 package graph
 
-// orient reports for each edge whether the layout draws it upward. A depth
-// first walk in the order of the nodes and of the edges finds the edges that
-// close a cycle; turning those around leaves a graph without one, so every
-// node gets a layer. A self-reference keeps its direction, since it has no
-// layer to span.
-func orient(n int, edges []Edge) []bool {
+// orient reports for each edge whether the layout draws it against the order
+// of the layers. An edge between two bands points against it when it leads to
+// an earlier band. Inside a band, a depth first walk in the order of the nodes
+// and of the edges finds the edges that close a cycle; turning those around
+// leaves a graph without one, so every node gets a layer. A self-reference
+// keeps its direction, since it has no layer to span.
+func orient(n int, edges []Edge, band []int) []bool {
+	up := make([]bool, len(edges))
 	out := make([][]int, n)
 	for i, e := range edges {
-		if e.From != e.To {
+		switch {
+		case e.From == e.To:
+		case inBand(e, band):
 			out[e.From] = append(out[e.From], i)
+		default:
+			up[i] = band[e.From] > band[e.To]
 		}
 	}
 	const (
@@ -18,7 +24,6 @@ func orient(n int, edges []Edge) []bool {
 		closed
 	)
 	state := make([]int, n)
-	up := make([]bool, len(edges))
 	var visit func(v int)
 	visit = func(v int) {
 		state[v] = open
@@ -40,6 +45,10 @@ func orient(n int, edges []Edge) []bool {
 	return up
 }
 
+// inBand reports whether an edge stays in one band; without bands every edge
+// does.
+func inBand(e Edge, band []int) bool { return band == nil || band[e.From] == band[e.To] }
+
 // ends returns the upper and the lower node of an edge as the layout draws it.
 func ends(e Edge, up bool) (int, int) {
 	if up {
@@ -49,16 +58,20 @@ func ends(e Edge, up bool) (int, int) {
 }
 
 // layers gives each node the length of the longest path that leads down to
-// it, so a node sits one layer below the lowest node it follows.
-func layers(n int, edges []Edge, up []bool) []int {
+// it over the edges inside its band, so a node sits one layer below the lowest
+// node of its band that it follows. With bands, the layers of a band follow
+// those of the bands before it, a band holds one layer more than its longest
+// path, and starts holds the first layer of each band and then the number of
+// layers; starts is nil without bands.
+func layers(n int, edges []Edge, up []bool, band []int) (layer, starts []int) {
 	above := make([][]int, n)
 	for i, e := range edges {
-		if e.From != e.To {
+		if e.From != e.To && inBand(e, band) {
 			top, bottom := ends(e, up[i])
 			above[bottom] = append(above[bottom], top)
 		}
 	}
-	layer := make([]int, n)
+	layer = make([]int, n)
 	known := make([]bool, n)
 	var of func(v int) int
 	of = func(v int) int {
@@ -74,7 +87,25 @@ func layers(n int, edges []Edge, up []bool) []int {
 	for v := range n {
 		of(v)
 	}
-	return layer
+	if band == nil {
+		return layer, nil
+	}
+	count := 0
+	for _, b := range band {
+		count = max(count, b+1)
+	}
+	size := make([]int, count)
+	for v, b := range band {
+		size[b] = max(size[b], layer[v])
+	}
+	starts = make([]int, count+1)
+	for b := range count {
+		starts[b+1] = starts[b] + size[b] + 1
+	}
+	for v, b := range band {
+		layer[v] += starts[b]
+	}
+	return layer, starts
 }
 
 // vertices are the nodes of the graph followed by one dummy vertex for each

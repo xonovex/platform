@@ -1,19 +1,26 @@
-// Package graph lays out a directed graph in layers, top to bottom, for the
-// dependency graphs of the viewer. It draws nothing: it returns the boxes, the
-// wrapped lines of text and the curves of the edges in whole pixels, and the
-// html package renders them. The layout is a pure function of the order of its
-// input, so the same graph always gets the same picture.
+// Package graph lays out a directed graph in layers, top to bottom or left to
+// right, for the dependency graphs and the flow of the viewer. It draws
+// nothing: it returns the boxes, the wrapped lines of text, the curves of the
+// edges, the bands and the clusters in whole pixels, and the html package
+// renders them. The layout is a pure function of the order of its input, so
+// the same graph always gets the same picture.
 package graph
 
-// Node is one node to draw: a title and a status, each wrapped to the width of
-// a box.
+import "cmp"
+
+// Node is one node to draw: an eyebrow of one line above the title, a title,
+// a status and notes below it, each wrapped to the width of a box. A node
+// without an eyebrow or notes has no line for them.
 type Node struct {
-	Title  string
-	Status string
+	Eyebrow string
+	Title   string
+	Status  string
+	Notes   []string
 }
 
 // Edge leads from the node at index From to the node at index To of the list
-// of nodes; the layout puts To below From. Both indices name a node of the
+// of nodes; the layout puts To in a later layer than From unless the edge
+// closes a cycle or leads to an earlier band. Both indices name a node of the
 // list.
 type Edge struct {
 	From int
@@ -32,14 +39,17 @@ type Line struct {
 	At   Point
 }
 
-// Box is the box of one node with its lines of text.
+// Box is the box of one node with its lines of text, or of one cluster with
+// its title.
 type Box struct {
-	X      int
-	Y      int
-	Width  int
-	Height int
-	Title  []Line
-	Status []Line
+	X       int
+	Y       int
+	Width   int
+	Height  int
+	Eyebrow []Line
+	Title   []Line
+	Status  []Line
+	Notes   []Line
 }
 
 // Cubic is one cubic Bézier segment of a route, from the end of the segment
@@ -50,21 +60,72 @@ type Cubic struct {
 	End Point
 }
 
-// Route is the drawing of one edge: a curve that starts at Start, and the
-// three corners of the arrowhead at its end.
+// Route is the drawing of one edge: a curve that starts at Start, the three
+// corners of the arrowhead at its end, and the point on the curve in its
+// middle, where a label of the edge can sit: the middle of the lane of the
+// middle dummy vertex when the edge crosses layers.
 type Route struct {
 	Start  Point
 	Curves []Cubic
 	Head   [3]Point
+	Label  Point
+}
+
+// Direction is the way the layers follow each other.
+type Direction int
+
+const (
+	// TopToBottom makes each layer a row, with the edges leaving the bottom of
+	// a box and entering the top of the next.
+	TopToBottom Direction = iota
+	// LeftToRight makes each layer a column, with the edges leaving the right
+	// side of a box and entering the left side of the next.
+	LeftToRight
+)
+
+// Cluster is a set of nodes, by their indices, that stay next to each other
+// in each layer and that the layout frames in one box with the title. A node
+// belongs to one cluster at most.
+type Cluster struct {
+	Title   string
+	Members []int
+}
+
+// Span is a stretch of the drawing in the direction of the layers: from Start
+// for Size pixels, along x for LeftToRight and along y for TopToBottom.
+type Span struct {
+	Start int
+	Size  int
+}
+
+// Options change the layout. Band gives the band of each node, a number from
+// zero: the layers of a band follow those of every band with a lower number,
+// a node takes the layer of the longest path to it over the edges inside its
+// band, and an edge to an earlier band is laid out reversed. Without bands the
+// layer of a node is the longest path over every edge. BoxWidth, LayerGap and
+// NodeGap override the width of a box, the gap between two layers and the gap
+// between two neighbors in a layer. The zero Options lay out top to bottom
+// with the default sizes.
+type Options struct {
+	Direction Direction
+	Band      []int
+	Clusters  []Cluster
+	BoxWidth  int
+	LayerGap  int
+	NodeGap   int
 }
 
 // Layout is the drawing of a graph: its size, one box for each node in the
-// order of the nodes and one route for each edge in the order of the edges.
+// order of the nodes, one route for each edge in the order of the edges, one
+// span for each band, which together cover the drawing, and one box for each
+// cluster in the order of the clusters.
 type Layout struct {
-	Width  int
-	Height int
-	Boxes  []Box
-	Routes []Route
+	Width    int
+	Height   int
+	Boxes    []Box
+	Routes   []Route
+	Bands    []Span
+	Clusters []Box
 }
 
 // The sizes of the drawing in pixels.
@@ -86,18 +147,58 @@ const (
 	headLength = 9
 	headHalf   = 5
 	loopReach  = 32
+	// clusterPad is the room between the frame of a cluster and its members,
+	// and clusterHead the room for its title above them.
+	clusterPad  = 8
+	clusterHead = lineHeight + 2
 )
 
+// config is what the options resolve to.
+type config struct {
+	lr       bool
+	width    int
+	layerGap int
+	nodeGap  int
+	clusters []Cluster
+}
+
 // Lay lays out the nodes in layers so that every edge that closes no cycle
-// points down, orders each layer to cross few edges, and routes every edge,
-// a self-reference included, as its own curve.
-func Lay(nodes []Node, edges []Edge) Layout {
+// and leads to no earlier band points to a later layer, orders each layer to
+// cross few edges with the members of each cluster together, and routes
+// every edge, a self-reference included, as its own curve.
+func Lay(nodes []Node, edges []Edge, o Options) Layout {
 	if len(nodes) == 0 {
 		return Layout{}
 	}
-	up := orient(len(nodes), edges)
-	layer := layers(len(nodes), edges, up)
+	c := config{
+		lr:       o.Direction == LeftToRight,
+		width:    cmp.Or(o.BoxWidth, boxWidth),
+		layerGap: cmp.Or(o.LayerGap, rowGap),
+		nodeGap:  cmp.Or(o.NodeGap, columnGap),
+		clusters: o.Clusters,
+	}
+	up := orient(len(nodes), edges, o.Band)
+	layer, starts := layers(len(nodes), edges, up, o.Band)
 	v := verticesOf(layer, edges, up)
-	rows := order(v)
-	return place(nodes, edges, up, v, rows)
+	group := groups(v, o.Clusters)
+	rows := order(v, group)
+	return place(nodes, edges, up, v, rows, c, group, starts)
+}
+
+// groups gives each vertex the index of its cluster, or -1; nil when there is
+// no cluster.
+func groups(v vertices, clusters []Cluster) []int {
+	if len(clusters) == 0 {
+		return nil
+	}
+	out := make([]int, len(v.layer))
+	for i := range out {
+		out[i] = -1
+	}
+	for k, c := range clusters {
+		for _, m := range c.Members {
+			out[m] = k
+		}
+	}
+	return out
 }

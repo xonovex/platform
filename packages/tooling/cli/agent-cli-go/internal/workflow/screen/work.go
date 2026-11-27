@@ -507,7 +507,7 @@ func (b *bundle) packageGraph(id, title string, items []workflow.WorkItem, of ma
 		ID:        "graph-" + id,
 		Caption:   caption,
 		Describes: "items-" + id,
-		Layout:    graph.Lay(nodes, edges),
+		Layout:    graph.Lay(nodes, edges, graph.Options{}),
 		Nodes:     shown,
 		Edges:     done,
 	}

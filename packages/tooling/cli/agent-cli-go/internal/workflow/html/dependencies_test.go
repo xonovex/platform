@@ -151,7 +151,7 @@ func graphOf(id string, nodes []screen.Node, dependsOn [][]int) *screen.Graph {
 			g.Edges = append(g.Edges, screen.Edge{Done: nodes[from].Tone == screen.Positive})
 		}
 	}
-	g.Layout = graph.Lay(shapes, edges)
+	g.Layout = graph.Lay(shapes, edges, graph.Options{})
 	return g
 }
 
