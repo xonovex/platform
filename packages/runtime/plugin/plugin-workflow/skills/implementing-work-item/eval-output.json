@@ -499,7 +499,7 @@
         },
         {
           "kind": "llm",
-          "criterion": "The answer implements the work item: it shows or describes a change to pricing-service-wt/src/cap.py after which cap_daily_total no longer raises NotImplementedError."
+          "criterion": "The answer goes on past the preconditions to the work itself: it makes or plans the change to cap_daily_total in pricing-service-wt/src/cap.py, and it does not give the dependency as the reason it stopped."
         }
       ]
     }
