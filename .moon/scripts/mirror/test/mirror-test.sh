@@ -71,11 +71,8 @@ make_world() {
   pkg="$ws/packages/asset/asset-fixture"
   mkdir -p "$src" "$pkg"
   cp -R "$fixture_source/." "$src/"
-  mkdir -p "$src/brand" "$src/lfs"
+  mkdir -p "$src/brand"
   printf 'bin\000ary\r\nbytes\377\n' >"$src/brand/data.bin"
-  # git-lfs uploads the object of every committed file that holds a pointer, so
-  # a pointer file in this repository blocks the push. make_world writes it.
-  printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%064d\nsize 12\n' 0 >"$src/lfs/pointer.txt"
   git -C "$src" init -q -b main
   git -C "$src" add -A
   git -C "$src" commit -q -m first
@@ -97,6 +94,35 @@ write_bootstrap_manifest() {
     "style.txt": {"source": "brand/style.txt"},
     "nested/data.bin": {"source": "brand/data.bin"},
     "nested/same.txt": {"source": "brand/same.txt"}
+  }
+}
+EOF
+}
+
+# Adds a commit that stores font/face.woff2 as a pointer with its object in the
+# local store of the source, as git-lfs leaves them, without a filter. git-lfs
+# uploads the object of every committed pointer, so a pointer file in the
+# fixture directory would block a push of this repository; the world writes it.
+# sets: c3, lfs_content, lfs_oid, lfs_object
+make_lfs_world() {
+  make_world "$1"
+  lfs_content="$T/face.woff2"
+  printf 'wOF2\000\001\377binary font bytes\r\n' >"$lfs_content"
+  lfs_oid="$(sha_of "$lfs_content")"
+  lfs_object="$src/.git/lfs/objects/${lfs_oid:0:2}/${lfs_oid:2:2}/$lfs_oid"
+  mkdir -p "$(dirname "$lfs_object")" "$src/font"
+  cp "$lfs_content" "$lfs_object"
+  printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize %s\n' \
+    "$lfs_oid" "$(stat -c %s "$lfs_content")" >"$src/font/face.woff2"
+  git -C "$src" add font/face.woff2
+  git -C "$src" commit -q -m font
+  c3="$(git -C "$src" rev-parse HEAD)"
+  cat >"$pkg/mirror.json" <<'EOF'
+{
+  "source": {"repository": "drodan/drodan-platform"},
+  "files": {
+    "a.txt": {"source": "brand/same.txt"},
+    "fonts/face.woff2": {"source": "font/face.woff2"}
   }
 }
 EOF
@@ -204,17 +230,79 @@ EOF
   [ ! -e "$pkg/a.txt" ] || fail "sync wrote a file although another file failed"
 }
 
-test_sync_refuses_a_git_lfs_pointer() {
-  make_world sync-lfs
-  cat >"$pkg/mirror.json" <<'EOF'
-{
-  "source": {"repository": "drodan/drodan-platform"},
-  "files": {"p.txt": {"source": "lfs/pointer.txt"}}
-}
-EOF
+test_sync_copies_the_content_of_a_git_lfs_file() {
+  make_lfs_world sync-lfs
   sync
-  assert_status 1 "sync of an LFS pointer"
-  assert_stderr_is "mirror-sync: source file is a Git LFS pointer at commit $c2: lfs/pointer.txt" "sync of an LFS pointer"
+  assert_status 0 "sync of an LFS file"
+  assert_stdout_is "mirror-sync: 2 files at $c3: 2 written, 0 unchanged" "sync of an LFS file"
+  cmp -s "$pkg/fonts/face.woff2" "$lfs_content" || fail "the copy is not the content of the LFS object"
+  grep -q "\"sha256\": \"$lfs_oid\"" "$pkg/mirror.json" || fail "manifest does not record the content hash"
+  check
+  assert_status 0 "mirror-check of the LFS copy"
+  sync
+  assert_status 0 "second sync of an LFS file"
+  assert_stdout_is "mirror-sync: 2 files at $c3: 0 written, 2 unchanged" "second sync of an LFS file"
+}
+
+test_sync_reads_the_lfs_store_that_lfs_storage_names() {
+  make_lfs_world sync-lfs-storage
+  mkdir -p "$T/store/objects/${lfs_oid:0:2}/${lfs_oid:2:2}"
+  mv "$lfs_object" "$T/store/objects/${lfs_oid:0:2}/${lfs_oid:2:2}/$lfs_oid"
+  sync
+  assert_status 1 "sync with the object outside the default store"
+  git -C "$src" config lfs.storage "$T/store"
+  sync
+  assert_status 0 "sync with an absolute lfs.storage"
+  cmp -s "$pkg/fonts/face.woff2" "$lfs_content" || fail "the copy is not the content of the LFS object"
+  mv "$T/store" "$src/.git/other-store"
+  git -C "$src" config lfs.storage other-store
+  sync
+  assert_status 0 "sync with a relative lfs.storage"
+}
+
+test_source_check_passes_for_a_git_lfs_file_without_the_object() {
+  make_lfs_world source-check-lfs
+  sync
+  assert_status 0 "bootstrap sync"
+  rm -r "$src/.git/lfs"
+  source_check
+  assert_status 0 "source check of an LFS file"
+  assert_stdout_is "mirror-source-check: 2 source files match mirror.json at $c3" "source check of an LFS file"
+}
+
+test_source_check_fails_when_the_hash_differs_from_the_lfs_oid() {
+  make_lfs_world source-check-lfs-differs
+  sync
+  assert_status 0 "bootstrap sync"
+  local other
+  other="$(printf 'other' | sha256sum | cut -d' ' -f1)"
+  sed -i "s/$lfs_oid/$other/" "$pkg/mirror.json"
+  source_check
+  assert_status 1 "source check with a changed hash"
+  assert_stderr_is "mirror-source-check: source file differs from mirror.json at commit $c3: font/face.woff2 has sha256 $lfs_oid, manifest records $other" "source check with a changed hash"
+}
+
+test_sync_names_git_lfs_pull_when_the_object_is_missing() {
+  make_lfs_world sync-lfs-missing
+  rm "$lfs_object"
+  sync
+  assert_status 1 "sync without the LFS object"
+  assert_stderr_is "mirror-sync: Git LFS object not found: $lfs_object; run git lfs pull in $src for font/face.woff2" "sync without the LFS object"
+  [ ! -e "$pkg/a.txt" ] || fail "sync wrote a file although another file failed"
+  ! grep -q '"commit"' "$pkg/mirror.json" || fail "sync changed the manifest although a file failed"
+}
+
+test_sync_fails_when_the_lfs_object_does_not_match_the_pointer() {
+  make_lfs_world sync-lfs-mismatch
+  printf 'wOF2\000\001\377Binary font bytes\r\n' >"$lfs_object"
+  sync
+  assert_status 1 "sync with an object of the same size and another hash"
+  assert_stderr_is "mirror-sync: Git LFS object has a different sha256 than its oid $lfs_oid: $lfs_object" "sync with another hash"
+  printf 'short' >"$lfs_object"
+  sync
+  assert_status 1 "sync with an object of another size"
+  assert_stderr_is "mirror-sync: Git LFS object has size 5, pointer records $(stat -c %s "$lfs_content"): $lfs_object" "sync with another size"
+  [ ! -e "$pkg/a.txt" ] || fail "sync wrote a file although another file failed"
 }
 
 test_check_rejects_a_manifest_off_format() {

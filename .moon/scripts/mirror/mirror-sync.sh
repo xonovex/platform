@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Copies the files that mirror.json lists from one source commit into the package,
-# then records that commit and the hashes of the copies. Every file is read before
-# the package is written, so a failing file leaves the package untouched.
+# then records that commit and the hashes of the copies. A file that the source
+# stores in Git LFS is copied from the local LFS store, so the copy and its hash
+# are of the content. Every file is read before the package is written, so a
+# failing file leaves the package untouched.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=mirror-lib.sh
@@ -67,11 +69,7 @@ while IFS=$'\t' read -r mirror_path source_path; do
   if [[ "$(git -C "$source_dir" cat-file -t "$full_commit:$source_path" 2>/dev/null || true)" != blob ]]; then
     mirror_die "$script_name" "path not found at commit $full_commit: $source_path"
   fi
-  if mirror_is_lfs_pointer "$source_dir" "$full_commit" "$source_path"; then
-    mirror_die "$script_name" "source file is a Git LFS pointer at commit $full_commit: $source_path"
-  fi
-  mkdir -p "$(dirname "$staged")"
-  git -C "$source_dir" cat-file blob "$full_commit:$source_path" >"$staged"
+  mirror_stage_source_file "$script_name" "$source_dir" "$full_commit" "$source_path" "$staged"
 done <"$tmp/list"
 
 rows=''

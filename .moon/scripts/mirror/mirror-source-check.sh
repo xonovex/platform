@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks each file recorded in mirror.json against the source repository at the
-# recorded commit. mirror-check only sees the mirror copies, so it cannot tell
+# recorded commit; a file stored in Git LFS is compared by the oid of its pointer. mirror-check only sees the mirror copies, so it cannot tell
 # that the source has moved on.
 set -euo pipefail
 
@@ -64,11 +64,14 @@ for ((i = 1; i < ${#lines[@]}; i++)); do
     failed=1
     continue
   fi
-  # A pointer has its own hash, so reporting the hash mismatch too would repeat the failure.
+  # The oid of a pointer is the sha256 of the content, so the check needs no LFS store.
   if mirror_is_lfs_pointer "$source_dir" "$commit" "$source_path"; then
-    printf '%s: source file is a Git LFS pointer at commit %s: %s\n' "$script_name" "$commit" "$source_path" >&2
-    failed=1
-    continue
+    if ! fields=$(mirror_lfs_pointer_fields "$source_dir" "$commit" "$source_path"); then
+      printf '%s: malformed Git LFS pointer at commit %s: %s\n' "$script_name" "$commit" "$source_path" >&2
+      failed=1
+      continue
+    fi
+    IFS=$'\t' read -r actual _ <<<"$fields"
   fi
   if [[ "$actual" != "$recorded" ]]; then
     printf '%s: source file differs from mirror.json at commit %s: %s has sha256 %s, manifest records %s\n' \
