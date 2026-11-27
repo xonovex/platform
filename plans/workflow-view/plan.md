@@ -3,8 +3,8 @@ type: Workflow Plan
 schema: workflow/plan/1
 title: Live web viewer of a Workflow bundle
 description: A live, read-only web viewer shows everything a Workflow bundle or family holds, built on typed bundle data and a workflow independent of version control.
-generated: {by: revising-plan/7.0.0, at: 2026-11-27T14:07:35Z}
-verified: {by: human:deorder, at: 2026-11-27T13:37:05Z}
+generated: {by: revising-plan/7.0.0, at: 2026-11-27T14:16:14Z}
+verified: {by: human:deorder, at: 2026-11-27T14:16:14Z}
 status: stable
 owners:
   - platform
@@ -45,7 +45,7 @@ success_criteria:
   - id: s12
     text: "A failed or blocked criterion that a settled, verified decision accepts is left out of the attention list and shows as accepted beside its failed result on the viewer's pages and in `agent-cli workflow status`, an acceptance that names a missing work item or criterion is a finding of both checkers, and status prints the same text and JSON as before for bundles without an acceptance, checked by unit tests, a parity mutation case and golden tests."
   - id: s13
-    text: "Every verdict in an evaluation fixture holds its worktree hash as text, every other fixture finding stays as before, and the output baselines of the skills whose fixtures changed are recorded again and pass the pooled comparison within tolerance, checked by `plan-bundle.py validate` over every fixture and `agent-eval baseline compare`."
+    text: "Every verdict in an evaluation fixture holds its worktree hash as text, every other fixture finding stays as before apart from the missing generated file that an integer hash hid, and the output baselines of the skills whose fixtures changed are recorded again and pass the pooled comparison within tolerance, checked by `plan-bundle.py validate` over every fixture and `agent-eval baseline compare`."
 ---
 
 # Objective
@@ -107,7 +107,7 @@ Out of scope:
 - axe-core finds no violation on the overview and one page of each type on Linux, and the platform team's dated review of the remaining WCAG 2.2 AA criteria is cited in the close-out.
 - A bundle that no run writes to shows no run-in-progress mark when the viewer opens it, and a write to a document of a bundle while the viewer runs shows the mark until a newer log entry appears, checked by unit tests over sequences of reads and an integration test of the server.
 - A failed or blocked criterion that a settled, verified decision accepts is left out of the attention list and shows as accepted beside its failed result on the viewer's pages and in `agent-cli workflow status`, an acceptance that names a missing work item or criterion is a finding of both checkers, and status prints the same text and JSON as before for bundles without an acceptance, checked by unit tests, a parity mutation case and golden tests.
-- Every verdict in an evaluation fixture holds its worktree hash as text, every other fixture finding stays as before, and the output baselines of the skills whose fixtures changed are recorded again and pass the pooled comparison within tolerance, checked by `plan-bundle.py validate` over every fixture and `agent-eval baseline compare`.
+- Every verdict in an evaluation fixture holds its worktree hash as text, every other fixture finding stays as before apart from the missing generated file that an integer hash hid, and the output baselines of the skills whose fixtures changed are recorded again and pass the pooled comparison within tolerance, checked by `plan-bundle.py validate` over every fixture and `agent-eval baseline compare`.
 
 [^research]: Whole-bundle view facts, sections workflow-skills and workflow-library
 

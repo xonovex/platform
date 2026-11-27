@@ -3,8 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Quoted hashes in the evaluation fixtures
 description: The fixture verdicts hold their worktree hash as text, and the output baselines of the skills whose fixtures change are recorded again.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-27T13:37:46Z}
-verified: {by: human:deorder, at: 2026-11-27T13:37:46Z}
+generated: {by: revising-plan/7.0.0, at: 2026-11-27T14:16:14Z}
+verified: {by: human:deorder, at: 2026-11-27T14:16:14Z}
 status: stable
 kind: work-item
 team: platform
@@ -18,7 +18,7 @@ decisions:
   - decisions/all-follow-ups-here-jeil
 criteria:
   - id: c1
-    text: "No verdict of an evaluation fixture holds an integer worktree hash, and the output of `plan-bundle.py validate --format json` over every fixture bundle differs from its output before the change only by the six integer-hash findings."
+    text: "No verdict of an evaluation fixture holds an integer worktree hash, and the output of `plan-bundle.py validate --format json` over every fixture bundle differs from its output before the change only in the six bundles that held one, where each integer-hash finding gives way to the missing `verdicts/index.md` finding it hid."
     verification: "`plan-bundle.py validate --format json` over every fixture bundle before and after the change, compared bundle by bundle."
   - id: c2
     text: "The parity suite passes under its stated relation over the changed fixtures."

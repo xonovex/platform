@@ -1,5 +1,6 @@
 # Log entries
 
+* [Allow the finding an integer hash hid](2026-11-27-revising-plan-2fm5.md) - Restated criterion c1 of work/fixture-hashes-43sa and success criterion s13, because quoting a hash uncovers the missing verdicts/index.md of the same bundle, a finding of the kind the fixtures leave on purpose.
 * [Validate typed acceptances](2026-11-27-validating-work-item-tq7o.md) - An independent read-only validator checked work/typed-acceptances-cjkl at its delivered commit; all six criteria pass at tree 30bc5785dcca.
 * [Link the typed acceptance of the cost failure](2026-11-27-revising-plan-koce.md) - The generated block of the plan links the decision that supersedes decisions/baselines-failure-kept-2bel.
 * [Type the acceptance of the cost failure](2026-11-27-settling-questions-ytaw.md) - Recorded the operator's acceptance of criterion c2 of work/skill-eval-baselines-g2wf as a typed accepts key on a decision that supersedes decisions/baselines-failure-kept-2bel.
