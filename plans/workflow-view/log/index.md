@@ -1,5 +1,7 @@
 # Log entries
 
+* [Link the withdrawn acceptance](2026-11-27-revising-plan-smbc.md) - Replaced the link to the deprecated decisions/fixture-comparison-accepted-ymll in the generated block of the plan with its successor; no text outside the block changed.
+* [Withdraw the acceptance of the fixture comparison](2026-11-27-settling-questions-imcm.md) - Recorded that criterion c3 of work/fixture-hashes-43sa passed, in a decision that supersedes decisions/fixture-comparison-accepted-ymll and accepts nothing.
 * [Validate the quoted fixture hashes again](2026-11-27-validating-work-item-khyo.md) - An independent read-only validator checked work/fixture-hashes-43sa again after more halves narrowed the bounds; all three criteria pass at tree 42f4e99f3cec.
 * [Narrow the bounds of the fixture baselines](2026-11-27-implementing-work-item-gwgg.md) - Ran more halves of validating-work-item and of the old recording-handoff text, and updated the notes of work/fixture-hashes-43sa; all four pooled comparisons pass.
 * [Link the accepted comparison failure](2026-11-27-revising-plan-ucad.md) - Added decisions/fixture-comparison-accepted-ymll to the generated block of the plan; no text outside the block changed.

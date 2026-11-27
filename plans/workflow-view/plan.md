@@ -3,7 +3,7 @@ type: Workflow Plan
 schema: workflow/plan/1
 title: Live web viewer of a Workflow bundle
 description: A live, read-only web viewer shows everything a Workflow bundle or family holds, built on typed bundle data and a workflow independent of version control.
-generated: {by: revising-plan/7.0.0, at: 2026-11-27T15:50:14Z}
+generated: {by: revising-plan/7.0.0, at: 2026-11-27T17:54:26Z}
 verified: {by: human:deorder, at: 2026-11-27T14:16:14Z}
 status: stable
 owners:
@@ -151,7 +151,7 @@ Out of scope:
 - [Typed acceptances and the fixture intent in this change](/decisions/all-follow-ups-here-jeil.md)
 - [An acceptance of a failed criterion is a key on a decision](/decisions/acceptance-on-a-decision-rtgt.md)
 - [Fixtures leave the generated files out on purpose, and their hashes are text](/decisions/fixtures-without-generated-files-svb6.md)
-- [The comparison failure of validating-work-item is an accepted failure](/decisions/fixture-comparison-accepted-ymll.md)
+- [The comparison of validating-work-item passed, so nothing is accepted](/decisions/fixture-comparison-passed-zqrp.md)
 
 ## Work
 

@@ -36,7 +36,7 @@
 * [34. An acceptance of a failed criterion is a key on a decision](acceptance-on-a-decision-rtgt.md) - A settled decision lists the work item criteria it accepts as failed or blocked in an accepts key, and status and the viewer show those criteria as accepted instead of needing a person.
 * [35. Fixtures leave the generated files out on purpose, and their hashes are text](fixtures-without-generated-files-svb6.md) - The evaluation fixtures of the workflow skills leave index.md and log.md out on purpose, the six fixture verdicts with an integer worktree hash quote it, and the output baselines of the two skills they belong to are recorded again.
 * [36. The cost failure of the evaluation baselines is an accepted failure](baselines-failure-accepted-l3bv.md) - Work item skill-eval-baselines-g2wf keeps its failed cost criterion c2 on record as a typed acceptance and is not deprecated.
-* [37. The comparison failure of validating-work-item is an accepted failure](fixture-comparison-accepted-ymll.md) - Work item fixture-hashes-43sa keeps its failed criterion c3, the pooled comparison of validating-work-item, on record as a typed acceptance.
+* [37. The comparison of validating-work-item passed, so nothing is accepted](fixture-comparison-passed-zqrp.md) - Criterion c3 of work item fixture-hashes-43sa passed after more halves, and the acceptance of its failure is withdrawn.
 
 # Superseded
 
@@ -60,3 +60,4 @@
 * [55. Watching proven by manual slow gates](manual-slow-gates-lkqu.md) - Linux and macOS watch for changes and Windows polls, and the integration tests run as manual slow gates on Linux and macOS with their results in the verdicts, with no CI job added.
 * [56. The run-in-progress fix in this change, the rest in a new one](follow-up-scope-lkvj.md) - The false run-in-progress mark after a checkout is fixed in this change; typed acceptances and the intent of fixtures without generated files go to a new change.
 * [57. The cost failure of the evaluation baselines stays on record](baselines-failure-kept-2bel.md) - Work item skill-eval-baselines-g2wf keeps its failed cost criterion as an accepted failure and is not deprecated.
+* [58. The comparison failure of validating-work-item is an accepted failure](fixture-comparison-accepted-ymll.md) - Work item fixture-hashes-43sa keeps its failed criterion c3, the pooled comparison of validating-work-item, on record as a typed acceptance.

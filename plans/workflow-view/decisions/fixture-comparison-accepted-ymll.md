@@ -6,6 +6,8 @@ description: Work item fixture-hashes-43sa keeps its failed criterion c3, the po
 generated: {by: settling-questions/7.0.0, at: 2026-11-27T15:49:57Z}
 verified: {by: human:deorder, at: 2026-11-27T15:49:57Z}
 state: settled
+status: deprecated
+superseded_by: decisions/fixture-comparison-passed-zqrp
 depends_on:
   - decisions/acceptance-on-a-decision-rtgt
   - decisions/fixtures-without-generated-files-svb6
