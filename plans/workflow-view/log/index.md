@@ -1,5 +1,6 @@
 # Log entries
 
+* [Validate the quoted fixture hashes](2026-11-27-validating-work-item-oeqg.md) - An independent read-only validator checked work/fixture-hashes-43sa; c1 and c2 pass and c3 fails on the pooled comparison of validating-work-item, at tree 42f4e99f3cec.
 * [Implement the quoted fixture hashes](2026-11-27-implementing-work-item-nlhj.md) - Quoted the six integer fixture hashes, recorded the four output baselines again and recorded the notes; validating-work-item fails its pooled comparison.
 * [Allow the finding an integer hash hid](2026-11-27-revising-plan-2fm5.md) - Restated criterion c1 of work/fixture-hashes-43sa and success criterion s13, because quoting a hash uncovers the missing verdicts/index.md of the same bundle, a finding of the kind the fixtures leave on purpose.
 * [Validate typed acceptances](2026-11-27-validating-work-item-tq7o.md) - An independent read-only validator checked work/typed-acceptances-cjkl at its delivered commit; all six criteria pass at tree 30bc5785dcca.
