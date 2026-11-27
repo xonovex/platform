@@ -1,0 +1,75 @@
+/* Cards: a bordered canvas panel, raised on the website and flat in the documentation. */
+
+@layer components {
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-6);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+    color: var(--text);
+  }
+
+  /* The website draws its feature cards with a shadow in light mode; shadow-ink is transparent in dark mode. */
+  .card--raised {
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* The blue border is decoration: the title link carries the focus outline. */
+  .card--interactive {
+    transition: border-color var(--dur-fast) var(--ease);
+  }
+  .card--interactive:hover,
+  .card--interactive:focus-within {
+    border-color: var(--blue);
+  }
+
+  .card__title {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-tight);
+    overflow-wrap: anywhere;
+  }
+  .card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .card__title a:hover {
+    color: var(--blue-strong);
+  }
+
+  .card__body {
+    margin: 0;
+    color: var(--secondary);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+
+  /* Ownership, version and supported harnesses. */
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-ui);
+  }
+
+  /* The row draws its links itself: a page without base.css leaves them to inherit the text colour. */
+  .card__meta a {
+    color: var(--blue-strong);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .card__meta a:hover {
+    text-decoration-thickness: 2px;
+  }
+}

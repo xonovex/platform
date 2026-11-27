@@ -60,6 +60,14 @@
       "source": "packages/xonovex/xonovex-design-system/src/components/badges.css",
       "sha256": "db6c7ac4c3d9fb78525b6e93829d5794f62d98e6082d977f95c3fbc429a25ad0"
     },
+    "design-system/components/cards.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/components/cards.css",
+      "sha256": "07f6548e39890cebd1b2fc4f6089e274b80853a5423dd30f7eb228eab7d02794"
+    },
+    "design-system/components/catalog.css": {
+      "source": "packages/xonovex/xonovex-design-system/src/components/catalog.css",
+      "sha256": "e191c0eeb81f99bea9215fc68c8121dce5e981f85e5d8ca1059be0f1d34b2a58"
+    },
     "design-system/components/code.css": {
       "source": "packages/xonovex/xonovex-design-system/src/components/code.css",
       "sha256": "bdf1a39ed0b564b31ea8b49661808ee8e38ab397f2fdad5fa0bab7efb8467571"

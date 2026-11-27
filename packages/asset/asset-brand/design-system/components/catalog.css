@@ -1,0 +1,124 @@
+/* Catalog: the head, the filters, the announced result count and the responsive grid of the documentation catalog. */
+
+@layer components {
+  .catalog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+  }
+
+  /* A catalog as a band of its own, after or outside a text column. */
+  .catalog--band {
+    margin-block: var(--sp-12) var(--sp-16);
+  }
+
+  /* A catalog on a page with no content column of its own. */
+  .catalog--page {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--sp-6);
+  }
+
+  @media (min-width: 640px) {
+    .catalog--page {
+      padding-inline: var(--sp-12);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .catalog--page {
+      padding-inline: var(--sp-16);
+    }
+  }
+
+  /* The head of a catalog that has no page heading above it. */
+  .catalog__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--sp-4);
+  }
+
+  .catalog__title {
+    margin: var(--sp-2) 0 0;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-tight);
+  }
+
+  .catalog__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-4);
+  }
+
+  /* The search field takes the free width of the row, so its placeholder shows in full. */
+  .catalog__filters > .field:has([type="search"]) {
+    flex: 1 1 18rem;
+  }
+
+  /* On a narrow screen each filter takes the full row. */
+  @media (max-width: 639.98px) {
+    .catalog__filters > .field {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* The count is a live region in the markup (role="status"), so a filter change is announced. */
+  .catalog__count {
+    margin: 0;
+    color: var(--secondary);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+
+  .catalog__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .catalog__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .catalog__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* The kind, the version, the owning plugin and the supported harnesses above the title of a component page. */
+  .component-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-4);
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-ui);
+  }
+
+  /* The row draws its links itself: a page without base.css leaves them to inherit the text colour. */
+  .component-meta a {
+    color: var(--blue-strong);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .component-meta a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
