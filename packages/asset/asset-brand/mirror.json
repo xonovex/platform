@@ -1,7 +1,7 @@
 {
   "source": {
     "repository": "drodan/drodan-platform",
-    "commit": "be59ec800790b628384ea0921ef9423a2c34c27d"
+    "commit": "3e8d069be53ff3e96e259609ebb8a925d31513ef"
   },
   "files": {
     "design-system/assets/fonts/Inter-OFL.txt": {
@@ -66,7 +66,7 @@
     },
     "design-system/components/feedback.css": {
       "source": "packages/xonovex/xonovex-design-system/src/components/feedback.css",
-      "sha256": "0666fa366367e2aa454218fed4e12626ddb0c8851010b425a3b056eeffc24beb"
+      "sha256": "929c08bb80fcf0d37ad623e37d3cc8440e9f98cb0e174bb7931d487bcff5186a"
     },
     "design-system/tokens.css": {
       "source": "packages/xonovex/xonovex-design-system/src/tokens.css",
