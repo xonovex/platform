@@ -47,11 +47,11 @@ The fixture verdicts quote their hashes, and the four output baselines describe 
 
 # Self-check against the criteria
 
-| Criterion | Evidence                                                                                                                                                                                                                               | State   |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `c1`      | `plan-bundle.py validate --format json` over each fixture bundle before and after the change: the six bundles that held an integer hash replace that finding with the missing `verdicts/index.md` finding, and no other output changes | met     |
-| `c2`      | `shared-workflow-go:ci-integration --force` passed, 7 tasks                                                                                                                                                                            | met     |
-| `c3`      | three of four comparisons pass; validating-work-item fails with lower bound -0.1212 over three current halves                                                                                                                          | not-met |
+| Criterion | Evidence                                                                                                                                                                                                                               | State |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `c1`      | `plan-bundle.py validate --format json` over each fixture bundle before and after the change: the six bundles that held an integer hash replace that finding with the missing `verdicts/index.md` finding, and no other output changes | met   |
+| `c2`      | `shared-workflow-go:ci-integration --force` passed, 7 tasks                                                                                                                                                                            | met   |
+| `c3`      | all four comparisons pass; validating-work-item has lower bound -0.0885 over five current halves                                                                                                                                       | met   |
 
 The self-check is not a validation.
 
