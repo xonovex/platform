@@ -1,5 +1,6 @@
 # Verdicts
 
+* [Verdict for the pooled comparison of the skill evaluations](pooled-eval-comparison-qjqz.md) - The pooled comparison records trials, bounds the change with the Newcombe interval and can run the with-skill arm only, the 26 baselines from d97e87d9 have six runs of every case, no current skill regresses, and the runs cost 128.44 of the approved 135 US dollars; all six criteria pass.
 * [Verdict for the dependency graphs](dependency-graphs-e5dp.md) - Every dependency edge of the work items and of the fixture roadmap is drawn once with titled nodes and status words, and each graph has an equivalent text list; both criteria pass.
 * [Verdict for the viewer pages](viewer-pages-uakt.md) - Every concept has a page, bodies render no raw HTML, the pages pass axe-core in light and dark, and each item page shows its tree check; c1 to c4 pass and c5 is blocked until team platform reviews the pages.
 * [Verdict for the workflow server](workflow-serve-t6to.md) - The server listens on the loopback address only, admits only the browser of each instance, delivers a change within two seconds on Linux, sends no referrer and answers a tree check on a GET, and serves diagrams inert; every criterion passes, with macOS not run as the operator accepted.

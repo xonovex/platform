@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Creation**: Wrote the verdict of work/pooled-eval-comparison-qjqz: all six criteria pass at tree 382cba52dd15. [2026-11-27-validating-work-item-zfjb](/log/2026-11-27-validating-work-item-zfjb.md)
 * **Creation**: The 26 baselines of the touched skills were recorded from d97e87d9 and compared with six runs of the current skill text, and every comparison reports no regression; nine halves voided by infrastructure faults were run again within the cap. [2026-11-27-implementing-work-item-5yg7](/log/2026-11-27-implementing-work-item-5yg7.md)
 * **Update**: # Summary [2026-11-27-revising-plan-3wwu](/log/2026-11-27-revising-plan-3wwu.md)
 * **Update**: # Summary [2026-11-27-revising-plan-oi6w](/log/2026-11-27-revising-plan-oi6w.md)
