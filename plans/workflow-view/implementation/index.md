@@ -7,6 +7,7 @@
 * [library-derivations-grhm](library-derivations-grhm/) - Library derivations of the skills' rules
 * [library-parity-tz4d](library-parity-tz4d/) - Typed model and key contract
 * [pooled-eval-comparison-qjqz](pooled-eval-comparison-qjqz/) - Pooled comparison of the skill evaluations
+* [run-in-progress-mark-zesa](run-in-progress-mark-zesa/) - A run in progress from the changes the server saw
 * [skill-eval-baselines-g2wf](skill-eval-baselines-g2wf/) - Evaluation baselines of the changed skills
 * [tree-check-port-3txn](tree-check-port-3txn/) - Tree check port with a git adapter
 * [typed-bundle-keys-tx6x](typed-bundle-keys-tx6x/) - Typed bundle keys in the skills and both checkers

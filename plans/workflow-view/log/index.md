@@ -1,5 +1,6 @@
 # Log entries
 
+* [Implement the run-in-progress mark](2026-11-27-implementing-work-item-uk56.md) - Built work/run-in-progress-mark-zesa in its own worktree, uncommitted, and recorded the notes.
 * [Confirm the run-in-progress item](2026-11-27-defining-work-items-uip2.md) - The operator confirmed the written definition of work/run-in-progress-mark-zesa.
 * [Define the run-in-progress item](2026-11-27-defining-work-items-fvak.md) - Defined work/run-in-progress-mark-zesa from the approved cut, with no work package; the definition stays draft until the operator confirms it.
 * [Confirm the plan with the run-in-progress criterion](2026-11-27-revising-plan-qg7y.md) - The operator confirmed the revised plan with its eleventh success criterion.
