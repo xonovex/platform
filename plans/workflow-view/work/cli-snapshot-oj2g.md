@@ -3,8 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Snapshot of a bundle in agent-cli
 description: The agent-cli workflow core checks the schema contract, builds one Snapshot with phases and attention and keeps the last valid one.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T01:03:34Z}
-verified: {by: human:deorder, at: 2026-11-26T01:03:34Z}
+generated: {by: revising-plan/7.0.0, at: 2026-11-27T12:02:53Z}
+verified: {by: human:deorder, at: 2026-11-27T12:02:53Z}
 status: stable
 kind: work-item
 team: platform
@@ -13,6 +13,7 @@ readiness: ready
 depends_on:
   - work/library-derivations-grhm
 decisions:
+  - decisions/run-in-progress-signal-3inw
   - decisions/derivation-placement-wigl
   - decisions/invalid-bundle-mlma
   - decisions/fixme-marker-6vcd
@@ -40,8 +41,8 @@ criteria:
     text: "The attention list holds every open decision, failing criterion, undispositioned finding, unanswered research question, page correction without a disposition and FIXME note without a disposition, and a family Snapshot orders its bundles by the roadmap."
     verification: "Golden tests of the Snapshot over a fixture bundle and the fixture family."
   - id: c6
-    text: "When a bundle file is newer than the bundle's latest log entry, the Snapshot marks a run in progress."
-    verification: "A unit test with a fake host and file times."
+    text: "When a bundle file other than a log entry, index.md or log.md changes between two reads after the bundle's latest log entry, the Snapshot marks a run in progress until a log entry that is not older than the newest change appears."
+    verification: "Unit tests of the Snapshot over sequences of reads, one of them through a fake host with file times."
 ---
 
 # Objective

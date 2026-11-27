@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Update**: Marked work/cli-snapshot-oj2g stable again with the operator's confirmation. [2026-11-27-revising-plan-54nq](/log/2026-11-27-revising-plan-54nq.md)
+* **Update**: Restated one criterion; the work file returns to draft until the operator confirms it. [2026-11-27-revising-plan-aech](/log/2026-11-27-revising-plan-aech.md)
 * **Creation**: Wrote the verdict of work/run-in-progress-mark-zesa: three passes at tree 65a73e4a45f4. [2026-11-27-validating-work-item-5xy2](/log/2026-11-27-validating-work-item-5xy2.md)
 * **Update**: The fold keeps the newest unlogged change, with two more unit tests; the gates pass again at tree 65a73e4a45f4. [2026-11-27-implementing-work-item-z4qw](/log/2026-11-27-implementing-work-item-z4qw.md)
 * **Creation**: Implemented the new rule of a run in progress in the Snapshot with unit and integration tests; every criterion is self-checked as met. [2026-11-27-implementing-work-item-uk56](/log/2026-11-27-implementing-work-item-uk56.md)
