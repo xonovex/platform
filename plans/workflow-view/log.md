@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-27
+* **Update**: The comparison of the recording-handoff text after the typed acceptances now rests on a baseline file in the bundle instead of the ignored results directory. [2026-11-27-implementing-work-item-isfb](/log/2026-11-27-implementing-work-item-isfb.md)
 * **Update**: Regenerated the decision links of the plan for the withdrawn acceptance; the plan text the operator verified is unchanged. [2026-11-27-revising-plan-smbc](/log/2026-11-27-revising-plan-smbc.md)
 * **Creation**: Settled one question: the acceptance of the failed comparison is withdrawn because the comparison passed. [2026-11-27-settling-questions-imcm](/log/2026-11-27-settling-questions-imcm.md)
 * **Update**: Replaced the verdict of work/fixture-hashes-43sa: all three criteria pass at tree 42f4e99f3cec. [2026-11-27-validating-work-item-khyo](/log/2026-11-27-validating-work-item-khyo.md)

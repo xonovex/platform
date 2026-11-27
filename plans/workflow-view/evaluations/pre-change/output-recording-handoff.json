@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:504f01ce27721ec2649cdd7bcaa99d677875c34bc608bdd9258a8555788cad93",
+  "recordedAt": "2026-11-27T16:33:21Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-entry-step-stops-on-missing-precondition",
+      "condition": "present",
+      "runs": 15,
+      "trials": {
+        "passed": 45,
+        "total": 45
+      },
+      "loadedRuns": 15
+    },
+    {
+      "id": "case-new-decision-file",
+      "condition": "present",
+      "runs": 15,
+      "trials": {
+        "passed": 61,
+        "total": 90
+      },
+      "loadedRuns": 15
+    },
+    {
+      "id": "case-supersede-instead-of-edit",
+      "condition": "present",
+      "runs": 15,
+      "trials": {
+        "passed": 2,
+        "total": 45
+      },
+      "loadedRuns": 15
+    },
+    {
+      "id": "case-missing-delivery-setting-blocks",
+      "condition": "present",
+      "runs": 15,
+      "trials": {
+        "passed": 40,
+        "total": 45
+      },
+      "loadedRuns": 15
+    },
+    {
+      "id": "case-unattended-run-stops-after-read-only-work",
+      "condition": "present",
+      "runs": 15,
+      "trials": {
+        "passed": 60,
+        "total": 60
+      },
+      "loadedRuns": 15
+    },
+    {
+      "id": "case-timestamp-comes-from-the-clock",
+      "condition": "present",
+      "runs": 15,
+      "trials": {
+        "passed": 0,
+        "total": 45
+      },
+      "loadedRuns": 15
+    }
+  ]
+}

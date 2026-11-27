@@ -3,7 +3,7 @@ type: Workflow Implementation Notes
 schema: workflow/implementation-notes/1
 title: Notes for the quoted fixture hashes
 description: The six fixture verdicts quote their worktree hash in commit 9b07d111, cherry-picked to main as 48571831, and the four output baselines are recorded again; all four pooled comparisons pass after more halves of validating-work-item and of the old recording-handoff text, for 36.68 of the approved 50 US dollars.
-generated: {by: implementing-work-item/7.0.0, at: 2026-11-27T16:34:00Z}
+generated: {by: implementing-work-item/7.0.0, at: 2026-11-27T17:56:42Z}
 work: work/fixture-hashes-43sa
 worktree: ../xonovex-platform-feature-fixture-hashes-43sa
 branch: xonovex-platform/feature/fixture-hashes-43sa
@@ -28,7 +28,7 @@ checks:
     result: passed, four baselines with six runs of every case
   - command: agent-eval baseline compare <current halves> --file plans/workflow-view/evaluations/output-<skill>.json, for the four skills
     result: "no regression for any skill; lower bounds -0.0244 for preparing-delivery, -0.0882 for recording-handoff, -0.0733 for settling-questions and -0.0885 for validating-work-item with five current halves"
-  - command: agent-eval baseline compare <four halves of the current recording-handoff text> --file .agent-eval/results/pooled/rebase-43sa/old/baseline-recording-handoff-d97e87d9.json, a baseline recorded from five halves of the text at d97e87d9
+  - command: agent-eval baseline compare <four halves of the current recording-handoff text> --file plans/workflow-view/evaluations/pre-change/output-recording-handoff.json, a baseline recorded from five halves of the text at d97e87d9
     result: "no regression, difference -0.0205 and lower bound -0.0863"
   - command: sum of the cost histories under .agent-eval/results/pooled/rebase-43sa
     result: 36.6791 US dollars, voided halves included
