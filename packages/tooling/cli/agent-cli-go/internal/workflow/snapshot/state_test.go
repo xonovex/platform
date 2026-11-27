@@ -115,3 +115,44 @@ func TestAnAcceptedItemIsToDeliver(t *testing.T) {
 		t.Errorf("packages %+v, want one waiting", v.Packages)
 	}
 }
+
+// TestTheStatesOfTheAcceptedFixture reads loyalty-points: the points API fails
+// only c2, which a decision accepts, so it is to deliver; the points email in
+// the same package depends on it and is to implement, because an accepted item
+// is done for its dependents; the help page has no package.
+func TestTheStatesOfTheAcceptedFixture(t *testing.T) {
+	read := readOf(t, "plans/loyalty-points", fixture(t, "loyalty-points"))
+	read.Checks = map[workflow.ConceptID]treecheck.Result{"work/points-api-r2xk": {State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5"}}}
+	b := OfBundle(Snapshot{}, read, at).Bundles[0]
+	if b.View == nil {
+		t.Fatalf("the loyalty-points fixture is not valid: %v", b.Findings)
+	}
+	type row struct {
+		Work   workflow.ConceptID
+		Class  ProofClass
+		Reason next.Reason
+		State  ItemState
+	}
+	var items []row
+	for _, item := range b.View.Items {
+		items = append(items, row{item.Work, item.Class, item.Next.Reason, item.State})
+	}
+	want := []row{
+		{"work/points-api-r2xk", Accepted, next.VerdictAccepted, ItemToDeliver},
+		{"work/points-email-t6jw", Unvalidated, next.NotImplemented, ItemToImplement},
+		{"work/points-help-w3ms", Unvalidated, next.NotImplemented, ItemToImplement},
+	}
+	if !reflect.DeepEqual(items, want) {
+		t.Errorf("items =\n%+v\nwant\n%+v", items, want)
+	}
+	var packages []Package
+	for _, p := range b.View.Packages {
+		packages = append(packages, Package{ID: p.ID, State: p.State})
+	}
+	if want := []Package{{ID: "work/points-rollout-h4nb", State: PackageWaiting}, {State: PackageWaiting}}; !reflect.DeepEqual(packages, want) {
+		t.Errorf("packages = %+v, want %+v", packages, want)
+	}
+	if len(b.View.Attention) != 0 || b.View.Counts.Classes[Accepted] != 1 || b.View.Counts.States[ItemToDeliver] != 1 {
+		t.Errorf("attention %+v, counts %+v", b.View.Attention, b.View.Counts)
+	}
+}
