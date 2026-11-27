@@ -1,5 +1,6 @@
 # Log entries
 
+* [Close out the workflow viewer again](2026-11-27-validating-work-package-jts4.md) - Replaced the close-out after the run-in-progress fix; all eleven success criteria are met at eceecd30, and publication is the one blocker.
 * [Validate the Snapshot again](2026-11-27-validating-work-item-dame.md) - An independent read-only validator checked work/cli-snapshot-oj2g at the head of main after its run-in-progress criterion was restated; all six criteria pass at tree 5a3d4cf611a4.
 * [Confirm the revised snapshot criterion](2026-11-27-revising-plan-54nq.md) - The operator confirmed criterion c6 of work/cli-snapshot-oj2g as revised.
 * [Revise the run-in-progress criterion of the snapshot](2026-11-27-revising-plan-aech.md) - Restated criterion c6 of work/cli-snapshot-oj2g by the settled signal of a run in progress, which the close-out assessment found false at the head of main.
