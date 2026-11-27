@@ -7,9 +7,11 @@
 package snapshot
 
 import (
+	"maps"
 	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/activity"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/bundle"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/okf"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
@@ -97,16 +99,23 @@ func (f Family) State() State { return state(f.Roadmap != nil, f.OutOfDateSince)
 // Bundle is one bundle. View holds the facts of the last valid read and is
 // nil when no read has been valid; Findings are the findings of the latest
 // read. OutOfDateSince is the instant of the first read that failed after the
-// read of View, and zero while the latest read is valid. RunInProgress marks a
-// bundle that a run writes to.
+// read of View, and zero while the latest read is valid. RunChange is the
+// instant of the newest change of a file that no log entry has followed, which
+// a run writes to the bundle, and zero when none; RunInProgress reports it.
+// times holds the file times of the latest read, so the next read can tell
+// which files changed.
 type Bundle struct {
 	Path           string
 	Name           string
 	Findings       []findings.Finding
 	OutOfDateSince time.Time
-	RunInProgress  bool
+	RunChange      time.Time
 	View           *View
+	times          map[string]time.Time
 }
+
+// RunInProgress reports that a run writes to the bundle.
+func (b Bundle) RunInProgress() bool { return !b.RunChange.IsZero() }
 
 // State tells what the latest read of the bundle yielded.
 func (b Bundle) State() State { return state(b.View != nil, b.OutOfDateSince) }
@@ -151,15 +160,17 @@ func OfFamily(previous Snapshot, read FamilyRead, now time.Time) Snapshot {
 // fold derives one bundle from its read, keeping the view of the same bundle
 // in the previous Snapshot while the read fails.
 func fold(previous Snapshot, read Read, now time.Time) Bundle {
-	b := Bundle{Path: read.Path, Name: read.Name, Findings: append([]findings.Finding{}, read.Result.Findings...)}
+	b := Bundle{Path: read.Path, Name: read.Name, Findings: append([]findings.Finding{}, read.Result.Findings...), times: maps.Clone(read.Times)}
+	before, seen := previous.bundle(read.Path)
 	if read.Result.Model != nil {
 		view := build(*read.Result.Model, read, now)
 		b.View = &view
-	} else if kept, found := previous.bundle(read.Path); found && kept.View != nil {
-		b.View, b.OutOfDateSince = kept.View, since(kept.OutOfDateSince, now)
+	} else if seen && before.View != nil {
+		b.View, b.OutOfDateSince = before.View, since(before.OutOfDateSince, now)
 	}
-	if b.View != nil {
-		b.RunInProgress = running(b.View.Model, read.Times)
+	if b.View != nil && seen {
+		latest, logged := activity.Latest(b.View.Model)
+		b.RunChange = runChange(before.RunChange, latest, logged, changeOf(before.times, read.Times, previous.At))
 	}
 	return b
 }

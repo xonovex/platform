@@ -101,31 +101,45 @@ func fixtureHost(t *testing.T, name string) timedHost {
 
 func snapshotPlugins(t *testing.T) *plugins { return &plugins{tree: pluginTree(t, schemas(""))} }
 
-func TestSnapshotMarksARunInProgressByTheFileTimes(t *testing.T) {
+func TestSnapshotMarksARunInProgressWhenAFileChangesBetweenReads(t *testing.T) {
 	host := fixtureHost(t, "order-refunds")
 	host.AddLink("/work/plans/order-refunds/work/latest.md", "refund-api-k3ne.md")
 	r := reader(host, snapshotPlugins(t))
 	request := Request{Bundle: "plans/order-refunds"}
-
-	first, err := r.Snapshot(request, snapshot.Snapshot{}, nil)
-	if err != nil || len(first.Bundles) != 1 || first.Bundles[0].State() != snapshot.Valid {
-		t.Fatalf("snapshot %+v, error %v", first, err)
-	}
-	if !first.At.Equal(host.Clock) || first.Bundles[0].RunInProgress {
-		t.Errorf("at %v, run in progress %v; want the clock of the host and no run", first.At, first.Bundles[0].RunInProgress)
+	decision := "/work/plans/order-refunds/decisions/ledger-owner-m3ab.md"
+	snapshotOf := func(previous snapshot.Snapshot) snapshot.Snapshot {
+		s, _ := r.Snapshot(request, previous, nil)
+		return s
 	}
 
-	host.times["/work/plans/order-refunds/decisions/ledger-owner-m3ab.md"] = afterTheLog
-	second, err := r.Snapshot(request, first, nil)
-	if err != nil || !second.Bundles[0].RunInProgress {
-		t.Errorf("run in progress %v, error %v; want a run in progress after a decision is written", second.Bundles[0].RunInProgress, err)
+	first := snapshotOf(snapshot.Snapshot{})
+	if len(first.Bundles) != 1 || first.Bundles[0].State() != snapshot.Valid || !first.At.Equal(host.Clock) || first.Bundles[0].RunInProgress() {
+		t.Errorf("at %v, run in progress %v; want the clock of the host and no run", first.At, first.Bundles[0].RunInProgress())
 	}
 
-	host.times["/work/plans/order-refunds/decisions/ledger-owner-m3ab.md"] = beforeTheLog
 	host.times["/work/plans/order-refunds/log.md"] = afterTheLog
-	third, err := r.Snapshot(request, second, nil)
-	if err != nil || third.Bundles[0].RunInProgress {
-		t.Errorf("run in progress %v, error %v; want no run when only the generated log is newer", third.Bundles[0].RunInProgress, err)
+	second := snapshotOf(first)
+	if second.Bundles[0].RunInProgress() {
+		t.Errorf("run since %v; want no run when only the generated log is newer", second.Bundles[0].RunChange)
+	}
+
+	host.times[decision] = afterTheLog
+	third := snapshotOf(second)
+	if !third.Bundles[0].RunInProgress() {
+		t.Error("want a run in progress after a decision is written")
+	}
+
+	fourth := snapshotOf(third)
+	if !fourth.Bundles[0].RunInProgress() || !fourth.Bundles[0].RunChange.Equal(third.Bundles[0].RunChange) {
+		t.Errorf("run since %v; want the run kept by an unchanged read", fourth.Bundles[0].RunChange)
+	}
+
+	entry := "/work/plans/order-refunds/log/2026-11-15-recording-handoff-b2c3.md"
+	host.AddFile(entry, "---\ntype: Workflow Log Entry\nschema: workflow/log-entry/1\ntitle: Later run\ndescription: Later run.\ngenerated: {by: recording-handoff/7.0.0, at: 2026-11-15T10:10:00Z}\nskill: recording-handoff\naction: Initialization\n---\n\nLater run.\n", 0o644)
+	host.times[entry] = afterTheLog.Add(5 * time.Minute)
+	fifth := snapshotOf(fourth)
+	if fifth.Bundles[0].State() != snapshot.Valid || fifth.Bundles[0].RunInProgress() {
+		t.Errorf("state %s, run since %v; want the run cleared by a newer log entry", fifth.Bundles[0].State(), fifth.Bundles[0].RunChange)
 	}
 }
 
@@ -163,8 +177,8 @@ func TestSnapshotOfAFamilyFollowsTheRoadmap(t *testing.T) {
 		t.Errorf("bundles %q, %q; want the order of the roadmap", s.Bundles[0].Path, s.Bundles[1].Path)
 	}
 	for _, b := range s.Bundles {
-		if b.State() != snapshot.Valid || b.RunInProgress {
-			t.Errorf("bundle %s: state %s, run in progress %v", b.Path, b.State(), b.RunInProgress)
+		if b.State() != snapshot.Valid || b.RunInProgress() {
+			t.Errorf("bundle %s: state %s, run in progress %v", b.Path, b.State(), b.RunInProgress())
 		}
 	}
 }

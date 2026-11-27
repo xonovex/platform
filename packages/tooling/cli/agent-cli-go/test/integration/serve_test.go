@@ -262,17 +262,13 @@ func TestWorkflowServeAdmitsOnlyTheBrowserOfEachInstance(t *testing.T) {
 	}
 }
 
-func TestAChangeInAFamilyOfTwentyBundlesReachesAnOpenPageWithinTwoSeconds(t *testing.T) {
-	family := filepath.Join(t.TempDir(), "family")
-	for member := range 20 {
-		copyBundle(t, filepath.Join(family, fmt.Sprintf("member-%02d", member)))
-	}
-	writeFile(t, filepath.Join(family, "roadmap.md"), "# Roadmap\n", 0o644)
-	v := startViewer(t, family)
-	client := browser(t)
-	admit(t, client, v)
+// watchEvents opens the event stream of an admitted client and returns a
+// function that waits for the next version within a duration. It returns after
+// the detector has started and the first versions are drained, so a change
+// made afterwards is reported.
+func watchEvents(t *testing.T, client *http.Client, v viewer) func(time.Duration) (uint64, bool) {
+	t.Helper()
 	client.Timeout = 0
-
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, v.base+"/_/events", nil)
@@ -315,6 +311,19 @@ func TestAChangeInAFamilyOfTwentyBundlesReachesAnOpenPageWithinTwoSeconds(t *tes
 	for drained := true; drained; {
 		_, drained = next(300 * time.Millisecond)
 	}
+	return next
+}
+
+func TestAChangeInAFamilyOfTwentyBundlesReachesAnOpenPageWithinTwoSeconds(t *testing.T) {
+	family := filepath.Join(t.TempDir(), "family")
+	for member := range 20 {
+		copyBundle(t, filepath.Join(family, fmt.Sprintf("member-%02d", member)))
+	}
+	writeFile(t, filepath.Join(family, "roadmap.md"), "# Roadmap\n", 0o644)
+	v := startViewer(t, family)
+	client := browser(t)
+	admit(t, client, v)
+	next := watchEvents(t, client, v)
 
 	plan := filepath.Join(family, "member-17", "plan.md")
 	text, err := os.ReadFile(plan)
@@ -480,5 +489,54 @@ func TestAScriptInADiagramThatIsOpenedDirectlyDoesNotRun(t *testing.T) {
 	}
 	if response := send(t, browser(t), http.MethodGet, v.url.String(), nil); response.StatusCode != http.StatusForbidden {
 		t.Errorf("the browser did not redeem the token: %d", response.StatusCode)
+	}
+}
+
+const runMark = "A run is writing to this bundle now."
+
+func TestTheViewerMarksARunInProgressFromAWrittenDocumentUntilANewerLogEntry(t *testing.T) {
+	bundle := filepath.Join(t.TempDir(), "bundle")
+	copyBundle(t, bundle)
+	v := startViewer(t, bundle)
+	client := browser(t)
+	admit(t, client, v)
+	next := watchEvents(t, client, v)
+	client.Timeout = 10 * time.Second
+
+	// pageShows polls the page until it shows the mark, or stops showing it.
+	pageShows := func(shown bool) bool {
+		for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); {
+			page := send(t, client, http.MethodGet, v.base+"/", nil)
+			if page.StatusCode != http.StatusOK {
+				t.Fatalf("the page got %d\n%s", page.StatusCode, v.log)
+			}
+			if strings.Contains(body(page), runMark) == shown {
+				return true
+			}
+			next(200 * time.Millisecond)
+		}
+		return false
+	}
+	if !pageShows(false) {
+		t.Fatalf("a fresh copy of the bundle shows %q\n%s", runMark, v.log)
+	}
+
+	plan := filepath.Join(bundle, "plan.md")
+	text, err := os.ReadFile(plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, plan, string(text)+"\nOne more line.\n", 0o644)
+	if !pageShows(true) {
+		t.Fatalf("the page does not show %q after a document is written\n%s", runMark, v.log)
+	}
+
+	// A log instant carries whole seconds; the entry that ends the run is
+	// generated after the write of the document.
+	ends := time.Now().UTC().Add(time.Minute).Truncate(time.Second)
+	entry := fmt.Sprintf("---\ntype: Workflow Log Entry\nschema: workflow/log-entry/1\ntitle: Edit the plan\ndescription: Edited the plan.\ngenerated: {by: recording-handoff/7.0.0, at: %s}\nskill: recording-handoff\naction: Update\ntouched:\n  - plan\n---\n\nEdited the plan.\n", ends.Format(time.RFC3339))
+	writeFile(t, filepath.Join(bundle, "log", ends.Format("2006-01-02")+"-recording-handoff-b2c3.md"), entry, 0o644)
+	if !pageShows(false) {
+		t.Fatalf("the page still shows %q after a newer log entry is written\n%s", runMark, v.log)
 	}
 }

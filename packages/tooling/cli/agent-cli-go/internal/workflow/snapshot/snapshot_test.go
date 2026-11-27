@@ -113,7 +113,7 @@ type goldenPackage struct {
 }
 
 func project(b Bundle) golden {
-	g := golden{Path: b.Path, Name: b.Name, State: b.State(), OutOfDateSince: b.OutOfDateSince, RunInProgress: b.RunInProgress, Findings: []string{}}
+	g := golden{Path: b.Path, Name: b.Name, State: b.State(), OutOfDateSince: b.OutOfDateSince, RunInProgress: b.RunInProgress(), Findings: []string{}}
 	for _, f := range b.Findings {
 		g.Findings = append(g.Findings, f.String())
 	}

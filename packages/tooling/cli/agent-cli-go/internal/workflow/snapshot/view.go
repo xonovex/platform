@@ -1,8 +1,6 @@
 package snapshot
 
 import (
-	"path"
-	"strings"
 	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/activity"
@@ -119,22 +117,4 @@ func current(m workflow.Model) []workflow.WorkItem {
 		}
 	}
 	return out
-}
-
-// running reports a run in progress: a file of the bundle changed after the
-// latest log entry, which a run writes when it ends, or the bundle has files
-// and no log entry yet. The log and the generated index and log files are
-// written as a run ends, so they do not count. A log instant carries whole
-// seconds, so a file time counts by its whole seconds too.
-func running(m workflow.Model, times map[string]time.Time) bool {
-	latest, logged := activity.Latest(m)
-	for file, at := range times {
-		if name := path.Base(file); strings.HasPrefix(file, "log/") || name == "index.md" || name == "log.md" {
-			continue
-		}
-		if !logged || at.Truncate(time.Second).After(latest) {
-			return true
-		}
-	}
-	return false
 }

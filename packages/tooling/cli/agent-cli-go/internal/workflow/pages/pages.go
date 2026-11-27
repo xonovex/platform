@@ -166,7 +166,7 @@ func (s site) within(b *bundle, sec *section, d *document, c content) page {
 	if b.State() == snapshot.OutOfDate {
 		f.Banner = &banner{Bundle: b.Path, Since: instant(b.OutOfDateSince, s.snapshot.At), Findings: count(len(b.Findings), "finding", "findings"), URL: b.sectionURL(findingsSection)}
 	}
-	f.Running = b.RunInProgress
+	f.Running = b.RunInProgress()
 	return pg
 }
 

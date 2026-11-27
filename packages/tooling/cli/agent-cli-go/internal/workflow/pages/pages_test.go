@@ -326,7 +326,7 @@ func TestAFamilyLinksAChangeOfItsRoadmapThatHasNoBundleByName(t *testing.T) {
 
 func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 	s := refunds(t)
-	s.Bundles[0].RunInProgress = true
+	s.Bundles[0].RunChange = time.Date(2026, time.November, 20, 12, 0, 0, 0, time.UTC)
 	if page := render(t, s, "/log/"); !strings.Contains(page, `<p class="running" role="status">A run is writing to this bundle now.</p>`) {
 		t.Errorf("the page does not show the run:\n%s", page)
 	}

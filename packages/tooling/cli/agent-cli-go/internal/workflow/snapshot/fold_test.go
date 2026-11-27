@@ -1,6 +1,8 @@
 package snapshot
 
 import (
+	"fmt"
+	"maps"
 	"reflect"
 	"testing"
 	"time"
@@ -58,7 +60,7 @@ func TestABundleThatWasNeverValidHoldsOnlyItsFindings(t *testing.T) {
 	other.Bundles[0].Path = "plans/other"
 	for _, previous := range []Snapshot{{}, other} {
 		b := OfBundle(previous, failing, at).Bundles[0]
-		if b.State() != Invalid || b.View != nil || b.RunInProgress || !b.OutOfDateSince.IsZero() || len(b.Findings) == 0 {
+		if b.State() != Invalid || b.View != nil || b.RunInProgress() || !b.OutOfDateSince.IsZero() || len(b.Findings) == 0 {
 			t.Errorf("never valid: %+v", b)
 		}
 	}
@@ -110,36 +112,187 @@ func TestABundleTheRoadmapDoesNotListFollowsTheListedOnes(t *testing.T) {
 	}
 }
 
-func TestARunIsInProgressWhenAFileIsNewerThanTheLatestLogEntry(t *testing.T) {
-	latest := time.Date(2026, time.November, 15, 10, 0, 0, 0, time.UTC)
+// latestLog is the instant of the latest log entry of order-refunds.
+var latestLog = time.Date(2026, time.November, 15, 10, 0, 0, 0, time.UTC)
+
+// withTimes returns the read of order-refunds with the file times of
+// refunds, and the given files set over them.
+func withTimes(t *testing.T, changes map[string]time.Time) Read {
+	t.Helper()
+	read := refunds(t)
+	for file, at := range changes {
+		read.Times[file] = at
+	}
+	return read
+}
+
+// withLogEntry returns the files with one more log entry generated at the
+// given instant.
+func withLogEntry(t *testing.T, files map[string]string, generated time.Time) map[string]string {
+	t.Helper()
+	out := maps.Clone(files)
+	out["log/"+generated.Format("2006-01-02")+"-recording-handoff-b2c3.md"] = fmt.Sprintf("---\ntype: Workflow Log Entry\nschema: workflow/log-entry/1\ntitle: Later run\ndescription: Later run.\ngenerated: {by: recording-handoff/7.0.0, at: %s}\nskill: recording-handoff\naction: Initialization\n---\n\nLater run.\n", generated.Format(time.RFC3339))
+	return out
+}
+
+// reads folds the reads in order into one Snapshot, one minute apart from
+// the instant at, and returns the bundle after each fold.
+func reads(rs ...Read) []Bundle {
+	var out []Bundle
+	var s Snapshot
+	for i, r := range rs {
+		s = OfBundle(s, r, at.Add(time.Duration(i)*time.Minute))
+		out = append(out, s.Bundles[0])
+	}
+	return out
+}
+
+func TestTheFirstReadOfABundleMarksNoRunWhateverItsFileTimes(t *testing.T) {
+	newer := withTimes(t, map[string]time.Time{"plan.md": latestLog.Add(time.Hour)})
+	unlogged := readOf(t, "b", map[string]string{"notes.md": "---\ntype: Note\n---\n"})
+	unlogged.Times = map[string]time.Time{"notes.md": logged}
+	for name, read := range map[string]Read{"files newer than the latest log entry": newer, "no log entry": unlogged} {
+		if b := OfBundle(Snapshot{}, read, at).Bundles[0]; b.RunInProgress() || !b.RunChange.IsZero() {
+			t.Errorf("%s: run since %v, want no run on the first read", name, b.RunChange)
+		}
+	}
+}
+
+func TestARunIsInProgressWhenAFileChangesAfterTheLatestLogEntry(t *testing.T) {
+	written := latestLog.Add(time.Second)
 	tests := []struct {
-		name  string
-		times map[string]time.Time
-		want  bool
+		name    string
+		changes map[string]time.Time
+		want    bool
 	}{
-		{"every file older", map[string]time.Time{"plan.md": logged, "work/refund-api-k3ne.md": logged}, false},
-		{"a file of the same second", map[string]time.Time{"plan.md": latest.Add(900 * time.Millisecond)}, false},
-		{"a document written after the log entry", map[string]time.Time{"plan.md": logged, "decisions/refund-window-7k2f.md": latest.Add(time.Second)}, true},
-		{"a diagram written after the log entry", map[string]time.Time{"diagrams/flow.svg": latest.Add(time.Minute)}, true},
-		{"the log and the generated files written as a run ends", map[string]time.Time{"log/2026-11-15-x-aaaa.md": latest.Add(time.Minute), "index.md": latest.Add(time.Minute), "work/index.md": latest.Add(time.Minute), "log.md": latest.Add(time.Minute)}, false},
+		{"nothing changes", nil, false},
+		{"a document is written after the log entry", map[string]time.Time{"decisions/refund-window-7k2f.md": written}, true},
+		{"a diagram is new after the log entry", map[string]time.Time{"diagrams/flow.svg": written}, true},
+		{"a document changes within the second of the log entry", map[string]time.Time{"plan.md": latestLog.Add(900 * time.Millisecond)}, false},
+		{"a document changes to a time before the log entry", map[string]time.Time{"plan.md": logged.Add(time.Minute)}, false},
+		{"the log and the generated files change", map[string]time.Time{"log/2026-11-15-x-aaaa.md": written, "index.md": written, "work/index.md": written, "log.md": written}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			read := refunds(t)
-			read.Times = tt.times
-			if got := OfBundle(Snapshot{}, read, at).Bundles[0].RunInProgress; got != tt.want {
-				t.Errorf("run in progress = %v, want %v", got, tt.want)
+			got := reads(refunds(t), withTimes(t, tt.changes))[1]
+			if got.RunInProgress() != tt.want {
+				t.Errorf("run in progress = %v, want %v", got.RunInProgress(), tt.want)
+			}
+			if tt.want && !got.RunChange.Equal(written) {
+				t.Errorf("run since %v, want the time of the change %v", got.RunChange, written)
 			}
 		})
 	}
-	read := readOf(t, "b", map[string]string{"notes.md": "---\ntype: Note\n---\n"})
-	read.Times = map[string]time.Time{"notes.md": logged}
-	if !OfBundle(Snapshot{}, read, at).Bundles[0].RunInProgress {
-		t.Error("a bundle with files and no log entry is not marked as written to")
+}
+
+func TestTheRunStartsAtTheLatestChangeOfTheRead(t *testing.T) {
+	second := withTimes(t, map[string]time.Time{"plan.md": latestLog.Add(time.Minute), "decisions/refund-window-7k2f.md": latestLog.Add(time.Hour + 500*time.Millisecond)})
+	if got := reads(refunds(t), second)[1].RunChange; !got.Equal(latestLog.Add(time.Hour)) {
+		t.Errorf("run since %v, want the latest change in whole seconds", got)
 	}
-	read.Times = map[string]time.Time{}
-	if OfBundle(Snapshot{}, read, at).Bundles[0].RunInProgress {
-		t.Error("a bundle without files is marked as written to")
+}
+
+func TestARemovedFileMarksARunFromTheInstantOfTheEarlierRead(t *testing.T) {
+	second := refunds(t)
+	delete(second.Times, "plan.md")
+	if got := reads(refunds(t), second)[1].RunChange; !got.Equal(at) {
+		t.Errorf("run since %v, want the instant of the earlier read %v", got, at)
+	}
+	onlyLog := refunds(t)
+	onlyLog.Times["log/2026-11-15-x-aaaa.md"] = logged
+	third := refunds(t)
+	if b := reads(onlyLog, third)[1]; b.RunInProgress() {
+		t.Errorf("a removed log entry marked a run since %v", b.RunChange)
+	}
+}
+
+func TestARunStaysInProgressUntilANewerLogEntryAppears(t *testing.T) {
+	written := latestLog.Add(time.Hour)
+	changed := withTimes(t, map[string]time.Time{"plan.md": written})
+	bundles := reads(refunds(t), changed, changed, changed)
+	if !bundles[1].RunInProgress() || !bundles[2].RunInProgress() || !bundles[2].RunChange.Equal(written) {
+		t.Errorf("run since %v then %v, want the run kept with the same change", bundles[1].RunChange, bundles[2].RunChange)
+	}
+
+	logAfter := readOf(t, "plans/order-refunds", withLogEntry(t, fixture(t, "order-refunds"), written.Add(time.Minute)))
+	logAfter.Times = maps.Clone(changed.Times)
+	logAfter.Times["log/later.md"] = written.Add(time.Minute)
+	bundles = reads(refunds(t), changed, logAfter)
+	if !bundles[1].RunInProgress() || bundles[2].RunInProgress() {
+		t.Errorf("run since %v then %v, want the run cleared by a newer log entry", bundles[1].RunChange, bundles[2].RunChange)
+	}
+}
+
+func TestARunStaysInProgressWhileAChangeIsNewerThanTheLatestLogEntry(t *testing.T) {
+	first, second := latestLog.Add(time.Hour), latestLog.Add(3*time.Hour)
+	early := withTimes(t, map[string]time.Time{"plan.md": first})
+	late := withTimes(t, map[string]time.Time{"plan.md": first, "decisions/refund-window-7k2f.md": second})
+	between := readOf(t, "plans/order-refunds", withLogEntry(t, fixture(t, "order-refunds"), latestLog.Add(2*time.Hour)))
+	between.Times = maps.Clone(late.Times)
+	between.Times["log/between.md"] = latestLog.Add(2 * time.Hour)
+	bundles := reads(refunds(t), early, late, between)
+	if !bundles[2].RunChange.Equal(second) || !bundles[3].RunInProgress() {
+		t.Errorf("run change %v then %v, want the newest change kept past an older log entry", bundles[2].RunChange, bundles[3].RunChange)
+	}
+}
+
+func TestALogEntryOfTheSameSecondAsTheChangeEndsTheRun(t *testing.T) {
+	written := latestLog.Add(time.Hour)
+	changed := withTimes(t, map[string]time.Time{"plan.md": written.Add(400 * time.Millisecond)})
+	same := readOf(t, "plans/order-refunds", withLogEntry(t, fixture(t, "order-refunds"), written))
+	same.Times = maps.Clone(changed.Times)
+	same.Times["log/same.md"] = written
+	bundles := reads(refunds(t), changed, same)
+	if !bundles[1].RunInProgress() || bundles[2].RunInProgress() {
+		t.Errorf("run change %v then %v, want the run ended by a log entry of the same second", bundles[1].RunChange, bundles[2].RunChange)
+	}
+}
+
+func TestARunInAFailingReadUsesTheKeptViewAndTheTimesOfTheRead(t *testing.T) {
+	failing := readOf(t, "plans/order-refunds", broken(fixture(t, "order-refunds")))
+	failing.Times = maps.Clone(refunds(t).Times)
+	failing.Times["decisions/refund-window-7k2f.md"] = latestLog.Add(time.Hour)
+	b := reads(refunds(t), failing, failing)
+	if b[1].State() != OutOfDate || !b[1].RunInProgress() || !b[2].RunInProgress() {
+		t.Errorf("state %s, run since %v then %v; want a run on the kept view", b[1].State(), b[1].RunChange, b[2].RunChange)
+	}
+	never := readOf(t, "b", broken(fixture(t, "order-refunds")))
+	never.Times = map[string]time.Time{"a.md": at}
+	later := never
+	later.Times = map[string]time.Time{"a.md": at.Add(time.Hour)}
+	if b := reads(never, later)[1]; b.View != nil || b.RunInProgress() {
+		t.Errorf("a bundle without a view marked a run since %v", b.RunChange)
+	}
+}
+
+func TestOnlyTheMemberOfAFamilyThatChangedShowsTheRun(t *testing.T) {
+	stamp := func(read FamilyRead, changes map[string]map[string]time.Time) FamilyRead {
+		members := make([]Read, len(read.Members))
+		for i, m := range read.Members {
+			m.Times = map[string]time.Time{"plan.md": logged}
+			for file, at := range changes[m.Name] {
+				m.Times[file] = at
+			}
+			members[i] = m
+		}
+		read.Members = members
+		return read
+	}
+	base := familyOf(t, "plans/shop", fixture(t, "shop"))
+	first := OfFamily(Snapshot{}, stamp(base, nil), at)
+	second := OfFamily(first, stamp(base, map[string]map[string]time.Time{"payments-api": {"plan.md": at.Add(time.Hour)}}), at.Add(time.Minute))
+	got := map[string]bool{}
+	for _, b := range second.Bundles {
+		got[b.Name] = b.RunInProgress()
+	}
+	if !got["payments-api"] || got["checkout-ui"] || len(got) != 2 {
+		t.Errorf("run in progress by member = %v, want only payments-api", got)
+	}
+	unlogged := OfFamily(second, stamp(base, map[string]map[string]time.Time{"payments-api": {"plan.md": at.Add(time.Hour)}, "checkout-ui": {"notes.md": at}}), at.Add(2*time.Minute))
+	for _, b := range unlogged.Bundles {
+		if !b.RunInProgress() {
+			t.Errorf("bundle %s: no run, want the kept run of payments-api and the new file of checkout-ui", b.Name)
+		}
 	}
 }
 
