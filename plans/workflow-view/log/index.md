@@ -1,5 +1,7 @@
 # Log entries
 
+* [Link the typed acceptance of the cost failure](2026-11-27-revising-plan-koce.md) - The generated block of the plan links the decision that supersedes decisions/baselines-failure-kept-2bel.
+* [Type the acceptance of the cost failure](2026-11-27-settling-questions-ytaw.md) - Recorded the operator's acceptance of criterion c2 of work/skill-eval-baselines-g2wf as a typed accepts key on a decision that supersedes decisions/baselines-failure-kept-2bel.
 * [Implement typed acceptances](2026-11-27-implementing-work-item-5sv7.md) - Built the accepts key of a decision in the schema, both checkers, the library, the viewer and status, and described it in the skills; c6 waits on the decision that accepts the cost failure of the evaluation baselines.
 * [Confirm typed acceptances and the fixture hashes](2026-11-27-defining-work-items-eplx.md) - The operator confirmed the written definitions of work/typed-acceptances-cjkl and work/fixture-hashes-43sa.
 * [Define typed acceptances and the fixture hashes](2026-11-27-defining-work-items-2czk.md) - Wrote the criteria, dependencies and skills of work/typed-acceptances-cjkl and work/fixture-hashes-43sa as drafts from the cut the operator approved.

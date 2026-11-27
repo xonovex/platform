@@ -3,7 +3,7 @@ type: Workflow Plan
 schema: workflow/plan/1
 title: Live web viewer of a Workflow bundle
 description: A live, read-only web viewer shows everything a Workflow bundle or family holds, built on typed bundle data and a workflow independent of version control.
-generated: {by: revising-plan/7.0.0, at: 2026-11-27T13:37:05Z}
+generated: {by: revising-plan/7.0.0, at: 2026-11-27T14:07:35Z}
 verified: {by: human:deorder, at: 2026-11-27T13:37:05Z}
 status: stable
 owners:
@@ -147,7 +147,7 @@ Out of scope:
 - [Operations without version control](/decisions/unserved-operations-rfr2.md)
 - [Roadmap check in the status of a family](/decisions/status-roadmap-key-snfc.md)
 - [A run in progress is a change the server saw](/decisions/run-in-progress-signal-3inw.md)
-- [The cost failure of the evaluation baselines stays on record](/decisions/baselines-failure-kept-2bel.md)
+- [The cost failure of the evaluation baselines is an accepted failure](/decisions/baselines-failure-accepted-l3bv.md)
 - [Typed acceptances and the fixture intent in this change](/decisions/all-follow-ups-here-jeil.md)
 - [An acceptance of a failed criterion is a key on a decision](/decisions/acceptance-on-a-decision-rtgt.md)
 - [Fixtures leave the generated files out on purpose, and their hashes are text](/decisions/fixtures-without-generated-files-svb6.md)

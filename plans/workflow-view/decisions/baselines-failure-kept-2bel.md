@@ -6,6 +6,8 @@ description: Work item skill-eval-baselines-g2wf keeps its failed cost criterion
 generated: {by: settling-questions/7.0.0, at: 2026-11-27T11:28:48Z}
 verified: {by: human:deorder, at: 2026-11-27T11:28:48Z}
 state: settled
+status: deprecated
+superseded_by: decisions/baselines-failure-accepted-l3bv
 depends_on:
   - decisions/follow-up-scope-lkvj
 sources:
