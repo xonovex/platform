@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-11-27
+* **Update**: # Summary [2026-11-27-revising-plan-3wwu](/log/2026-11-27-revising-plan-3wwu.md)
+* **Update**: # Summary [2026-11-27-revising-plan-oi6w](/log/2026-11-27-revising-plan-oi6w.md)
+
 ## 2026-11-26
 * **Update**: work/pooled-eval-comparison-qjqz is stable with a verified entry for the operator. [2026-11-27-defining-work-items-ljjj](/log/2026-11-27-defining-work-items-ljjj.md)
 * **Update**: Defined work/pooled-eval-comparison-qjqz with criteria c1 to c6; it has no work package, like every item of the plan, and stays draft until the operator confirms it. [2026-11-26-defining-work-items-pbk6](/log/2026-11-26-defining-work-items-pbk6.md)

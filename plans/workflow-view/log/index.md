@@ -1,5 +1,7 @@
 # Log entries
 
+* [Confirm the raised cost cap](2026-11-27-revising-plan-3wwu.md) - The operator confirmed the amended definition of the pooled comparison work item.
+* [Raise the cost cap of the pooled comparison](2026-11-27-revising-plan-oi6w.md) - Amended the cost criterion of the pooled comparison work item to the cap the operator raised from 100 to 135 US dollars.
 * [Confirm the pooled comparison work item](2026-11-27-defining-work-items-ljjj.md) - The operator confirmed the definition of the pooled comparison work item after it was written and shown.
 * [Define the pooled comparison work item](2026-11-26-defining-work-items-pbk6.md) - Completed the outline row of the pooled comparison with six criteria after the operator approved the cut and a cap of 100 US dollars.
 * [Confirm the revised plan](2026-11-26-revising-plan-5h47.md) - The operator confirmed the plan and the seven work files that the revision of the close-out decisions returned to draft.

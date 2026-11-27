@@ -3,8 +3,8 @@ type: Workflow Work Item
 schema: workflow/work-item/1
 title: Pooled comparison of the skill evaluations
 description: agent-eval compares a run with its baseline by the pooled with-skill pass rate at one-sided 95 percent confidence, and every skill this change touches is compared on six runs within the operator cap.
-generated: {by: defining-work-items/7.0.0, at: 2026-11-26T23:04:25Z}
-verified: {by: human:deorder, at: 2026-11-26T23:04:25Z}
+generated: {by: revising-plan/7.0.0, at: 2026-11-27T07:52:53Z}
+verified: {by: human:deorder, at: 2026-11-27T07:52:53Z}
 status: stable
 kind: work-item
 team: platform
@@ -33,7 +33,7 @@ criteria:
     text: "No touched skill, using-git included, fails the pooled comparison of six runs of the current skill text against its baseline."
     verification: "Run agent-eval baseline compare for each of the 26 runs of the current text."
   - id: c6
-    text: "Every paid run started after the operator approved it and the total stayed within the approved cap of 100 US dollars."
+    text: "Every paid run started after the operator approved it and the total stayed within the approved cap of 135 US dollars, which the operator raised from 100 US dollars before the total reached 100."
     verification: "Read the authorization of the log entry of each run and the total that agent-eval cost reports."
 skills_to_consult:
   - evaluating-skills
@@ -46,5 +46,5 @@ The workflow change can show that no skill it touched got worse, with a comparis
 
 # Notes
 
-- The operator approved a cap of 100 US dollars for the runs of c4 and c5, with the with-skill arm only.
+- The operator approved a cap of 100 US dollars for the runs of c4 and c5, with the with-skill arm only, and raised it to 135 US dollars on 2026-11-27, after the first baseline pass spent 53.16 US dollars and six of its output halves were voided by infrastructure faults.
 - The baselines and the comparison use the same model, harness and plugin directory layout as the runs of commit d97e87d9, with six runs of every case.
