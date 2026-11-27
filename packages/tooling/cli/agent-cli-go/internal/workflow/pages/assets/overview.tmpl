@@ -1,27 +1,27 @@
 {{define "main" -}}
 {{with .Lead}}<p class="lead">{{.}}</p>{{end}}
-<section aria-labelledby="phases">
-<h2 id="phases">Phases</h2>
-<ol class="tasks">
+<section class="page-section" aria-labelledby="phases">
+<h2 class="page-section__title" id="phases">Phases</h2>
+<ol class="item-list">
 {{- range .Phases}}
-<li>{{template "value" .Name}}: {{template "value" .Status}}, {{.Fact}}</li>
+<li class="item-list__item">{{template "value" .Name}}: {{template "value" .Status}}, {{.Fact}}</li>
 {{- end}}
 </ol>
 </section>
-<section aria-labelledby="needs-you">
-<h2 id="needs-you">Needs you</h2>
+<section class="page-section" aria-labelledby="needs-you">
+<h2 class="page-section__title" id="needs-you">Needs you</h2>
 {{- if .Needs}}
-<ul class="list">
+<ul class="item-list">
 {{- range .Needs}}
-<li>{{.Need}}: {{template "value" .Entry}}</li>
+<li class="item-list__item">{{.Need}}: {{template "value" .Entry}}</li>
 {{- end}}
 </ul>
 {{- else}}
 <p>Nothing needs you now.</p>
 {{- end}}
 </section>
-<section aria-labelledby="activity">
-<h2 id="activity">Latest activity</h2>
+<section class="page-section" aria-labelledby="activity">
+<h2 class="page-section__title" id="activity">Latest activity</h2>
 {{- if .Activity.Rows}}
 {{template "table" .Activity}}
 {{- else}}

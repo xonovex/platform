@@ -54,8 +54,16 @@ type Pages interface {
 	// which the page hands to the live script so that it reloads on the next
 	// version.
 	Page(s snapshot.Snapshot, version uint64, path string) (html []byte, found bool, err error)
-	// Stylesheet returns the CSS that every page links at StylePath.
-	Stylesheet() []byte
+	// Asset returns the asset of the pages at the name under AssetsPath, or
+	// found false. A name holds the digest of the assets, so the server lets
+	// the browser keep what it returns.
+	Asset(name string) (asset Asset, found bool)
+}
+
+// Asset is a stylesheet, a script or a font that the pages load.
+type Asset struct {
+	Type string
+	Body []byte
 }
 
 // Checker makes the tree checks of the work items of the model of the bundle

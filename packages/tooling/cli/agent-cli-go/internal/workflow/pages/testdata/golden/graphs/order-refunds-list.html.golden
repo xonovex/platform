@@ -1,7 +1,7 @@
-<h3 id="work-graph-text">The dependency graph as text</h3>
-<ul class="list" aria-labelledby="work-graph-text">
-<li><a href="/work/refund-api-k3ne">Refund API</a> <span class="status tone-positive">delivery prepared</span>: depends on no other work item</li>
-<li><a href="/work/refund-email-c5rt">Refund email</a> <span class="status tone-positive">validated</span>: depends on no other work item</li>
-<li><a href="/work/refund-ledger-q7wd">Refund ledger entry</a> <span class="status tone-risk">failing</span>: depends on no other work item</li>
-<li><a href="/work/refund-report-x4dn">Refund report</a> <span class="status tone-neutral">waiting</span>: depends on <a href="/work/refund-ledger-q7wd">Refund ledger entry</a></li>
+<h3 class="page-section__subtitle" id="work-graph-text">The dependency graph as text</h3>
+<ul class="item-list" aria-labelledby="work-graph-text">
+<li class="item-list__item"><a href="/work/refund-api-k3ne">Refund API</a> <span class="badge badge--green">delivery prepared</span>: depends on no other work item</li>
+<li class="item-list__item"><a href="/work/refund-email-c5rt">Refund email</a> <span class="badge badge--green">validated</span>: depends on no other work item</li>
+<li class="item-list__item"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a> <span class="badge badge--red">failing</span>: depends on no other work item</li>
+<li class="item-list__item"><a href="/work/refund-report-x4dn">Refund report</a> <span class="badge">waiting</span>: depends on <a href="/work/refund-ledger-q7wd">Refund ledger entry</a></li>
 </ul>

@@ -117,7 +117,8 @@ func TestEveryResponseSendsNoReferrer(t *testing.T) {
 		"missing":   get("/missing"),
 		"broken":    get("/broken"),
 		"script":    get(ScriptPath),
-		"style":     get(StylePath),
+		"asset":     get(AssetsPath + "d1/style.css"),
+		"no asset":  get(AssetsPath + "d0/style.css"),
 		"file":      get(FileURL(lone().Bundles[0], "lead.svg")),
 		"no file":   get(FileURL(lone().Bundles[0], "gone.svg")),
 		"check":     get(CheckPath),
@@ -143,7 +144,7 @@ func TestAPageIsRenderedFromTheLatestSnapshotUnderItsPolicy(t *testing.T) {
 	if header.Get("Content-Type") != "text/html; charset=utf-8" || header.Get("Content-Security-Policy") != pagePolicy || header.Get("X-Content-Type-Options") != "nosniff" || header.Get("Cache-Control") != "no-store" {
 		t.Errorf("headers %v", header)
 	}
-	for _, directive := range []string{"default-src 'none'", "script-src 'self'", "frame-ancestors 'none'"} {
+	for _, directive := range []string{"default-src 'none'", "script-src 'self'", "font-src 'self'", "frame-ancestors 'none'"} {
 		if !strings.Contains(pagePolicy, directive) {
 			t.Errorf("the page policy lacks %s", directive)
 		}
@@ -177,10 +178,17 @@ func TestTheLiveScriptListensToTheEventsOfTheServer(t *testing.T) {
 	}
 }
 
-func TestTheStylesheetOfThePagesIsServed(t *testing.T) {
-	w := newFixture(t, lone()).serve(get(StylePath))
-	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/css; charset=utf-8" || w.Body.String() != stylesheet {
+func TestAnAssetOfThePagesIsServedForTheBrowserToKeep(t *testing.T) {
+	w := newFixture(t, lone()).serve(get(AssetsPath + "d1/style.css"))
+	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/css; charset=utf-8" || w.Header().Get("Cache-Control") != assetCache || w.Body.String() != stylesheet {
 		t.Fatalf("status %d, headers %v, body %q", w.Code, w.Header(), w.Body.String())
+	}
+}
+
+func TestAnAssetThatThePagesDoNotHaveIsNotFound(t *testing.T) {
+	w := newFixture(t, lone()).serve(get(AssetsPath + "d0/style.css"))
+	if w.Code != http.StatusNotFound || w.Header().Get("Content-Security-Policy") != refusalPolicy || w.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("status %d, headers %v", w.Code, w.Header())
 	}
 }
 

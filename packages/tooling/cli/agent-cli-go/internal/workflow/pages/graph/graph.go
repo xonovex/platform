@@ -73,10 +73,7 @@ const (
 	FontSize   = 14
 	lineHeight = 18
 	// boxWidth is the width of every box; a long title wraps to more lines.
-	boxWidth = 240
-	// Bar is the width of the band at the left side of a box that carries the
-	// tone of its status.
-	Bar        = 6
+	boxWidth   = 240
 	padX       = 14
 	padY       = 10
 	statusGap  = 4

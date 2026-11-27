@@ -1,119 +1,106 @@
-<svg role="img" aria-labelledby="work-graph-caption" width="608" height="1190" viewBox="0 0 608 1190" font-size="14">
-<path class="edge" d="M404 724 C404 752 400 752 400 781"/>
-<polygon class="head" points="395,772 400,781 405,772"/>
-<path class="edge" d="M404 598 C404 622 404 622 404 646"/>
-<polygon class="head" points="399,637 404,646 409,637"/>
-<path class="edge" d="M304 1066 C304 1090 304 1090 304 1114"/>
-<polygon class="head" points="299,1105 304,1114 309,1105"/>
-<path class="edge" d="M404 463 C404 491 404 491 404 520"/>
-<polygon class="head" points="399,511 404,520 409,511"/>
-<path class="edge" d="M246 346 C246 374 364 374 364 403"/>
-<polygon class="head" points="359,394 364,403 369,394"/>
-<path class="edge" d="M470 337 C470 370 444 370 444 403"/>
-<polygon class="head" points="439,394 444,403 449,394"/>
-<path class="edge" d="M338 94 C338 118 338 118 338 142"/>
-<polygon class="head" points="333,133 338,142 343,133"/>
-<path class="edge" d="M344 724 C344 748 176 748 176 772"/>
-<polygon class="head" points="171,763 176,772 181,763"/>
-<path class="edge" d="M140 472 C140 496 140 496 140 520 C140 559 140 559 140 598 C140 622 140 622 140 646 C140 685 140 685 140 724 C140 748 96 748 96 772"/>
-<polygon class="head" points="91,763 96,772 101,763"/>
-<path class="edge" d="M298 220 C298 244 206 244 206 268"/>
-<polygon class="head" points="201,259 206,268 211,259"/>
-<path class="edge" d="M378 220 C378 248 470 248 470 277"/>
-<polygon class="head" points="465,268 470,277 475,268"/>
-<path class="edge" d="M166 346 C166 370 140 370 140 394"/>
-<polygon class="head" points="135,385 140,394 145,385"/>
-<path class="edge" d="M472 958 C472 982 344 982 344 1006"/>
-<polygon class="head" points="339,997 344,1006 349,997"/>
-<path class="edge" d="M136 850 C136 874 136 874 136 898 C136 928 136 928 136 958 C136 982 264 982 264 1006"/>
-<polygon class="head" points="259,997 264,1006 269,997"/>
-<path class="edge" d="M464 724 C464 748 544 748 544 772 C544 811 544 811 544 850 C544 874 512 874 512 898"/>
-<polygon class="head" points="507,889 512,898 517,889"/>
-<path class="edge" d="M400 841 C400 869 432 869 432 898"/>
-<polygon class="head" points="427,889 432,898 437,889"/>
-<g class="node tone-positive">
-<rect class="box" x="280" y="781" width="240" height="60" rx="4"/>
-<rect class="bar" x="280" y="781" width="6" height="60" rx="2"/>
-<text class="title" x="294" y="804">Change detection port</text>
-<text class="state" x="294" y="826">validated</text>
+<svg class="dependency-graph__drawing" role="img" aria-labelledby="work-graph-caption" width="608" height="1190" viewBox="0 0 608 1190" font-size="14">
+<path class="dependency-graph__edge" d="M404 724 C404 752 400 752 400 781"/>
+<polygon class="dependency-graph__head" points="395,772 400,781 405,772"/>
+<path class="dependency-graph__edge" d="M404 598 C404 622 404 622 404 646"/>
+<polygon class="dependency-graph__head" points="399,637 404,646 409,637"/>
+<path class="dependency-graph__edge" d="M304 1066 C304 1090 304 1090 304 1114"/>
+<polygon class="dependency-graph__head" points="299,1105 304,1114 309,1105"/>
+<path class="dependency-graph__edge" d="M404 463 C404 491 404 491 404 520"/>
+<polygon class="dependency-graph__head" points="399,511 404,520 409,511"/>
+<path class="dependency-graph__edge" d="M246 346 C246 374 364 374 364 403"/>
+<polygon class="dependency-graph__head" points="359,394 364,403 369,394"/>
+<path class="dependency-graph__edge" d="M470 337 C470 370 444 370 444 403"/>
+<polygon class="dependency-graph__head" points="439,394 444,403 449,394"/>
+<path class="dependency-graph__edge" d="M338 94 C338 118 338 118 338 142"/>
+<polygon class="dependency-graph__head" points="333,133 338,142 343,133"/>
+<path class="dependency-graph__edge" d="M344 724 C344 748 176 748 176 772"/>
+<polygon class="dependency-graph__head" points="171,763 176,772 181,763"/>
+<path class="dependency-graph__edge" d="M140 472 C140 496 140 496 140 520 C140 559 140 559 140 598 C140 622 140 622 140 646 C140 685 140 685 140 724 C140 748 96 748 96 772"/>
+<polygon class="dependency-graph__head" points="91,763 96,772 101,763"/>
+<path class="dependency-graph__edge" d="M298 220 C298 244 206 244 206 268"/>
+<polygon class="dependency-graph__head" points="201,259 206,268 211,259"/>
+<path class="dependency-graph__edge" d="M378 220 C378 248 470 248 470 277"/>
+<polygon class="dependency-graph__head" points="465,268 470,277 475,268"/>
+<path class="dependency-graph__edge" d="M166 346 C166 370 140 370 140 394"/>
+<polygon class="dependency-graph__head" points="135,385 140,394 145,385"/>
+<path class="dependency-graph__edge" d="M472 958 C472 982 344 982 344 1006"/>
+<polygon class="dependency-graph__head" points="339,997 344,1006 349,997"/>
+<path class="dependency-graph__edge" d="M136 850 C136 874 136 874 136 898 C136 928 136 928 136 958 C136 982 264 982 264 1006"/>
+<polygon class="dependency-graph__head" points="259,997 264,1006 269,997"/>
+<path class="dependency-graph__edge" d="M464 724 C464 748 544 748 544 772 C544 811 544 811 544 850 C544 874 512 874 512 898"/>
+<polygon class="dependency-graph__head" points="507,889 512,898 517,889"/>
+<path class="dependency-graph__edge" d="M400 841 C400 869 432 869 432 898"/>
+<polygon class="dependency-graph__head" points="427,889 432,898 437,889"/>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="280" y="781" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="294" y="804">Change detection port</text>
+<text class="dependency-graph__state" x="294" y="826">validated</text>
 </g>
-<g class="node tone-positive">
-<rect class="box" x="284" y="646" width="240" height="78" rx="4"/>
-<rect class="bar" x="284" y="646" width="6" height="78" rx="2"/>
-<text class="title" x="298" y="669">Snapshot of a bundle in</text>
-<text class="title" x="298" y="687">agent-cli</text>
-<text class="state" x="298" y="709">delivery prepared</text>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="284" y="646" width="240" height="78" rx="6"/>
+<text class="dependency-graph__title" x="298" y="669">Snapshot of a bundle in</text>
+<text class="dependency-graph__title" x="298" y="687">agent-cli</text>
+<text class="dependency-graph__state" x="298" y="709">delivery prepared</text>
 </g>
-<g class="node tone-positive">
-<rect class="box" x="184" y="1114" width="240" height="60" rx="4"/>
-<rect class="bar" x="184" y="1114" width="6" height="60" rx="2"/>
-<text class="title" x="198" y="1137">Dependency graphs</text>
-<text class="state" x="198" y="1159">ready</text>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="184" y="1114" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="198" y="1137">Dependency graphs</text>
+<text class="dependency-graph__state" x="198" y="1159">ready</text>
 </g>
-<g class="node tone-positive">
-<rect class="box" x="218" y="16" width="240" height="78" rx="4"/>
-<rect class="bar" x="218" y="16" width="6" height="78" rx="2"/>
-<text class="title" x="232" y="39">Key migration of the bundles</text>
-<text class="title" x="232" y="57">in this repository</text>
-<text class="state" x="232" y="79">validated</text>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="218" y="16" width="240" height="78" rx="6"/>
+<text class="dependency-graph__title" x="232" y="39">Key migration of the bundles</text>
+<text class="dependency-graph__title" x="232" y="57">in this repository</text>
+<text class="dependency-graph__state" x="232" y="79">validated</text>
 </g>
-<g class="node tone-positive">
-<rect class="box" x="284" y="520" width="240" height="78" rx="4"/>
-<rect class="bar" x="284" y="520" width="6" height="78" rx="2"/>
-<text class="title" x="298" y="543">Library derivations of the</text>
-<text class="title" x="298" y="561">skills&#39; rules</text>
-<text class="state" x="298" y="583">validated</text>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="284" y="520" width="240" height="78" rx="6"/>
+<text class="dependency-graph__title" x="298" y="543">Library derivations of the</text>
+<text class="dependency-graph__title" x="298" y="561">skills&#39; rules</text>
+<text class="dependency-graph__state" x="298" y="583">validated</text>
 </g>
-<g class="node tone-positive">
-<rect class="box" x="284" y="403" width="240" height="60" rx="4"/>
-<rect class="bar" x="284" y="403" width="6" height="60" rx="2"/>
-<text class="title" x="298" y="426">Typed model and key contract</text>
-<text class="state" x="298" y="448">validated</text>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="284" y="403" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="298" y="426">Typed model and key contract</text>
+<text class="dependency-graph__state" x="298" y="448">validated</text>
 </g>
-<g class="node tone-risk">
-<rect class="box" x="218" y="142" width="240" height="78" rx="4"/>
-<rect class="bar" x="218" y="142" width="6" height="78" rx="2"/>
-<text class="title" x="232" y="165">Evaluation baselines of the</text>
-<text class="title" x="232" y="183">changed skills</text>
-<text class="state" x="232" y="205">failing</text>
+<g class="dependency-graph__node dependency-graph__node--risk">
+<rect class="dependency-graph__box" x="218" y="142" width="240" height="78" rx="6"/>
+<text class="dependency-graph__title" x="232" y="165">Evaluation baselines of the</text>
+<text class="dependency-graph__title" x="232" y="183">changed skills</text>
+<text class="dependency-graph__state" x="232" y="205">failing</text>
 </g>
-<g class="node tone-neutral">
-<rect class="box" x="16" y="772" width="240" height="78" rx="4"/>
-<rect class="bar" x="16" y="772" width="6" height="78" rx="2"/>
-<text class="title" x="30" y="795">Tree check port with a git</text>
-<text class="title" x="30" y="813">adapter</text>
-<text class="state" x="30" y="835">implemented</text>
+<g class="dependency-graph__node dependency-graph__node--neutral">
+<rect class="dependency-graph__box" x="16" y="772" width="240" height="78" rx="6"/>
+<text class="dependency-graph__title" x="30" y="795">Tree check port with a git</text>
+<text class="dependency-graph__title" x="30" y="813">adapter</text>
+<text class="dependency-graph__state" x="30" y="835">implemented</text>
 </g>
-<g class="node tone-positive">
-<rect class="box" x="86" y="268" width="240" height="78" rx="4"/>
-<rect class="bar" x="86" y="268" width="6" height="78" rx="2"/>
-<text class="title" x="100" y="291">Typed bundle keys in the</text>
-<text class="title" x="100" y="309">skills and both checkers</text>
-<text class="state" x="100" y="331">validated</text>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="86" y="268" width="240" height="78" rx="6"/>
+<text class="dependency-graph__title" x="100" y="291">Typed bundle keys in the</text>
+<text class="dependency-graph__title" x="100" y="309">skills and both checkers</text>
+<text class="dependency-graph__state" x="100" y="331">validated</text>
 </g>
-<g class="node tone-positive">
-<rect class="box" x="350" y="277" width="240" height="60" rx="4"/>
-<rect class="bar" x="350" y="277" width="6" height="60" rx="2"/>
-<text class="title" x="364" y="300">Typed family roadmap</text>
-<text class="state" x="364" y="322">validated</text>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="350" y="277" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="364" y="300">Typed family roadmap</text>
+<text class="dependency-graph__state" x="364" y="322">validated</text>
 </g>
-<g class="node tone-positive">
-<rect class="box" x="20" y="394" width="240" height="78" rx="4"/>
-<rect class="bar" x="20" y="394" width="6" height="78" rx="2"/>
-<text class="title" x="34" y="417">Version-control operations in</text>
-<text class="title" x="34" y="435">the workflow skills</text>
-<text class="state" x="34" y="457">validated</text>
+<g class="dependency-graph__node dependency-graph__node--positive">
+<rect class="dependency-graph__box" x="20" y="394" width="240" height="78" rx="6"/>
+<text class="dependency-graph__title" x="34" y="417">Version-control operations in</text>
+<text class="dependency-graph__title" x="34" y="435">the workflow skills</text>
+<text class="dependency-graph__state" x="34" y="457">validated</text>
 </g>
-<g class="node tone-neutral">
-<rect class="box" x="184" y="1006" width="240" height="60" rx="4"/>
-<rect class="bar" x="184" y="1006" width="6" height="60" rx="2"/>
-<text class="title" x="198" y="1029">Viewer pages</text>
-<text class="state" x="198" y="1051">implemented</text>
+<g class="dependency-graph__node dependency-graph__node--neutral">
+<rect class="dependency-graph__box" x="184" y="1006" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="198" y="1029">Viewer pages</text>
+<text class="dependency-graph__state" x="198" y="1051">implemented</text>
 </g>
-<g class="node tone-neutral">
-<rect class="box" x="352" y="898" width="240" height="60" rx="4"/>
-<rect class="bar" x="352" y="898" width="6" height="60" rx="2"/>
-<text class="title" x="366" y="921">The workflow serve command</text>
-<text class="state" x="366" y="943">waiting</text>
+<g class="dependency-graph__node dependency-graph__node--neutral">
+<rect class="dependency-graph__box" x="352" y="898" width="240" height="60" rx="6"/>
+<text class="dependency-graph__title" x="366" y="921">The workflow serve command</text>
+<text class="dependency-graph__state" x="366" y="943">waiting</text>
 </g>
 </svg>

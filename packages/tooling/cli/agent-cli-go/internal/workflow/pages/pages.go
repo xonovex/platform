@@ -42,13 +42,6 @@ func init() {
 // Renderer renders the pages of the viewer.
 type Renderer struct{}
 
-// Stylesheet implements serve.Pages.
-func (Renderer) Stylesheet() []byte {
-	// The file is part of the binary, so reading it cannot fail.
-	style, _ := assets.ReadFile("assets/style.css")
-	return style
-}
-
 // Page implements serve.Pages: the page at the URL path of the Snapshot, as
 // the URL scheme of the section type lays them out.
 func (Renderer) Page(s snapshot.Snapshot, version uint64, path string) ([]byte, bool, error) {
@@ -73,6 +66,7 @@ type frame struct {
 	Site    string
 	Version uint64
 	Script  string
+	Chrome  string
 	Style   string
 	Nav     []navigation
 	Crumbs  []value
@@ -104,7 +98,7 @@ type content struct {
 }
 
 func (s site) frame(c content) page {
-	return page{template: c.template, frame: frame{Title: c.title, Site: s.snapshot.Path, Version: s.version, Script: serve.ScriptPath, Style: serve.StylePath, Read: instant(s.snapshot.At, s.snapshot.At), Main: c.main}}
+	return page{template: c.template, frame: frame{Title: c.title, Site: s.snapshot.Path, Version: s.version, Script: serve.ScriptPath, Chrome: siteAssets.chrome, Style: siteAssets.style, Read: instant(s.snapshot.At, s.snapshot.At), Main: c.main}}
 }
 
 // route finds the page at the path: the family page at the root of a family,

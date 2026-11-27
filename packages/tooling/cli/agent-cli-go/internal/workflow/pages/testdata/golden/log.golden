@@ -5,47 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Log of plans/order-refunds: plans/order-refunds</title>
-<link rel="stylesheet" href="/_/style.css">
+<link rel="stylesheet" href="/_/assets/DIGEST/style.css">
+<script src="/_/assets/DIGEST/chrome.js"></script>
 <script src="/_/live.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the content</a>
-<header class="site">
-<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-header site-header--flat">
+<div class="site-header__inner">
+<a class="site-header__brand" href="/">Workflow viewer</a>
+<div class="site-header__actions">
 <div class="live" data-live hidden>
-<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
-<span data-live-status role="status"></span>
-<button type="button" data-live-reload hidden>Show the change</button>
+<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span class="live__status" data-live-status role="status"></span>
+<button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
 </div>
-<nav aria-label="Pages of the bundle">
-<ul>
-<li><a href="/">Overview</a></li>
-<li><a href="/research/">Research</a></li>
-<li><a href="/decisions/">Decisions</a></li>
-<li><a href="/plan">Plan</a></li>
-<li><a href="/critiques/">Critiques</a></li>
-<li><a href="/work/">Work</a></li>
-<li><a href="/verdicts/">Validation</a></li>
-<li><a href="/deliveries/">Delivery</a></li>
-<li><a href="/close-out">Close-out</a></li>
-<li><a href="/log/" aria-current="page">Log</a></li>
-<li><a href="/diagrams/">Diagrams and extensions</a></li>
-<li><a href="/findings/">Findings</a></li>
+<button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
+<svg class="theme-toggle__icon--light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="theme-toggle__icon--dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+</button>
+</div>
+</div>
+</header>
+<div class="layout layout--sidebar">
+<nav class="layout__sidebar sidebar-nav" aria-label="Pages of the bundle">
+<ul class="sidebar-nav__list">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/">Overview</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/">Research</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/">Decisions</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan">Plan</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/">Critiques</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/">Work</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/">Validation</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/">Delivery</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out">Close-out</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/" aria-current="page">Log</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/">Diagrams and extensions</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/findings/">Findings</a></li>
 </ul>
 </nav>
-</header>
-<main id="main" tabindex="-1">
-<nav aria-label="Breadcrumb" class="crumbs">
-<ol>
-<li><a href="/">Overview of plans/order-refunds</a></li>
+<main class="layout__content" id="main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol class="breadcrumb__list">
+<li class="breadcrumb__item"><a href="/">Overview of plans/order-refunds</a></li>
 </ol>
 </nav>
-<h1>Log of plans/order-refunds</h1>
+<h1 class="page-title">Log of plans/order-refunds</h1>
 
-<section aria-labelledby="runs">
-<h2 id="runs">Runs</h2>
-<table id="run-list">
-<caption>Every run, newest first</caption>
+<section class="page-section" aria-labelledby="runs">
+<h2 class="page-section__title" id="runs">Runs</h2>
+<div class="record-table" role="region" tabindex="0" aria-label="Every run, newest first">
+<table class="record-table__table" id="run-list">
+<caption class="record-table__caption">Every run, newest first</caption>
 <thead>
 <tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th><th scope="col">Touched</th><th scope="col">Dispositions</th></tr>
 </thead>
@@ -61,10 +72,12 @@
 <tr><td><time datetime="2026-11-08T09:00:00Z">2026-11-08 09:00 UTC</time> (12 days ago)</td><td><code>recording-handoff</code></td><td>Initialization</td><td>agent recording-handoff 7.0.0</td><td><a href="/log/2026-11-08-recording-handoff-a2b3">Start the change</a></td><td>0 documents</td><td>0</td></tr>
 </tbody>
 </table>
+</div>
 </section>
 </main>
-<footer class="site">
-<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</div>
+<footer class="page-footer">
+<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
 </footer>
 </body>
 </html>

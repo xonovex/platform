@@ -73,11 +73,11 @@ func TestOnlyAnIndependentPassingVerdictThatMatchesItsWorkShowsAsProven(t *testi
 		proof   string
 		check   string
 	}{
-		{"order-refunds", "work/refund-api-k3ne", snapshot.SelfChecked, `<span class="status tone-attention">self checked</span>`, `<span class="status tone-positive">matches</span>`},
-		{"order-refunds", "work/refund-ledger-q7wd", snapshot.Failing, `<span class="status tone-risk">failing</span>`, `<span class="status tone-positive">matches</span>`},
-		{"return-labels", "work/label-email-h2qs", snapshot.Changed, `<span class="status tone-risk">changed</span>`, `<span class="status tone-risk">differs</span>`},
-		{"return-labels", "work/label-print-m4tz", snapshot.Passed, `<span class="status tone-neutral">passed</span>`, `<span class="status tone-neutral">not checkable</span>`},
-		{"return-labels", "work/label-api-p6vr", snapshot.Proven, `<span class="status tone-positive">proven</span>`, `<span class="status tone-positive">matches</span>`},
+		{"order-refunds", "work/refund-api-k3ne", snapshot.SelfChecked, `<span class="badge badge--blue">self checked</span>`, `<span class="badge badge--green">matches</span>`},
+		{"order-refunds", "work/refund-ledger-q7wd", snapshot.Failing, `<span class="badge badge--red">failing</span>`, `<span class="badge badge--green">matches</span>`},
+		{"return-labels", "work/label-email-h2qs", snapshot.Changed, `<span class="badge badge--red">changed</span>`, `<span class="badge badge--red">differs</span>`},
+		{"return-labels", "work/label-print-m4tz", snapshot.Passed, `<span class="badge">passed</span>`, `<span class="badge">not checkable</span>`},
+		{"return-labels", "work/label-api-p6vr", snapshot.Proven, `<span class="badge badge--green">proven</span>`, `<span class="badge badge--green">matches</span>`},
 	} {
 		s := snapshots[c.fixture]
 		var item snapshot.Item
@@ -90,7 +90,7 @@ func TestOnlyAnIndependentPassingVerdictThatMatchesItsWorkShowsAsProven(t *testi
 			t.Errorf("%s %s: class %s, proven %v; want %s", c.fixture, c.item, item.Class, item.Proof.Proven(), c.class)
 		}
 		page := render(t, s, "/"+string(c.item))
-		if !strings.Contains(page, "<div><dt>Proof</dt><dd>"+c.proof+"</dd></div>") || !strings.Contains(page, "<div><dt>Result</dt><dd>"+c.check+"</dd></div>") {
+		if !strings.Contains(page, `<div class="facts__item"><dt class="facts__term">Proof</dt><dd class="facts__detail">`+c.proof+"</dd></div>") || !strings.Contains(page, `<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail">`+c.check+"</dd></div>") {
 			t.Errorf("%s %s: the page lacks the proof %s or the tree check %s:\n%s", c.fixture, c.item, c.proof, c.check, page)
 		}
 		if c.class != snapshot.Proven && strings.Contains(page, ">proven<") {

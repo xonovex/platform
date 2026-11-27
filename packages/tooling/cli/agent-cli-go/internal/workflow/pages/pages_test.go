@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"embed"
 	"flag"
+	"io/fs"
 	"os"
 	"path"
 	"regexp"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
@@ -28,8 +30,13 @@ var updateGolden = flag.Bool("update-pages-golden", false, "regenerate the golde
 //go:embed testdata
 var goldens embed.FS
 
+// golden compares the page with its golden file. The digest in the names of
+// the assets stands for the bytes of the stylesheets and the fonts, which the
+// golden pages do not show, so it is written as a placeholder.
 func golden(t *testing.T, name string, got []byte) {
 	t.Helper()
+	digest := path.Dir(strings.TrimPrefix(siteAssets.style, serve.AssetsPath))
+	got = bytes.ReplaceAll(got, []byte(serve.AssetsPath+digest+"/"), []byte(serve.AssetsPath+"DIGEST/"))
 	file := path.Join("testdata", "golden", name+".golden")
 	if *updateGolden {
 		if err := os.MkdirAll(path.Dir(file), 0o755); err != nil {
@@ -172,16 +179,78 @@ func TestAPathOutsideThePagesIsNotFound(t *testing.T) {
 	}
 }
 
-func TestEveryPageLinksTheStylesheetAndTheScriptAndNamesItsVersion(t *testing.T) {
+func TestEveryPageLinksTheStylesheetAndTheScriptsAndNamesItsVersion(t *testing.T) {
 	page := render(t, refunds(t), "/")
-	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + serve.StylePath + `">`, `<script src="` + serve.ScriptPath + `" defer></script>`, `<a class="skip" href="#main">`, `<main id="main" tabindex="-1">`, `data-live hidden`} {
+	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<script src="` + serve.ScriptPath + `" defer></script>`, `<a class="skip-link" href="#main">`, `<main class="layout__content" id="main" tabindex="-1">`, `data-live hidden`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
 	}
-	if style := string(Renderer{}.Stylesheet()); !strings.Contains(style, "prefers-color-scheme: dark") || !strings.Contains(style, ":focus-visible") {
-		t.Errorf("the stylesheet has no dark theme or focus style:\n%s", style)
+}
+
+func TestTheAssetsOfThePagesAreServedUnderTheirDigest(t *testing.T) {
+	for _, link := range []string{siteAssets.style, siteAssets.chrome} {
+		if _, found := (Renderer{}).Asset(strings.TrimPrefix(link, serve.AssetsPath)); !found {
+			t.Errorf("%s is not an asset", link)
+		}
 	}
+	style, _ := (Renderer{}).Asset(strings.TrimPrefix(siteAssets.style, serve.AssetsPath))
+	digest := path.Dir(strings.TrimPrefix(siteAssets.style, serve.AssetsPath))
+	for _, font := range regexp.MustCompile(`url\("\./([^"]+)"\)`).FindAllStringSubmatch(string(style.Body), -1) {
+		if asset, found := (Renderer{}).Asset(digest + "/" + font[1]); !found || !strings.HasPrefix(asset.Type, "font/") {
+			t.Errorf("the font %s of the stylesheet is not served as a font", font[1])
+		}
+	}
+	for _, want := range []string{`[data-theme="dark"]`, "prefers-color-scheme: dark", ":focus-visible", ".dependency-graph__node--risk"} {
+		if !strings.Contains(string(style.Body), want) {
+			t.Errorf("the stylesheet lacks %s", want)
+		}
+	}
+	if _, found := (Renderer{}).Asset("0000000000000000/style.css"); found {
+		t.Error("an asset is served under another digest")
+	}
+}
+
+func TestTheAssetsNeedEveryFileTheyAreBuiltFrom(t *testing.T) {
+	system := fstest.MapFS{}
+	for _, name := range designSystem {
+		system["design-system/"+name] = &fstest.MapFile{Data: []byte("a {}\n")}
+	}
+	system["design-system/"+fontsDir+"/A.woff2"] = &fstest.MapFile{Data: []byte("wOF2")}
+	system["design-system/"+fontsDir+"/README.md"] = &fstest.MapFile{Data: []byte("fonts")}
+	own := fstest.MapFS{"assets/style.css": {Data: []byte("b {}\n")}, "assets/chrome.js": {Data: []byte(";")}}
+	set, err := newAssets(system, own)
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := path.Dir(strings.TrimPrefix(set.style, serve.AssetsPath))
+	if len(set.files) != 3 || set.files[digest+"/"+fontsDir+"/A.woff2"].Type != "font/woff2" || string(set.files[digest+"/style.css"].Body) != strings.Repeat("a {}\n", len(designSystem))+"b {}\n" {
+		t.Errorf("the assets are %v", set.files)
+	}
+	for _, missing := range []struct {
+		files fstest.MapFS
+		name  string
+	}{{system, "design-system/tokens.css"}, {own, "assets/style.css"}, {own, "assets/chrome.js"}} {
+		saved := missing.files[missing.name]
+		delete(missing.files, missing.name)
+		if _, err := newAssets(system, own); err == nil {
+			t.Errorf("assets without %s", missing.name)
+		}
+		missing.files[missing.name] = saved
+	}
+	unreadable := fstest.MapFS{"design-system/" + fontsDir + "/B.ttf": {Mode: fs.ModeDir}}
+	for name, file := range system {
+		unreadable[name] = file
+	}
+	if _, err := newAssets(unreadable, own); err == nil {
+		t.Error("assets with a font that cannot be read")
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("mustAssets let an error pass")
+		}
+	}()
+	mustAssets(assetSet{}, fs.ErrNotExist)
 }
 
 var (
@@ -236,7 +305,7 @@ func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
 		}
 	}
 	diagrams := render(t, r, "/diagrams/")
-	for _, want := range []string{`<img src="` + serve.FileURL(b, "flow.svg") + `" alt="Diagram flow.svg">`, `<p class="lfs-hint">order.png: diagram not fetched; run git lfs pull</p>`, `<a href="` + serve.FileURL(b, "flow.puml") + `">Download flow.puml</a>`} {
+	for _, want := range []string{`<img class="diagram-list__image" src="` + serve.FileURL(b, "flow.svg") + `" alt="Diagram flow.svg">`, `<div class="notice" data-tone="info"><p class="notice__body">order.png: diagram not fetched; run git lfs pull</p></div>`, `<a href="` + serve.FileURL(b, "flow.puml") + `">Download flow.puml</a>`} {
 		if !strings.Contains(diagrams, want) {
 			t.Errorf("the diagrams page lacks %s", want)
 		}
@@ -262,7 +331,7 @@ var states = []struct {
 	{"never-checked", "not checked", nil},
 }
 
-var treeCheck = regexp.MustCompile(`(?s)<section aria-labelledby="tree-check">.*?</section>`)
+var treeCheck = regexp.MustCompile(`(?s)<section class="page-section" aria-labelledby="tree-check">.*?</section>`)
 
 func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T) {
 	var all bytes.Buffer
@@ -279,7 +348,7 @@ func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T
 		if state.check == nil {
 			when = "never"
 		}
-		for _, want := range []string{`<dt>Result</dt><dd><span class="status tone-`, ">" + state.word + "</span>", "<dt>Checked</dt><dd>" + when + "</dd>", `<a class="action" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a>`} {
+		for _, want := range []string{`<dt class="facts__term">Result</dt><dd class="facts__detail"><span class="badge`, ">" + state.word + "</span>", `<dt class="facts__term">Checked</dt><dd class="facts__detail">` + when + "</dd>", `<a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check the work of this item now</a>`} {
 			if !strings.Contains(section, want) {
 				t.Errorf("%s: the tree check lacks %s:\n%s", state.name, want, section)
 			}
@@ -303,7 +372,7 @@ func TestTheValidationPageChecksEveryItemAndEachItemAndReturnsToIt(t *testing.T)
 
 func TestAPageOfAnOutOfDateBundleShowsTheBannerAndAFamilyLinksItsChanges(t *testing.T) {
 	page := render(t, outOfDate(t), "/payments-api/")
-	for _, want := range []string{`<div class="banner" role="status">`, "It is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a href="/">Family plans/shop</a>`} {
+	for _, want := range []string{`<div class="notice" data-tone="info" role="status" data-out-of-date>`, "It is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a href="/">Family plans/shop</a>`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
@@ -327,7 +396,7 @@ func TestAFamilyLinksAChangeOfItsRoadmapThatHasNoBundleByName(t *testing.T) {
 func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 	s := refunds(t)
 	s.Bundles[0].RunChange = time.Date(2026, time.November, 20, 12, 0, 0, 0, time.UTC)
-	if page := render(t, s, "/log/"); !strings.Contains(page, `<p class="running" role="status">A run is writing to this bundle now.</p>`) {
+	if page := render(t, s, "/log/"); !strings.Contains(page, "<div class=\"notice\" data-tone=\"info\" role=\"status\">\n<p class=\"notice__body\">A run is writing to this bundle now.</p>") {
 		t.Errorf("the page does not show the run:\n%s", page)
 	}
 }
@@ -337,8 +406,8 @@ func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 // and the decision that accepted it is deprecated.
 func TestAnAcceptedCriterionShowsAsAcceptedBesideItsFailedResult(t *testing.T) {
 	s := credit(t)
-	accepted := `<span class="status tone-risk">fail</span>, <span class="status tone-neutral">accepted</span>, <a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a>`
-	blocked := `<span class="status tone-risk">blocked</span></td>`
+	accepted := `<span class="badge badge--red">fail</span>, <span class="badge">accepted</span>, <a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a>`
+	blocked := `<span class="badge badge--red">blocked</span></td>`
 	for name, p := range map[string]string{
 		"accepted-work-item":   "/work/credit-api-c5rt",
 		"accepted-verdict":     "/verdicts/credit-api-c5rt",

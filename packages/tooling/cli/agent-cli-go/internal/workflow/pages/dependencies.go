@@ -72,11 +72,10 @@ type edgeView struct {
 	Head string
 }
 
-// nodeView is the box of one node with its band, its lines of text and the
-// tone of its status.
+// nodeView is the box of one node with its lines of text and the tone of its
+// status.
 type nodeView struct {
 	Box  graph.Box
-	Bar  int
 	Tone tone
 }
 
@@ -110,7 +109,7 @@ func (d *dependencies) view() *graphView {
 		v.Edges = append(v.Edges, edgeView{Path: pathData(r), Head: pointList(r.Head[:])})
 	}
 	for i, n := range d.nodes {
-		v.Nodes = append(v.Nodes, nodeView{Box: layout.Boxes[i], Bar: graph.Bar, Tone: n.status.Tone})
+		v.Nodes = append(v.Nodes, nodeView{Box: layout.Boxes[i], Tone: n.status.Tone})
 		entry := entryView{Name: n.name, Status: n.status}
 		for _, e := range d.edges {
 			if e.To == i {

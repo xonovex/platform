@@ -1,6 +1,6 @@
 {{define "value" -}}
 {{if .URL}}<a href="{{.URL}}"{{if .External}} rel="noreferrer"{{end}}>{{.Text}}</a>
-{{- else if .Tone}}<span class="status tone-{{.Tone}}">{{.Text}}</span>
+{{- else if .Tone}}<span class="badge{{with .Tone.Badge}} {{.}}{{end}}">{{.Text}}</span>
 {{- else if not .At.IsZero}}<time datetime="{{rfc3339 .At}}">{{clock .At}}</time> ({{.Age}})
 {{- else if .Code}}<code>{{.Text}}</code>
 {{- else}}{{.Text}}{{end}}
@@ -18,15 +18,16 @@
 {{if .}}
 <dl class="facts">
 {{- range .}}
-<div><dt>{{.Label}}</dt><dd>{{template "values" .Values}}</dd></div>
+<div class="facts__item"><dt class="facts__term">{{.Label}}</dt><dd class="facts__detail">{{template "values" .Values}}</dd></div>
 {{- end}}
 </dl>
 {{- end}}
 {{- end}}
 
 {{define "table" -}}
-<table{{with .ID}} id="{{.}}"{{end}}>
-<caption>{{.Caption}}</caption>
+<div class="record-table" role="region" tabindex="0" aria-label="{{.Caption}}">
+<table class="record-table__table"{{with .ID}} id="{{.}}"{{end}}>
+<caption class="record-table__caption">{{.Caption}}</caption>
 <thead>
 <tr>{{range .Head}}<th scope="col">{{.}}</th>{{end}}</tr>
 </thead>
@@ -36,52 +37,52 @@
 {{- end}}
 </tbody>
 </table>
+</div>
 {{- end}}
 
 {{define "dependencies" -}}
-<figure class="graph">
-<figcaption id="{{.ID}}-caption">{{.Caption}}</figcaption>
-<div class="graph-canvas" tabindex="0" role="group" aria-labelledby="{{.ID}}-caption">
-<svg role="img" aria-labelledby="{{.ID}}-caption" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" font-size="{{.FontSize}}">
+<figure class="dependency-graph">
+<figcaption class="dependency-graph__caption" id="{{.ID}}-caption">{{.Caption}}</figcaption>
+<div class="dependency-graph__canvas" tabindex="0" role="group" aria-labelledby="{{.ID}}-caption">
+<svg class="dependency-graph__drawing" role="img" aria-labelledby="{{.ID}}-caption" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" font-size="{{.FontSize}}">
 {{- range .Edges}}
-<path class="edge" d="{{.Path}}"/>
-<polygon class="head" points="{{.Head}}"/>
+<path class="dependency-graph__edge" d="{{.Path}}"/>
+<polygon class="dependency-graph__head" points="{{.Head}}"/>
 {{- end}}
 {{- range .Nodes}}
-<g class="node tone-{{.Tone}}">
-<rect class="box" x="{{.Box.X}}" y="{{.Box.Y}}" width="{{.Box.Width}}" height="{{.Box.Height}}" rx="4"/>
-<rect class="bar" x="{{.Box.X}}" y="{{.Box.Y}}" width="{{.Bar}}" height="{{.Box.Height}}" rx="2"/>
+<g class="dependency-graph__node dependency-graph__node--{{.Tone}}">
+<rect class="dependency-graph__box" x="{{.Box.X}}" y="{{.Box.Y}}" width="{{.Box.Width}}" height="{{.Box.Height}}" rx="6"/>
 {{- range .Box.Title}}
-<text class="title" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
+<text class="dependency-graph__title" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
 {{- end}}
 {{- range .Box.Status}}
-<text class="state" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
+<text class="dependency-graph__state" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
 {{- end}}
 </g>
 {{- end}}
 </svg>
 </div>
 </figure>
-<h3 id="{{.ID}}-text">{{.Heading}}</h3>
-<ul class="list" aria-labelledby="{{.ID}}-text">
+<h3 class="page-section__subtitle" id="{{.ID}}-text">{{.Heading}}</h3>
+<ul class="item-list" aria-labelledby="{{.ID}}-text">
 {{- range .List}}
-<li>{{template "value" .Name}} {{template "value" .Status}}: {{if .DependsOn}}depends on {{template "values" .DependsOn}}{{else}}{{$.None}}{{end}}</li>
+<li class="item-list__item">{{template "value" .Name}} {{template "value" .Status}}: {{if .DependsOn}}depends on {{template "values" .DependsOn}}{{else}}{{$.None}}{{end}}</li>
 {{- end}}
 </ul>
 {{- end}}
 
 {{define "blocks" -}}
 {{range .}}
-<section aria-labelledby="{{.ID}}">
-<h2 id="{{.ID}}">{{.Heading}}</h2>
+<section class="page-section" aria-labelledby="{{.ID}}">
+<h2 class="page-section__title" id="{{.ID}}">{{.Heading}}</h2>
 {{- with .Intro}}
 <p>{{template "sentence" .}}</p>
 {{- end}}
 {{- template "facts" .Facts}}
 {{- with .List}}
-<ul class="list">
+<ul class="item-list">
 {{- range .}}
-<li>{{template "values" .}}</li>
+<li class="item-list__item">{{template "values" .}}</li>
 {{- end}}
 </ul>
 {{- end}}
@@ -89,21 +90,21 @@
 {{template "table" .}}
 {{- end}}
 {{- with .Folded}}
-<details class="folded">
-<summary>{{.Summary}}</summary>
+<details class="disclosure">
+<summary class="disclosure__summary">{{.Summary}}</summary>
 {{template "table" .Table}}
 </details>
 {{- end}}
 {{- with .Diagrams}}
-<ul class="diagrams">
+<ul class="diagram-list">
 {{- range .}}
-<li>
+<li class="diagram-list__item">
 <p><code>{{.Name}}</code></p>
 {{- if .Pointer}}
-<p class="lfs-hint">{{.Hint}}</p>
+<div class="notice" data-tone="info"><p class="notice__body">{{.Hint}}</p></div>
 {{- else}}
 {{- if .Image}}
-<p><img src="{{.URL}}" alt="Diagram {{.Name}}"></p>
+<p><img class="diagram-list__image" src="{{.URL}}" alt="Diagram {{.Name}}"></p>
 {{- end}}
 <p><a href="{{.URL}}">Download {{.Name}}</a></p>
 {{- end}}
@@ -123,38 +124,38 @@
 
 {{define "check" -}}
 <dl class="facts">
-<div><dt>Result</dt><dd>{{template "value" .State}}</dd></div>
-<div><dt>Checked</dt><dd>{{template "value" .At}}</dd></div>
+<div class="facts__item"><dt class="facts__term">Result</dt><dd class="facts__detail">{{template "value" .State}}</dd></div>
+<div class="facts__item"><dt class="facts__term">Checked</dt><dd class="facts__detail">{{template "value" .At}}</dd></div>
 {{- range .Facts}}
-<div><dt>{{.Label}}</dt><dd>{{template "values" .Values}}</dd></div>
+<div class="facts__item"><dt class="facts__term">{{.Label}}</dt><dd class="facts__detail">{{template "values" .Values}}</dd></div>
 {{- end}}
 </dl>
-<p><a class="action" href="{{.Action}}">{{.Label}}</a></p>
+<p><a class="button button--secondary button--sm" href="{{.Action}}">{{.Label}}</a></p>
 {{- end}}
 
 {{define "document" -}}
 {{- with .Frontmatter}}
-<section aria-labelledby="frontmatter">
-<h2 id="frontmatter">Frontmatter</h2>
-<pre><code>{{.}}</code></pre>
+<section class="page-section" aria-labelledby="frontmatter">
+<h2 class="page-section__title" id="frontmatter">Frontmatter</h2>
+<div class="code-block"><pre class="code-block__body" tabindex="0" aria-label="Frontmatter"><code>{{.}}</code></pre></div>
 </section>
 {{- end}}
 {{- if or .Body .Verbatim}}
-<section aria-labelledby="body">
-<h2 id="body">{{.BodyHeading}}</h2>
+<section class="page-section" aria-labelledby="body">
+<h2 class="page-section__title" id="body">{{.BodyHeading}}</h2>
 {{- with .Outline}}
-<nav aria-label="Contents" class="outline">
-<ul>
+<nav class="outline" aria-label="Contents">
+<ul class="outline__list">
 {{- range .}}
-<li class="level-{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>
+<li class="outline__item outline__item--level-{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>
 {{- end}}
 </ul>
 </nav>
 {{- end}}
 {{- with .Verbatim}}
-<pre class="verbatim">{{.}}</pre>
+<div class="code-block"><pre class="code-block__body" tabindex="0" aria-label="{{$.BodyHeading}}">{{.}}</pre></div>
 {{- end}}
-<div class="body">
+<div class="prose">
 {{.Body}}
 </div>
 </section>

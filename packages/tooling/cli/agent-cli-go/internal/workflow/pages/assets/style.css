@@ -1,404 +1,346 @@
-/* The colors are the light and dark roles of the Xonovex design tokens, as
-   the mirrored diagram style carries them. Every pair of text and background
-   meets the 4.5:1 contrast of WCAG 2.2 AA. A status is a word; its tone only
-   adds a border in the color of its role. */
-:root {
-  color-scheme: light dark;
-  --background: #ffffff;
-  --panel: #f9fafb;
-  --border: #d1d5db;
-  --text: #000000;
-  --muted: #374151;
-  --link: #1d4ed8;
-  --focus: #2563eb;
-  --positive: #15803d;
-  --positive-fill: #f0fdf4;
-  --attention: #92400e;
-  --attention-fill: #fffbeb;
-  --risk: #b91c1c;
-  --risk-fill: #fef2f2;
-  --accent-fill: #eff6ff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b0f19;
-    --panel: #111827;
-    --border: #374151;
-    --text: #f9fafb;
-    --muted: #d1d5db;
-    --link: #93c5fd;
-    --focus: #93c5fd;
-    --positive: #86efac;
-    --positive-fill: #052e16;
-    --attention: #fcd34d;
-    --attention-fill: #422006;
-    --risk: #fca5a5;
-    --risk-fill: #450a0a;
-    --accent-fill: #172554;
+/* The blocks of the workflow viewer that the Xonovex design system does not
+   define. The pages load them after the mirrored design system in the same
+   layer, and they read its role tokens only. A status is a word: its badge,
+   and the fill of a node in a dependency graph, only support it. */
+@layer components {
+  .layout {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--sp-4);
   }
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
-  line-height: 1.25;
-}
-
-a {
-  color: var(--link);
-  text-underline-offset: 0.15em;
-}
-
-a:focus-visible,
-button:focus-visible,
-summary:focus-visible,
-main:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-code,
-pre {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 0.9em;
-}
-
-pre {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 0.75rem;
-}
-
-.skip {
-  position: absolute;
-  left: 0.5rem;
-  top: -3rem;
-  background: var(--background);
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--focus);
-}
-
-.skip:focus {
-  top: 0.5rem;
-}
-
-header.site,
-footer.site {
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-  padding: 0.5rem 1rem;
-}
-
-footer.site {
-  border-top: 1px solid var(--border);
-  border-bottom: 0;
-  color: var(--muted);
-  margin-top: 2rem;
-}
-
-.site-name {
-  margin: 0;
-  font-weight: 600;
-}
-
-header.site nav ul,
-.crumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
-}
-
-header.site nav a[aria-current="page"] {
-  font-weight: 700;
-  text-decoration-thickness: 3px;
-}
-
-.crumbs ol {
-  margin: 1rem 0 0;
-}
-
-.crumbs li + li::before {
-  content: "/";
-  margin-right: 1rem;
-  color: var(--muted);
-}
-
-.live {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.live[hidden],
-.live [hidden] {
-  display: none;
-}
-
-button {
-  font: inherit;
-  color: var(--text);
-  background: var(--background);
-  border: 1px solid var(--muted);
-  border-radius: 0.25rem;
-  padding: 0.25rem 0.75rem;
-  cursor: pointer;
-}
-
-button[aria-pressed="true"] {
-  background: var(--accent-fill);
-}
-
-main {
-  max-width: 72rem;
-  padding: 0 1rem;
-}
-
-.lead {
-  font-size: 1.1rem;
-  color: var(--muted);
-}
-
-.banner,
-.running,
-.notice {
-  border-left: 0.35rem solid var(--attention);
-  background: var(--attention-fill);
-  padding: 0.5rem 0.75rem;
-}
-
-.banner p {
-  margin: 0;
-}
-
-.status {
-  display: inline-block;
-  border: 1px solid var(--border);
-  border-left-width: 0.35rem;
-  padding: 0 0.4rem;
-  border-radius: 0.2rem;
-  white-space: nowrap;
-}
-
-.tone-positive {
-  border-color: var(--positive);
-  background: var(--positive-fill);
-}
-
-.tone-attention {
-  border-color: var(--attention);
-  background: var(--attention-fill);
-}
-
-.tone-risk {
-  border-color: var(--risk);
-  background: var(--risk-fill);
-}
-
-.tone-neutral {
-  border-color: var(--muted);
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: minmax(8rem, max-content) 1fr;
-  gap: 0.25rem 1rem;
-}
-
-.facts > div {
-  display: contents;
-}
-
-.facts dt {
-  font-weight: 600;
-}
-
-.facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-table {
-  border-collapse: collapse;
-  margin: 1rem 0;
-  width: 100%;
-}
-
-caption {
-  text-align: left;
-  font-weight: 600;
-  padding-bottom: 0.25rem;
-}
-
-th,
-td {
-  border: 1px solid var(--border);
-  padding: 0.3rem 0.5rem;
-  text-align: left;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-}
-
-th {
-  background: var(--panel);
-}
-
-tr:target {
-  outline: 3px solid var(--focus);
-}
-
-.tasks li,
-.list li {
-  margin: 0.25rem 0;
-}
-
-.folded {
-  margin: 1rem 0;
-}
-
-summary {
-  cursor: pointer;
-}
-
-.diagrams {
-  list-style: none;
-  padding: 0;
-}
-
-.diagrams img,
-.body img {
-  max-width: 100%;
-  height: auto;
-  background: #ffffff;
-}
-
-/* A dependency graph keeps the size its text is laid out for, so a wide one
-   scrolls in its own focusable frame instead of shrinking its text. */
-.graph {
-  margin: 1rem 0;
-}
-
-.graph figcaption {
-  font-weight: 600;
-  padding-bottom: 0.25rem;
-}
-
-.graph-canvas {
-  overflow-x: auto;
-}
-
-.graph-canvas:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.graph svg {
-  display: block;
-  font-family: Inter, system-ui, sans-serif;
-}
-
-.graph .edge {
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.5;
-}
-
-.graph .head {
-  fill: var(--muted);
-}
-
-.graph .box {
-  fill: var(--background);
-  stroke: var(--muted);
-}
-
-.graph .bar {
-  fill: var(--muted);
-}
-
-.graph .title {
-  fill: var(--text);
-  font-weight: 600;
-}
-
-.graph .state {
-  fill: var(--muted);
-}
-
-.graph .tone-positive .box {
-  stroke: var(--positive);
-}
-
-.graph .tone-positive .bar {
-  fill: var(--positive);
-}
-
-.graph .tone-attention .box {
-  stroke: var(--attention);
-}
-
-.graph .tone-attention .bar {
-  fill: var(--attention);
-}
-
-.graph .tone-risk .box {
-  stroke: var(--risk);
-}
-
-.graph .tone-risk .bar {
-  fill: var(--risk);
-}
-
-.lfs-hint {
-  border-left: 0.35rem solid var(--attention);
-  background: var(--attention-fill);
-  padding: 0 0.4rem;
-}
-
-.outline ul {
-  list-style: none;
-  padding: 0;
-}
-
-.outline .level-2 {
-  padding-left: 1rem;
-}
-
-.outline .level-3,
-.outline .level-4,
-.outline .level-5,
-.outline .level-6 {
-  padding-left: 2rem;
-}
-
-.body {
-  border-top: 1px solid var(--border);
-}
-
-.action {
-  font-weight: 600;
+
+  .layout--sidebar {
+    display: grid;
+    grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+    gap: var(--sp-8);
+  }
+
+  @media (max-width: 767.98px) {
+    .layout--sidebar {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+
+  .layout__sidebar {
+    align-self: start;
+    margin-block: var(--sp-6) 0;
+  }
+
+  .layout__content {
+    min-width: 0;
+    padding-block: var(--sp-6) var(--sp-12);
+  }
+
+  .layout__content > .notice {
+    margin-block: var(--sp-4);
+  }
+
+  .sidebar-nav {
+    padding: var(--sp-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  .sidebar-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sidebar-nav__link {
+    display: block;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-md);
+    color: var(--text);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-ui);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .sidebar-nav__link:hover {
+    color: var(--blue-strong);
+  }
+  .sidebar-nav__link[aria-current="page"] {
+    background: var(--blue-soft);
+    color: var(--blue-strong);
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+  }
+
+  .live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .live[hidden],
+  .live [hidden] {
+    display: none;
+  }
+
+  .live__status {
+    color: var(--secondary);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+
+  .breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    margin: 0 0 var(--sp-4);
+    padding: 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+    list-style: none;
+  }
+
+  .breadcrumb__item {
+    overflow-wrap: break-word;
+  }
+  .breadcrumb__item + .breadcrumb__item::before {
+    margin-inline-end: var(--sp-3);
+    color: var(--muted);
+    content: "/";
+  }
+
+  .page-title {
+    margin: 0 0 var(--sp-6);
+    overflow-wrap: break-word;
+  }
+
+  .lead {
+    margin: 0 0 var(--sp-6);
+    color: var(--secondary);
+    font-size: var(--fs-lead);
+    line-height: var(--lh-ui);
+  }
+
+  .page-section {
+    margin-block: var(--sp-8);
+  }
+
+  .page-section__title {
+    margin: 0 0 var(--sp-4);
+    padding-top: var(--sp-6);
+    border-top: 1px solid var(--border);
+  }
+
+  .page-section__subtitle {
+    margin: var(--sp-6) 0 var(--sp-3);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+    gap: var(--sp-2) var(--sp-6);
+    margin: var(--sp-4) 0;
+    line-height: var(--lh-ui);
+  }
+
+  .facts__item {
+    display: contents;
+  }
+
+  .facts__term {
+    color: var(--secondary);
+    font-weight: var(--fw-semibold);
+  }
+
+  .facts__detail {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* A wide table scrolls in its own focusable frame, so a cell breaks only a
+     word that cannot fit, never an ordinary word. */
+  .record-table {
+    margin: var(--sp-6) 0;
+    overflow-x: auto;
+  }
+
+  .record-table__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+  .record-table__table th,
+  .record-table__table td {
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--border);
+    overflow-wrap: break-word;
+    text-align: left;
+    vertical-align: top;
+  }
+  .record-table__table th {
+    background: var(--surface);
+    color: var(--secondary);
+    font-weight: var(--fw-semibold);
+  }
+  .record-table__table tr:target {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  .record-table__caption {
+    padding-bottom: var(--sp-2);
+    font-weight: var(--fw-semibold);
+    text-align: left;
+  }
+
+  .item-list {
+    margin: var(--sp-4) 0;
+    padding-inline-start: var(--sp-6);
+    line-height: var(--lh-ui);
+  }
+
+  .item-list__item + .item-list__item {
+    margin-top: var(--sp-2);
+  }
+
+  .disclosure {
+    margin: var(--sp-4) 0;
+  }
+
+  .disclosure__summary {
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+  }
+
+  /* A Git LFS pointer in place of an image of a document body. */
+  .lfs-hint {
+    color: var(--secondary);
+    font-style: italic;
+  }
+
+  .diagram-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    margin: var(--sp-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .diagram-list__image {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+  }
+
+  /* A dependency graph keeps the size its text is laid out for, so a wide one
+     scrolls in its own focusable frame instead of shrinking its text. Its
+     nodes take the fill, border and text of the diagram role of their tone,
+     and a risk keeps the dashed border of its role in grayscale. */
+  .dependency-graph {
+    margin: var(--sp-6) 0;
+  }
+
+  .dependency-graph__caption {
+    padding-bottom: var(--sp-2);
+    font-weight: var(--fw-semibold);
+  }
+
+  .dependency-graph__canvas {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+  }
+
+  .dependency-graph__drawing {
+    display: block;
+    font-family: var(--font-body);
+  }
+
+  .dependency-graph__edge {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 1.5;
+  }
+
+  .dependency-graph__head {
+    fill: var(--secondary);
+  }
+
+  .dependency-graph__box {
+    fill: var(--canvas);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .dependency-graph__title {
+    fill: var(--text);
+    font-weight: var(--fw-semibold);
+  }
+
+  .dependency-graph__state {
+    fill: var(--secondary);
+  }
+
+  .dependency-graph__node--positive .dependency-graph__box {
+    fill: var(--green-soft);
+    stroke: var(--green-strong);
+  }
+
+  .dependency-graph__node--attention .dependency-graph__box {
+    fill: var(--blue-soft);
+    stroke: var(--blue-strong);
+  }
+
+  .dependency-graph__node--risk .dependency-graph__box {
+    fill: var(--red-soft);
+    stroke: var(--red-strong);
+    stroke-dasharray: 6 4;
+  }
+  .dependency-graph__node--risk .dependency-graph__title {
+    fill: var(--red-strong);
+  }
+
+  .outline {
+    margin: var(--sp-4) 0;
+  }
+
+  .outline__list {
+    margin: 0;
+    padding: 0;
+    line-height: var(--lh-ui);
+    list-style: none;
+  }
+
+  .outline__item + .outline__item {
+    margin-top: var(--sp-1);
+  }
+
+  .outline__item--level-2 {
+    padding-inline-start: var(--sp-4);
+  }
+
+  .outline__item--level-3,
+  .outline__item--level-4,
+  .outline__item--level-5,
+  .outline__item--level-6 {
+    padding-inline-start: var(--sp-8);
+  }
+
+  .page-footer {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+
+  .page-footer__text {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: var(--sp-6) var(--sp-4);
+  }
 }

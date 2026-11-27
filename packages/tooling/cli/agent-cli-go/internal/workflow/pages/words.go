@@ -23,6 +23,20 @@ const (
 	risk      tone = "risk"
 )
 
+// Badge names the modifier of the badge of a status word: the color of the
+// design system whose meaning matches the tone. A neutral word has none.
+func (t tone) Badge() string {
+	switch t {
+	case positive:
+		return "badge--green"
+	case attention:
+		return "badge--blue"
+	case risk:
+		return "badge--red"
+	}
+	return ""
+}
+
 // value is one value of a fact or of a table cell: a text, a link, a status
 // word, an instant or code. A value with a URL is
 // a link; one with a tone is a status word; one with a nonzero At is an

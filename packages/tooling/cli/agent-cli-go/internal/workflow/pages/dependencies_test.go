@@ -13,11 +13,11 @@ import (
 )
 
 var (
-	drawing   = regexp.MustCompile(`(?s)<svg .*?</svg>`)
-	textList  = regexp.MustCompile(`(?s)<h3 id="[a-z-]+-text">.*?</ul>`)
-	edgePath  = regexp.MustCompile(`<path class="edge" d="M[0-9 C]+"/>`)
-	arrowHead = regexp.MustCompile(`<polygon class="head" points="[0-9, ]+"/>`)
-	listItem  = regexp.MustCompile(`<li>.*</li>`)
+	drawing   = regexp.MustCompile(`(?s)<svg class="dependency-graph__drawing" .*?</svg>`)
+	textList  = regexp.MustCompile(`(?s)<h3 class="page-section__subtitle" id="[a-z-]+-text">.*?</ul>`)
+	edgePath  = regexp.MustCompile(`<path class="dependency-graph__edge" d="M[0-9 C]+"/>`)
+	arrowHead = regexp.MustCompile(`<polygon class="dependency-graph__head" points="[0-9, ]+"/>`)
+	listItem  = regexp.MustCompile(`<li class="item-list__item">.*</li>`)
 )
 
 // goldenGraph saves the drawing and the text list of the one graph of a page
@@ -200,9 +200,9 @@ func TestAWorkItemThatDependsOnADeprecatedOrAMissingItemDrawsBoth(t *testing.T) 
 	page := render(t, s, "/work/")
 	list := textList.FindString(page)
 	for _, want := range []string{
-		`<li><a href="/work/refund-email-c5rt">Refund email</a> <span class="status tone-positive">validated</span>: depends on <a href="/work/refund-bundle-p4kg">Refund package</a>, <code>work/missing-zz9z</code></li>`,
-		`<li><a href="/work/refund-bundle-p4kg">Refund package</a> <span class="status tone-neutral">deprecated</span>: depends on no other work item</li>`,
-		`<li><code>work/missing-zz9z</code> <span class="status tone-attention">not in the bundle</span>: depends on no other work item</li>`,
+		`<li class="item-list__item"><a href="/work/refund-email-c5rt">Refund email</a> <span class="badge badge--green">validated</span>: depends on <a href="/work/refund-bundle-p4kg">Refund package</a>, <code>work/missing-zz9z</code></li>`,
+		`<li class="item-list__item"><a href="/work/refund-bundle-p4kg">Refund package</a> <span class="badge">deprecated</span>: depends on no other work item</li>`,
+		`<li class="item-list__item"><code>work/missing-zz9z</code> <span class="badge badge--blue">not in the bundle</span>: depends on no other work item</li>`,
 	} {
 		if !strings.Contains(list, want) {
 			t.Errorf("the text list lacks %s:\n%s", want, list)
@@ -214,7 +214,7 @@ func TestAWorkItemThatDependsOnADeprecatedOrAMissingItemDrawsBoth(t *testing.T) 
 }
 
 func TestAFamilyWithoutAValidRoadmapDrawsNoGraph(t *testing.T) {
-	if page := render(t, invalidRoadmap(t), "/"); strings.Contains(page, "<svg") || strings.Contains(page, "graph-canvas") {
+	if page := render(t, invalidRoadmap(t), "/"); strings.Contains(page, "dependency-graph") {
 		t.Errorf("the family page draws dependencies it does not know:\n%s", page)
 	}
 }

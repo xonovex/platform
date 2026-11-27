@@ -18,7 +18,7 @@ import (
 
 // pagePolicy is the Content-Security-Policy that every page must carry: no
 // inline script or style, nothing from another site, no form and no frame.
-const pagePolicy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const pagePolicy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 // pageLink is a link of a page to another page of the viewer; the routes of
 // the viewer itself under /_/ are not pages.
@@ -171,7 +171,7 @@ func TestEveryDocumentOfEveryBundleHasALinkedPageWithThePolicyOfAPage(t *testing
 			reached := crawl(t, client, v)
 			for member, base := range members {
 				overview := body(send(t, client, http.MethodGet, v.base+base+"/", nil))
-				if strings.Contains(overview, "<h1>Findings of ") {
+				if strings.Contains(overview, `<h1 class="page-title">Findings of `) {
 					t.Logf("%s has no valid read, so it has only its findings page", member)
 					continue
 				}
@@ -212,7 +212,7 @@ func TestABundleThatWasNeverValidHasOnlyItsFindingsPage(t *testing.T) {
 		}
 		if status == http.StatusOK {
 			page := body(response)
-			if !strings.Contains(page, "<h1>Findings of ") || !strings.Contains(page, "<code>plan.md</code>") {
+			if !strings.Contains(page, `<h1 class="page-title">Findings of `) || !strings.Contains(page, "<code>plan.md</code>") {
 				t.Errorf("%s is not the findings page:\n%s", p, page)
 			}
 			if got := response.Header.Get("Content-Security-Policy"); got != pagePolicy {
@@ -220,8 +220,12 @@ func TestABundleThatWasNeverValidHasOnlyItsFindingsPage(t *testing.T) {
 			}
 		}
 	}
-	style := send(t, client, http.MethodGet, v.base+"/_/style.css", nil)
-	if style.StatusCode != http.StatusOK || style.Header.Get("Content-Type") != "text/css; charset=utf-8" {
+	link := regexp.MustCompile(`<link rel="stylesheet" href="([^"]+)">`).FindStringSubmatch(body(send(t, client, http.MethodGet, v.base+"/", nil)))
+	if link == nil {
+		t.Fatal("the findings page links no stylesheet")
+	}
+	style := send(t, client, http.MethodGet, v.base+link[1], nil)
+	if style.StatusCode != http.StatusOK || style.Header.Get("Content-Type") != "text/css; charset=utf-8" || !strings.Contains(style.Header.Get("Cache-Control"), "immutable") {
 		t.Errorf("the stylesheet: status %d, headers %v", style.StatusCode, style.Header)
 	}
 }

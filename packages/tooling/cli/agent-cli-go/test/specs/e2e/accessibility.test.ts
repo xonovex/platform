@@ -211,6 +211,51 @@ describe("the pages of the workflow viewer", () => {
     return {viewer, page, close: () => context.close()};
   }
 
+  it(
+    "keep the mode a person chose over the system appearance, across pages and servers",
+    {timeout: 180_000},
+    async () => {
+      const {viewer, page, close} = await open(join(fixtures, "shop"), "light");
+      await auditPage(page, viewer.base + "/", "light before the switch");
+      const mode = page.locator("[data-mode-switch]");
+      expect(await mode.getAttribute("aria-pressed")).toBe("false");
+      await mode.click();
+      expect(await page.locator("html").getAttribute("data-theme")).toBe(
+        "dark",
+      );
+      expect(await mode.getAttribute("aria-pressed")).toBe("true");
+      // The links change color with a transition; axe-core reads the color
+      // that the page shows, so the audit waits for the transitions to end.
+      await page.waitForFunction(() =>
+        document.getAnimations().every((a) => a.playState === "finished"),
+      );
+      await audit(page, "dark after the switch");
+      await auditPage(
+        page,
+        viewer.base + "/payments-api/",
+        "dark on another page",
+      );
+      expect(await page.locator("html").getAttribute("data-theme")).toBe(
+        "dark",
+      );
+      // A new server takes a new port; the choice is a cookie of the host.
+      const next = await serve(
+        join(fixtures, "shop"),
+        await mkdtemp(join(root, "home-")),
+      );
+      viewers.push(next);
+      await page.goto(next.token);
+      expect(await page.locator("html").getAttribute("data-theme")).toBe(
+        "dark",
+      );
+      await page.locator("[data-mode-switch]").click();
+      expect(await page.locator("html").getAttribute("data-theme")).toBe(
+        "light",
+      );
+      await close();
+    },
+  );
+
   for (const scheme of ["light", "dark"] as const) {
     for (const [name, pages] of [
       ["order-refunds", bundlePages],
@@ -243,14 +288,16 @@ describe("the pages of the workflow viewer", () => {
           .poll(
             async () => {
               await page.goto(viewer.base + "/");
-              return page.locator(".banner").count();
+              return page.locator("[data-out-of-date]").count();
             },
             {timeout: 30_000, interval: 250},
           )
           .toBe(1);
         for (const path of outOfDatePages) {
           await auditPage(page, viewer.base + path, `${scheme} ${path}`);
-          expect(await page.locator(".banner").count(), path).toBe(1);
+          expect(await page.locator("[data-out-of-date]").count(), path).toBe(
+            1,
+          );
         }
         await close();
       },

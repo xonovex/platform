@@ -21,15 +21,20 @@ const (
 	CheckPath = "/_/check"
 	// ScriptPath serves the live script that reloads a page on an event.
 	ScriptPath = "/_/live.js"
-	// StylePath serves the stylesheet of the pages.
-	StylePath = "/_/style.css"
+	// AssetsPath is the prefix of the stylesheet, the scripts and the fonts
+	// that the pages load.
+	AssetsPath = "/_/assets/"
 	// FilesPath is the prefix of the diagram files.
 	FilesPath = "/_/files/"
 )
 
-// pagePolicy is the Content-Security-Policy of a page: its own script, style
-// and images only, and no frame, form or base URL.
-const pagePolicy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+// pagePolicy is the Content-Security-Policy of a page: its own scripts, style,
+// fonts and images only, and no frame, form or base URL.
+const pagePolicy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+// assetCache lets the browser keep an asset, because the name of an asset
+// holds the digest of the assets, so one name always serves the same bytes.
+const assetCache = "private, max-age=31536000, immutable"
 
 //go:embed live.js
 var script []byte
@@ -83,9 +88,8 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case path == ScriptPath:
 		header.Set("Content-Type", "text/javascript; charset=utf-8")
 		_, _ = w.Write(script)
-	case path == StylePath:
-		header.Set("Content-Type", "text/css; charset=utf-8")
-		_, _ = w.Write(h.pages.Stylesheet())
+	case strings.HasPrefix(path, AssetsPath):
+		h.asset(w, strings.TrimPrefix(path, AssetsPath))
 	case strings.HasPrefix(path, FilesPath):
 		h.file(w, strings.TrimPrefix(path, FilesPath))
 	default:
@@ -127,6 +131,18 @@ func (h handler) page(w http.ResponseWriter, path string) {
 		header.Set("Content-Security-Policy", pagePolicy)
 		_, _ = w.Write(html)
 	}
+}
+
+func (h handler) asset(w http.ResponseWriter, name string) {
+	asset, found := h.pages.Asset(name)
+	if !found {
+		refuse(w, http.StatusNotFound)
+		return
+	}
+	header := w.Header()
+	header.Set("Content-Type", asset.Type)
+	header.Set("Cache-Control", assetCache)
+	_, _ = w.Write(asset.Body)
 }
 
 // events streams one event for each Snapshot the page has not shown. The

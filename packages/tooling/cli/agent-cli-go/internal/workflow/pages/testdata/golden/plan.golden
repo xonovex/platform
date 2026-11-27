@@ -5,74 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Order refunds: plans/order-refunds</title>
-<link rel="stylesheet" href="/_/style.css">
+<link rel="stylesheet" href="/_/assets/DIGEST/style.css">
+<script src="/_/assets/DIGEST/chrome.js"></script>
 <script src="/_/live.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the content</a>
-<header class="site">
-<p class="site-name"><a href="/">plans/order-refunds</a></p>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-header site-header--flat">
+<div class="site-header__inner">
+<a class="site-header__brand" href="/">Workflow viewer</a>
+<div class="site-header__actions">
 <div class="live" data-live hidden>
-<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
-<span data-live-status role="status"></span>
-<button type="button" data-live-reload hidden>Show the change</button>
+<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span class="live__status" data-live-status role="status"></span>
+<button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
 </div>
-<nav aria-label="Pages of the bundle">
-<ul>
-<li><a href="/">Overview</a></li>
-<li><a href="/research/">Research</a></li>
-<li><a href="/decisions/">Decisions</a></li>
-<li><a href="/plan" aria-current="page">Plan</a></li>
-<li><a href="/critiques/">Critiques</a></li>
-<li><a href="/work/">Work</a></li>
-<li><a href="/verdicts/">Validation</a></li>
-<li><a href="/deliveries/">Delivery</a></li>
-<li><a href="/close-out">Close-out</a></li>
-<li><a href="/log/">Log</a></li>
-<li><a href="/diagrams/">Diagrams and extensions</a></li>
-<li><a href="/findings/">Findings</a></li>
+<button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
+<svg class="theme-toggle__icon--light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="theme-toggle__icon--dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+</button>
+</div>
+</div>
+</header>
+<div class="layout layout--sidebar">
+<nav class="layout__sidebar sidebar-nav" aria-label="Pages of the bundle">
+<ul class="sidebar-nav__list">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/">Overview</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/">Research</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/">Decisions</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan" aria-current="page">Plan</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/">Critiques</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/">Work</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/">Validation</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/">Delivery</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out">Close-out</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/">Log</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/">Diagrams and extensions</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/findings/">Findings</a></li>
 </ul>
 </nav>
-</header>
-<main id="main" tabindex="-1">
-<nav aria-label="Breadcrumb" class="crumbs">
-<ol>
-<li><a href="/">Overview of plans/order-refunds</a></li>
+<main class="layout__content" id="main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol class="breadcrumb__list">
+<li class="breadcrumb__item"><a href="/">Overview of plans/order-refunds</a></li>
 </ol>
 </nav>
-<h1>Order refunds</h1>
+<h1 class="page-title">Order refunds</h1>
 <p class="lead">A shopper gets a refund for a returned order without a support ticket.</p>
-<section aria-labelledby="facts">
-<h2 id="facts">Facts</h2>
+<section class="page-section" aria-labelledby="facts">
+<h2 class="page-section__title" id="facts">Facts</h2>
 <dl class="facts">
-<div><dt>Type</dt><dd>Plan</dd></div>
-<div><dt>File</dt><dd><code>plan.md</code></dd></div>
-<div><dt>Written by</dt><dd>agent writing-plan 7.0.0, <time datetime="2026-11-10T10:00:00Z">2026-11-10 10:00 UTC</time> (10 days ago)</dd></div>
-<div><dt>Last change</dt><dd><time datetime="2026-11-11T12:00:00Z">2026-11-11 12:00 UTC</time> (9 days ago)</dd></div>
-<div><dt>Status</dt><dd><span class="status tone-neutral">stable</span></dd></div>
-<div><dt>Verified</dt><dd><span class="status tone-positive">verified by dana</span></dd></div>
-<div><dt>Owners</dt><dd>payments</dd></div>
-<div><dt>Repositories</dt><dd><a href="https://example.com/shop-app" rel="noreferrer">shop-app</a></dd></div>
-<div><dt>Skills to consult</dt><dd></dd></div>
+<div class="facts__item"><dt class="facts__term">Type</dt><dd class="facts__detail">Plan</dd></div>
+<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__detail"><code>plan.md</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__detail">agent writing-plan 7.0.0, <time datetime="2026-11-10T10:00:00Z">2026-11-10 10:00 UTC</time> (10 days ago)</dd></div>
+<div class="facts__item"><dt class="facts__term">Last change</dt><dd class="facts__detail"><time datetime="2026-11-11T12:00:00Z">2026-11-11 12:00 UTC</time> (9 days ago)</dd></div>
+<div class="facts__item"><dt class="facts__term">Status</dt><dd class="facts__detail"><span class="badge">stable</span></dd></div>
+<div class="facts__item"><dt class="facts__term">Verified</dt><dd class="facts__detail"><span class="badge badge--green">verified by dana</span></dd></div>
+<div class="facts__item"><dt class="facts__term">Owners</dt><dd class="facts__detail">payments</dd></div>
+<div class="facts__item"><dt class="facts__term">Repositories</dt><dd class="facts__detail"><a href="https://example.com/shop-app" rel="noreferrer">shop-app</a></dd></div>
+<div class="facts__item"><dt class="facts__term">Skills to consult</dt><dd class="facts__detail"></dd></div>
 </dl>
 </section>
-<section aria-labelledby="success-criteria">
-<h2 id="success-criteria">Success criteria</h2>
-<table>
-<caption>The success criteria and their close-out status</caption>
+<section class="page-section" aria-labelledby="success-criteria">
+<h2 class="page-section__title" id="success-criteria">Success criteria</h2>
+<div class="record-table" role="region" tabindex="0" aria-label="The success criteria and their close-out status">
+<table class="record-table__table">
+<caption class="record-table__caption">The success criteria and their close-out status</caption>
 <thead>
 <tr><th scope="col">Criterion</th><th scope="col">Text</th><th scope="col">Close-out status</th></tr>
 </thead>
 <tbody>
-<tr id="criterion-s1"><td><code>s1</code></td><td>A returned order is refunded within one day.</td><td><span class="status tone-positive">met</span></td></tr>
-<tr id="criterion-s2"><td><code>s2</code></td><td>The ledger records every refund once.</td><td><span class="status tone-neutral">gated</span></td></tr>
+<tr id="criterion-s1"><td><code>s1</code></td><td>A returned order is refunded within one day.</td><td><span class="badge badge--green">met</span></td></tr>
+<tr id="criterion-s2"><td><code>s2</code></td><td>The ledger records every refund once.</td><td><span class="badge">gated</span></td></tr>
 </tbody>
 </table>
+</div>
 </section>
-<section aria-labelledby="trace">
-<h2 id="trace">Links</h2>
-<table>
-<caption>The documents that link to this document</caption>
+<section class="page-section" aria-labelledby="trace">
+<h2 class="page-section__title" id="trace">Links</h2>
+<div class="record-table" role="region" tabindex="0" aria-label="The documents that link to this document">
+<table class="record-table__table">
+<caption class="record-table__caption">The documents that link to this document</caption>
 <thead>
 <tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Link</th></tr>
 </thead>
@@ -83,11 +96,13 @@
 <tr><td><a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td><td>Log entry</td><td>touched</td></tr>
 </tbody>
 </table>
+</div>
 </section>
-<section aria-labelledby="history">
-<h2 id="history">History</h2>
-<table>
-<caption>The runs that changed this document, newest first</caption>
+<section class="page-section" aria-labelledby="history">
+<h2 class="page-section__title" id="history">History</h2>
+<div class="record-table" role="region" tabindex="0" aria-label="The runs that changed this document, newest first">
+<table class="record-table__table">
+<caption class="record-table__caption">The runs that changed this document, newest first</caption>
 <thead>
 <tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th></tr>
 </thead>
@@ -96,17 +111,18 @@
 <tr><td><time datetime="2026-11-10T10:00:00Z">2026-11-10 10:00 UTC</time> (10 days ago)</td><td><code>writing-plan</code></td><td>Creation</td><td>agent writing-plan 7.0.0</td><td><a href="/log/2026-11-10-writing-plan-3baa">Write the plan</a></td></tr>
 </tbody>
 </table>
+</div>
 </section>
-<section aria-labelledby="body">
-<h2 id="body">Text</h2>
-<nav aria-label="Contents" class="outline">
-<ul>
-<li class="level-1"><a href="#section-objective">Objective</a></li>
-<li class="level-1"><a href="#section-scope">Scope</a></li>
-<li class="level-1"><a href="#section-success-criteria">Success criteria</a></li>
+<section class="page-section" aria-labelledby="body">
+<h2 class="page-section__title" id="body">Text</h2>
+<nav class="outline" aria-label="Contents">
+<ul class="outline__list">
+<li class="outline__item outline__item--level-1"><a href="#section-objective">Objective</a></li>
+<li class="outline__item outline__item--level-1"><a href="#section-scope">Scope</a></li>
+<li class="outline__item outline__item--level-1"><a href="#section-success-criteria">Success criteria</a></li>
 </ul>
 </nav>
-<div class="body">
+<div class="prose">
 <h2 id="section-objective">Objective</h2>
 <p>A shopper gets a refund for a returned order without a support ticket.</p>
 <p>FIXME: name the team that owns the refund window</p>
@@ -128,8 +144,9 @@
 </div>
 </section>
 </main>
-<footer class="site">
-<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</div>
+<footer class="page-footer">
+<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
 </footer>
 </body>
 </html>
