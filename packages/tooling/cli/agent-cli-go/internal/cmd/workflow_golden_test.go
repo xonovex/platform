@@ -17,7 +17,8 @@ var updateStatusGolden = flag.Bool("update-status-golden", false, "regenerate th
 
 // statusGoldens holds the output of `workflow status` recorded before the
 // proof state and the Snapshot existed, so a change to the workflow core that
-// changes what status prints fails here.
+// changes what status prints fails here, and the output for store-credit,
+// whose work item has an accepted criterion.
 //
 //go:embed testdata/workflow-status
 var statusGoldens embed.FS
@@ -25,10 +26,11 @@ var statusGoldens embed.FS
 const statusGoldenDirectory = "testdata/workflow-status"
 
 // TestWorkflowStatusKeepsItsOutput runs status over the fixture bundle whose
-// work items hold a self-checked, a failing and a changed verdict, and over
-// the fixture family, as text and as JSON.
+// work items hold a self-checked, a failing and a changed verdict, over the
+// fixture family, and over the fixture bundle with an accepted criterion, as
+// text and as JSON.
 func TestWorkflowStatusKeepsItsOutput(t *testing.T) {
-	for _, fixture := range []string{"order-refunds", "shop"} {
+	for _, fixture := range []string{"order-refunds", "shop", "store-credit"} {
 		files, err := workflowtest.Files(fixture)
 		if err != nil {
 			t.Fatal(err)

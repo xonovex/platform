@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The slow credit API ships as it is: plans/store-credit</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/store-credit</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/store-credit</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+</ol>
+</nav>
+<h1>The slow credit API ships as it is</h1>
+<p class="lead">The latency failure of the credit API stays on record and is accepted.</p>
+<section aria-labelledby="facts">
+<h2 id="facts">Facts</h2>
+<dl class="facts">
+<div><dt>Type</dt><dd>Decision</dd></div>
+<div><dt>File</dt><dd><code>decisions/credit-latency-kept-k4wd.md</code></dd></div>
+<div><dt>Written by</dt><dd>agent settling-questions 7.0.0, <time datetime="2026-11-19T11:00:00Z">2026-11-19 11:00 UTC</time> (25 hours ago)</dd></div>
+<div><dt>Last change</dt><dd><time datetime="2026-11-19T11:00:00Z">2026-11-19 11:00 UTC</time> (25 hours ago)</dd></div>
+<div><dt>Status</dt><dd><span class="status tone-neutral">stable</span></dd></div>
+<div><dt>Verified</dt><dd><span class="status tone-positive">verified by dana</span></dd></div>
+<div><dt>State</dt><dd><span class="status tone-positive">settled</span></dd></div>
+<div><dt>Owner</dt><dd>payments</dd></div>
+</dl>
+</section>
+<section aria-labelledby="accepts">
+<h2 id="accepts">Accepted criteria</h2>
+<table>
+<caption>The criteria this decision accepts and the outcome of the latest verdict</caption>
+<thead>
+<tr><th scope="col">Work item</th><th scope="col">Criterion</th><th scope="col">Outcome</th><th scope="col">Acceptance</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/work/credit-api-c5rt">Store credit API</a></td><td><a href="/work/credit-api-c5rt#criterion-c2">c2</a></td><td><span class="status tone-risk">fail</span></td><td><span class="status tone-neutral">accepted</span></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="trace">
+<h2 id="trace">Links</h2>
+<table>
+<caption>The documents that this document links to</caption>
+<thead>
+<tr><th scope="col">Link</th><th scope="col">Document</th></tr>
+</thead>
+<tbody>
+<tr><td>supersedes</td><td><a href="/decisions/credit-latency-first-m2qd">The slow credit API and the wallet ship as they are</a></td></tr>
+<tr><td>accepts a criterion of</td><td><a href="/work/credit-api-c5rt">Store credit API</a></td></tr>
+</tbody>
+</table>
+<table>
+<caption>The documents that link to this document</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Link</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/decisions/credit-latency-first-m2qd">The slow credit API and the wallet ship as they are</a></td><td>Decision</td><td>superseded by</td></tr>
+<tr><td><a href="/log/2026-11-19-settling-questions-s4qa">Accept the latency failure</a></td><td>Log entry</td><td>touched</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="history">
+<h2 id="history">History</h2>
+<table>
+<caption>The runs that changed this document, newest first</caption>
+<thead>
+<tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th></tr>
+</thead>
+<tbody>
+<tr><td><time datetime="2026-11-19T11:00:00Z">2026-11-19 11:00 UTC</time> (25 hours ago)</td><td><code>settling-questions</code></td><td>Update</td><td>agent settling-questions 7.0.0</td><td><a href="/log/2026-11-19-settling-questions-s4qa">Accept the latency failure</a></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="body">
+<h2 id="body">Text</h2>
+<nav aria-label="Contents" class="outline">
+<ul>
+<li class="level-1"><a href="#section-decision">Decision</a></li>
+<li class="level-1"><a href="#section-reason">Reason</a></li>
+</ul>
+</nav>
+<div class="body">
+<h2 id="section-decision">Decision</h2>
+<p>When the credit API ships, it shall ship with the latency result as it is.</p>
+<h2 id="section-reason">Reason</h2>
+<p>Store credit is rare at checkout, so 80 ms costs no sale; the wallet result still needs a person.</p>
+
+</div>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

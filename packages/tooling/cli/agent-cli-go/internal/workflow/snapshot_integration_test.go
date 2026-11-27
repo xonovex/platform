@@ -53,7 +53,7 @@ func TestSnapshotOfTheEvalFamilyFollowsItsRoadmap(t *testing.T) {
 // permissive schemas of workflowtest hold for real bundles.
 func TestTheFixturesMeetThePluginSchemas(t *testing.T) {
 	skills := pluginSkills(t)
-	for _, fixture := range []string{"order-refunds", "return-labels", "shop"} {
+	for _, fixture := range []string{"order-refunds", "return-labels", "shop", "store-credit"} {
 		path := filepath.Join("workflowtest", "testdata", "plans", fixture)
 		s, err := systemReader().Snapshot(Request{Bundle: path, Skills: skills}, snapshot.Snapshot{}, nil)
 		if err != nil {

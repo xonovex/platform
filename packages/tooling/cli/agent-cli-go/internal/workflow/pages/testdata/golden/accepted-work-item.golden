@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-version="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Store credit API: plans/store-credit</title>
+<link rel="stylesheet" href="/_/style.css">
+<script src="/_/live.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+<p class="site-name"><a href="/">plans/store-credit</a></p>
+<div class="live" data-live hidden>
+<button type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<span data-live-status role="status"></span>
+<button type="button" data-live-reload hidden>Show the change</button>
+</div>
+<nav aria-label="Pages of the bundle">
+<ul>
+<li><a href="/">Overview</a></li>
+<li><a href="/research/">Research</a></li>
+<li><a href="/decisions/">Decisions</a></li>
+<li><a href="/plan">Plan</a></li>
+<li><a href="/critiques/">Critiques</a></li>
+<li><a href="/work/">Work</a></li>
+<li><a href="/verdicts/">Validation</a></li>
+<li><a href="/deliveries/">Delivery</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/diagrams/">Diagrams and extensions</a></li>
+<li><a href="/findings/">Findings</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="crumbs">
+<ol>
+<li><a href="/">Overview of plans/store-credit</a></li>
+<li><a href="/work/">Work</a></li>
+</ol>
+</nav>
+<h1>Store credit API</h1>
+<p class="lead">The API that turns a refund into store credit.</p>
+<section aria-labelledby="facts">
+<h2 id="facts">Facts</h2>
+<dl class="facts">
+<div><dt>Type</dt><dd>Work item</dd></div>
+<div><dt>File</dt><dd><code>work/credit-api-c5rt.md</code></dd></div>
+<div><dt>Written by</dt><dd>agent defining-work-items 7.0.0, <time datetime="2026-11-17T10:00:00Z">2026-11-17 10:00 UTC</time> (3 days ago)</dd></div>
+<div><dt>Last change</dt><dd><time datetime="2026-11-17T10:00:00Z">2026-11-17 10:00 UTC</time> (3 days ago)</dd></div>
+<div><dt>Status</dt><dd><span class="status tone-neutral">stable</span></dd></div>
+<div><dt>Verified</dt><dd><span class="status tone-positive">verified by dana</span></dd></div>
+<div><dt>Kind</dt><dd>work item</dd></div>
+<div><dt>Team</dt><dd>payments</dd></div>
+<div><dt>Repository</dt><dd>shop-app</dd></div>
+<div><dt>Readiness</dt><dd><span class="status tone-positive">ready</span></dd></div>
+<div><dt>Skills to consult</dt><dd></dd></div>
+<div><dt>Stage</dt><dd><span class="status tone-risk">failing</span></dd></div>
+<div><dt>Proof</dt><dd><span class="status tone-risk">failing</span></dd></div>
+<div><dt>Verdict</dt><dd>failed, by independent</dd></div>
+<div><dt>Next step</dt><dd>implementing work item, verdict fails</dd></div>
+</dl>
+</section>
+<section aria-labelledby="criteria">
+<h2 id="criteria">Acceptance criteria</h2>
+<table>
+<caption>The acceptance criteria and the outcome of the latest verdict</caption>
+<thead>
+<tr><th scope="col">Criterion</th><th scope="col">Text</th><th scope="col">Verification</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr>
+</thead>
+<tbody>
+<tr id="criterion-c1"><td><code>c1</code></td><td>A refund becomes store credit.</td><td>Run the credit tests.</td><td><span class="status tone-positive">pass</span></td><td>the credit tests pass</td></tr>
+<tr id="criterion-c2"><td><code>c2</code></td><td>The credit API answers within 50 ms.</td><td>Run the load test.</td><td><span class="status tone-risk">fail</span>, <span class="status tone-neutral">accepted</span>, <a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a></td><td>the load test answers in 80 ms</td></tr>
+<tr id="criterion-c3"><td><code>c3</code></td><td>The credit shows in the shopper&#39;s wallet.</td><td>Run the wallet tests.</td><td><span class="status tone-risk">blocked</span></td><td>the wallet service is down</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="tree-check">
+<h2 id="tree-check">Tree check</h2>
+<dl class="facts">
+<div><dt>Result</dt><dd><span class="status tone-neutral">not checked</span></dd></div>
+<div><dt>Checked</dt><dd>never</dd></div>
+</dl>
+<p><a class="action" href="/_/check?bundle=&amp;item=work%2Fcredit-api-c5rt&amp;return=%2Fwork%2Fcredit-api-c5rt">Check the work of this item now</a></p>
+</section>
+<section aria-labelledby="trace">
+<h2 id="trace">Links</h2>
+<table>
+<caption>The documents that link to this document</caption>
+<thead>
+<tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Link</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="/decisions/credit-latency-first-m2qd">The slow credit API and the wallet ship as they are</a></td><td>Decision</td><td>accepts a criterion of</td></tr>
+<tr><td><a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a></td><td>Decision</td><td>accepts a criterion of</td></tr>
+<tr><td><a href="/log/2026-11-17-defining-work-items-d3kx">Define the work item</a></td><td>Log entry</td><td>touched</td></tr>
+<tr><td><a href="/verdicts/credit-api-c5rt">Verdict of credit-api-c5rt</a></td><td>Verdict</td><td>validates</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="history">
+<h2 id="history">History</h2>
+<table>
+<caption>The runs that changed this document, newest first</caption>
+<thead>
+<tr><th scope="col">When</th><th scope="col">Skill</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Log entry</th></tr>
+</thead>
+<tbody>
+<tr><td><time datetime="2026-11-17T10:00:00Z">2026-11-17 10:00 UTC</time> (3 days ago)</td><td><code>defining-work-items</code></td><td>Creation</td><td>agent defining-work-items 7.0.0</td><td><a href="/log/2026-11-17-defining-work-items-d3kx">Define the work item</a></td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="body">
+<h2 id="body">Text</h2>
+<nav aria-label="Contents" class="outline">
+<ul>
+<li class="level-1"><a href="#section-objective">Objective</a></li>
+</ul>
+</nav>
+<div class="body">
+<h2 id="section-objective">Objective</h2>
+<p>The API that turns a refund into store credit.</p>
+
+</div>
+</section>
+</main>
+<footer class="site">
+<p>Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

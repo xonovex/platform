@@ -77,6 +77,10 @@
     "workId": {
       "allOf": [{"$ref": "#/$defs/conceptId"}, {"x-concept": "work/"}]
     },
+    "criterionId": {
+      "type": "string",
+      "pattern": "^c[0-9]+$"
+    },
     "researchId": {
       "allOf": [{"$ref": "#/$defs/conceptId"}, {"x-concept": "research/"}]
     },

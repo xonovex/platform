@@ -40,8 +40,9 @@ func newWorkflowStatusCommand(ports WorkflowPorts) *cobra.Command {
 		Short: "Show the work packages of a bundle, what can start and how far each work item has come",
 		Long: `Check the bundle, or every bundle of a family directory, against the Workflow
 schemas, then list each work package with its work items in depends_on order:
-the readiness, the decisions a waiting item waits on, the stage and the
-acceptance criteria that the latest verdict passes. A bundle with a finding
+the readiness, the decisions a waiting item waits on, the stage, the
+acceptance criteria that the latest verdict passes, and the failed criteria
+that a settled decision accepts. A bundle with a finding
 that fails shows its findings and no work, and the command exits with 1.
 
 The schemas come from the skills of the installed xonovex-workflow plugin,
@@ -176,7 +177,11 @@ func printPackage(b *strings.Builder, p workflow.Package) {
 		stageWidth = max(stageWidth, len(item.Stage))
 	}
 	for _, item := range p.Items {
-		fmt.Fprintf(b, "    %-*s  %-*s  %-*s  %d/%d  %s\n", idWidth, item.ID, readinessWidth, item.Readiness, stageWidth, item.Stage, item.Criteria.Passed, item.Criteria.Total, item.Title)
+		fmt.Fprintf(b, "    %-*s  %-*s  %-*s  %d/%d  %s", idWidth, item.ID, readinessWidth, item.Readiness, stageWidth, item.Stage, item.Criteria.Passed, item.Criteria.Total, item.Title)
+		if len(item.Accepted) > 0 {
+			fmt.Fprintf(b, "  accepted %s", strings.Join(item.Accepted, ", "))
+		}
+		b.WriteString("\n")
 		if len(item.DependsOn) > 0 {
 			fmt.Fprintf(b, "      depends on %s\n", strings.Join(item.DependsOn, ", "))
 		}

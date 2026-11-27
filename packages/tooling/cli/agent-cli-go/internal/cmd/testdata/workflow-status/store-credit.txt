@@ -1,0 +1,3 @@
+plans/store-credit: Store credit
+  Work items without a package
+    work/credit-api-c5rt  ready  failing  1/3  Store credit API  accepted c2

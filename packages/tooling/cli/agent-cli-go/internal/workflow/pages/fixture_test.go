@@ -174,3 +174,15 @@ func shopRead(t *testing.T) snapshot.FamilyRead {
 	t.Helper()
 	return familyOf(t, "plans/shop", fixture(t, "shop"))
 }
+
+// credit is the Snapshot of store-credit, whose one work item has a failed
+// criterion that a decision accepts and a blocked criterion whose acceptance a
+// later decision withdrew.
+func credit(t *testing.T) snapshot.Snapshot {
+	t.Helper()
+	s := snapshot.OfBundle(snapshot.Snapshot{}, readOf(t, "plans/store-credit", "", fixture(t, "store-credit")), now)
+	if s.Bundles[0].View == nil {
+		t.Fatalf("the store-credit fixture is not valid: %v", s.Bundles[0].Findings)
+	}
+	return s
+}

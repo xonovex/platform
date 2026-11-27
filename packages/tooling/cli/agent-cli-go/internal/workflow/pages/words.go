@@ -202,6 +202,10 @@ func outcome(o workflow.Outcome) value {
 	return word(string(o), risk)
 }
 
+// accepted marks a failed or blocked criterion that a decision accepts. The
+// outcome beside it keeps its tone, so the failure stays visible.
+func accepted() value { return word("accepted", neutral) }
+
 func severity(s workflow.Severity) value {
 	if s == workflow.SeverityHigh {
 		return word("high", risk)

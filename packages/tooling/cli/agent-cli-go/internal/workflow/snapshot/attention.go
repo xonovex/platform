@@ -16,7 +16,7 @@ const (
 	// partly settled.
 	DecisionOpen Need = "decision"
 	// CriterionFailing is an acceptance criterion of a current work item that
-	// the latest verdict fails or blocks.
+	// the latest verdict fails or blocks and that no decision accepts.
 	CriterionFailing Need = "criterion"
 	// FindingOpen is a critique finding without a disposition.
 	FindingOpen Need = "finding"
@@ -54,7 +54,7 @@ func attention(m workflow.Model, v View) []Attention {
 	}
 	for _, work := range current(m) {
 		for _, c := range progress.Of(m, work).Criteria {
-			if c.Outcome == workflow.Fail || c.Outcome == workflow.Blocked {
+			if (c.Outcome == workflow.Fail || c.Outcome == workflow.Blocked) && !c.Accepted() {
 				out = append(out, Attention{Need: CriterionFailing, Document: work.ID, Item: c.Criterion.ID, Text: c.Criterion.Text})
 			}
 		}

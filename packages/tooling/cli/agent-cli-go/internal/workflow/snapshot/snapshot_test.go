@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -225,6 +226,24 @@ func TestTheAttentionListHoldsEveryOpenEntry(t *testing.T) {
 	got := OfBundle(Snapshot{}, refunds(t), at).Bundles[0].View.Attention
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("attention =\n%+v\nwant\n%+v", got, want)
+	}
+}
+
+// TestTheAttentionListLeavesOutAnAcceptedCriterion reads store-credit, whose
+// c2 fails and a decision accepts it, and whose c3 is blocked and accepted only
+// by a deprecated decision; without the accepting decision c2 needs the
+// person again.
+func TestTheAttentionListLeavesOutAnAcceptedCriterion(t *testing.T) {
+	c2 := Attention{Need: CriterionFailing, Document: "work/credit-api-c5rt", Item: "c2", Text: "The credit API answers within 50 ms."}
+	c3 := Attention{Need: CriterionFailing, Document: "work/credit-api-c5rt", Item: "c3", Text: "The credit shows in the shopper's wallet."}
+	files := fixture(t, "store-credit")
+	if got := OfBundle(Snapshot{}, readOf(t, "plans/store-credit", files), at).Bundles[0].View.Attention; !reflect.DeepEqual(got, []Attention{c3}) {
+		t.Errorf("attention = %+v, want only c3", got)
+	}
+	kept := files["decisions/credit-latency-kept-k4wd.md"]
+	files["decisions/credit-latency-kept-k4wd.md"] = strings.Replace(kept, "accepts:\n  - work: work/credit-api-c5rt\n    criterion: c2\n", "", 1)
+	if got := OfBundle(Snapshot{}, readOf(t, "plans/store-credit", files), at).Bundles[0].View.Attention; !reflect.DeepEqual(got, []Attention{c2, c3}) {
+		t.Errorf("attention without the acceptance = %+v, want c2 and c3", got)
 	}
 }
 

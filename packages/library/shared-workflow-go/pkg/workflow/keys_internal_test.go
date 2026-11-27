@@ -23,7 +23,7 @@ var verifiedShapes = []string{
 var fixtures = map[string][2]string{
 	"Workflow Plan": {"plan.md", "owners: [o]\nrepositories:\n  - {name: n, resource: r}\nsuccess_criteria:\n  - {id: s1, text: t}\nskills_to_consult: [s]\n"},
 	"Workflow Decision": {"decisions/d-aaaa.md", "state: settled\nowner: o\ndepends_on: [decisions/a-aaaa]\nblocks: [work/w-aaaa]\nsupersedes: [decisions/b-aaaa]\nsuperseded_by: decisions/c-aaaa\n" +
-		"answers:\n  - {research: research/r-aaaa, question: q}\n"},
+		"answers:\n  - {research: research/r-aaaa, question: q}\naccepts:\n  - {work: work/w-aaaa, criterion: c1}\n"},
 	"Workflow Work Item": {"work/w-aaaa.md", "kind: work-item\nparent: work/p-aaaa\nteam: t\nrepository: r\nreadiness: ready\nwaits_on: [decisions/a-aaaa]\ndepends_on: [work/x-aaaa]\ndecisions: [decisions/a-aaaa]\n" +
 		"criteria:\n  - {id: c1, text: t, verification: v}\nskills_to_consult: [s]\n"},
 	"Workflow Log Entry": {"log/2026-10-20-x-aaaa.md", "skill: revising-plan\naction: Update\nauthorization: a\naccount: a\ntouched: [plan]\n" +

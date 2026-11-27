@@ -2,6 +2,7 @@ package check
 
 import (
 	"regexp"
+	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 
@@ -87,6 +88,50 @@ func answersFindings(bundle okf.Bundle, d okf.Document) []findings.Finding {
 		}
 	}
 	return out
+}
+
+// acceptsFindings checks that each acceptance names a criterion of a work item
+// and that only a settled decision a person verified carries one. A work item
+// that does not exist is the schema's finding.
+func acceptsFindings(bundle okf.Bundle, d okf.Document) []findings.Finding {
+	var out []findings.Finding
+	list := entries(d, "accepts")
+	if len(list) > 0 && d.Data["state"] != "settled" {
+		out = append(out, fail(d, "/accepts", "accepts names criteria but state is not settled"))
+	}
+	if len(list) > 0 && !humanVerified(d.Data["verified"]) {
+		out = append(out, fail(d, "/accepts", "accepts names criteria but no human: actor verified the decision"))
+	}
+	for _, e := range list {
+		work, target, ok := lookup(bundle, e, "work")
+		if !ok {
+			continue
+		}
+		criterion, isText := e.fields["criterion"].(string)
+		switch {
+		case target.Type() != WorkItem:
+			out = append(out, fail(d, pointer.Key(e.at, "work"), "accepts work does not resolve to a "+WorkItem+": "+work))
+		case isText && !entryIDs(target, "criteria")[criterion]:
+			out = append(out, fail(d, pointer.Key(e.at, "criterion"), "accepts criterion is not a criteria id of "+work+": "+criterion))
+		}
+	}
+	return out
+}
+
+// humanVerified reports a verified value, one event or a list of them, with an
+// event by a person.
+func humanVerified(value any) bool {
+	events, isList := value.([]any)
+	if !isList {
+		events = []any{value}
+	}
+	for _, event := range events {
+		object, _ := event.(map[string]any)
+		if by, ok := object["by"].(string); ok && strings.HasPrefix(by, "human:") {
+			return true
+		}
+	}
+	return false
 }
 
 // dispositionFindings checks the item of a disposition against the critique or

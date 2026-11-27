@@ -2233,6 +2233,53 @@ def answers_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
     return tuple(findings)
 
 
+def _human_verified(value: object) -> bool:
+    events = value if isinstance(value, list) else [value]
+    actors = (event.get("by") for event in events if isinstance(event, dict))
+    return any(isinstance(actor, str) and actor.startswith("human:") for actor in actors)
+
+
+def accepts_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
+    """Checks that each accepts entry names a criterion of a work item, on a settled decision a person verified.
+
+    A work item that does not exist is the schema's finding through x-concept.
+    """
+    findings: list[Finding] = []
+    data = file.data or {}
+    entries = _entries(file, "accepts")
+    if entries and data.get("state") != "settled":
+        findings.append(error(file.path, line_of(file, "/accepts"), "accepts names criteria but state is not settled"))
+    if entries and not _human_verified(data.get("verified")):
+        findings.append(
+            error(file.path, line_of(file, "/accepts"), "accepts names criteria but no human: actor verified the decision")
+        )
+    for index, entry in entries:
+        work = entry.get("work")
+        criterion = entry.get("criterion")
+        if not isinstance(work, str):
+            continue
+        target = bundle.concepts.get(work)
+        if target is None or target.data is None:
+            continue
+        if type_of(target) != WORK_ITEM:
+            findings.append(
+                error(
+                    file.path,
+                    line_of(file, f"/accepts/{index}/work"),
+                    f"accepts work does not resolve to a {WORK_ITEM}: {work}",
+                )
+            )
+        elif isinstance(criterion, str) and criterion not in _entry_ids(target, "criteria"):
+            findings.append(
+                error(
+                    file.path,
+                    line_of(file, f"/accepts/{index}/criterion"),
+                    f"accepts criterion is not a criteria id of {work}: {criterion}",
+                )
+            )
+    return tuple(findings)
+
+
 def disposition_findings(bundle: Bundle, file: BundleFile) -> tuple[Finding, ...]:
     """Checks the item of a disposition against the critique or research file it names as source.
 
@@ -2488,6 +2535,7 @@ def cross_file_findings(bundle: Bundle) -> tuple[Finding, ...]:
         if kind == DECISION:
             findings.extend(decision_findings(bundle, file))
             findings.extend(answers_findings(bundle, file))
+            findings.extend(accepts_findings(bundle, file))
         if kind == WORK_ITEM:
             findings.extend(work_findings(bundle, file))
         if kind == LOG_ENTRY:

@@ -18,7 +18,7 @@
         "type": "object",
         "required": ["id", "text", "verification"],
         "properties": {
-          "id": {"type": "string", "pattern": "^c[0-9]+$"},
+          "id": {"$ref": "common.schema.json#/$defs/criterionId"},
           "text": {"type": "string", "minLength": 1},
           "verification": {"type": "string", "minLength": 1}
         }

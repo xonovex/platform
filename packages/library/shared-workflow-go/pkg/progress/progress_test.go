@@ -154,3 +154,56 @@ func TestCriteriaPairWithResults(t *testing.T) {
 		t.Errorf("criteria %+v, want %+v", got.Criteria, want)
 	}
 }
+
+// accepting is a decision that accepts criteria of the work item: settled and
+// verified by a person unless the test changes it.
+func accepting(id string, criteria ...string) workflow.Decision {
+	d := workflow.Decision{Meta: meta(id, 0), State: workflow.Settled}
+	d.Header.Verified = []workflow.Event{{By: "tester/1.0.0"}, {By: "human:dana"}}
+	for _, c := range criteria {
+		d.Accepts = append(d.Accepts, workflow.Acceptance{Work: work, Criterion: c})
+	}
+	return d
+}
+
+func TestAcceptedCriteria(t *testing.T) {
+	failed := func(c string) workflow.Result { return workflow.Result{Criterion: c, Outcome: workflow.Fail} }
+	blocked := workflow.Result{Criterion: "c3", Outcome: workflow.Blocked}
+	results := verdict("verdicts/v", 0, pass("c1"), failed("c2"), blocked, failed("c4"))
+	deprecated := accepting("decisions/d", "c2", "c3", "c4")
+	deprecated.Header.Status = workflow.Deprecated
+	open := accepting("decisions/e", "c2", "c3", "c4")
+	open.State = workflow.Open
+	unverified := accepting("decisions/f", "c2", "c3", "c4")
+	unverified.Header.Verified = []workflow.Event{{By: "tester/1.0.0"}}
+	other := accepting("decisions/g", "c2")
+	other.Accepts[0].Work = "work/other"
+	tests := []struct {
+		name      string
+		decisions []workflow.Decision
+		want      map[string]workflow.ConceptID
+	}{
+		{"a failed and a blocked criterion that a decision accepts", []workflow.Decision{accepting("decisions/a", "c2", "c3")}, map[string]workflow.ConceptID{"c2": "decisions/a", "c3": "decisions/a"}},
+		{"a passing or uncovered criterion that a decision names", []workflow.Decision{accepting("decisions/a", "c1", "c5")}, map[string]workflow.ConceptID{}},
+		{"the first decision by concept ID", []workflow.Decision{accepting("decisions/a", "c4"), accepting("decisions/b", "c2", "c4")}, map[string]workflow.ConceptID{"c2": "decisions/b", "c4": "decisions/a"}},
+		{"a decision that is deprecated, not settled, not verified by a person or about other work", []workflow.Decision{deprecated, open, unverified, other}, map[string]workflow.ConceptID{}},
+		{"no decision", nil, map[string]workflow.ConceptID{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := progress.Of(workflow.Model{Decisions: tt.decisions, Verdicts: []workflow.Verdict{results}}, item("c1", "c2", "c3", "c4", "c5"))
+			accepted := map[string]workflow.ConceptID{}
+			for _, c := range got.Criteria {
+				if c.Accepted() {
+					accepted[c.Criterion.ID] = c.AcceptedBy
+				}
+			}
+			if !reflect.DeepEqual(accepted, tt.want) {
+				t.Errorf("accepted %v, want %v", accepted, tt.want)
+			}
+			if got.Criteria[1].Outcome != workflow.Fail || got.Stage() != progress.Failing || got.Proof(progress.Current{}).Outcome != progress.Failed {
+				t.Errorf("an acceptance changed the outcome %q, the stage %q or the proof %q", got.Criteria[1].Outcome, got.Stage(), got.Proof(progress.Current{}).Outcome)
+			}
+		})
+	}
+}

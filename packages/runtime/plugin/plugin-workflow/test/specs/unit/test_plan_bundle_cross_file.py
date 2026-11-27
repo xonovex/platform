@@ -281,6 +281,71 @@ def notes(self_check: str, work_id: str = "work/w-abcd") -> str:
     return S.doc(S.header("Workflow Implementation Notes", "workflow/implementation-notes/1", extra=f"work: {work_id}\nself_check:\n{self_check}"))
 
 
+def accepting(work_id: str, criterion: str, state: str = "settled", by: str = "human:dana") -> str:
+    entry = f"accepts:\n  - work: {work_id}\n    criterion: {criterion}\n"
+    return S.decision(state=state, extra=f"verified: {{by: {by}, at: {S.AT}}}\n{entry}")
+
+
+class Accepts(unittest.TestCase):
+    WORK = S.work(extra="criteria:\n  - {id: c1, text: a}\n  - {id: c2, text: b}\n")
+
+    def test_criterion_of_a_work_item_on_a_settled_verified_decision_passes(self):
+        files = {"work/w-abcd.md": self.WORK, f"{OLD}.md": accepting("work/w-abcd", "c2")}
+        self.assertEqual(cross(files), [])
+
+    def test_a_person_among_several_verifications_is_enough(self):
+        extra = f"verified:\n  - {{by: tester/1.0.0, at: {S.AT}}}\n  - {{by: human:dana, at: {S.AT}}}\naccepts:\n  - {{work: work/w-abcd, criterion: c1}}\n"
+        self.assertEqual(cross({"work/w-abcd.md": self.WORK, f"{OLD}.md": S.decision(extra=extra)}), [])
+
+    def test_empty_accepts_needs_no_settled_or_verified_decision(self):
+        self.assertEqual(cross({f"{OLD}.md": S.decision(state="open", extra="accepts: []\n")}), [])
+
+    def test_work_must_be_a_work_item_and_a_missing_file_is_left_to_the_schema(self):
+        files = {
+            "work/n-abcd.md": S.decision(),
+            f"{OLD}.md": accepting("work/gone-abcd", "c1"),
+            f"{NEW}.md": accepting("work/n-abcd", "c1"),
+        }
+        self.assertEqual(
+            cross(files),
+            [
+                (f"{NEW}.md", 10, "error", "accepts work does not resolve to a Workflow Work Item: work/n-abcd"),
+                ("work/n-abcd.md", 2, "error", "a Workflow Decision belongs at decisions/"),
+            ],
+        )
+
+    def test_criterion_must_be_a_criterion_of_the_work_item(self):
+        files = {"work/w-abcd.md": self.WORK, f"{OLD}.md": accepting("work/w-abcd", "c3")}
+        self.assertEqual(
+            cross(files), [(f"{OLD}.md", 11, "error", "accepts criterion is not a criteria id of work/w-abcd: c3")]
+        )
+
+    def test_decision_must_be_settled(self):
+        files = {"work/w-abcd.md": self.WORK, f"{OLD}.md": accepting("work/w-abcd", "c1", state="partly-settled")}
+        self.assertEqual(cross(files), [(f"{OLD}.md", 9, "error", "accepts names criteria but state is not settled")])
+
+    def test_decision_must_be_verified_by_a_person(self):
+        files = {"work/w-abcd.md": self.WORK, f"{OLD}.md": accepting("work/w-abcd", "c1", by="tester/1.0.0")}
+        self.assertEqual(
+            cross(files), [(f"{OLD}.md", 9, "error", "accepts names criteria but no human: actor verified the decision")]
+        )
+        unverified = S.decision(extra="accepts:\n  - {work: work/w-abcd, criterion: c1}\n")
+        self.assertEqual(
+            cross({"work/w-abcd.md": self.WORK, f"{OLD}.md": unverified}),
+            [(f"{OLD}.md", 8, "error", "accepts names criteria but no human: actor verified the decision")],
+        )
+
+    def test_entries_with_missing_or_mistyped_keys_are_left_to_the_schema(self):
+        entries = (
+            "accepts:\n  - {criterion: c1}\n  - {work: 7, criterion: c1}\n  - {work: work/w-abcd}\n"
+            "  - {work: work/w-abcd, criterion: 7}\n  - {work: work/n-abcd, criterion: c1}\n  - text\n"
+        )
+        extra = f"verified: {{by: human:dana, at: {S.AT}}}\n{entries}"
+        files = {"work/w-abcd.md": self.WORK, "work/n-abcd.md": "No frontmatter.\n", f"{OLD}.md": S.decision(extra=extra)}
+        self.assertEqual(cross(files), [])
+        self.assertEqual(cross({f"{OLD}.md": S.decision(state="open", extra="accepts: work/w-abcd\n")}), [])
+
+
 class SelfCheck(unittest.TestCase):
     WORK = S.work(extra="criteria:\n  - {id: c1, text: a}\n")
     PATH = "implementation/w-abcd/notes.md"

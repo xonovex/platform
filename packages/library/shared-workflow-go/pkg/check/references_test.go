@@ -6,6 +6,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/check"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/report"
 )
 
 // typed returns a file of the given type whose frontmatter holds the given
@@ -48,6 +49,65 @@ func TestRelationsOfAnswers(t *testing.T) {
 		}, nil},
 		{"answers that are no list", map[string]string{
 			"decisions/d-dddd.md": decision("answers: research/r-rrrr\n"),
+		}, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			compare(t, check.Relations(load(tt.files)), tt.want)
+		})
+	}
+}
+
+func TestRelationsOfAcceptances(t *testing.T) {
+	item := work("criteria:\n  - id: c1\n  - id: c2\n")
+	const person = "verified: {by: human:dana, at: 2026-10-20T10:00:00Z}\n"
+	accepting := func(lines string) string { return decision("state: settled\n" + person + lines) }
+	tests := []struct {
+		name  string
+		files map[string]string
+		want  []findings.Finding
+	}{
+		{"a criterion of a work item on a settled decision a person verified", map[string]string{
+			"decisions/d-dddd.md": accepting("accepts:\n  - {work: work/w-wwww, criterion: c2}\n"),
+			"work/w-wwww.md":      item,
+		}, nil},
+		{"a person among several verifications", map[string]string{
+			"decisions/d-dddd.md": decision("state: settled\nverified:\n  - {by: tester/1.0.0, at: 2026-10-20T10:00:00Z}\n  - by: 5\n  - text\n  - {by: human:dana, at: 2026-10-20T10:00:00Z}\naccepts:\n  - {work: work/w-wwww, criterion: c1}\n"),
+			"work/w-wwww.md":      item,
+		}, nil},
+		{"an empty list on an open decision", map[string]string{
+			"decisions/d-dddd.md": decision("state: open\naccepts: []\n"),
+		}, nil},
+		{"work that is not a work item", map[string]string{
+			"decisions/d-dddd.md": accepting("accepts:\n  - work: work/n-nnnn\n    criterion: c1\n"),
+			"work/n-nnnn.md":      decision("state: settled\n"),
+		}, []findings.Finding{
+			relation("decisions/d-dddd.md", 6, "accepts work does not resolve to a Workflow Work Item: work/n-nnnn"),
+			report.Error(report.Placement, "work/n-nnnn.md", 2, "a Workflow Decision belongs at decisions/"),
+		}},
+		{"a criterion that the work item lacks", map[string]string{
+			"decisions/d-dddd.md": accepting("accepts:\n  - work: work/w-wwww\n    criterion: c3\n"),
+			"work/w-wwww.md":      item,
+		}, []findings.Finding{relation("decisions/d-dddd.md", 7, "accepts criterion is not a criteria id of work/w-wwww: c3")}},
+		{"a decision that is not settled", map[string]string{
+			"decisions/d-dddd.md": decision("state: partly-settled\n" + person + "accepts:\n  - {work: work/w-wwww, criterion: c1}\n"),
+			"work/w-wwww.md":      item,
+		}, []findings.Finding{relation("decisions/d-dddd.md", 5, "accepts names criteria but state is not settled")}},
+		{"a decision that only an agent verified", map[string]string{
+			"decisions/d-dddd.md": decision("state: settled\nverified: {by: tester/1.0.0, at: 2026-10-20T10:00:00Z}\naccepts:\n  - {work: work/w-wwww, criterion: c1}\n"),
+			"work/w-wwww.md":      item,
+		}, []findings.Finding{relation("decisions/d-dddd.md", 5, "accepts names criteria but no human: actor verified the decision")}},
+		{"a decision that no one verified", map[string]string{
+			"decisions/d-dddd.md": decision("state: settled\naccepts:\n  - {work: work/w-wwww, criterion: c1}\n"),
+			"work/w-wwww.md":      item,
+		}, []findings.Finding{relation("decisions/d-dddd.md", 4, "accepts names criteria but no human: actor verified the decision")}},
+		{"entries that the schema reports", map[string]string{
+			"decisions/d-dddd.md": accepting("accepts:\n  - {criterion: c1}\n  - {work: 7, criterion: c1}\n  - {work: work/w-wwww}\n  - {work: work/w-wwww, criterion: 7}\n  - {work: work/z-zzzz, criterion: c1}\n  - {work: work/n-nnnn, criterion: c1}\n  - text\n"),
+			"work/w-wwww.md":      item,
+			"work/n-nnnn.md":      "no frontmatter\n",
+		}, nil},
+		{"accepts that is no list", map[string]string{
+			"decisions/d-dddd.md": decision("state: open\naccepts: work/w-wwww\n"),
 		}, nil},
 	}
 	for _, tt := range tests {

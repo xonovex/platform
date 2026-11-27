@@ -1,0 +1,29 @@
+{
+  "bundles": [
+    {
+      "path": "plans/store-credit",
+      "valid": true,
+      "title": "Store credit",
+      "findings": [],
+      "packages": [
+        {
+          "items": [
+            {
+              "id": "work/credit-api-c5rt",
+              "title": "Store credit API",
+              "readiness": "ready",
+              "stage": "failing",
+              "criteria": {
+                "passed": 1,
+                "total": 3
+              },
+              "accepted": [
+                "c2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

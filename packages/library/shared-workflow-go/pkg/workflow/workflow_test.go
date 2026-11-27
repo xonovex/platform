@@ -108,7 +108,7 @@ func TestVerifiedAndStatus(t *testing.T) {
 
 func TestDecodeTypes(t *testing.T) {
 	files := map[string]string{
-		"decisions/b-aaaa.md": doc("Workflow Decision", "workflow/decision/1", "state: partly-settled\nowner: Ann\ndepends_on: [decisions/a-aaaa]\nblocks: [work/w-aaaa]\nsupersedes: [decisions/old-aaaa]\nsuperseded_by: decisions/c-aaaa\nanswers:\n  - research: research/r-aaaa\n    question: q1\n"),
+		"decisions/b-aaaa.md": doc("Workflow Decision", "workflow/decision/1", "state: partly-settled\nowner: Ann\ndepends_on: [decisions/a-aaaa]\nblocks: [work/w-aaaa]\nsupersedes: [decisions/old-aaaa]\nsuperseded_by: decisions/c-aaaa\nanswers:\n  - research: research/r-aaaa\n    question: q1\naccepts:\n  - work: work/w-aaaa\n    criterion: c1\n"),
 		"decisions/a-aaaa.md": doc("Workflow Decision", "workflow/decision/1", "state: settled\n"),
 		"work/pkg-aaaa.md":    doc("Workflow Work Item", "workflow/work-item/1", "kind: work-package\n"),
 		"work/w-aaaa.md": doc("Workflow Work Item", "workflow/work-item/1",
@@ -137,6 +137,7 @@ func TestDecodeTypes(t *testing.T) {
 		State: workflow.PartlySettled, Owner: "Ann", DependsOn: []workflow.ConceptID{"decisions/a-aaaa"},
 		Blocks: []workflow.ConceptID{"work/w-aaaa"}, Supersedes: []workflow.ConceptID{"decisions/old-aaaa"}, SupersededBy: "decisions/c-aaaa",
 		Answers: []workflow.Answer{{Research: "research/r-aaaa", Question: "q1"}},
+		Accepts: []workflow.Acceptance{{Work: "work/w-aaaa", Criterion: "c1"}},
 	}
 	got := model.Decisions[1]
 	got.Meta = workflow.Meta{}

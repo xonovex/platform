@@ -128,6 +128,21 @@ func TestStatusReportsThePackagesInOrder(t *testing.T) {
 	}
 }
 
+func TestStatusListsTheAcceptedCriteriaOfAnItem(t *testing.T) {
+	files, err := workflowtest.Files("store-credit")
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, err := reader(newHost("/work/plans/store-credit", files), &plugins{tree: pluginTree(t, schemas(""))}).Status(Request{Bundle: "plans/store-credit"})
+	if err != nil || len(status.Bundles) != 1 || len(status.Bundles[0].Packages) != 1 {
+		t.Fatalf("status = %+v, error %v", status, err)
+	}
+	want := []Item{{ID: "work/credit-api-c5rt", Title: "Store credit API", Readiness: "ready", Stage: "failing", Criteria: Criteria{Passed: 1, Total: 3}, Accepted: []string{"c2"}}}
+	if got := status.Bundles[0].Packages[0].Items; !reflect.DeepEqual(got, want) {
+		t.Errorf("items =\n%+v\nwant\n%+v", got, want)
+	}
+}
+
 func TestStatusOfAnInvalidBundleHasFindingsAndNoPackages(t *testing.T) {
 	host := newHost("/work/plans/feed", sample)
 	host.AddFile("/work/extra/plan.schema.json", workflowtest.Schema("plan", "owners"), 0o644)

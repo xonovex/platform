@@ -39,7 +39,7 @@ var allowed = map[string][]string{
 	"pkg/workflow":           {"shared-contract-go/pkg/findings", "pkg/ecma", "pkg/okf", "pkg/report", "pkg/timestamp"},
 	"pkg/bundle":             {"shared-contract-go/pkg/findings", "pkg/check", "pkg/frontmatter", "pkg/okf", "pkg/report", "pkg/schema", "pkg/workflow"},
 	"pkg/workpackage":        {"pkg/ecma", "pkg/workflow"},
-	"pkg/progress":           {"pkg/ecma", "pkg/workflow"},
+	"pkg/progress":           {"pkg/ecma", "pkg/provenance", "pkg/workflow"},
 	"pkg/next":               {"pkg/progress", "pkg/workflow", "pkg/workpackage"},
 	"pkg/trace":              {"pkg/body", "pkg/ecma", "pkg/workflow"},
 	"pkg/provenance":         {"pkg/workflow"},

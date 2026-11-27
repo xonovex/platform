@@ -48,6 +48,13 @@ func references(d document) []reference {
 		for _, a := range x.Answers {
 			add("answers a question of", a.Research)
 		}
+		var accepted []workflow.ConceptID
+		for _, a := range x.Accepts {
+			if !slices.Contains(accepted, a.Work) {
+				accepted = append(accepted, a.Work)
+			}
+		}
+		add("accepts a criterion of", accepted...)
 	case workflow.WorkItem:
 		add("part of", x.Parent)
 		add("waits on", x.WaitsOn...)
@@ -247,10 +254,50 @@ func decisionFacts(b *bundle, d workflow.Decision, page *documentPage) ([]fact, 
 	for _, a := range d.Answers {
 		answers.Rows = append(answers.Rows, row{Cells: [][]value{{b.link(a.Research)}, {code(a.Question)}}})
 	}
-	if len(answers.Rows) == 0 {
-		return facts, nil
+	var blocks []block
+	if len(answers.Rows) > 0 {
+		blocks = append(blocks, block{ID: "answers", Heading: "Answers", Tables: []table{answers}})
 	}
-	return facts, []block{{ID: "answers", Heading: "Answers", Tables: []table{answers}}}
+	accepts := table{Caption: "The criteria this decision accepts and the outcome of the latest verdict", Head: []string{"Work item", "Criterion", "Outcome", "Acceptance"}}
+	for _, a := range d.Accepts {
+		c := b.criterion(a.Work, a.Criterion)
+		status := []value{accepted()}
+		switch {
+		case !c.Accepted():
+			status = []value{word("not accepted", neutral)}
+		case c.AcceptedBy != d.ID:
+			status = b.acceptance(c)
+		}
+		accepts.Rows = append(accepts.Rows, row{Cells: [][]value{{b.link(a.Work)}, {link(a.Criterion, b.documentURL(a.Work)+"#"+anchor("criterion", a.Criterion))}, {outcome(c.Outcome)}, status}})
+	}
+	if len(accepts.Rows) > 0 {
+		blocks = append(blocks, block{ID: "accepts", Heading: "Accepted criteria", Tables: []table{accepts}})
+	}
+	return facts, blocks
+}
+
+// criterion returns the progress of one criterion of a work item, or the zero
+// Criterion when the bundle has no such item or criterion.
+func (b *bundle) criterion(work workflow.ConceptID, id string) progress.Criterion {
+	w, found := b.View.Model.WorkItem(work)
+	if !found {
+		return progress.Criterion{}
+	}
+	for _, c := range progress.Of(b.View.Model, w).Criteria {
+		if c.Criterion.ID == id {
+			return c
+		}
+	}
+	return progress.Criterion{}
+}
+
+// acceptance shows that a decision accepts the criterion, with a link to it,
+// and nothing for a criterion that no decision accepts.
+func (b *bundle) acceptance(c progress.Criterion) []value {
+	if !c.Accepted() {
+		return nil
+	}
+	return []value{accepted(), b.link(c.AcceptedBy)}
 }
 
 func (s site) workFacts(b *bundle, w workflow.WorkItem) ([]fact, []block) {
@@ -276,7 +323,7 @@ func (s site) workFacts(b *bundle, w workflow.WorkItem) ([]fact, []block) {
 	criteria := table{Caption: "The acceptance criteria and the outcome of the latest verdict", Head: []string{"Criterion", "Text", "Verification", "Outcome", "Evidence"}}
 	for _, c := range w.Criteria {
 		r := results[c.ID]
-		criteria.Rows = append(criteria.Rows, row{ID: anchor("criterion", c.ID), Cells: [][]value{{code(c.ID)}, {text(c.Text)}, {text(c.Verification)}, {outcome(r.Outcome)}, {text(r.Evidence)}}})
+		criteria.Rows = append(criteria.Rows, row{ID: anchor("criterion", c.ID), Cells: [][]value{{code(c.ID)}, {text(c.Text)}, {text(c.Verification)}, append([]value{outcome(r.Outcome)}, b.acceptance(r)...), {text(r.Evidence)}}})
 	}
 	blocks := []block{tableBlock("criteria", "Acceptance criteria", "The work item has no criterion.", criteria)}
 	item, current := b.item(w.ID)
@@ -372,10 +419,26 @@ func verdictFacts(b *bundle, v workflow.Verdict) ([]fact, []block) {
 		{Label: "Change hash", Values: hash(v.ChangeHashMethod, v.ChangeHash)},
 	}
 	results := table{Caption: "The outcome of each criterion with its evidence", Head: []string{"Criterion", "Outcome", "Evidence"}}
+	latest := b.latest(v)
 	for _, r := range v.Results {
-		results.Rows = append(results.Rows, row{ID: anchor("criterion", r.Criterion), Cells: [][]value{{code(r.Criterion)}, {outcome(r.Outcome)}, {text(r.Evidence)}}})
+		var accepts []value
+		if latest {
+			accepts = b.acceptance(b.criterion(v.Work, r.Criterion))
+		}
+		results.Rows = append(results.Rows, row{ID: anchor("criterion", r.Criterion), Cells: [][]value{{code(r.Criterion)}, append([]value{outcome(r.Outcome)}, accepts...), {text(r.Evidence)}}})
 	}
 	return facts, []block{tableBlock("results", "Results", "The verdict has no result.", results)}
+}
+
+// latest reports the verdict that is the latest of its work item, the only
+// one whose failed results a decision accepts.
+func (b *bundle) latest(v workflow.Verdict) bool {
+	w, found := b.View.Model.WorkItem(v.Work)
+	if !found {
+		return false
+	}
+	item := progress.Of(b.View.Model, w)
+	return item.Verdict != nil && item.Verdict.ID == v.ID
 }
 
 // proofOf shows the outcome of the latest verdict of an item and who made

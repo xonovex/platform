@@ -20,6 +20,17 @@
           "question": {"$ref": "common.schema.json#/$defs/kebabName"}
         }
       }
+    },
+    "accepts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["work", "criterion"],
+        "properties": {
+          "work": {"$ref": "common.schema.json#/$defs/workId"},
+          "criterion": {"$ref": "common.schema.json#/$defs/criterionId"}
+        }
+      }
     }
   },
   "allOf": [

@@ -1,12 +1,13 @@
 // Package progress answers how far a work item has come: its implementation
-// notes, its latest verdict with the result of each acceptance criterion, and
-// its delivery text. Beside the stage it derives the proof state: the source,
-// the outcome and the freshness of the verdict, compared with a hash that the
-// caller computes. It reads the typed model and the values it is given only.
+// notes, its latest verdict with the result of each acceptance criterion and
+// the decision that accepts a failed one, and its delivery text. Beside the
+// stage it derives the proof state: the source, the outcome and the freshness
+// of the verdict, compared with a hash that the caller computes. It reads the typed model and the values it is given only.
 package progress
 
 import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/ecma"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 )
 
@@ -28,11 +29,18 @@ const (
 
 // Criterion is one acceptance criterion with the result of the latest verdict.
 // Outcome and Evidence are empty when the verdict does not cover it.
+// AcceptedBy is the decision that accepts a criterion the verdict fails or
+// blocks, and empty for every other criterion; the outcome stays as the
+// verdict gives it.
 type Criterion struct {
-	Criterion workflow.Criterion
-	Outcome   workflow.Outcome
-	Evidence  string
+	Criterion  workflow.Criterion
+	Outcome    workflow.Outcome
+	Evidence   string
+	AcceptedBy workflow.ConceptID
 }
+
+// Accepted reports a failed or blocked criterion that a decision accepts.
+func (c Criterion) Accepted() bool { return c.AcceptedBy != "" }
 
 // Item is the progress of one work item. Each pointer is nil when the bundle
 // has no such document.
@@ -68,11 +76,47 @@ func Of(m workflow.Model, work workflow.WorkItem) Item {
 			results[result.Criterion] = result
 		}
 	}
+	accepted := acceptances(m, work.ID)
 	for _, criterion := range work.Criteria {
 		result := results[criterion.ID]
-		item.Criteria = append(item.Criteria, Criterion{Criterion: criterion, Outcome: result.Outcome, Evidence: result.Evidence})
+		c := Criterion{Criterion: criterion, Outcome: result.Outcome, Evidence: result.Evidence}
+		if result.Outcome == workflow.Fail || result.Outcome == workflow.Blocked {
+			c.AcceptedBy = accepted[criterion.ID]
+		}
+		item.Criteria = append(item.Criteria, c)
 	}
 	return item
+}
+
+// acceptances maps each criterion of a work item that an acceptance in force
+// names to its decision, the first in concept ID order when several name it.
+func acceptances(m workflow.Model, work workflow.ConceptID) map[string]workflow.ConceptID {
+	out := map[string]workflow.ConceptID{}
+	for _, d := range m.Decisions {
+		if !inForce(d) {
+			continue
+		}
+		for _, a := range d.Accepts {
+			if _, taken := out[a.Criterion]; a.Work == work && !taken {
+				out[a.Criterion] = d.ID
+			}
+		}
+	}
+	return out
+}
+
+// inForce reports a decision whose acceptances hold: settled, not deprecated,
+// and verified by a person, so superseding it withdraws them.
+func inForce(d workflow.Decision) bool {
+	if d.State != workflow.Settled || d.Header.Status == workflow.Deprecated {
+		return false
+	}
+	for _, e := range d.Header.Verified {
+		if provenance.ParseActor(e.By).Kind == provenance.Person {
+			return true
+		}
+	}
+	return false
 }
 
 // Stage returns the furthest step the item has reached.

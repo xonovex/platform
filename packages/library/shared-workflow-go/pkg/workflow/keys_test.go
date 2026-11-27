@@ -45,7 +45,7 @@ func TestReadKeysHoldTheKeysOfTheRestatedSet(t *testing.T) {
 	}
 	want := map[string][]string{
 		"Workflow Plan":                 {"success_criteria", "success_criteria[].id", "success_criteria[].text"},
-		"Workflow Decision":             {"answers", "answers[].research", "answers[].question"},
+		"Workflow Decision":             {"answers", "answers[].research", "answers[].question", "accepts", "accepts[].work", "accepts[].criterion"},
 		"Workflow Log Entry":            {"dispositions[].source", "dispositions[].item", "dispositions[].disposition", "dispositions[].rationale", "dispositions[].touched"},
 		"Workflow Critique":             {"findings[].review", "findings[].pass", "findings[].severity", "findings[].confidence"},
 		"Workflow Research":             {"page_corrections[].id", "page_corrections[].page", "page_corrections[].text"},

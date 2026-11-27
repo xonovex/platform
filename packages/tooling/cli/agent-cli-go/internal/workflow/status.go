@@ -66,12 +66,16 @@ type Package struct {
 }
 
 // Item is one current work item, in depends_on order within its package.
+// Accepted lists the criteria that the latest verdict fails or blocks and a
+// decision accepts; it is left out when there is none, so the output of a
+// bundle without an acceptance stays as it was.
 type Item struct {
 	ID        string     `json:"id"`
 	Title     string     `json:"title"`
 	Readiness string     `json:"readiness"`
 	Stage     string     `json:"stage"`
 	Criteria  Criteria   `json:"criteria"`
+	Accepted  []string   `json:"accepted,omitempty"`
 	DependsOn []string   `json:"dependsOn,omitempty"`
 	WaitsOn   []Decision `json:"waitsOn,omitempty"`
 }
@@ -155,6 +159,9 @@ func pack(m workflow.Model, p workpackage.Package) Package {
 		for _, criterion := range state.Criteria {
 			if criterion.Outcome == workflow.Pass {
 				item.Criteria.Passed++
+			}
+			if criterion.Accepted() {
+				item.Accepted = append(item.Accepted, criterion.Criterion.ID)
 			}
 		}
 		for _, id := range work.DependsOn {

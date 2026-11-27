@@ -109,6 +109,7 @@ The schema vocabulary has no `if`, no `not` and no checks across files. A key th
 - `parent` points at a file of kind `work-package`. `decision` points at a Workflow Decision. A resolving path is not enough.
 - The `id` values of `sources`, `criteria`, `success_criteria`, `findings` and `page_corrections` are each unique in the file.
 - Each entry of a decision's `answers` names a research file that exists, is not deprecated and is not in the `corrects` of another research file, and a `question` that is an `id` of that file's `questions`. A research question that no decision answers is not a finding.
+- Each entry of a decision's `accepts` names a work item that exists and the `id` of one of its criteria. An acceptance holds while its decision is `settled` and not deprecated, and a superseding decision without the entry withdraws it.
 - A disposition whose `source` is a critique names a finding `id` of that critique in `item`. A disposition whose `source` is a research file and whose `item` has the form `p<n>` names a page correction `id` of that file.
 - A close-out's `success_criterion` is a `success_criteria` id of the plan it names, and an implementation notes `self_check[].criterion` is a `criteria` id of the work item it names.
 - Every footnote label used in the body matches a source `id`, and every source cited has a footnote definition.

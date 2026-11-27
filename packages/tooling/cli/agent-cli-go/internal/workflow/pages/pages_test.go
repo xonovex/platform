@@ -331,3 +331,26 @@ func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 		t.Errorf("the page does not show the run:\n%s", page)
 	}
 }
+
+// TestAnAcceptedCriterionShowsAsAcceptedBesideItsFailedResult renders the
+// pages of store-credit: c2 fails and a decision accepts it, and c3 is blocked
+// and the decision that accepted it is deprecated.
+func TestAnAcceptedCriterionShowsAsAcceptedBesideItsFailedResult(t *testing.T) {
+	s := credit(t)
+	accepted := `<span class="status tone-risk">fail</span>, <span class="status tone-neutral">accepted</span>, <a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a>`
+	blocked := `<span class="status tone-risk">blocked</span></td>`
+	for name, p := range map[string]string{
+		"accepted-work-item":   "/work/credit-api-c5rt",
+		"accepted-verdict":     "/verdicts/credit-api-c5rt",
+		"accepting-decision":   "/decisions/credit-latency-kept-k4wd",
+		"withdrawn-acceptance": "/decisions/credit-latency-first-m2qd",
+	} {
+		page := render(t, s, p)
+		golden(t, name, []byte(page))
+		if name == "accepted-work-item" || name == "accepted-verdict" {
+			if !strings.Contains(page, accepted) || !strings.Contains(page, blocked) {
+				t.Errorf("%s: c2 is not shown as accepted beside its failure, or c3 is", name)
+			}
+		}
+	}
+}

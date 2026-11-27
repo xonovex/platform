@@ -21,8 +21,16 @@ type Answer struct {
 	Question string
 }
 
+// Acceptance names a criterion of a work item that a decision accepts as
+// failed or blocked.
+type Acceptance struct {
+	Work      ConceptID
+	Criterion string
+}
+
 // Decision is a Workflow Decision. SupersededBy is empty unless the decision
-// is deprecated. Answers is empty for a decision that answers no question.
+// is deprecated. Answers is empty for a decision that answers no question, and
+// Accepts for one that accepts no criterion.
 type Decision struct {
 	Meta
 	State        DecisionState
@@ -32,12 +40,17 @@ type Decision struct {
 	Supersedes   []ConceptID
 	SupersededBy ConceptID
 	Answers      []Answer
+	Accepts      []Acceptance
 }
 
 func addDecision(m *Model, meta Meta, f fields) {
 	var answers []Answer
 	for _, a := range f.objects("answers") {
 		answers = append(answers, Answer{Research: a.id("research"), Question: a.text("question")})
+	}
+	var accepts []Acceptance
+	for _, a := range f.objects("accepts") {
+		accepts = append(accepts, Acceptance{Work: a.id("work"), Criterion: a.text("criterion")})
 	}
 	m.Decisions = append(m.Decisions, Decision{
 		Meta:         meta,
@@ -48,5 +61,6 @@ func addDecision(m *Model, meta Meta, f fields) {
 		Supersedes:   f.ids("supersedes"),
 		SupersededBy: f.id("superseded_by"),
 		Answers:      answers,
+		Accepts:      accepts,
 	})
 }

@@ -35,6 +35,7 @@ var ownKeys = map[string][]string{
 	"Workflow Decision": {
 		"state", "owner", "depends_on", "blocks", "supersedes", "superseded_by",
 		"answers", "answers[].research", "answers[].question",
+		"accepts", "accepts[].work", "accepts[].criterion",
 	},
 	"Workflow Work Item": {
 		"kind", "parent", "team", "repository", "readiness", "waits_on", "depends_on", "decisions",
