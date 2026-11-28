@@ -1,0 +1,23 @@
+/* The mark of a place that a live update changed. An outline takes no room,
+   so the mark moves nothing, and it leaves the fill of its place, so the
+   text keeps its contrast. It is thinner and lighter than the focus ring,
+   and the focus ring wins over it. */
+[data-changed]:not(:focus-visible) {
+  outline: 1px solid var(--blue);
+  outline-offset: 3px;
+}
+
+tr[data-changed]:not(:focus-visible) {
+  outline-offset: -1px;
+}
+
+[data-changed="seen"]:not(:focus-visible) {
+  outline-color: transparent;
+}
+
+/* Only the mark that the reader has seen fades: a new mark is there at once. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-changed="seen"] {
+    transition: outline-color var(--dur-slow) var(--ease);
+  }
+}

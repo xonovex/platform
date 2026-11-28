@@ -150,8 +150,8 @@ func TestTheStatsShowACountWithItsUnitAValueInWordsOrTheAgeOfAnInstant(t *testin
 	for _, want := range []string{
 		"<dl class=\"stat-group\">\n<div class=\"stat\"><dt class=\"stat__label\">Phases done</dt><dd class=\"stat__value\">7 <span class=\"stat__unit\">of 8</span></dd></div>",
 		`<div class="stat"><dt class="stat__label">Work items</dt><dd class="stat__value">0<span class="stat__note">No work item is defined yet.</span></dd></div>`,
-		`<div class="stat"><dt class="stat__label">Close-out</dt><dd class="stat__value stat__value--words"><a href="/close-out">Close-out</a> <span class="badge badge--green">met</span><span class="stat__note">changed <time datetime="2026-11-12T09:30:00Z" title="2026-11-12 09:30 UTC" data-time="age">5 days ago</time></span></dd></div>`,
-		`<dd class="stat__value"><time datetime="2026-11-12T09:30:00Z" title="2026-11-12 09:30 UTC" data-time="age"><span class="stat__count" data-time-count>5</span> <span class="stat__unit" data-time-unit>days ago</span></time></dd>`,
+		`<div class="stat"><dt class="stat__label">Close-out</dt><dd class="stat__value stat__value--words"><a href="/close-out">Close-out</a> <span class="badge badge--green">met</span><span class="stat__note">changed <time datetime="2026-11-12T09:30:00Z" title="2026-11-12 09:30 UTC" data-time="age" data-script-owns="title children">5 days ago</time></span></dd></div>`,
+		`<dd class="stat__value"><time datetime="2026-11-12T09:30:00Z" title="2026-11-12 09:30 UTC" data-time="age" data-script-owns="title children"><span class="stat__count" data-time-count>5</span> <span class="stat__unit" data-time-unit>days ago</span></time></dd>`,
 		`<span class="stat__count" data-time-count></span> <span class="stat__unit" data-time-unit>less than a minute ago</span>`,
 	} {
 		if !strings.Contains(got, want) {

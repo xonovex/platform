@@ -89,7 +89,7 @@ describe("the disclosures of the workflow viewer", () => {
     });
 
     await page.reload();
-    await page.locator("[data-live]:not([hidden])").waitFor();
+    await page.locator("[data-live-pause]:not([hidden])").waitFor();
     expect(await isOpen(page, "#details")).toBe(true);
 
     await visit(page, viewer.base + "/work/points-email-t6jw", "other");
@@ -115,7 +115,7 @@ describe("the disclosures of the workflow viewer", () => {
     await page.locator(`${second} > summary`).click();
     await settled(page);
     await page.reload();
-    await page.locator("[data-live]:not([hidden])").waitFor();
+    await page.locator("[data-live-pause]:not([hidden])").waitFor();
     expect(await isOpen(page, first)).toBe(false);
     expect(await isOpen(page, second)).toBe(true);
 
@@ -123,7 +123,7 @@ describe("the disclosures of the workflow viewer", () => {
     await page.locator(`${first} > summary`).click();
     await settled(page);
     await page.reload();
-    await page.locator("[data-live]:not([hidden])").waitFor();
+    await page.locator("[data-live-pause]:not([hidden])").waitFor();
     expect(await isOpen(page, first)).toBe(true);
   });
 
@@ -143,7 +143,7 @@ describe("the disclosures of the workflow viewer", () => {
       await route.continue();
     });
     await page.reload();
-    await page.locator("[data-live]:not([hidden])").waitFor();
+    await page.locator("[data-live-pause]:not([hidden])").waitFor();
     await page.unroute("**/js/dom/disclosure.js");
     const timing = await page.evaluate(() => {
       const [paint] = performance.getEntriesByName("first-paint");

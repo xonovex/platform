@@ -251,7 +251,7 @@ func TestTheFocusedDocumentKeepsItsColumn(t *testing.T) {
 		t.Errorf("the control of the column of the focus is %+v", hide)
 	}
 	self, _ := boxOf(f, "decisions/points-latency-kept-q3fa")
-	if self.FocusAt != "" || self.Focus != FocusSelf || self.Action != "/decisions/points-latency-kept-q3fa" || self.Label != "Focus" || self.Name != "Focus: Decision: The slow points API ships as it is. settled. Open the document." {
+	if self.FocusAt != "" || self.Stays || self.Focus != FocusSelf || self.Action != "/decisions/points-latency-kept-q3fa" || self.Label != "Focus" || self.Name != "Focus: Decision: The slow points API ships as it is. settled. Open the document." {
 		t.Errorf("the focused box is %+v", self)
 	}
 }
@@ -309,7 +309,7 @@ func TestAColumnShowsUpToEightDocumentsAndFoldsItsGroupsAboveThat(t *testing.T) 
 	if len(nine.Graph.Boxes) != 1 || !found || group.Kind != GroupBox || group.Title != "Settled decisions" || group.Eyebrow != "Group of 9 decisions" || stateText(group.State) != "9 settled" || group.Tone != Positive {
 		t.Errorf("nine decisions give %+v", nine.Graph.Boxes)
 	}
-	if group.Href != "/flow/?open=decisions:settled#flow-decisions/d00-aaaa" || group.Name != "Group of 9 decisions: Settled decisions. 9 settled. Unfold the group." {
+	if group.Href != "/flow/?open=decisions:settled#flow-decisions/d00-aaaa" || group.Action != group.Href || !group.Stays || group.Name != "Group of 9 decisions: Settled decisions. 9 settled. Unfold the group." {
 		t.Errorf("the group leads to %q and is named %q", group.Href, group.Name)
 	}
 	if got := page.Head.Lead[0].Text; got != "9 current documents in 1 phase, with 0 links." {
@@ -423,7 +423,7 @@ func TestFoldOpenAndClosedChangeTheFoldingRule(t *testing.T) {
 func TestTheLoyaltyPointsFlowShowsTheAcceptedItemInItsPackage(t *testing.T) {
 	_, f := flowAt(t, loyalty(t), "")
 	api, _ := boxOf(f, "work/points-api-r2xk")
-	if stateText(api.State) != "to deliver, accepted" || api.Tone != Attention || api.Old || api.FocusAt != "/flow/?focus=work/points-api-r2xk#flow-work/points-api-r2xk" {
+	if stateText(api.State) != "to deliver, accepted" || api.Tone != Attention || api.Old || api.FocusAt != "/flow/?focus=work/points-api-r2xk#flow-work/points-api-r2xk" || api.Action != api.FocusAt || !api.Stays {
 		t.Errorf("Points API is %+v", api)
 	}
 	if len(f.Graph.Clusters) != 1 {

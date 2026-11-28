@@ -65,10 +65,19 @@ describe("the scripts of the workflow viewer", () => {
       `${root}/chrome.js`,
       `${root}/js/core/disclosure.js`,
       `${root}/js/core/live.js`,
+      `${root}/js/core/morph.js`,
+      `${root}/js/core/owned.js`,
       `${root}/js/core/relative-time.js`,
+      `${root}/js/core/update.js`,
+      `${root}/js/dom/change-mark.js`,
       `${root}/js/dom/disclosure.js`,
+      `${root}/js/dom/keep-place.js`,
+      `${root}/js/dom/live-row.js`,
       `${root}/js/dom/live.js`,
+      `${root}/js/dom/morph.js`,
+      `${root}/js/dom/owned.js`,
       `${root}/js/dom/relative-time.js`,
+      `${root}/js/dom/update.js`,
       `${root}/js/main.js`,
     ]);
     expect(new Set(scripts.values())).toEqual(
@@ -82,6 +91,7 @@ describe("the scripts of the workflow viewer", () => {
     const response = await page.goto(viewer.base + "/log/");
     expect(response?.status()).toBe(200);
     expect(await page.locator("[data-live]").isHidden()).toBe(true);
+    expect(await page.locator("[data-live-pause]").isHidden()).toBe(true);
     expect(await page.locator("time[data-time]").count()).toBeGreaterThan(3);
     const day = page.locator("details.record-group").nth(1);
     expect(await day.getAttribute("open")).toBeNull();

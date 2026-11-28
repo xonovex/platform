@@ -38,6 +38,7 @@ var blocks = []string{
 	"sidebar-nav",
 	"header-tools",
 	"live",
+	"change-mark",
 	"breadcrumb",
 	"page-head",
 	"page-section",
@@ -99,10 +100,19 @@ var modules = []string{
 	"main.js",
 	"core/disclosure.js",
 	"core/live.js",
+	"core/morph.js",
+	"core/owned.js",
 	"core/relative-time.js",
+	"core/update.js",
+	"dom/change-mark.js",
 	"dom/disclosure.js",
+	"dom/keep-place.js",
+	"dom/live-row.js",
 	"dom/live.js",
+	"dom/morph.js",
+	"dom/owned.js",
 	"dom/relative-time.js",
+	"dom/update.js",
 }
 
 // fontsDir is the directory of the fonts that typography.css names relative

@@ -53,8 +53,8 @@ type Snapshots interface {
 type Pages interface {
 	// Page returns the HTML of the page that route.Parse found, or found false
 	// when the Snapshot has no such document. version is the version of the
-	// Snapshot, which the page hands to the live script so that it reloads on
-	// the next version.
+	// Snapshot, which the page hands to the live script so that it shows
+	// the next version when the server publishes it.
 	Page(s snapshot.Snapshot, version uint64, page route.Page) (html []byte, found bool, err error)
 	// Asset returns the body and the media type of the asset at the name
 	// under route.Assets, or found false. A name holds the digest of the

@@ -164,8 +164,8 @@
   .sidebar-nav--column {
     display: block;
     position: sticky;
-    top: var(--sp-20);
-    max-height: calc(100vh - var(--sp-20) - var(--sp-4));
+    top: calc(var(--sp-20) + var(--live-row, 0px));
+    max-height: calc(100vh - var(--sp-20) - var(--live-row, 0px) - var(--sp-4));
     margin-inline-start: calc(-1 * var(--sp-3));
     overflow-y: auto;
     border: 0;

@@ -4,11 +4,15 @@
 // others still run. Without this script the page is complete as the server
 // rendered it.
 
+import {changeMarks} from "./dom/change-mark.js";
 import {disclosureMemory} from "./dom/disclosure.js";
+import {keepPlace} from "./dom/keep-place.js";
+import {liveRow} from "./dom/live-row.js";
 import {liveUpdates} from "./dom/live.js";
 import {relativeTimes} from "./dom/relative-time.js";
+import {pageUpdates} from "./dom/update.js";
 
-const {document, location} = globalThis;
+const {document, location, history} = globalThis;
 
 // The storage of the browser tab. A browser that refuses the storage keeps
 // nothing, and each behavior then starts from what the server rendered.
@@ -45,22 +49,76 @@ const clock = {
   },
 };
 
+const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+// The updates of the page in place. Each behavior that changes the page, or
+// that reads it, hears of an update through watch.
+const {refresh, visit, restore, watch} = pageUpdates({
+  page: document,
+  location,
+  history,
+  fetch: (url, signal) =>
+    globalThis.fetch(url, {
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: {Accept: "text/html"},
+      signal,
+    }),
+  stopper: () => new globalThis.AbortController(),
+  parse: (html) =>
+    new globalThis.DOMParser().parseFromString(html, "text/html"),
+  resolve: (url) => new globalThis.URL(url, location.href),
+  report: (error) => {
+    globalThis.console.error(error);
+  },
+});
+
 const behaviors = [
-  () => disclosureMemory({root: document, store, path: location.pathname}),
   () =>
-    relativeTimes({
+    disclosureMemory({
       root: document,
+      store,
+      path: location.pathname,
+      watch,
+    }),
+  () => relativeTimes({root: document, clock, timeZone, watch}),
+  () =>
+    changeMarks({
+      watch,
+      sight: (seen) =>
+        new globalThis.IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              seen(entry.target);
+            }
+          }
+        }),
       clock,
-      timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
     }),
   () =>
     liveUpdates({
       root: document,
       lifecycle: globalThis,
       store,
+      clock,
+      timeZone,
       connect: (url) => new globalThis.EventSource(url),
-      reload: () => location.reload(),
+      refresh,
+      watch,
     }),
+  () =>
+    liveRow({
+      root: document,
+      sized: (element, tell) => {
+        new globalThis.ResizeObserver((entries) => {
+          const size = entries.at(-1)?.borderBoxSize[0];
+          if (size) {
+            tell(size.blockSize);
+          }
+        }).observe(element);
+      },
+    }),
+  () => keepPlace({root: document, lifecycle: globalThis, visit, restore}),
 ];
 
 for (const start of behaviors) {

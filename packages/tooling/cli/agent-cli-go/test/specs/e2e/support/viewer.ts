@@ -80,7 +80,7 @@ export async function audit(page: Page, label: string): Promise<void> {
   ).toContain("color-contrast");
 }
 
-/** Opens a viewer page and waits for its live controls. */
+/** Opens a viewer page and waits for the pause switch of its live updates. */
 export async function visit(
   page: Page,
   url: string,
@@ -88,7 +88,21 @@ export async function visit(
 ): Promise<void> {
   const response = await page.goto(url);
   expect(response?.status(), label).toBe(200);
-  await page.locator("[data-live]:not([hidden])").waitFor();
+  await page.locator("[data-live-pause]:not([hidden])").waitFor();
+}
+
+/** Marks the document that the page shows now. */
+export async function mark(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    (globalThis as {marked?: boolean}).marked = true;
+  });
+}
+
+/** Whether the page still shows the document that the spec marked. */
+export function marked(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () => (globalThis as {marked?: boolean}).marked === true,
+  );
 }
 
 /** Every page of the viewer that a link of the bundle leads to. */

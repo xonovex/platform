@@ -19,15 +19,22 @@ import {ageWords, clockIn, phrase} from "../core/relative-time.js";
  * @property {ParentNode} root The page.
  * @property {Clock} clock
  * @property {string} timeZone The time zone of the reader.
+ * @property {(listener: () => void) => void} watch Tells of every update of
+ * the page.
  */
 
 /**
  * @param {TimePorts} ports
  */
-export function relativeTimes({root, clock, timeZone}) {
+export function relativeTimes({root, clock, timeZone, watch}) {
   const ageOf = ageWords();
   const local = clockIn(timeZone);
+  // An update of the page starts a new turn, and the timer of the turn
+  // before it then does nothing.
+  let turn = 0;
   const update = () => {
+    turn += 1;
+    const mine = turn;
     const now = clock.now();
     let wait = Number.POSITIVE_INFINITY;
     for (const time of instants(root)) {
@@ -40,10 +47,15 @@ export function relativeTimes({root, clock, timeZone}) {
       show(time, age, local(instant));
     }
     if (Number.isFinite(wait)) {
-      clock.after(wait, update);
+      clock.after(wait, () => {
+        if (mine === turn) {
+          update();
+        }
+      });
     }
   };
   update();
+  watch(update);
 }
 
 /**

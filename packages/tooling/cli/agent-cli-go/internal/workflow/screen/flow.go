@@ -135,7 +135,9 @@ const (
 // group unfolded, and FocusAt to the view focused on the document. Action is
 // where the box leads in the drawing: the focus view of a document, the page
 // of the focused document or of the close-out of a seed, or the view with the
-// group unfolded. Name is the accessible name of that link. Label is the
+// group unfolded. Stays says that Action leads to another view of the flow
+// page, where the reader keeps the place. Name is the accessible name of that
+// link. Label is the
 // eyebrow that the drawing shows: none for a document whose kind the title of
 // its column gives. State holds the words of a document, or the counts by
 // word of a group, and Tone the most urgent tone of them. Old marks
@@ -153,6 +155,7 @@ type FlowBox struct {
 	Href    string
 	FocusAt string
 	Action  string
+	Stays   bool
 	State   []Value
 	Tone    Tone
 	Focus   FocusRole

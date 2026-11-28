@@ -78,7 +78,7 @@ func (f flowBuilder) box(i int) FlowBox {
 			at := f.sel.view
 			at.Focus = workflow.ConceptID(sb.key)
 			out.FocusAt = f.b.flowURL(at, sb.key)
-			out.Action, action = out.FocusAt, " Focus on the document."
+			out.Action, out.Stays, action = out.FocusAt, true, " Focus on the document."
 		}
 		if sb.role == FocusSelf {
 			out.Eyebrow = "Focus: " + out.Eyebrow
@@ -87,7 +87,7 @@ func (f flowBuilder) box(i int) FlowBox {
 	} else {
 		out.Eyebrow, out.Label, out.Title, out.State, out.Shares, out.Old = f.group(sb)
 		out.Href = f.b.flowURL(f.sel.toggled(f.sel.view, sb.column, sb.group, true), sb.items[0])
-		out.Action, action = out.Href, " Unfold the group."
+		out.Action, out.Stays, action = out.Href, true, " Unfold the group."
 	}
 	out.Tone = urgent(out.State)
 	out.Name = out.Eyebrow + ": " + out.Title + ". " + stateText(out.State) + "."

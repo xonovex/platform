@@ -118,7 +118,7 @@ describe("the instants of the workflow viewer", () => {
     await writeFile(plan, text.replace(/^title: .*\n/m, ""));
     const banner = page.locator("[data-out-of-date]");
     await banner.waitFor();
-    await page.locator("[data-live]:not([hidden])").waitFor();
+    await page.locator("[data-live-pause]:not([hidden])").waitFor();
     const since = banner.locator('time[data-time="age"]');
     expect(await banner.locator('time[data-time="clock"]').innerText()).toMatch(
       / UTC$/,

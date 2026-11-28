@@ -257,7 +257,7 @@ func TestAKeyThatNamesNoPageOfTheSnapshotIsNotFound(t *testing.T) {
 
 func TestEveryPageLinksTheStylesheetAndTheScriptsAndNamesItsVersion(t *testing.T) {
 	page := rendered(t, refunds(t), "/")
-	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<link rel="modulepreload" href="` + siteAssets.imports[0] + `">`, `<script type="module" src="` + siteAssets.script + `" blocking="render"></script>`, `data-live data-live-events="` + route.EventsURL(7) + `" hidden`, `<a class="skip-link" href="#main">`, `<main class="layout__main" id="main" tabindex="-1">`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch`} {
+	for _, want := range []string{`<html lang="en" data-version="7" data-script-owns="data-theme">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<link rel="modulepreload" href="` + siteAssets.imports[0] + `">`, `<script type="module" src="` + siteAssets.script + `" blocking="render"></script>`, `data-live data-live-events="` + route.EventsURL(7) + `" data-script-owns="hidden children" hidden>`, `<p class="live__status" data-live-status role="status"></p>`, `data-live-show hidden>Show the change</button>`, `data-live-pause aria-pressed="false" data-script-owns="hidden aria-pressed" hidden>`, `<a class="skip-link" href="#main">`, `<main class="layout__main" id="main" tabindex="-1">`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch data-script-owns="aria-pressed">`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
@@ -479,7 +479,7 @@ func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T
 		}
 		page := rendered(t, snapshot.OfBundle(snapshot.Snapshot{}, read, now), "/work/refund-api-k3ne")
 		check := treeCheck.FindString(page)
-		when := `checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age">45 minutes ago</time>`
+		when := `checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time>`
 		if state.check == nil {
 			when = "never checked"
 		}
@@ -507,7 +507,7 @@ func TestTheValidationPageChecksEveryItemAndEachItemAndReturnsToIt(t *testing.T)
 
 func TestAPageOfAnOutOfDateBundleShowsTheBannerAndAFamilyLinksItsChanges(t *testing.T) {
 	page := rendered(t, outOfDate(t), "/payments-api/")
-	for _, want := range []string{`<div class="notice" data-tone="error" data-out-of-date>`, "The bundle is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a class="breadcrumb__link" href="/">Shop</a>`} {
+	for _, want := range []string{`<div class="notice" data-tone="error" data-out-of-date data-announce="The bundle is out of date.">`, "The bundle is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a class="breadcrumb__link" href="/">Shop</a>`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
@@ -520,7 +520,7 @@ func TestAPageOfAnOutOfDateBundleShowsTheBannerAndAFamilyLinksItsChanges(t *test
 func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 	s := refunds(t)
 	s.Bundles[0].RunChange = time.Date(2026, time.November, 20, 12, 0, 0, 0, time.UTC)
-	if page := rendered(t, s, "/log/"); !strings.Contains(page, "<div class=\"notice\" data-tone=\"info\">\n<p class=\"notice__body\">A run is writing to this bundle now.</p>") {
+	if page := rendered(t, s, "/log/"); !strings.Contains(page, "<div class=\"notice\" data-tone=\"info\" data-announce=\"A run is writing to this bundle now.\">\n<p class=\"notice__body\">A run is writing to this bundle now.</p>") {
 		t.Error("the page does not show the run")
 	}
 }

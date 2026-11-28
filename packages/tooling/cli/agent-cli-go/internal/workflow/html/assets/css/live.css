@@ -1,22 +1,68 @@
-.live {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-}
+/* The pause switch of the live updates in the header, and the status row
+   below the header. Both stay hidden until the script that works them runs. */
 .live[hidden],
-.live [hidden] {
+.live [hidden],
+.live__pause[hidden] {
   display: none;
 }
 
+/* The row has no height while its status line is empty: the line stays in
+   the page, so assistive technology hears the first sentence it gets. */
+.live:has(.live__status:not(:empty)) {
+  border-top: 1px solid var(--border);
+}
+
+/* The room that the row takes below the header: what stands below the
+   header, and what a link brings into view there, stays clear of the row.
+   The script that measures the row sets --live-row on the page element. */
+:root {
+  scroll-padding-top: var(--live-row, 0px);
+}
+
+.live__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--sp-4);
+}
+
 .live__status {
+  min-width: 0;
+  margin: 0;
   color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
 }
 
+/* The row is as tall with the offer as without it, so the page below does
+   not move when a change comes in during a pause. */
+.live__status:not(:empty) {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-block: var(--sp-1);
+}
+
+.live__offer {
+  flex: none;
+  min-height: 32px;
+  padding-block: var(--sp-1);
+}
+
+/* A row that offers a change takes the fill of a notice of information. */
+.live:has(.live__offer:not([hidden])) {
+  background: var(--blue-soft);
+}
+
+.live:has(.live__offer:not([hidden])) .live__status {
+  color: var(--text);
+}
+
 /* The pressed switch takes the fill of the option in force of the flow
-   controls, so a pause shows without the status line. */
+   controls, and shows the play icon in place of the pause icon. */
 .live__pause[aria-pressed="true"] {
   border-color: var(--blue-strong);
   background: var(--blue-soft);
@@ -24,7 +70,24 @@
 }
 
 .live__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.live__play,
+.live__pause[aria-pressed="true"] .live__bars {
   display: none;
+}
+
+.live__pause[aria-pressed="true"] .live__play {
+  display: inline;
+}
+
+@media (min-width: 640px) {
+  .live__inner {
+    padding-inline: var(--sp-6);
+  }
 }
 
 /* Below 640px the switch shows only its icon, in the size and the border
@@ -36,12 +99,6 @@
     padding: 0;
     border-width: 1px;
     border-color: var(--border);
-  }
-
-  .live__icon {
-    display: block;
-    width: 20px;
-    height: 20px;
   }
 
   .live__label {

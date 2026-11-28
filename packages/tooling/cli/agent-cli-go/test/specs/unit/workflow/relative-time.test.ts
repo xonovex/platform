@@ -3,6 +3,7 @@ import {
   ageWords,
   clockIn,
   phrase,
+  timeOfDayIn,
 } from "../../../../internal/workflow/html/assets/js/core/relative-time.js";
 
 const second = 1000;
@@ -74,5 +75,18 @@ describe("the clock of a time zone", () => {
   it("names an offset of part of an hour and one behind UTC", () => {
     expect(clockIn("Asia/Kolkata")(winter)).toBe("2026-11-29 04:34 UTC+5:30");
     expect(clockIn("America/New_York")(winter)).toBe("2026-11-28 18:04 UTC-5");
+  });
+});
+
+describe("the time of day of an instant", () => {
+  const instant = Date.UTC(2026, 10, 28, 13, 2, 40);
+
+  it("has the hour and the minute on the clock of the time zone", () => {
+    expect(timeOfDayIn("Europe/Amsterdam")(instant)).toBe("14:02");
+    expect(timeOfDayIn("Asia/Kolkata")(instant)).toBe("18:32");
+  });
+
+  it("counts the hours of the day from 00", () => {
+    expect(timeOfDayIn("UTC")(Date.UTC(2026, 10, 28, 0, 5))).toBe("00:05");
   });
 });

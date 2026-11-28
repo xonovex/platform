@@ -1,6 +1,7 @@
 package html
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -28,7 +29,7 @@ func TestAViewWithoutDocumentsHasNoDrawingAndNoPhaseSteps(t *testing.T) {
 			t.Errorf("the page of a view without documents has %s", absent)
 		}
 	}
-	if !strings.Contains(empty, `<span class="flow-graph__changes">10 phases hidden</span>`) || !strings.Contains(empty, `<a class="flow-graph__reset button button--secondary button--sm" href="/flow/">Reset the view</a>`) {
+	if !strings.Contains(empty, `<span class="flow-graph__changes">10 phases hidden</span>`) || !strings.Contains(empty, `<a class="flow-graph__reset button button--secondary button--sm" href="/flow/" data-keep-place>Reset the view</a>`) {
 		t.Error("the page of a view without phases does not name the change or has no reset link")
 	}
 }
@@ -39,5 +40,15 @@ func TestOnlyAChangedViewHasTheResetLink(t *testing.T) {
 	}
 	if got := rendered(t, loyalty(t), "/flow/?focus=work/points-api-r2xk"); strings.Contains(got, "Reset the view") {
 		t.Error("a focus view of the default controls has a reset link")
+	}
+}
+
+func TestOnlyALinkToAnotherViewOfTheFlowKeepsThePlace(t *testing.T) {
+	focus := rendered(t, loyalty(t), "/flow/?focus=work/points-api-r2xk")
+	if !strings.Contains(focus, `<a class="flow-graph__node" id="flow-work/points-api-r2xk" href="/work/points-api-r2xk" data-box=`) {
+		t.Error("the box of the focus, which leads to the page of its document, keeps the place")
+	}
+	if !regexp.MustCompile(`<a class="flow-graph__node" id="[^"]+" href="/flow/\?focus=[^"]+" data-keep-place data-box=`).MatchString(focus) {
+		t.Error("a box that leads to another focus does not keep the place")
 	}
 }

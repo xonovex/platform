@@ -94,3 +94,19 @@ export function clockIn(timeZone) {
     return `${part.year}-${part.month}-${part.day} ${part.hour}:${part.minute} ${zone}`;
   };
 }
+
+/**
+ * Returns the time of day of an instant on the clock of the time zone, as
+ * "16:04".
+ * @param {string} timeZone
+ * @returns {(instant: number) => string}
+ */
+export function timeOfDayIn(timeZone) {
+  const format = new Intl.DateTimeFormat("en", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  return (instant) => format.format(instant);
+}

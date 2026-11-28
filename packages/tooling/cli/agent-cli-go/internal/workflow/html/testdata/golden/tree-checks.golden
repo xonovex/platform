@@ -1,6 +1,6 @@
 <!-- matches -->
 <div class="status-panel__check">
-<p class="status-panel__check-line">Tree check <span class="badge badge--green">matches</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
+<p class="status-panel__check-line">Tree check <span class="badge badge--green">matches</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">
 <div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__value"><code>a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1</code></dd></div>
 <div class="facts__item"><dt class="facts__term">Worktree</dt><dd class="facts__value"><code>/work/refund-api</code></dd></div>
@@ -9,7 +9,7 @@
 </section>
 <!-- differs -->
 <div class="status-panel__check">
-<p class="status-panel__check-line">Tree check <span class="badge badge--blue">differs</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
+<p class="status-panel__check-line">Tree check <span class="badge badge--blue">differs</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">
 <div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__value"><code>b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2</code></dd></div>
 <div class="facts__item"><dt class="facts__term">Worktree</dt><dd class="facts__value"><code>/work/refund-api</code></dd></div>
@@ -18,7 +18,7 @@
 </section>
 <!-- delivered -->
 <div class="status-panel__check">
-<p class="status-panel__check-line">Tree check <span class="badge badge--green">delivered in a commit</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
+<p class="status-panel__check-line">Tree check <span class="badge badge--green">delivered in a commit</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">
 <div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__value"><code>c3c3c3c3</code></dd></div>
 <div class="facts__item"><dt class="facts__term">Revision</dt><dd class="facts__value"><code>e5e5e5e5e5e5</code></dd></div>
@@ -27,7 +27,7 @@
 </section>
 <!-- not-provable -->
 <div class="status-panel__check">
-<p class="status-panel__check-line">Tree check <span class="badge badge--blue">not provable</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
+<p class="status-panel__check-line">Tree check <span class="badge badge--blue">not provable</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">
 <div class="facts__item"><dt class="facts__term">Reason</dt><dd class="facts__value">no revision on the main line has the change hash</dd></div>
 </dl>
