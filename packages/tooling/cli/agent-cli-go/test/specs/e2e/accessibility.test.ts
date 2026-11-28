@@ -1,70 +1,9 @@
-import {spawn, type ChildProcess} from "node:child_process";
-import {cp, mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
-import {tmpdir} from "node:os";
-import {join, resolve} from "node:path";
-import {createInterface} from "node:readline";
-import {AxeBuilder} from "@axe-core/playwright";
-import {chromium, type Browser, type Page} from "playwright-core";
+import {cp, mkdir, mkdtemp, readFile, writeFile} from "node:fs/promises";
+import {join} from "node:path";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
+import {audit, auditPage, fixtures, harness, plugin} from "./support/viewer.js";
 
-// The success criterion of WCAG 2.2 AA that axe-core can check, and the
-// earlier levels that it includes.
-const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const project = resolve(import.meta.dirname, "..", "..", "..");
-const fixtures = join(
-  project,
-  "internal",
-  "workflow",
-  "workflowtest",
-  "testdata",
-  "plans",
-);
-const plugin = resolve(
-  project,
-  "..",
-  "..",
-  "..",
-  "runtime",
-  "plugin",
-  "plugin-workflow",
-);
-const skills = join(plugin, "skills");
 const example = join(plugin, "examples", "saved-searches");
-
-interface Viewer {
-  process: ChildProcess;
-  token: string;
-  base: string;
-}
-
-/** Starts workflow serve on the bundle with a home of its own. */
-async function serve(bundle: string, home: string): Promise<Viewer> {
-  const binary = process.env.AGENT_CLI_BINARY;
-  if (!binary) throw new Error("AGENT_CLI_BINARY is required");
-  const env = {
-    ...process.env,
-    HOME: home,
-    XDG_CONFIG_HOME: join(home, "config"),
-    XDG_STATE_HOME: join(home, "state"),
-    XDG_CACHE_HOME: join(home, "cache"),
-    XDG_DATA_HOME: join(home, "data"),
-  };
-  const child = spawn(
-    binary,
-    ["workflow", "serve", "--skills", skills, bundle],
-    {env, stdio: ["ignore", "pipe", "inherit"]},
-  );
-  const lines = createInterface({input: child.stdout});
-  const token = await new Promise<string>((done, fail) => {
-    lines.once("line", (line) => done(line.trim()));
-    child.once("exit", (code) =>
-      fail(
-        new Error(`serve ended with ${String(code)} before it printed its URL`),
-      ),
-    );
-  });
-  return {process: child, token, base: new URL(token).origin};
-}
 
 /** A bundle of order-refunds with a diagram, a Git LFS pointer and an extension document. */
 async function richBundle(root: string): Promise<string> {
@@ -140,6 +79,17 @@ const examplePages = [
   `${delivery}/comments/laza`,
   "/close-out",
 ];
+// The accepted work item of loyalty-points and the flow page in the views
+// that change its drawing: the default, every group unfolded, and a focus.
+const acceptedPages = [
+  "/",
+  "/work/",
+  "/work/points-api-r2xk",
+  "/verdicts/points-api-r2xk",
+  "/flow/",
+  "/flow/?fold=none",
+  "/flow/?focus=work/points-api-r2xk",
+];
 // The pages of a bundle whose latest read fails: each shows the last valid
 // read under the out-of-date banner, and the findings page lists the
 // findings of the failing read.
@@ -147,69 +97,22 @@ const outOfDatePages = ["/", "/plan", "/findings/"];
 // A bundle that no read found valid has only its findings page.
 const neverValidPages = ["/", "/findings/"];
 
-/** Checks the page against the success criteria of WCAG 2.2 AA. */
-async function audit(page: Page, label: string): Promise<void> {
-  const result = await new AxeBuilder({page}).withTags(tags).analyze();
-  const found = result.violations.map(
-    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
-  );
-  expect(found, label).toEqual([]);
-  expect(
-    result.passes.map((rule) => rule.id),
-    label,
-  ).toContain("color-contrast");
-}
-
-/** Opens a viewer page, waits for its live controls and checks it. */
-async function auditPage(
-  page: Page,
-  url: string,
-  label: string,
-): Promise<void> {
-  const response = await page.goto(url);
-  expect(response?.status(), label).toBe(200);
-  await page.locator("[data-live]:not([hidden])").waitFor();
-  await audit(page, label);
-}
-
-/** The bundle a named case serves: the family and the example as they are, and order-refunds with the documents it lacks. */
+/** The bundle a named case serves: the fixtures and the example as they are, and order-refunds with the documents it lacks. */
 async function bundleOf(
-  name: "order-refunds" | "shop" | "saved-searches",
+  name: "order-refunds" | "shop" | "saved-searches" | "loyalty-points",
   root: string,
 ): Promise<string> {
-  if (name === "shop") return join(fixtures, "shop");
+  if (name === "shop" || name === "loyalty-points") return join(fixtures, name);
   if (name === "saved-searches") return example;
   return richBundle(await mkdtemp(join(root, "bundle-")));
 }
 
 describe("the pages of the workflow viewer", () => {
-  let root: string;
-  let browser: Browser;
-  const viewers: Viewer[] = [];
+  const viewers = harness();
+  const open = viewers.open;
 
-  beforeAll(async () => {
-    root = await mkdtemp(join(tmpdir(), "agent-cli-accessibility-"));
-    browser = await chromium.launch({headless: true});
-  });
-
-  afterAll(async () => {
-    await browser.close();
-    for (const v of viewers) v.process.kill("SIGINT");
-    await rm(root, {recursive: true, force: true});
-  });
-
-  /** Serves the bundle and opens a session in the color scheme. */
-  async function open(
-    bundle: string,
-    scheme: "light" | "dark",
-  ): Promise<{viewer: Viewer; page: Page; close: () => Promise<void>}> {
-    const viewer = await serve(bundle, await mkdtemp(join(root, "home-")));
-    viewers.push(viewer);
-    const context = await browser.newContext({colorScheme: scheme});
-    const page = await context.newPage();
-    await page.goto(viewer.token);
-    return {viewer, page, close: () => context.close()};
-  }
+  beforeAll(() => viewers.start("agent-cli-accessibility-"));
+  afterAll(() => viewers.stop());
 
   it(
     "keep the mode a person chose over the system appearance, across pages and servers",
@@ -239,11 +142,7 @@ describe("the pages of the workflow viewer", () => {
         "dark",
       );
       // A new server takes a new port; the choice is a cookie of the host.
-      const next = await serve(
-        join(fixtures, "shop"),
-        await mkdtemp(join(root, "home-")),
-      );
-      viewers.push(next);
+      const next = await viewers.serve(join(fixtures, "shop"));
       await page.goto(next.token);
       expect(await page.locator("html").getAttribute("data-theme")).toBe(
         "dark",
@@ -261,12 +160,13 @@ describe("the pages of the workflow viewer", () => {
       ["order-refunds", bundlePages],
       ["shop", familyPages],
       ["saved-searches", examplePages],
+      ["loyalty-points", acceptedPages],
     ] as const) {
       it(
         `have no axe violation in ${name} in the ${scheme} color scheme`,
         {timeout: 180_000},
         async () => {
-          const bundle = await bundleOf(name, root);
+          const bundle = await bundleOf(name, viewers.root());
           const {viewer, page, close} = await open(bundle, scheme);
           for (const path of pages) {
             await auditPage(page, viewer.base + path, `${scheme} ${path}`);
@@ -280,7 +180,9 @@ describe("the pages of the workflow viewer", () => {
       `have no axe violation under the out-of-date banner in the ${scheme} color scheme`,
       {timeout: 180_000},
       async () => {
-        const bundle = await brokenBundle(await mkdtemp(join(root, "bundle-")));
+        const bundle = await brokenBundle(
+          await mkdtemp(join(viewers.root(), "bundle-")),
+        );
         const {viewer, page, close} = await open(bundle, scheme);
         await auditPage(page, viewer.base + "/", `${scheme} / before`);
         await breakPlan(bundle);
@@ -307,7 +209,9 @@ describe("the pages of the workflow viewer", () => {
       `have no axe violation on the findings of a bundle that was never valid in the ${scheme} color scheme`,
       {timeout: 180_000},
       async () => {
-        const bundle = await brokenBundle(await mkdtemp(join(root, "bundle-")));
+        const bundle = await brokenBundle(
+          await mkdtemp(join(viewers.root(), "bundle-")),
+        );
         await breakPlan(bundle);
         const {viewer, page, close} = await open(bundle, scheme);
         for (const path of neverValidPages) {
@@ -331,7 +235,9 @@ describe("the pages of the workflow viewer", () => {
         const missing = await page.goto(viewer.base + "/no-such-page");
         expect(missing?.status()).toBe(404);
         await audit(page, `${scheme} not found`);
-        const stranger = await browser.newContext({colorScheme: scheme});
+        const stranger = await viewers
+          .browser()
+          .newContext({colorScheme: scheme});
         const outside = await stranger.newPage();
         const refused = await outside.goto(viewer.base + "/");
         expect(refused?.status()).toBe(403);

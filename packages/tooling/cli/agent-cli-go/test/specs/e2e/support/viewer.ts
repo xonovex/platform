@@ -1,0 +1,169 @@
+import {spawn, type ChildProcess} from "node:child_process";
+import {mkdtemp, rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join, resolve} from "node:path";
+import {createInterface} from "node:readline";
+import {AxeBuilder} from "@axe-core/playwright";
+import {chromium, type Browser, type Page} from "playwright-core";
+import {expect} from "vitest";
+
+// The success criterion of WCAG 2.2 AA that axe-core can check, and the
+// earlier levels that it includes.
+const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const project = resolve(import.meta.dirname, "..", "..", "..", "..");
+export const fixtures = join(
+  project,
+  "internal",
+  "workflow",
+  "workflowtest",
+  "testdata",
+  "plans",
+);
+export const plugin = resolve(
+  project,
+  "..",
+  "..",
+  "..",
+  "runtime",
+  "plugin",
+  "plugin-workflow",
+);
+const skills = join(plugin, "skills");
+
+export type Scheme = "light" | "dark";
+
+export interface Viewer {
+  process: ChildProcess;
+  token: string;
+  base: string;
+}
+
+/** Starts workflow serve on the bundle with a home of its own. */
+export async function serve(bundle: string, home: string): Promise<Viewer> {
+  const binary = process.env.AGENT_CLI_BINARY;
+  if (!binary) throw new Error("AGENT_CLI_BINARY is required");
+  const env = {
+    ...process.env,
+    HOME: home,
+    XDG_CONFIG_HOME: join(home, "config"),
+    XDG_STATE_HOME: join(home, "state"),
+    XDG_CACHE_HOME: join(home, "cache"),
+    XDG_DATA_HOME: join(home, "data"),
+  };
+  const child = spawn(
+    binary,
+    ["workflow", "serve", "--skills", skills, bundle],
+    {env, stdio: ["ignore", "pipe", "inherit"]},
+  );
+  const lines = createInterface({input: child.stdout});
+  const token = await new Promise<string>((done, fail) => {
+    lines.once("line", (line) => done(line.trim()));
+    child.once("exit", (code) =>
+      fail(
+        new Error(`serve ended with ${String(code)} before it printed its URL`),
+      ),
+    );
+  });
+  return {process: child, token, base: new URL(token).origin};
+}
+
+/** Checks the page against the success criteria of WCAG 2.2 AA. */
+export async function audit(page: Page, label: string): Promise<void> {
+  const result = await new AxeBuilder({page}).withTags(tags).analyze();
+  const found = result.violations.map(
+    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+  );
+  expect(found, label).toEqual([]);
+  expect(
+    result.passes.map((rule) => rule.id),
+    label,
+  ).toContain("color-contrast");
+}
+
+/** Opens a viewer page and waits for its live controls. */
+export async function visit(
+  page: Page,
+  url: string,
+  label: string,
+): Promise<void> {
+  const response = await page.goto(url);
+  expect(response?.status(), label).toBe(200);
+  await page.locator("[data-live]:not([hidden])").waitFor();
+}
+
+/** Opens a viewer page, waits for its live controls and checks it. */
+export async function auditPage(
+  page: Page,
+  url: string,
+  label: string,
+): Promise<void> {
+  await visit(page, url, label);
+  await audit(page, label);
+}
+
+export interface Session {
+  viewer: Viewer;
+  page: Page;
+  close: () => Promise<void>;
+}
+
+/**
+ * The browser, the temporary root and the servers of one spec file. start
+ * runs in beforeAll and stop in afterAll.
+ */
+export interface Harness {
+  readonly root: () => string;
+  readonly browser: () => Browser;
+  start: (prefix: string) => Promise<void>;
+  stop: () => Promise<void>;
+  /** Starts a server of its own for the bundle. */
+  serve: (bundle: string) => Promise<Viewer>;
+  /** Serves the bundle and opens a session in the color scheme. */
+  open: (
+    bundle: string,
+    scheme: Scheme,
+    options?: {javaScript?: boolean},
+  ) => Promise<Session>;
+}
+
+export function harness(): Harness {
+  let root: string | undefined;
+  let browser: Browser | undefined;
+  const viewers: Viewer[] = [];
+  const need = <T>(value: T | undefined): T => {
+    if (value === undefined) throw new Error("the harness has not started");
+    return value;
+  };
+  const self: Harness = {
+    root: () => need(root),
+    browser: () => need(browser),
+    async start(prefix) {
+      root = await mkdtemp(join(tmpdir(), prefix));
+      browser = await chromium.launch({headless: true});
+    },
+    async stop() {
+      await browser?.close();
+      for (const v of viewers) v.process.kill("SIGINT");
+      if (root) await rm(root, {recursive: true, force: true});
+    },
+    async serve(bundle) {
+      const viewer = await serve(
+        bundle,
+        await mkdtemp(join(need(root), "home-")),
+      );
+      viewers.push(viewer);
+      return viewer;
+    },
+    async open(bundle, scheme, options) {
+      const viewer = await self.serve(bundle);
+      const context = await need(browser).newContext({
+        colorScheme: scheme,
+        javaScriptEnabled: options?.javaScript ?? true,
+      });
+      const page = await context.newPage();
+      await page.goto(viewer.token);
+      return {viewer, page, close: () => context.close()};
+    },
+  };
+  return self;
+}
