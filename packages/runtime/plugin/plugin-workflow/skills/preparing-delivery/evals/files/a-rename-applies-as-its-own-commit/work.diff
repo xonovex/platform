@@ -1,0 +1,10 @@
+diff --git a/src/backoff.ts b/src/retry-backoff.ts
+similarity index 100%
+rename from src/backoff.ts
+rename to src/retry-backoff.ts
+diff --git a/src/retry.ts b/src/retry.ts
+--- a/src/retry.ts
++++ b/src/retry.ts
+@@ -10,3 +10,5 @@
++const limit = settings.retryLimit;
++export const retry = () => attempts < limit;

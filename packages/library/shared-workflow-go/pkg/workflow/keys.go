@@ -63,7 +63,7 @@ var ownKeys = map[string][]string{
 		"work", "worktree_hash_method", "worktree_hash", "change_hash_method", "change_hash", "source",
 		"results", "results[].criterion", "results[].result", "results[].evidence",
 	},
-	"Workflow Commit Message":           {"work", "branch"},
+	"Workflow Commit Message":           {"work", "branch", "follows", "paths"},
 	"Workflow Pull Request Description": {"work", "base", "head", "verdict", "verdict_matches"},
 	"Workflow Inline Comment":           {"work", "path", "line", "side", "marker", "label", "decision"},
 	"Workflow Close-out Record": {

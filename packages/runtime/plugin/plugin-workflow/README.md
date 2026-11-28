@@ -63,7 +63,7 @@ plans/<change>/
   work/<slug>-<suffix>.md
   implementation/<work-id>/notes.md
   verdicts/<work-id>.md
-  deliveries/<work-id>/        commit-message.md, pull-request.md, comments/<suffix>.md
+  deliveries/<work-id>/        commit-messages/<slug>-<suffix>.md, pull-request.md, comments/<suffix>.md
   log/<date>-<skill>-<suffix>.md
   close-out.md
 ```

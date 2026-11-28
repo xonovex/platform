@@ -35,7 +35,7 @@ var fixtures = map[string][2]string{
 		"decision_notes:\n  - {decision: decisions/a-aaaa, location: a.go:1, note: n}\nchecks:\n  - {command: c, result: r}\nself_check:\n  - {criterion: c1, result: met}\n"},
 	"Workflow Verdict": {"verdicts/v-aaaa.md", "work: work/w-aaaa\nworktree_hash_method: git\nworktree_hash: abc\nchange_hash_method: git\nchange_hash: def\nsource: independent\n" +
 		"results:\n  - {criterion: c1, result: pass, evidence: e}\n"},
-	"Workflow Commit Message":           {"deliveries/w-aaaa/commit-message.md", "work: work/w-aaaa\nbranch: b\n"},
+	"Workflow Commit Message":           {"deliveries/w-aaaa/commit-messages/c-aaaa.md", "work: work/w-aaaa\nbranch: b\nfollows: deliveries/w-aaaa/commit-messages/b-aaaa\npaths: [a.go]\n"},
 	"Workflow Pull Request Description": {"deliveries/w-aaaa/pull-request.md", "work: work/w-aaaa\nbase: main\nhead: b\nverdict: verdicts/v-aaaa\nverdict_matches: true\n"},
 	"Workflow Inline Comment":           {"deliveries/w-aaaa/comments/abcd.md", "work: work/w-aaaa\npath: a.go\nline: 1\nside: right\nmarker: m\nlabel: decision\ndecision: decisions/a-aaaa\n"},
 	"Workflow Close-out Record": {"close-out.md", "plan: plan\npackage: work/p-aaaa\nresult: met\nsource: independent\n" +

@@ -248,6 +248,16 @@ func (s site) delivery(b *bundle, d document) content {
 	switch x := d.typed.(type) {
 	case workflow.CommitMessage:
 		facts = []Fact{{Label: "Work item", Values: []Value{b.link(x.Work)}}, {Label: "Branch", Values: []Value{code(x.Branch)}}}
+		if x.Follows != "" {
+			facts = append(facts, Fact{Label: "Follows", Values: []Value{b.link(x.Follows)}})
+		}
+		if len(x.Paths) > 0 {
+			paths := make([]Value, 0, len(x.Paths))
+			for _, p := range x.Paths {
+				paths = append(paths, code(p))
+			}
+			facts = append(facts, Fact{Label: "Paths", Values: paths})
+		}
 	case workflow.PullRequest:
 		facts = []Fact{{Label: "Work item", Values: []Value{b.link(x.Work)}}, {Label: "Base", Values: []Value{code(x.Base)}}, {Label: "Head", Values: []Value{code(x.Head)}}, {Label: "Verdict", Values: []Value{b.link(x.Verdict)}}, {Label: "Matches the verdict", Values: []Value{yesNo(x.VerdictMatches)}}}
 	case workflow.InlineComment:

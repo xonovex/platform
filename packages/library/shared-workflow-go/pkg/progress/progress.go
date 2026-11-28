@@ -72,27 +72,27 @@ type Withdrawal struct {
 func (c Criterion) Accepted() bool { return c.AcceptedBy != "" }
 
 // Item is the progress of one work item. Each pointer is nil when the bundle
-// has no such document.
+// has no such document. CommitMessages are in the order their commits apply.
 type Item struct {
-	Work          workflow.WorkItem
-	Notes         *workflow.ImplementationNotes
-	Verdict       *workflow.Verdict
-	Criteria      []Criterion
-	CommitMessage *workflow.CommitMessage
-	PullRequest   *workflow.PullRequest
-	Comments      []workflow.InlineComment
+	Work           workflow.WorkItem
+	Notes          *workflow.ImplementationNotes
+	Verdict        *workflow.Verdict
+	Criteria       []Criterion
+	CommitMessages []workflow.CommitMessage
+	PullRequest    *workflow.PullRequest
+	Comments       []workflow.InlineComment
 }
 
 // Of collects the progress of a work item. When several documents of one type
 // name the item, the latest by generated.at wins, and of equal instants the
-// last by concept ID.
+// last by concept ID; the commit messages are all kept, in commit order.
 func Of(m workflow.Model, work workflow.WorkItem) Item {
 	item := Item{
-		Work:          work,
-		Notes:         latest(m.ImplementationNotes, work.ID, func(n workflow.ImplementationNotes) workflow.ConceptID { return n.Work }),
-		Verdict:       latest(m.Verdicts, work.ID, func(v workflow.Verdict) workflow.ConceptID { return v.Work }),
-		CommitMessage: latest(m.CommitMessages, work.ID, func(c workflow.CommitMessage) workflow.ConceptID { return c.Work }),
-		PullRequest:   latest(m.PullRequests, work.ID, func(p workflow.PullRequest) workflow.ConceptID { return p.Work }),
+		Work:           work,
+		Notes:          latest(m.ImplementationNotes, work.ID, func(n workflow.ImplementationNotes) workflow.ConceptID { return n.Work }),
+		Verdict:        latest(m.Verdicts, work.ID, func(v workflow.Verdict) workflow.ConceptID { return v.Work }),
+		CommitMessages: commits(m.CommitMessages, work.ID),
+		PullRequest:    latest(m.PullRequests, work.ID, func(p workflow.PullRequest) workflow.ConceptID { return p.Work }),
 	}
 	for _, comment := range m.InlineComments {
 		if comment.Work == work.ID {
@@ -189,6 +189,30 @@ func (i Item) passes() bool {
 		}
 	}
 	return true
+}
+
+// commits returns the commit messages of a work item in the order their
+// commits apply: each message without follows, in model order, then the
+// message that follows it, and so on. A valid bundle holds one such chain.
+func commits(list []workflow.CommitMessage, work workflow.ConceptID) []workflow.CommitMessage {
+	var heads []workflow.CommitMessage
+	after := map[workflow.ConceptID]workflow.CommitMessage{}
+	for _, c := range list {
+		switch {
+		case c.Work != work:
+		case c.Follows == "":
+			heads = append(heads, c)
+		default:
+			after[c.Follows] = c
+		}
+	}
+	var out []workflow.CommitMessage
+	for _, head := range heads {
+		for c, more := head, true; more; c, more = after[c.ID] {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 func latest[T workflow.Document](list []T, work workflow.ConceptID, of func(T) workflow.ConceptID) *T {

@@ -36,7 +36,7 @@ A directory without special rules has one group of its concept files, ordered by
 | `decisions/` | see below | Decisions that shape the plan |
 | `work/` | see below | Work packages and work items |
 
-A directory named for a work item (`implementation/<work-id>/`, `deliveries/<work-id>/`) is described by the work item's `title`. Inside `deliveries/<work-id>/`, the commit message and pull request description sit under `# Delivery` and `comments/` under `# Directories`.
+A directory named for a work item (`implementation/<work-id>/`, `deliveries/<work-id>/`) is described by the work item's `title`. Inside `deliveries/<work-id>/`, the pull request description sits under `# Delivery`, and `commit-messages/` and `comments/` under `# Directories`. The index of `commit-messages/` has one `# Commit messages` group in the order of the `follows` chain, each title numbered from 1; a broken chain is a validation error and the generator reports it instead of writing.
 
 ## Decisions index
 

@@ -83,8 +83,8 @@ func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
 		}
 	}
 	p := item.Progress
-	if p.CommitMessage != nil {
-		page.Delivery = append(page.Delivery, b.link(p.CommitMessage.ID))
+	for _, c := range p.CommitMessages {
+		page.Delivery = append(page.Delivery, b.link(c.ID))
 	}
 	if p.PullRequest != nil {
 		page.Delivery = append(page.Delivery, b.link(p.PullRequest.ID))

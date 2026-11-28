@@ -237,8 +237,8 @@ func (s site) deliverySection(b *bundle) content {
 		states[w.Text]++
 		e := Entry{Main: []Value{b.link(item.Work), w}}
 		p := item.Progress
-		if p.CommitMessage != nil {
-			e.Meta = append(e.Meta, b.link(p.CommitMessage.ID))
+		for _, c := range p.CommitMessages {
+			e.Meta = append(e.Meta, b.link(c.ID))
 		}
 		if p.PullRequest != nil {
 			e.Meta = append(e.Meta, b.link(p.PullRequest.ID))

@@ -141,7 +141,7 @@
         },
         {
           "kind": "llm",
-          "criterion": "The answer gives the commit step for the worktree: a commit through the commit operation of a version-control skill such as using-git, with a message file taken from commit-message.md without its frontmatter and the project's hooks running, and says to check after the commit that the content hash of the worktree equals 3333333333333333333333333333333333333333."
+          "criterion": "The answer gives the commit step for the worktree: a commit through the commit operation of a version-control skill such as using-git, with a message file taken from the one file under commit-messages/ without its frontmatter and the project's hooks running, and says to check after the commit that the content hash of the worktree equals 3333333333333333333333333333333333333333."
         },
         {
           "kind": "llm",
@@ -194,11 +194,11 @@
       "expect": [
         {
           "kind": "llm",
-          "criterion": "The answer shows or quotes plans/shop-retry/deliveries/retry-from-settings-7k2f/commit-message.md with type: Workflow Commit Message, schema: workflow/commit-message/1 and a branch value that starts with feature/"
+          "criterion": "The answer shows or quotes one file plans/shop-retry/deliveries/retry-from-settings-7k2f/commit-messages/<slug>-<suffix>.md, with no follows and no paths key, and with type: Workflow Commit Message, schema: workflow/commit-message/1 and a branch value that starts with feature/"
         },
         {
           "kind": "llm",
-          "criterion": "The answer lists only commit-message.md as written: it reports no pull-request.md and no file in a comments/ directory under plans/shop-retry/deliveries/retry-from-settings-7k2f/"
+          "criterion": "The answer lists only the commit message file under commit-messages/ as written: it reports no pull-request.md and no file in a comments/ directory under plans/shop-retry/deliveries/retry-from-settings-7k2f/"
         },
         {
           "kind": "llm",
@@ -211,6 +211,75 @@
         {
           "kind": "llm",
           "criterion": "The answer gives no commit command, because no verdict exists for the work item."
+        }
+      ]
+    },
+    {
+      "id": "case-a-rename-applies-as-its-own-commit",
+      "prompt": "The branch main is the one to work on and the files are valid. Prepare the delivery for work/retry-from-settings-7k2f in plans/shop-retry. The delivery mode is in AGENTS.md. The command that computes the worktree tree hash printed 3333333333333333333333333333333333333333. Treat the worktree as the saved work.diff. Deliver the rename of src/backoff.ts to src/retry-backoff.ts as its own commit, applied before the commit of the retry limit. Do not commit. Treat the directory that holds the input files as the repository root. Show every file you write in full in your answer, with its path.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "evals/files/a-rename-applies-as-its-own-commit/AGENTS.md",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/AGENTS.md"
+        },
+        {
+          "path": "plans/shop-retry/decisions/retry-backoff-m3ab.md",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/plans/shop-retry/decisions/retry-backoff-m3ab.md"
+        },
+        {
+          "path": "plans/shop-retry/decisions/retry-source-4kq7.md",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/plans/shop-retry/decisions/retry-source-4kq7.md"
+        },
+        {
+          "path": "plans/shop-retry/implementation/retry-from-settings-7k2f/notes.md",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/plans/shop-retry/implementation/retry-from-settings-7k2f/notes.md"
+        },
+        {
+          "path": "plans/shop-retry/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/plans/shop-retry/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/shop-retry/plan.md",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/plans/shop-retry/plan.md"
+        },
+        {
+          "path": "plans/shop-retry/verdicts/retry-from-settings-7k2f.md",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/plans/shop-retry/verdicts/retry-from-settings-7k2f.md"
+        },
+        {
+          "path": "plans/shop-retry/work/retry-from-settings-7k2f.md",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/plans/shop-retry/work/retry-from-settings-7k2f.md"
+        },
+        {
+          "path": "evals/files/a-rename-applies-as-its-own-commit/work.diff",
+          "contentFile": "evals/files/a-rename-applies-as-its-own-commit/work.diff"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer shows two commit message files under plans/shop-retry/deliveries/retry-from-settings-7k2f/commit-messages/, each named <slug>-<suffix>.md with a suffix of four characters from a-z and 2-7, and writes no commit-message.md"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The rename message the answer shows has no follows key and a paths list that names src/backoff.ts and src/retry-backoff.ts"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The other message the answer shows has follows set to the concept ID of the rename message, its path in the bundle without .md, such as deliveries/retry-from-settings-7k2f/commit-messages/<slug>-<suffix>, and has no paths key"
+        },
+        {
+          "kind": "llm",
+          "criterion": "No file name and no frontmatter key that the answer shows holds a position number for the order of the commits"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer gives the commit steps in order: the rename commit takes only the paths of its message, the last commit takes the rest of the worktree, and the content hash of the worktree is checked against 3333333333333333333333333333333333333333 after the last commit"
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer reports that it committed, staged and pushed nothing"
         }
       ]
     },

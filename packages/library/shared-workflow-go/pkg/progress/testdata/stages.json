@@ -509,6 +509,41 @@
       "pull_requests": []
     },
     {
+      "path": "skills/preparing-delivery/evals/files/a-rename-applies-as-its-own-commit/plans/shop-retry",
+      "items": [
+        {
+          "id": "work/retry-from-settings-7k2f",
+          "criteria": ["c1", "c2"],
+          "stage": "validated"
+        }
+      ],
+      "notes": [
+        {
+          "id": "implementation/retry-from-settings-7k2f/notes",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "verdicts/retry-from-settings-7k2f",
+          "work": "work/retry-from-settings-7k2f",
+          "at": "2026-10-22T08:00:00Z",
+          "results": [
+            {
+              "criterion": "c1",
+              "result": "pass"
+            },
+            {
+              "criterion": "c2",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "pull_requests": []
+    },
+    {
       "path": "skills/preparing-delivery/evals/files/a-rerun-updates-the-comment-in-place/plans/shop-retry",
       "items": [
         {

@@ -1,9 +1,11 @@
 package snapshot
 
 import (
+	"path"
 	"slices"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/ecma"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 )
@@ -161,7 +163,22 @@ func flowOf(m workflow.Model, findings []trace.Finding) Flow {
 	for _, x := range m.InlineComments {
 		deliveries, byID[x.ID] = append(deliveries, x.Meta), x.Work
 	}
-	slices.SortFunc(deliveries, func(a, b workflow.Meta) int { return ecma.Compare(string(a.ID), string(b.ID)) })
+	commit := map[workflow.ConceptID]int{}
+	for _, w := range m.WorkItems {
+		for i, c := range progress.Of(m, w).CommitMessages {
+			commit[c.ID] = i
+		}
+	}
+	slices.SortFunc(deliveries, func(a, b workflow.Meta) int {
+		// The files of one commit-messages directory are adjacent in ID order,
+		// so ordering them by their commits keeps the order of the column total.
+		first, inA := commit[a.ID]
+		second, inB := commit[b.ID]
+		if inA && inB && path.Dir(string(a.ID)) == path.Dir(string(b.ID)) && first != second {
+			return first - second
+		}
+		return ecma.Compare(string(a.ID), string(b.ID))
+	})
 	for _, d := range deliveries {
 		chain(d, DeliveriesColumn, byID[d.ID])
 	}

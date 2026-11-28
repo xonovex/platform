@@ -65,7 +65,7 @@ var places = map[string]place{
 	"Workflow Verdict":                  {"verdicts/", exactly("verdicts"), isSlugSuffix, slugSuffixRule},
 	LogEntry:                            {"log/", exactly("log"), isLogName, logNameRule},
 	ImplementationNotes:                 {"implementation/<work-id>/notes.md", exactly("implementation/[^/]+"), named("notes"), ""},
-	"Workflow Commit Message":           {"deliveries/<work-id>/commit-message.md", exactly("deliveries/[^/]+"), named("commit-message"), ""},
+	CommitMessage:                       {"deliveries/<work-id>/commit-messages/", exactly("deliveries/[^/]+/commit-messages"), isSlugSuffix, slugSuffixRule},
 	"Workflow Pull Request Description": {"deliveries/<work-id>/pull-request.md", exactly("deliveries/[^/]+"), named("pull-request"), ""},
 	"Workflow Inline Comment":           {"deliveries/<work-id>/comments/", exactly("deliveries/[^/]+/comments"), suffix.MatchString, suffixRule},
 }

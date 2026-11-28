@@ -23,7 +23,7 @@ A missing version-control skill never stops a step by itself, and loading one is
 | base diff | The file list with the size of each change, and the full diff, of the worktree's content against the revision it sits on, unless the invoker names another base. Untracked files count. | The reader reads the files of the directory instead and names them. |
 | content hash | One hash of the exact content of the worktree: every file outside the ignore rules, untracked files and deletions included. It leaves the staging state untouched, is stable while the content stays the same, and equals the hash of the committed content after a commit of exactly that content. | The verdict records `worktree_hash_method: none` and no `worktree_hash`. Freshness is not checkable. |
 | change hash | One hash of the base diff that stays the same when the change lands unchanged on a main line that has moved. An empty diff has none. | The verdict records `change_hash_method: none` and no `change_hash`. |
-| commit | A new commit of the worktree's whole content with a message from a file, with the project's hooks running. | Delivery writes its files and applies nothing. |
+| commit | A new commit with a message from a file, with the project's hooks running: of the worktree's whole content, or of only the named paths as they stand in the worktree, with no other staged content. | Delivery writes its files and applies nothing. |
 
 A plain directory has no ignore rules, so a hash of all its files would change for reasons unrelated to the work. No step hashes it.
 

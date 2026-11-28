@@ -1,15 +1,25 @@
 package workflow
 
-// CommitMessage is the Workflow Commit Message of a work item; the body is
-// the message.
+// CommitMessage is one Workflow Commit Message of a work item; the body is
+// the message. Follows is the message whose commit applies directly before
+// this one, empty on the first. Paths are the paths that this commit takes,
+// empty on the last, which commits the rest of the worktree.
 type CommitMessage struct {
 	Meta
-	Work   ConceptID
-	Branch string
+	Work    ConceptID
+	Branch  string
+	Follows ConceptID
+	Paths   []string
 }
 
 func addCommitMessage(m *Model, meta Meta, f fields) {
-	m.CommitMessages = append(m.CommitMessages, CommitMessage{Meta: meta, Work: f.id("work"), Branch: f.text("branch")})
+	m.CommitMessages = append(m.CommitMessages, CommitMessage{
+		Meta:    meta,
+		Work:    f.id("work"),
+		Branch:  f.text("branch"),
+		Follows: f.id("follows"),
+		Paths:   f.texts("paths"),
+	})
 }
 
 // PullRequest is the Workflow Pull Request Description of a work item; the

@@ -81,7 +81,7 @@ Give a source an `id` whenever the body cites it, and start the footnote definit
 
 ## Relation keys
 
-Every relation key holds concept IDs: the path inside the bundle without `.md` and without a leading slash, such as `decisions/target-identifier-7k2f`. The relation keys are `depends_on`, `blocks`, `supersedes`, `superseded_by`, `waits_on`, `decisions`, `parent`, `decision` and `touched`. Use the exact key from the type schema, and never a file name, a title or a display number. Body links use the bundle-relative form with `.md`, for example `/decisions/target-identifier-7k2f.md`.
+Every relation key holds concept IDs: the path inside the bundle without `.md` and without a leading slash, such as `decisions/target-identifier-7k2f`. The relation keys are `depends_on`, `blocks`, `supersedes`, `superseded_by`, `waits_on`, `decisions`, `parent`, `decision`, `touched` and `follows`. Use the exact key from the type schema, and never a file name, a title or a display number. Body links use the bundle-relative form with `.md`, for example `/decisions/target-identifier-7k2f.md`.
 
 ## Status mapping
 
@@ -106,6 +106,7 @@ The schema vocabulary has no `if`, no `not` and no checks across files. A key th
 - `superseded_by` is present only when `status` is `deprecated`. The schema covers the other direction: `deprecated` requires `superseded_by`.
 - A deprecated decision's `superseded_by` target lists it in `supersedes`.
 - No relation key refers to its own file, and `depends_on` between work files has no cycle.
+- The commit messages of one `commit-messages/` directory form one chain: one message has no `follows`, each other message `follows` a different message of the same directory, and the chain has no cycle. Each message except the last names `paths`, the last names none, and a path is in one commit only. A commit message names the work item of its directory in `work`.
 - `parent` points at a file of kind `work-package`. `decision` points at a Workflow Decision. A resolving path is not enough.
 - The `id` values of `sources`, `criteria`, `success_criteria`, `findings` and `page_corrections` are each unique in the file.
 - Each entry of a decision's `answers` names a research file that exists, is not deprecated and is not in the `corrects` of another research file, and a `question` that is an `id` of that file's `questions`. A research question that no decision answers is not a finding.

@@ -42,6 +42,7 @@ CRITIQUE = "Workflow Critique"
 LOG_ENTRY = "Workflow Log Entry"
 CLOSE_OUT = "Workflow Close-out Record"
 IMPLEMENTATION_NOTES = "Workflow Implementation Notes"
+COMMIT_MESSAGE = "Workflow Commit Message"
 
 # The white space of ECMAScript, so trimming and collapsing match the Node validator byte for byte.
 JS_WHITESPACE = (
@@ -1991,6 +1992,7 @@ RELATION_KEYS = (
     "parent",
     "decision",
     "touched",
+    "follows",
 )
 
 
@@ -2068,11 +2070,11 @@ LOCATIONS = (
         "",
     ),
     Location(
-        "Workflow Commit Message",
-        "deliveries/<work-id>/commit-message.md",
-        re.compile("deliveries/[^/]+"),
-        _named("commit-message"),
-        "",
+        COMMIT_MESSAGE,
+        "deliveries/<work-id>/commit-messages/",
+        re.compile("deliveries/[^/]+/commit-messages"),
+        is_slug_suffix,
+        SLUG_SUFFIX_RULE,
     ),
     Location(
         "Workflow Pull Request Description",
@@ -2522,6 +2524,137 @@ def work_cycle_findings(bundle: Bundle) -> tuple[Finding, ...]:
     return tuple(findings)
 
 
+COMMIT_DIRECTORY = re.compile("deliveries/([^/]+)/commit-messages")
+
+
+def _commit_messages_in(bundle: Bundle, directory: str) -> list[BundleFile]:
+    files = (file for file in _concepts_in(bundle, directory) if file.data is not None)
+    return sorted((file for file in files if type_of(file) == COMMIT_MESSAGE), key=lambda file: text_key(file.id))
+
+
+def commit_chain(bundle: Bundle, directory: str) -> tuple[tuple[BundleFile, ...], tuple[Finding, ...]]:
+    """Orders the commit messages of one directory by follows.
+
+    The order is a single chain: one message without follows applies first, and each other message
+    follows a different message of the same directory. A broken chain gives no order. A follows that
+    names this file itself or no file is left to the relation and schema rules that report it.
+    """
+    messages = _commit_messages_in(bundle, directory)
+    if not messages:
+        return (), ()
+    findings: list[Finding] = []
+    heads: list[BundleFile] = []
+    successor: dict[str, BundleFile] = {}
+    graph: dict[str, tuple[str, ...]] = {}
+    broken = False
+    for file in messages:
+        follows = (file.data or {}).get("follows")
+        graph[file.id] = ()
+        if not isinstance(follows, str):
+            heads.append(file)
+            continue
+        target = bundle.concepts.get(follows)
+        line = line_of(file, "/follows")
+        if target is None or target.data is None or follows == file.id:
+            broken = True
+        elif type_of(target) != COMMIT_MESSAGE:
+            findings.append(error(file.path, line, f"follows does not resolve to a {COMMIT_MESSAGE}: {follows}"))
+            broken = True
+        elif target.directory != directory:
+            findings.append(error(file.path, line, f"follows names a commit message of another delivery: {follows}"))
+            broken = True
+        elif follows in successor:
+            findings.append(error(file.path, line, f"follows {follows}, which {successor[follows].id} already follows"))
+            broken = True
+        else:
+            successor[follows] = file
+            graph[file.id] = (follows,)
+    if not heads:
+        findings.append(
+            error(
+                messages[0].path,
+                line_of(messages[0], "/follows"),
+                f"every commit message in {directory} names follows, so none applies first",
+            )
+        )
+    for file in heads[1:]:
+        findings.append(
+            error(file.path, line_of(file, "/type"), f"follows is missing, but {heads[0].id} already applies first")
+        )
+    for cycle in dependency_cycles(graph):
+        first = bundle.concepts[cycle[0]]
+        findings.append(error(first.path, line_of(first, "/follows"), f"follows forms a cycle: {', '.join(cycle)}"))
+    if broken or findings:
+        return (), tuple(findings)
+    chain = [heads[0]]
+    while chain[-1].id in successor:
+        chain.append(successor[chain[-1].id])
+    return tuple(chain), ()
+
+
+def commit_paths_findings(chain: Sequence[BundleFile]) -> tuple[Finding, ...]:
+    """Each commit but the last names its paths, and the last commits the rest of the worktree.
+
+    The last commit then holds the content that the verdict checked.
+    """
+    findings: list[Finding] = []
+    seen: dict[str, str] = {}
+    for position, file in enumerate(chain):
+        paths = (file.data or {}).get("paths")
+        if position == len(chain) - 1:
+            if paths is not None:
+                findings.append(
+                    error(
+                        file.path,
+                        line_of(file, "/paths"),
+                        "paths is set on the last commit message, which commits the rest of the worktree",
+                    )
+                )
+            continue
+        if not isinstance(paths, list) or not paths:
+            findings.append(
+                error(
+                    file.path,
+                    line_of(file, "/type"),
+                    "paths is missing; each commit message except the last names the paths of its commit",
+                )
+            )
+            continue
+        named = [(index, path) for index, path in enumerate(paths) if isinstance(path, str)]
+        for index, path in named:
+            if path in seen:
+                findings.append(
+                    error(file.path, line_of(file, f"/paths/{index}"), f"path {path} is already in the commit of {seen[path]}")
+                )
+        for _, path in named:
+            seen.setdefault(path, file.id)
+    return tuple(findings)
+
+
+def commit_work_findings(file: BundleFile) -> tuple[Finding, ...]:
+    match = COMMIT_DIRECTORY.fullmatch(file.directory)
+    work = (file.data or {}).get("work")
+    if match is None or not isinstance(work, str) or work == f"work/{match.group(1)}":
+        return ()
+    expected = f"work/{match.group(1)}"
+    return (
+        error(
+            file.path,
+            line_of(file, "/work"),
+            f"work must name {expected}, the work item of its delivery directory: {work}",
+        ),
+    )
+
+
+def commit_order_findings(bundle: Bundle) -> tuple[Finding, ...]:
+    findings: list[Finding] = []
+    for directory in sorted(bundle.directories, key=text_key):
+        chain, problems = commit_chain(bundle, directory)
+        findings.extend(problems)
+        findings.extend(commit_paths_findings(chain))
+    return tuple(findings)
+
+
 def cross_file_findings(bundle: Bundle) -> tuple[Finding, ...]:
     findings: list[Finding] = []
     for file in bundle.concepts.values():
@@ -2544,11 +2677,13 @@ def cross_file_findings(bundle: Bundle) -> tuple[Finding, ...]:
             findings.extend(close_out_findings(bundle, file))
         if kind == IMPLEMENTATION_NOTES:
             findings.extend(self_check_findings(bundle, file))
+        if kind == COMMIT_MESSAGE:
+            findings.extend(commit_work_findings(file))
         findings.extend(target_type_findings(bundle, file))
         findings.extend(unique_id_findings(file))
         findings.extend(footnote_findings(file))
         findings.extend(location_findings(file))
-    return (*findings, *work_cycle_findings(bundle))
+    return (*findings, *work_cycle_findings(bundle), *commit_order_findings(bundle))
 
 
 # ---------------------------------------------------------------------------
@@ -2591,8 +2726,9 @@ _DIRECTORY_ROLES = (
     (re.compile("critiques"), DirectoryRole("Critiques", ())),
     (re.compile("verdicts"), DirectoryRole("Verdicts", ())),
     (re.compile("log"), DirectoryRole("Log entries", ())),
-    (re.compile("deliveries/[^/]+"), DirectoryRole("Delivery", ("commit-message", "pull-request"))),
+    (re.compile("deliveries/[^/]+"), DirectoryRole("Delivery", ("pull-request",))),
     (re.compile("deliveries/[^/]+/comments"), DirectoryRole("Comments", ())),
+    (COMMIT_DIRECTORY, DirectoryRole("Commit messages", ())),
     (re.compile("implementation/[^/]+"), DirectoryRole("Implementation notes", ("notes",))),
 )
 
@@ -2706,6 +2842,8 @@ def directory_description(bundle: Bundle, directory: str) -> str:
         return "" if work is None or work.data is None else title_of(work)
     if re.fullmatch("deliveries/[^/]+/comments", directory):
         return "Inline comments on the pull request"
+    if COMMIT_DIRECTORY.fullmatch(directory):
+        return "Commit messages in the order their commits apply"
     return ""
 
 
@@ -2842,10 +2980,18 @@ def directory_index(
         sections.extend(found)
         findings.extend(problems)
         documents = [file for file in listable if type_of(file) != WORK_ITEM]
+    elif COMMIT_DIRECTORY.fullmatch(directory):
+        chain, problems = commit_chain(bundle, directory)
+        findings.extend(problems)
+        entries = tuple(_concept_entry(directory, file, f"{number}. ") for number, file in enumerate(chain, 1))
+        if entries:
+            sections.append(Section("Commit messages", entries))
+        documents = [file for file in listable if type_of(file) != COMMIT_MESSAGE]
     role = directory_role(directory)
     pinned = [file for name in role.first for file in documents if file.name == f"{name}.md"]
     rest = sorted((file for file in documents if file not in pinned), key=_NEWEST_FIRST)
-    heading = "Documents" if directory in ("decisions", "work") else role.heading
+    ordered = directory in ("decisions", "work") or COMMIT_DIRECTORY.fullmatch(directory) is not None
+    heading = "Documents" if ordered else role.heading
     if pinned or rest:
         sections.append(Section(heading, tuple(_concept_entry(directory, file) for file in (*pinned, *rest))))
     if children:

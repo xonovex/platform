@@ -48,7 +48,10 @@ func TestEveryDocumentHasItsColumnGroupAndOldFlag(t *testing.T) {
 			{Meta: meta("verdicts/help-bbbb", ""), Work: "work/help-bbbb"},
 			{Meta: meta("verdicts/lost-zzzz", ""), Work: "work/lost-zzzz"},
 		},
-		CommitMessages: []workflow.CommitMessage{{Meta: meta("deliveries/api-aaaa/commit-message", ""), Work: "work/api-aaaa"}},
+		CommitMessages: []workflow.CommitMessage{
+			{Meta: meta("deliveries/api-aaaa/commit-messages/ship-aaaa", ""), Work: "work/api-aaaa", Follows: "deliveries/api-aaaa/commit-messages/tidy-aaaa"},
+			{Meta: meta("deliveries/api-aaaa/commit-messages/tidy-aaaa", ""), Work: "work/api-aaaa", Paths: []string{"a.go"}},
+		},
 		PullRequests:   []workflow.PullRequest{{Meta: meta("deliveries/api-aaaa/pull-request", ""), Work: "work/api-aaaa"}},
 		InlineComments: []workflow.InlineComment{{Meta: meta("deliveries/api-aaaa/comments/a-aaaa", ""), Work: "work/api-aaaa"}},
 		CloseOut:       &workflow.CloseOut{Meta: meta("close-out", ""), Seeds: []workflow.Seed{{Title: "Next"}}},
@@ -81,7 +84,8 @@ func TestEveryDocumentHasItsColumnGroupAndOldFlag(t *testing.T) {
 		{ID: "verdicts/help-bbbb", Column: VerdictsColumn, Group: GroupNone, Work: "work/help-bbbb"},
 		{ID: "verdicts/lost-zzzz", Column: VerdictsColumn, Group: GroupNone, Work: "work/lost-zzzz"},
 		{ID: "deliveries/api-aaaa/comments/a-aaaa", Column: DeliveriesColumn, Group: "work/rollout-pkge", Work: "work/api-aaaa"},
-		{ID: "deliveries/api-aaaa/commit-message", Column: DeliveriesColumn, Group: "work/rollout-pkge", Work: "work/api-aaaa"},
+		{ID: "deliveries/api-aaaa/commit-messages/tidy-aaaa", Column: DeliveriesColumn, Group: "work/rollout-pkge", Work: "work/api-aaaa"},
+		{ID: "deliveries/api-aaaa/commit-messages/ship-aaaa", Column: DeliveriesColumn, Group: "work/rollout-pkge", Work: "work/api-aaaa"},
 		{ID: "deliveries/api-aaaa/pull-request", Column: DeliveriesColumn, Group: "work/rollout-pkge", Work: "work/api-aaaa"},
 		{ID: "close-out", Column: CloseOutColumn},
 	}

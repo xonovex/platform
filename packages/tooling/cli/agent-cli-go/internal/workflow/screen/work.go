@@ -1,6 +1,7 @@
 package screen
 
 import (
+	"strconv"
 	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/next"
@@ -250,8 +251,8 @@ func (s site) itemAge(b *bundle, item snapshot.Item) Value {
 	if p.Verdict != nil {
 		metas = append(metas, p.Verdict.Meta)
 	}
-	if p.CommitMessage != nil {
-		metas = append(metas, p.CommitMessage.Meta)
+	for _, c := range p.CommitMessages {
+		metas = append(metas, c.Meta)
 	}
 	if p.PullRequest != nil {
 		metas = append(metas, p.PullRequest.Meta)
@@ -286,8 +287,10 @@ func track(b *bundle, item snapshot.Item) []Step {
 	switch {
 	case p.PullRequest != nil:
 		deliver.Link = link("Pull request description", b.documentURL(p.PullRequest.ID))
-	case p.CommitMessage != nil:
-		deliver.Link = link("Commit message", b.documentURL(p.CommitMessage.ID))
+	case len(p.CommitMessages) == 1:
+		deliver.Link = link("Commit message", b.documentURL(p.CommitMessages[0].ID))
+	case len(p.CommitMessages) > 1:
+		deliver.Link = link("First of "+strconv.Itoa(len(p.CommitMessages))+" commit messages", b.documentURL(p.CommitMessages[0].ID))
 	}
 	steps := []Step{implement, validate, deliver}
 	current := map[snapshot.ItemState]int{
@@ -319,7 +322,7 @@ func deliveryWord(item snapshot.Item) Value {
 		return word("delivered", Positive)
 	case item.Next.Reason == next.VerdictAfterDelivery, item.Next.Reason == next.DeliveryUnmatched:
 		return word("out of date", Attention)
-	case item.Progress.CommitMessage != nil, item.Progress.PullRequest != nil:
+	case len(item.Progress.CommitMessages) > 0, item.Progress.PullRequest != nil:
 		return word("prepared", Positive)
 	}
 	return word("not prepared", Neutral)

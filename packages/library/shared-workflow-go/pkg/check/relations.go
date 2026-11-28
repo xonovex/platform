@@ -12,7 +12,7 @@ import (
 )
 
 // relationKeys are the frontmatter keys that hold concept IDs.
-var relationKeys = []string{"depends_on", "blocks", "supersedes", "superseded_by", "waits_on", "decisions", "parent", "decision", "touched"}
+var relationKeys = []string{"depends_on", "blocks", "supersedes", "superseded_by", "waits_on", "decisions", "parent", "decision", "touched", "follows"}
 
 // target is one concept ID of a relation key and the pointer of its value.
 type target struct {
@@ -55,7 +55,8 @@ func fail(d okf.Document, at string, message string) findings.Finding {
 // readiness agrees with waits_on, parent and decision point at the right type,
 // entry ids are unique in a file, an answer, an acceptance, a disposition, a close-out
 // criterion and a self-check result name an entry of the file they point at,
-// footnotes match the sources, every file lives at its place, and depends_on has no cycle. Whether the generated index and
+// footnotes match the sources, every file lives at its place, depends_on has no cycle, and the
+// commit messages of a delivery form one chain. Whether the generated index and
 // log files are current is a check of the writer, not of the model.
 func Relations(bundle okf.Bundle) []findings.Finding {
 	var out []findings.Finding
@@ -84,13 +85,16 @@ func Relations(bundle okf.Bundle) []findings.Finding {
 			out = append(out, closeOutFindings(bundle, d)...)
 		case ImplementationNotes:
 			out = append(out, selfCheckFindings(bundle, d)...)
+		case CommitMessage:
+			out = append(out, commitWorkFindings(d)...)
 		}
 		out = append(out, decisionTargetFindings(bundle, d)...)
 		out = append(out, uniqueIDFindings(d)...)
 		out = append(out, footnoteFindings(d)...)
 		out = append(out, placementFindings(d)...)
 	}
-	return append(out, cycleFindings(bundle)...)
+	out = append(out, cycleFindings(bundle)...)
+	return append(out, commitOrderFindings(bundle)...)
 }
 
 // resolved returns the document a relation names when it is another file with

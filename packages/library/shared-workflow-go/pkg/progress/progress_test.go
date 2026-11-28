@@ -99,7 +99,7 @@ func TestOfIgnoresOtherWorkItems(t *testing.T) {
 		InlineComments:      []workflow.InlineComment{{Meta: meta("k", 0), Work: "work/other"}},
 	}
 	got := progress.Of(model, item("c1"))
-	if got.Notes != nil || got.Verdict != nil || got.CommitMessage != nil || got.PullRequest != nil || got.Comments != nil {
+	if got.Notes != nil || got.Verdict != nil || got.CommitMessages != nil || got.PullRequest != nil || got.Comments != nil {
 		t.Errorf("progress %+v", got)
 	}
 	if got.Stage() != progress.Defined {
@@ -110,8 +110,12 @@ func TestOfIgnoresOtherWorkItems(t *testing.T) {
 func TestOfCollectsEveryDocument(t *testing.T) {
 	model := workflow.Model{
 		ImplementationNotes: []workflow.ImplementationNotes{{Meta: meta("implementation/a/notes", 1), Work: work, Branch: "old"}, {Meta: meta("implementation/b/notes", 2), Work: work, Branch: "new"}},
-		CommitMessages:      []workflow.CommitMessage{{Meta: meta("deliveries/a/commit-message", 2), Work: work, Branch: "new"}, {Meta: meta("deliveries/b/commit-message", 1), Work: work, Branch: "old"}},
-		PullRequests:        []workflow.PullRequest{{Meta: meta("deliveries/a/pull-request", 1), Work: work, Base: "old"}, {Meta: meta("deliveries/b/pull-request", 3), Work: work, Base: "new"}},
+		CommitMessages: []workflow.CommitMessage{
+			{Meta: meta("deliveries/a/commit-messages/ship", 1), Work: work, Follows: "deliveries/a/commit-messages/rename"},
+			{Meta: meta("deliveries/b/commit-messages/other", 1), Work: "work/other"},
+			{Meta: meta("deliveries/a/commit-messages/rename", 2), Work: work, Paths: []string{"a.go"}},
+		},
+		PullRequests: []workflow.PullRequest{{Meta: meta("deliveries/a/pull-request", 1), Work: work, Base: "old"}, {Meta: meta("deliveries/b/pull-request", 3), Work: work, Base: "new"}},
 		InlineComments: []workflow.InlineComment{
 			{Meta: meta("k1", 0), Work: work, Marker: "M1"},
 			{Meta: meta("k2", 0), Work: "work/other", Marker: "M2"},
@@ -119,8 +123,15 @@ func TestOfCollectsEveryDocument(t *testing.T) {
 		},
 	}
 	got := progress.Of(model, item())
-	if got.Work.ID != work || got.Notes.Branch != "new" || got.CommitMessage.Branch != "new" || got.PullRequest.Base != "new" {
+	if got.Work.ID != work || got.Notes.Branch != "new" || got.PullRequest.Base != "new" {
 		t.Errorf("progress %+v", got)
+	}
+	var order []workflow.ConceptID
+	for _, c := range got.CommitMessages {
+		order = append(order, c.ID)
+	}
+	if !reflect.DeepEqual(order, []workflow.ConceptID{"deliveries/a/commit-messages/rename", "deliveries/a/commit-messages/ship"}) {
+		t.Errorf("commit messages %v", order)
 	}
 	var markers []string
 	for _, c := range got.Comments {

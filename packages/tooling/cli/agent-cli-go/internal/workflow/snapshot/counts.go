@@ -122,7 +122,7 @@ func count(m workflow.Model, v View) Counts {
 		case workflow.Waiting:
 			c.Waiting++
 		}
-		if item.Progress.CommitMessage != nil || item.Progress.PullRequest != nil {
+		if len(item.Progress.CommitMessages) > 0 || item.Progress.PullRequest != nil {
 			c.Prepared++
 		}
 		c.Classes[item.Class]++

@@ -320,15 +320,17 @@ func accepted(state progress.Item) []string {
 }
 
 // delivery reports whether the delivery of the item is prepared, and the
-// instant of its newest file: the commit message that every delivery writes
+// instant of its newest file: a commit message, which every delivery writes,
 // or the pull request description of the pull-request mode.
 func delivery(state progress.Item) (bool, time.Time) {
 	var at time.Time
-	if state.CommitMessage != nil {
-		at = state.CommitMessage.Header.Generated.At
+	for _, c := range state.CommitMessages {
+		if c.Header.Generated.At.After(at) {
+			at = c.Header.Generated.At
+		}
 	}
 	if state.PullRequest != nil && state.PullRequest.Header.Generated.At.After(at) {
 		at = state.PullRequest.Header.Generated.At
 	}
-	return state.CommitMessage != nil || state.PullRequest != nil, at
+	return len(state.CommitMessages) > 0 || state.PullRequest != nil, at
 }

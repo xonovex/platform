@@ -160,7 +160,7 @@ func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 func TestEveryDocumentOfTheFlowLinksItsFocusView(t *testing.T) {
 	s := refunds(t)
 	overview := build(t, s, "/")
-	if overview.Frame.Wide || overview.Frame.Nav[1].Text != "Flow" || overview.Frame.Nav[1].Count != "22" || overview.Frame.Nav[1].Current {
+	if overview.Frame.Wide || overview.Frame.Nav[1].Text != "Flow" || overview.Frame.Nav[1].Count != "23" || overview.Frame.Nav[1].Current {
 		t.Errorf("the navigation of the overview is %+v", overview.Frame.Nav)
 	}
 	if got := overview.Body.(Overview).Flow; got != link("Flow of the documents", "/flow/") {
@@ -169,7 +169,7 @@ func TestEveryDocumentOfTheFlowLinksItsFocusView(t *testing.T) {
 	if got := build(t, s, "/plan").Head.Action; got != link("Show in the flow", "/flow/?focus=plan#flow-plan") {
 		t.Errorf("the plan shows the flow with %+v", got)
 	}
-	if got := build(t, s, "/deliveries/refund-api-k3ne/commit-message").Head.Action.URL; got != "/flow/?focus=deliveries/refund-api-k3ne/commit-message#flow-deliveries/refund-api-k3ne/commit-message" {
+	if got := build(t, s, "/deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt").Head.Action.URL; got != "/flow/?focus=deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt#flow-deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt" {
 		t.Errorf("a commit message shows the flow at %q", got)
 	}
 	item := build(t, s, "/work/refund-api-k3ne")
@@ -550,17 +550,18 @@ func TestAFocusTheViewCannotShowGivesANotice(t *testing.T) {
 func TestTheWordsOfEachKindOfDocument(t *testing.T) {
 	_, f := flowAt(t, refunds(t), "old=show")
 	for key, want := range map[string]string{
-		"research/refund-sources-4hki":              "1 open question",
-		"research/early-sources-abc2":               "corrected",
-		"critiques/refund-plan-phue":                "1 open finding",
-		"plan":                                      "verified",
-		"work/refund-ledger-q7wd":                   "failing",
-		"work/refund-bundle-p4kg":                   "deprecated",
-		"implementation/refund-api-k3ne/notes":      "done",
-		"verdicts/refund-email-c5rt":                "changed",
-		"deliveries/refund-api-k3ne/pull-request":   "prepared",
-		"deliveries/refund-api-k3ne/commit-message": "prepared",
-		"deliveries/refund-api-k3ne/comments/wnd4":  "prepared",
+		"research/refund-sources-4hki":            "1 open question",
+		"research/early-sources-abc2":             "corrected",
+		"critiques/refund-plan-phue":              "1 open finding",
+		"plan":                                    "verified",
+		"work/refund-ledger-q7wd":                 "failing",
+		"work/refund-bundle-p4kg":                 "deprecated",
+		"implementation/refund-api-k3ne/notes":    "done",
+		"verdicts/refund-email-c5rt":              "changed",
+		"deliveries/refund-api-k3ne/pull-request": "prepared",
+		"deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm": "prepared",
+		"deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt":           "prepared",
+		"deliveries/refund-api-k3ne/comments/wnd4":                                 "prepared",
 		"close-out":                 "partly met",
 		"seeds:1":                   "follow-up",
 		"decisions/old-window-awz4": "deprecated",

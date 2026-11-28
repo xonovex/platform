@@ -119,12 +119,12 @@ func TestDecodeTypes(t *testing.T) {
 		"critiques/c-aaaa.md":                  doc("Workflow Critique", "workflow/critique/1", "plan: plan\nlenses: [risk, scope]\nblind: true\nfindings:\n  - {id: f1, title: Gap, severity: high, confidence: likely, pass: first, review: changed, section: Scope, failure_mode: Breaks., evidence: Seen., direction: Fix.}\n  - {id: f2, title: Late, severity: low, confidence: possible, pass: second, section: Order, failure_mode: Slips., evidence: Guess., direction: Reorder.}\n"),
 		"implementation/w-aaaa/notes.md": doc("Workflow Implementation Notes", "workflow/implementation-notes/1",
 			"work: work/w-aaaa\nworktree: /tmp/wt\nbranch: feat\ntasks:\n  - id: t1\n    concern: api\n    summary: Did.\ndecision_notes:\n  - decision: decisions/a-aaaa\n    location: a.go:3\n    note: Why.\nchecks:\n  - command: go test\n    result: pass\nself_check:\n  - {criterion: c1, result: met}\n  - {criterion: c2, result: not-checked}\n"),
-		"verdicts/v-aaaa.md":                  doc("Workflow Verdict", "workflow/verdict/1", "work: work/w-aaaa\nworktree_hash_method: git\nworktree_hash: abc123\nchange_hash_method: git\nchange_hash: def456\nsource: independent\nresults:\n  - criterion: c1\n    result: pass\n    evidence: Ran.\n"),
-		"deliveries/w-aaaa/commit-message.md": doc("Workflow Commit Message", "workflow/commit-message/1", "work: work/w-aaaa\nbranch: feat\n"),
-		"deliveries/w-aaaa/pull-request.md":   doc("Workflow Pull Request Description", "workflow/pull-request/1", "work: work/w-aaaa\nbase: main\nhead: feat\nverdict: verdicts/v-aaaa\nverdict_matches: true\n"),
-		"deliveries/w-aaaa/comments/abcd.md":  doc("Workflow Inline Comment", "workflow/inline-comment/1", "work: work/w-aaaa\npath: a.go\nline: 12\nside: right\nmarker: M1\nlabel: decision\ndecision: decisions/a-aaaa\n"),
-		"close-out.md":                        doc("Workflow Close-out Record", "workflow/close-out/1", "plan: plan\npackage: work/pkg-aaaa\nresult: partly-met\nsource: independent\ncriteria:\n  - criterion: Capped.\n    success_criterion: s1\n    status: gated\n    gate: Review.\n    owner: Ann\n    evidence: Waits.\n  - {criterion: Reported., success_criterion: s2, status: met, evidence: Seen.}\nblockers:\n  - {name: Review, kind: human-gate, owner: Ann, gates: [Capped.]}\nregister:\n  - {question: Which cap, owner: Ann, recommendation: Daily., recorded: true}\nseeds:\n  - title: Report caps\n"),
-		"extension.md":                        doc("Acme Thing", "acme/thing/1", ""),
+		"verdicts/v-aaaa.md":                             doc("Workflow Verdict", "workflow/verdict/1", "work: work/w-aaaa\nworktree_hash_method: git\nworktree_hash: abc123\nchange_hash_method: git\nchange_hash: def456\nsource: independent\nresults:\n  - criterion: c1\n    result: pass\n    evidence: Ran.\n"),
+		"deliveries/w-aaaa/commit-messages/ship-aaaa.md": doc("Workflow Commit Message", "workflow/commit-message/1", "work: work/w-aaaa\nbranch: feat\nfollows: deliveries/w-aaaa/commit-messages/rename-aaaa\npaths: [a.go]\n"),
+		"deliveries/w-aaaa/pull-request.md":              doc("Workflow Pull Request Description", "workflow/pull-request/1", "work: work/w-aaaa\nbase: main\nhead: feat\nverdict: verdicts/v-aaaa\nverdict_matches: true\n"),
+		"deliveries/w-aaaa/comments/abcd.md":             doc("Workflow Inline Comment", "workflow/inline-comment/1", "work: work/w-aaaa\npath: a.go\nline: 12\nside: right\nmarker: M1\nlabel: decision\ndecision: decisions/a-aaaa\n"),
+		"close-out.md":                                   doc("Workflow Close-out Record", "workflow/close-out/1", "plan: plan\npackage: work/pkg-aaaa\nresult: partly-met\nsource: independent\ncriteria:\n  - criterion: Capped.\n    success_criterion: s1\n    status: gated\n    gate: Review.\n    owner: Ann\n    evidence: Waits.\n  - {criterion: Reported., success_criterion: s2, status: met, evidence: Seen.}\nblockers:\n  - {name: Review, kind: human-gate, owner: Ann, gates: [Capped.]}\nregister:\n  - {question: Which cap, owner: Ann, recommendation: Daily., recorded: true}\nseeds:\n  - title: Report caps\n"),
+		"extension.md":                                   doc("Acme Thing", "acme/thing/1", ""),
 	}
 	model, problems := decode(files)
 	if len(problems) != 0 {
@@ -213,7 +213,7 @@ func TestDecodeTypes(t *testing.T) {
 		!reflect.DeepEqual(v.Results, []workflow.Result{{Criterion: "c1", Outcome: workflow.Pass, Evidence: "Ran."}}) {
 		t.Errorf("verdict %+v", v)
 	}
-	if m := model.CommitMessages[0]; m.Work != "work/w-aaaa" || m.Branch != "feat" {
+	if m := model.CommitMessages[0]; m.Work != "work/w-aaaa" || m.Branch != "feat" || m.Follows != "deliveries/w-aaaa/commit-messages/rename-aaaa" || !reflect.DeepEqual(m.Paths, []string{"a.go"}) {
 		t.Errorf("commit message %+v", m)
 	}
 	p := model.PullRequests[0]
@@ -302,7 +302,7 @@ func TestDocumentsListsEveryDocumentInConceptIDOrder(t *testing.T) {
 		Critiques:           []workflow.Critique{{Meta: m("critiques/c")}},
 		ImplementationNotes: []workflow.ImplementationNotes{{Meta: m("implementation/w/notes")}},
 		Verdicts:            []workflow.Verdict{{Meta: m("verdicts/w")}},
-		CommitMessages:      []workflow.CommitMessage{{Meta: m("deliveries/w/commit-message")}},
+		CommitMessages:      []workflow.CommitMessage{{Meta: m("deliveries/w/commit-messages/ship-aaaa")}},
 		PullRequests:        []workflow.PullRequest{{Meta: m("deliveries/w/pull-request")}},
 		InlineComments:      []workflow.InlineComment{{Meta: m("deliveries/w/comments/k")}},
 		CloseOut:            &workflow.CloseOut{Meta: m("close-out")},
@@ -312,7 +312,7 @@ func TestDocumentsListsEveryDocumentInConceptIDOrder(t *testing.T) {
 		ids = append(ids, d.ID)
 	}
 	want := []workflow.ConceptID{
-		"close-out", "critiques/c", "decisions/a", "decisions/b", "deliveries/w/comments/k", "deliveries/w/commit-message",
+		"close-out", "critiques/c", "decisions/a", "decisions/b", "deliveries/w/comments/k", "deliveries/w/commit-messages/ship-aaaa",
 		"deliveries/w/pull-request", "implementation/w/notes", "log/l", "plan", "research/r", "verdicts/w", "work/w",
 	}
 	if !reflect.DeepEqual(ids, want) {

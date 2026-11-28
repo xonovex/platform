@@ -58,7 +58,7 @@ func unhashed(v workflow.Verdict) workflow.Verdict {
 }
 
 func commit(minute int) workflow.CommitMessage {
-	return workflow.CommitMessage{Meta: meta("deliveries/w-aaaa/commit-message", minute), Work: work}
+	return workflow.CommitMessage{Meta: meta("deliveries/w-aaaa/commit-messages/ship-aaaa", minute), Work: work}
 }
 
 func pullRequest(minute int, matches bool) workflow.PullRequest {
@@ -287,7 +287,7 @@ func TestPackage(t *testing.T) {
 		Plan:                plan,
 		ImplementationNotes: []workflow.ImplementationNotes{notes(work), notes(second)},
 		Verdicts:            []workflow.Verdict{passing(work), passing(second)},
-		CommitMessages:      []workflow.CommitMessage{commit(3), {Meta: meta("deliveries/x-aaaa/commit-message", 3), Work: second}},
+		CommitMessages:      []workflow.CommitMessage{commit(3), {Meta: meta("deliveries/x-aaaa/commit-messages/ship-aaaa", 3), Work: second}},
 	}
 	both := workpackage.Package{Items: []workflow.WorkItem{item(work), item(second)}}
 	packageFile := item("work/p-aaaa")

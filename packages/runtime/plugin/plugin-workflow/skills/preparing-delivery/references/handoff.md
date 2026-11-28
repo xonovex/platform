@@ -17,19 +17,21 @@ When the hashes differ, the freshness is not checkable or no verdict exists, the
 
 ## The commit step
 
-The commit step is the commit operation that the version-control reference of **recording-handoff** defines, served by the version-control skill of the work repository, such as **using-git**, when one is installed. Give the step for the work item's worktree, with the tree hash of this run in place of `<tree-hash>`:
+The commit step is the commit operation that the version-control reference of **recording-handoff** defines, served by the version-control skill of the work repository, such as **using-git**, when one is installed. Give the step for the work item's worktree, with the tree hash of this run in place of `<tree-hash>`, and one commit for each file of `deliveries/<work-id>/commit-messages/`, in the order of the `follows` chain that the index of that directory lists:
 
-1. Take the content hash again just before the commit. When it differs from `<tree-hash>`, the worktree changed after this run: commit nothing and run this skill again.
-2. Extract the message body without its frontmatter into a file outside the repository:
+1. Take the content hash again just before the first commit. When it differs from `<tree-hash>`, the worktree changed after this run: commit nothing and run this skill again.
+2. For each message in the chain order, extract its body without its frontmatter into a file outside the repository:
 
    ```bash
-   awk 'n>=2{print; next} /^---$/{n++}' <bundle>/deliveries/<work-id>/commit-message.md > <tmp>/message.txt
+   awk 'n>=2{print; next} /^---$/{n++}' <bundle>/deliveries/<work-id>/commit-messages/<slug>-<suffix>.md > <tmp>/message.txt
    ```
 
-3. Commit the worktree's whole content with the commit operation and `<tmp>/message.txt` as the message file, with the project's hooks running; never skip them. The version-control skill gives the command and keeps a heading line of the message.
-4. Take the content hash again after the commit and check that it is `<tree-hash>`. When a hook changed the content, they differ: publish nothing and report it.
+3. Commit with the commit operation and `<tmp>/message.txt` as the message file, with the project's hooks running; never skip them. A message with `paths` commits only those paths, and the last message, which has no `paths`, commits the worktree's whole content. The version-control skill gives the command and keeps a heading line of the message.
+4. Take the content hash again after each commit and check that it is `<tree-hash>`. A commit does not change the content, so when they differ a hook changed it: make no further commit, publish nothing and report it.
 
-The commit happens only in the work item's worktree and never includes the plan files. When nobody serves the commit operation, the report gives no commit step: the delivery files are written and nothing is applied.
+After the last commit, the committed tree is `<tree-hash>`, the content that the verdict checked. When a commit fails, report the messages already applied; a resumed handoff starts at the first message without a commit.
+
+The commits happen only in the work item's worktree and never include the plan files. When nobody serves the commit operation, the report gives no commit step: the delivery files are written and nothing is applied.
 
 ## What the host skill takes
 
@@ -41,7 +43,7 @@ Name these files of `deliveries/<work-id>/` in the report, and only in pull-requ
 | `comments/<suffix>.md` | One inline comment each: the body without its frontmatter as the text, anchored to `path`, `line` and `side`, with its `marker` so a later run updates the comment and never posts a second one. |
 | `comments/<suffix>.md` with `status: deprecated` | An update of the comment with that marker to one line saying the note no longer applies. The comment is never deleted. |
 
-In trunk and branch mode the report names only `commit-message.md`.
+In trunk and branch mode the report names only the files of `commit-messages/`.
 
 ## Rules the report states
 

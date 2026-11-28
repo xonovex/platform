@@ -1,6 +1,6 @@
 # Commit message template
 
-Copy the block to `plans/<change>/deliveries/<work-id>/commit-message.md`, replace every angle-bracket placeholder and delete any comment lines. The body of the file is the commit message itself: the first line is the subject, a blank line follows, then the explanation. Nothing outside the message goes in the body.
+Copy the block to `plans/<change>/deliveries/<work-id>/commit-messages/<slug>-<suffix>.md`, one file for each commit, replace every angle-bracket placeholder and delete any comment lines. The body of the file is the commit message itself: the first line is the subject, a blank line follows, then the explanation. Nothing outside the message goes in the body.
 
 ```markdown
 ---
@@ -11,6 +11,9 @@ description: <One sentence stating what the commit delivers>
 generated: {by: preparing-delivery/<version>, at: <timestamp>}
 work: work/<slug>-<suffix>
 branch: <branch-name>
+follows: deliveries/<work-id>/commit-messages/<slug>-<suffix>
+paths:
+  - <path of the work repository>
 ---
 
 <Subject line in the project's commit convention, at most 72 characters>
@@ -31,6 +34,7 @@ Suggested code comment (<path>:<line>): <the reason, as one comment line>
 ## Fill in
 
 - `work`: the concept ID of the work item. `branch`: the branch of the work item's worktree, as the implementation notes record it; delete the key when the notes have no branch.
+- `follows`: the concept ID of the message whose commit applies directly before this one; delete the key on the first message. `paths`: the paths that this commit takes; delete the key on the last message, which commits the rest. A delivery of one commit has neither key. Follow [the order of the commits](../../references/delivery-files.md).
 - Subject: follow the convention the project's instructions set, else the conventional commit rules of **using-git**.
 - Body: state the reasoning that stays true after the change merges. Leave out progress, task lists, test output and the criteria, which belong to the pull request description.
 - Decision lines: one for each decision the change carries out, from the work item's `decisions` and the implementation notes. Cite the concept ID and state the claim in one line.

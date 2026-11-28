@@ -28,7 +28,7 @@ uv run scripts/plan-bundle.py validate plans/<change> --schemas path/to/extra/sc
 
 1. **Open Knowledge Format conformance.** Every `.md` file that is not `index.md` or `log.md` has parseable frontmatter and a non-empty `type`. `index.md` and `log.md` follow the structure of an index and a log. The frontmatter parser accepts block and flow mappings and sequences, plain and quoted scalars, block scalars and comments. It rejects anchors, aliases, tags and multiple documents with `unsupported YAML construct: <name>` instead of guessing.
 2. **Schemas.** A file whose `type` starts with `Workflow ` is checked against the schema its `schema` key names. Unknown keys pass, and so does a document of an unknown type outside the `Workflow ` family. A Workflow document whose schema file cannot be found is a warning, not an error.
-3. **Cross-file rules.** Every concept ID in a relation key resolves to a file. A deprecated decision has `superseded_by`, and its target lists it in `supersedes`. Work `depends_on` is acyclic. `readiness: waiting` has a non-empty `waits_on`. File names match `<slug>-<suffix>`. The generated files are current.
+3. **Cross-file rules.** Every concept ID in a relation key resolves to a file. A deprecated decision has `superseded_by`, and its target lists it in `supersedes`. Work `depends_on` is acyclic. The commit messages of a delivery form one chain by `follows`. `readiness: waiting` has a non-empty `waits_on`. File names match `<slug>-<suffix>`. The generated files are current.
 
 ## Family rules
 

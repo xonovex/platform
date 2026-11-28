@@ -336,17 +336,17 @@ func document(kind, schema, title, rest string) string {
 // whose package is closed out, beside a deprecated item and a superseded
 // decision that count nowhere.
 var delivered = map[string]string{
-	"plan.md":                                   document("Plan", "plan", "Feed", "success_criteria:\n  - {id: s1, text: t}\n"),
-	"decisions/feed-7k2f.md":                    document("Decision", "decision", "Feed", "state: settled\nanswers: []\nsupersedes: [decisions/old-m3ab]\n"),
-	"decisions/old-m3ab.md":                     document("Decision", "decision", "Old", "status: deprecated\nstate: open\nanswers: []\nsuperseded_by: decisions/feed-7k2f\n"),
-	"work/rollout-k3ne.md":                      document("Work Item", "work-item", "Rollout", "kind: work-package\nreadiness: ready\n"),
-	"work/publish-m2qd.md":                      document("Work Item", "work-item", "Publish", "kind: work-item\nparent: work/rollout-k3ne\nreadiness: ready\nrepository: r\ncriteria:\n  - {id: c1, text: t, verification: v}\n"),
-	"work/retired-q7wd.md":                      document("Work Item", "work-item", "Retired", "status: deprecated\nkind: work-item\nparent: work/rollout-k3ne\nreadiness: ready\n"),
-	"implementation/publish-m2qd/notes.md":      document("Implementation Notes", "implementation-notes", "Notes", "work: work/publish-m2qd\n"),
-	"verdicts/publish-m2qd.md":                  document("Verdict", "verdict", "Verdict", "work: work/publish-m2qd\nworktree_hash_method: git\nworktree_hash: a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nchange_hash_method: none\nsource: independent\nresults:\n  - {criterion: c1, result: pass, evidence: e}\n"),
-	"deliveries/publish-m2qd/commit-message.md": document("Commit Message", "commit-message", "Commit", "work: work/publish-m2qd\nbranch: b\n"),
-	"close-out.md":                              document("Close-out Record", "close-out", "Close-out", "plan: plan\npackage: work/rollout-k3ne\nresult: met\nsource: independent\ncriteria:\n  - {criterion: Live, success_criterion: s1, status: met, evidence: e}\n  - {criterion: Fast, success_criterion: s1, status: gated, evidence: e}\n"),
-	"log/2026-11-10-s-a2b3.md":                  document("Log Entry", "log-entry", "Log", "skill: s\naction: Creation\n"),
+	"plan.md":                                              document("Plan", "plan", "Feed", "success_criteria:\n  - {id: s1, text: t}\n"),
+	"decisions/feed-7k2f.md":                               document("Decision", "decision", "Feed", "state: settled\nanswers: []\nsupersedes: [decisions/old-m3ab]\n"),
+	"decisions/old-m3ab.md":                                document("Decision", "decision", "Old", "status: deprecated\nstate: open\nanswers: []\nsuperseded_by: decisions/feed-7k2f\n"),
+	"work/rollout-k3ne.md":                                 document("Work Item", "work-item", "Rollout", "kind: work-package\nreadiness: ready\n"),
+	"work/publish-m2qd.md":                                 document("Work Item", "work-item", "Publish", "kind: work-item\nparent: work/rollout-k3ne\nreadiness: ready\nrepository: r\ncriteria:\n  - {id: c1, text: t, verification: v}\n"),
+	"work/retired-q7wd.md":                                 document("Work Item", "work-item", "Retired", "status: deprecated\nkind: work-item\nparent: work/rollout-k3ne\nreadiness: ready\n"),
+	"implementation/publish-m2qd/notes.md":                 document("Implementation Notes", "implementation-notes", "Notes", "work: work/publish-m2qd\n"),
+	"verdicts/publish-m2qd.md":                             document("Verdict", "verdict", "Verdict", "work: work/publish-m2qd\nworktree_hash_method: git\nworktree_hash: a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nchange_hash_method: none\nsource: independent\nresults:\n  - {criterion: c1, result: pass, evidence: e}\n"),
+	"deliveries/publish-m2qd/commit-messages/ship-m2qd.md": document("Commit Message", "commit-message", "Commit", "work: work/publish-m2qd\nbranch: b\n"),
+	"close-out.md":                                         document("Close-out Record", "close-out", "Close-out", "plan: plan\npackage: work/rollout-k3ne\nresult: met\nsource: independent\ncriteria:\n  - {criterion: Live, success_criterion: s1, status: met, evidence: e}\n  - {criterion: Fast, success_criterion: s1, status: gated, evidence: e}\n"),
+	"log/2026-11-10-s-a2b3.md":                             document("Log Entry", "log-entry", "Log", "skill: s\naction: Creation\n"),
 }
 
 func TestPhasesOfADeliveredBundle(t *testing.T) {

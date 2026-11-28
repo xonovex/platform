@@ -74,7 +74,7 @@ const delivery =
   "/deliveries/store-saved-searches-on-the-customer-account-gc6s";
 const examplePages = [
   "/deliveries/",
-  `${delivery}/commit-message`,
+  `${delivery}/commit-messages/store-saved-searches-4s6b`,
   `${delivery}/pull-request`,
   `${delivery}/comments/laza`,
   "/close-out",

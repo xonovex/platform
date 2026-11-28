@@ -117,6 +117,19 @@ class Indexes(unittest.TestCase):
         self.assertNotIn("work/index.md", dict(generated.files))
         self.assertEqual(S.messages(generated.findings), ["depends_on forms a cycle: work/a-abcd, work/b-abcd"])
 
+    def test_broken_commit_order_blocks_the_commit_messages_index(self):
+        commits = "deliveries/w-abcd/commit-messages"
+        files = {
+            **BASE,
+            f"{commits}/rename-m3ab.md": S.doc("type: Workflow Commit Message\ntitle: Rename"),
+            f"{commits}/ship-k2fa.md": S.doc("type: Workflow Commit Message\ntitle: Ship"),
+        }
+        generated = indexes(files)
+        self.assertNotIn(f"{commits}/index.md", dict(generated.files))
+        self.assertEqual(
+            S.messages(generated.findings), [f"follows is missing, but {commits}/rename-m3ab already applies first"]
+        )
+
     def test_work_item_without_readiness(self):
         generated = indexes({**BASE, "work/a-abcd.md": S.work(readiness="later")})
         self.assertEqual(
@@ -142,7 +155,10 @@ class Indexes(unittest.TestCase):
             "implementation/w-abcd/zeta.md": S.doc("type: Note\ntitle: Zeta"),
             "implementation/w-abcd/notes.md": S.doc("type: Workflow Implementation Notes\ntitle: Notes"),
             "deliveries/w-abcd/pull-request.md": S.doc("type: Workflow Pull Request\ntitle: PR"),
-            "deliveries/w-abcd/commit-message.md": S.doc("type: Workflow Commit Message\ntitle: Commit"),
+            "deliveries/w-abcd/commit-messages/ship-k2fa.md": S.doc(
+                "type: Workflow Commit Message\ntitle: Ship\nfollows: deliveries/w-abcd/commit-messages/rename-m3ab"
+            ),
+            "deliveries/w-abcd/commit-messages/rename-m3ab.md": S.doc("type: Workflow Commit Message\ntitle: Rename"),
             "deliveries/w-abcd/comments/abcd.md": S.doc("type: Workflow Inline Comment\ntitle: C"),
         }
         generated = index_files(files)
@@ -152,8 +168,13 @@ class Indexes(unittest.TestCase):
         )
         self.assertEqual(
             generated["deliveries/w-abcd/index.md"],
-            "# Delivery\n\n* [Commit](commit-message.md)\n* [PR](pull-request.md)\n\n"
-            "# Directories\n\n* [comments](comments/) - Inline comments on the pull request\n",
+            "# Delivery\n\n* [PR](pull-request.md)\n\n"
+            "# Directories\n\n* [comments](comments/) - Inline comments on the pull request\n"
+            "* [commit-messages](commit-messages/) - Commit messages in the order their commits apply\n",
+        )
+        self.assertEqual(
+            generated["deliveries/w-abcd/commit-messages/index.md"],
+            "# Commit messages\n\n* [1. Rename](rename-m3ab.md)\n* [2. Ship](ship-k2fa.md)\n",
         )
         self.assertEqual(generated["deliveries/index.md"], "# Directories\n\n* [w-abcd](w-abcd/) - Ship the API\n")
         self.assertEqual(generated["deliveries/w-abcd/comments/index.md"], "# Comments\n\n* [C](abcd.md)\n")

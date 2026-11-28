@@ -76,6 +76,14 @@ git -C <worktree> add -A && git -C <worktree> commit -F <message-file>
 git -C <worktree> rev-parse 'HEAD^{tree}'   # equals the content hash taken before the commit
 ```
 
+Of only the named paths:
+
+```bash
+git -C <worktree> add -A -- <path>... && git -C <worktree> commit -F <message-file> -- <path>...
+```
+
+- `commit -- <path>...` takes those paths from the worktree and leaves other staged content out of the commit. `add -A -- <path>...` first makes a new path and a removed path known to git, so name both paths of a rename.
+
 - The project's hooks run; never pass `--no-verify`. When a hook changed the content, the tree differs from the content hash: publish nothing and report it.
 - `-F` keeps lines that start with `#`, so a heading in the message survives.
 - The message follows [commit.md](commit.md) or the project's convention.

@@ -366,6 +366,99 @@ class SelfCheck(unittest.TestCase):
         self.assertEqual(cross(files), [])
 
 
+COMMITS = "deliveries/w-abcd/commit-messages"
+RENAME = f"{COMMITS}/rename-m3ab"
+SHIP = f"{COMMITS}/ship-k2fa"
+
+
+def commit(extra: str = "", work: str = "work/w-abcd") -> str:
+    """A commit message whose work key is on line 7 and whose extra keys start on line 8."""
+    return S.doc(S.header("Workflow Commit Message", "workflow/commit-message/1", extra=f"work: {work}\n{extra}"))
+
+
+class CommitOrder(unittest.TestCase):
+    def test_one_message_without_follows_and_paths_passes(self):
+        self.assertEqual(cross({f"{SHIP}.md": commit()}), [])
+
+    def test_two_ordered_messages_pass(self):
+        files = {f"{RENAME}.md": commit("paths: [src/old.ts, src/new.ts]\n"), f"{SHIP}.md": commit(f"follows: {RENAME}\n")}
+        self.assertEqual(cross(files), [])
+
+    def test_two_first_messages_are_reported(self):
+        files = {f"{RENAME}.md": commit("paths: [src/new.ts]\n"), f"{SHIP}.md": commit()}
+        self.assertEqual(
+            cross(files), [(f"{SHIP}.md", 2, "error", f"follows is missing, but {RENAME} already applies first")]
+        )
+
+    def test_two_messages_that_follow_one_are_reported(self):
+        files = {
+            f"{RENAME}.md": commit("paths: [src/new.ts]\n"),
+            f"{COMMITS}/fix-q7ma.md": commit(f"follows: {RENAME}\n"),
+            f"{SHIP}.md": commit(f"follows: {RENAME}\n"),
+        }
+        self.assertEqual(
+            cross(files),
+            [(f"{SHIP}.md", 8, "error", f"follows {RENAME}, which {COMMITS}/fix-q7ma already follows")],
+        )
+
+    def test_a_cycle_is_reported(self):
+        files = {f"{RENAME}.md": commit(f"follows: {SHIP}\n"), f"{SHIP}.md": commit(f"follows: {RENAME}\n")}
+        self.assertEqual(
+            cross(files),
+            [
+                (f"{RENAME}.md", 8, "error", f"every commit message in {COMMITS} names follows, so none applies first"),
+                (f"{RENAME}.md", 8, "error", f"follows forms a cycle: {RENAME}, {SHIP}"),
+            ],
+        )
+
+    def test_follows_stays_in_its_delivery_and_type(self):
+        other = "deliveries/v-abcd/commit-messages/ship-k2fa"
+        files = {
+            f"{other}.md": commit(work="work/v-abcd"),
+            f"{SHIP}.md": commit(f"follows: {other}\n"),
+            f"{RENAME}.md": commit("follows: deliveries/w-abcd/pull-request\n"),
+            "deliveries/w-abcd/pull-request.md": S.doc(S.header("Workflow Pull Request Description", "workflow/pull-request/1")),
+        }
+        self.assertEqual(
+            cross(files),
+            [
+                (f"{RENAME}.md", 8, "error", "follows does not resolve to a Workflow Commit Message: deliveries/w-abcd/pull-request"),
+                (f"{SHIP}.md", 8, "error", f"follows names a commit message of another delivery: {other}"),
+                (f"{RENAME}.md", 8, "error", f"every commit message in {COMMITS} names follows, so none applies first"),
+            ],
+        )
+
+    def test_each_commit_but_the_last_names_its_paths(self):
+        files = {
+            f"{RENAME}.md": commit(),
+            f"{COMMITS}/move-q7ma.md": commit(f"follows: {RENAME}\npaths: [src/a.ts, src/b.ts]\n"),
+            f"{SHIP}.md": commit(f"follows: {COMMITS}/move-q7ma\npaths: [src/a.ts]\n"),
+        }
+        self.assertEqual(
+            cross(files),
+            [
+                (f"{RENAME}.md", 2, "error", "paths is missing; each commit message except the last names the paths of its commit"),
+                (f"{SHIP}.md", 9, "error", "paths is set on the last commit message, which commits the rest of the worktree"),
+            ],
+        )
+
+    def test_a_path_belongs_to_one_commit(self):
+        files = {
+            f"{RENAME}.md": commit("paths: [src/a.ts]\n"),
+            f"{COMMITS}/move-q7ma.md": commit(f"follows: {RENAME}\npaths:\n  - src/b.ts\n  - src/a.ts\n"),
+            f"{SHIP}.md": commit(f"follows: {COMMITS}/move-q7ma\n"),
+        }
+        self.assertEqual(
+            cross(files), [(f"{COMMITS}/move-q7ma.md", 11, "error", f"path src/a.ts is already in the commit of {RENAME}")]
+        )
+
+    def test_work_names_the_work_item_of_the_directory(self):
+        self.assertEqual(
+            cross({f"{SHIP}.md": commit(work="work/v-abcd")}),
+            [(f"{SHIP}.md", 7, "error", "work must name work/w-abcd, the work item of its delivery directory: work/v-abcd")],
+        )
+
+
 class InlineCommentDecision(unittest.TestCase):
     PATH = "deliveries/w-abcd/comments/abcd.md"
 
@@ -454,6 +547,15 @@ class Locations(unittest.TestCase):
             located("implementation/w-abcd/other.md", notes),
             ["a Workflow Implementation Notes belongs at implementation/<work-id>/notes.md"],
         )
+
+    def test_commit_message_name(self):
+        message = S.doc(S.header("Workflow Commit Message", "workflow/commit-message/1"))
+        self.assertEqual(located(f"{SHIP}.md", message), [])
+        self.assertEqual(
+            located("deliveries/w-abcd/commit-message.md", message),
+            ["a Workflow Commit Message belongs at deliveries/<work-id>/commit-messages/"],
+        )
+        self.assertEqual(located(f"{COMMITS}/abcd.md", message), [f"file name abcd.md does not match {pb.SLUG_SUFFIX_RULE}"])
 
     def test_inline_comment_name(self):
         comment = S.doc(S.header("Workflow Inline Comment", "workflow/inline-comment/1"))

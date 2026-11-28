@@ -11,7 +11,7 @@ Purpose: turn a finished work item into the text a reviewer and the history need
 
 ## Essentials
 
-- One work item per run. Files go to `deliveries/<work-id>/`: `commit-message.md` always, `pull-request.md` only in pull-request mode, `comments/<suffix>.md` optionally in that mode.
+- One work item per run. Files go to `deliveries/<work-id>/`: `commit-messages/<slug>-<suffix>.md` always, one for each commit, `pull-request.md` only in pull-request mode, `comments/<suffix>.md` optionally in that mode.
 - A criterion is marked met, accepted or missing only when the verdict's tree hash equals the worktree's current tree hash, taken by the same method. A failed or blocked criterion that a settled, verified decision in force accepts is marked accepted with that decision's concept ID, never missing. Otherwise the criteria appear unmarked, with a line saying no verdict matches. The implementer's own checks are labelled `self-check` and never called validated.
 - The report gives the commit step only when the worktree's tree hash equals the tree hash the verdict records, taken by the same method. A `none` method never matches.
 - The words follow **authoring-pull-requests** for the description, and the project's commit convention, else the conventional commit rules of **using-git** when it is installed, for the message.
@@ -27,7 +27,7 @@ Purpose: turn a finished work item into the text a reviewer and the history need
 3. **Read the inputs.** The work file (criteria, decisions, repository), the plan, each decision the work item cites, every decision whose `accepts` names the work item, the implementation notes (branch, worktree, `decision_notes`, `checks`) and the verdict file if one exists. Read the delivery mode from [references/delivery-modes.md](references/delivery-modes.md).
 4. **Fix the tree.** Take the current tree hash of the worktree and the base diff it stands for, by the operations of the version-control reference of **recording-handoff**. An empty diff is reported and the run stops. Without version control, read the files of the directory the notes name; no verdict can then match. See [references/verdict-matching.md](references/verdict-matching.md).
 5. **Match the verdict.** Compare the verdict's `worktree_hash` with the current hash, only when both have the same method, and set `verdict` and `verdict_matches`. Marks come only from a matching verdict.
-6. **Write the files** from the templates: [assets/templates/commit-message.md](assets/templates/commit-message.md), then, in pull-request mode, [assets/templates/pull-request.md](assets/templates/pull-request.md) and, for each decision that shaped non-obvious code, [assets/templates/inline-comment.md](assets/templates/inline-comment.md). Announce each write in one line. On a rerun, replace in place and match comments by `marker`. See [references/delivery-files.md](references/delivery-files.md) and [references/pull-request-and-comments.md](references/pull-request-and-comments.md).
+6. **Write the files** from the templates: [assets/templates/commit-message.md](assets/templates/commit-message.md) for each commit, then, in pull-request mode, [assets/templates/pull-request.md](assets/templates/pull-request.md) and, for each decision that shaped non-obvious code, [assets/templates/inline-comment.md](assets/templates/inline-comment.md). Announce each write in one line. On a rerun, replace in place and match comments by `marker`. See [references/delivery-files.md](references/delivery-files.md) and [references/pull-request-and-comments.md](references/pull-request-and-comments.md).
 7. **Scan and check.** Scan all written content and the diff for secrets and for what the plan marks sensitive, count the description's characters, then validate the bundle with the **recording-handoff** script. See [references/content-scan.md](references/content-scan.md).
 8. **Record and report.** Write one `Workflow Log Entry` (`skill: preparing-delivery`; `action: Creation` when the run created a delivery file, `Update` when it only changed existing ones; the delivery files in `touched`, never the log entry itself), regenerate the indexes and the log, and report the files, the tree hash, whether the verdict matched, and the scan result. Hand off as [references/handoff.md](references/handoff.md) shows: the commit step for the version-control skill only when the hashes are equal, and the files that **using-github** or **using-gitlab** take as the text of the pull request and of each inline comment. Offer a fresh **validating-work-item** run when no verdict matches. Never start any of them.
 
@@ -49,6 +49,7 @@ Purpose: turn a finished work item into the text a reviewer and the history need
 - Inventing the reason behind a decision. Quote the decision's own claim and cite its ID.
 - Comments that narrate the code or vouch for it. Only the reason that the code cannot show belongs in a comment.
 - Two comment files with one `marker`, or a changed marker on a rerun. Both duplicate the comment on the host.
+- Ordering the commits by a number in a name or a key, or by file times. The order is the `follows` chain, each commit but the last names its `paths`, and the last commits the rest, so it holds the checked tree.
 - Writing `pull-request.md` in trunk or branch mode, or dropping decision notes in those modes. The decisions go into the commit message body instead.
 - A description that grows past the limit. Shorten the detail, never the criteria.
 - Printing a secret to point at it. Report the path and line only.
@@ -57,7 +58,7 @@ Purpose: turn a finished work item into the text a reviewer and the history need
 
 ## Done when
 
-- `commit-message.md` exists with a subject line, the decision IDs and the plan link, and the mode's other files exist only where the mode calls for them.
+- `commit-messages/` holds one message for each commit in one `follows` chain, each with a subject line, the decision IDs and the plan link, and the mode's other files exist only where the mode calls for them.
 - `verdict_matches` agrees with a fresh hash comparison, and no criterion carries a mark unless it is true.
 - The description is under about 3,500 characters, and every comment file has a `marker`, a `path`, a `line` and a `side`.
 - The scan found nothing, or the run reported the finding and did not report done.
@@ -67,7 +68,7 @@ Purpose: turn a finished work item into the text a reviewer and the history need
 
 ## Progressive Disclosure
 
-- Read [references/delivery-files.md](references/delivery-files.md) - Load when writing the commit message, the description or a comment, or when checking the limits and the rerun rules.
+- Read [references/delivery-files.md](references/delivery-files.md) - Load when writing a commit message, the order of several commits, the description or a comment, or when checking the limits and the rerun rules.
 - Read [references/pull-request-and-comments.md](references/pull-request-and-comments.md) - Load when writing the pull request description or an inline comment: its keys, sections, marks and sources.
 - Read [references/delivery-modes.md](references/delivery-modes.md) - Load when reading the `delivery` setting or deciding which files the mode calls for.
 - Read [references/verdict-matching.md](references/verdict-matching.md) - Load when computing the tree hash, comparing it with a verdict of the same method, working without version control, or labelling a self-check.

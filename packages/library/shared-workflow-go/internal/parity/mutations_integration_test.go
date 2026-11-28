@@ -35,11 +35,18 @@ const (
 	notesPath       = "implementation/portal-invoice-feed-c5rt/notes.md"
 	verdictPath     = "verdicts/portal-invoice-feed-c5rt.md"
 	commentPath     = "deliveries/portal-invoice-feed-c5rt/comments/k4wd.md"
+	commitsDir      = "deliveries/portal-invoice-feed-c5rt/commit-messages/"
+	renamePath      = commitsDir + "rename-the-list-k4wd.md"
+	movePath        = commitsDir + "move-the-feed-m2qd.md"
+	shipPath        = commitsDir + "list-the-invoices-q7wd.md"
 	planLogPath     = "log/2026-10-22-writing-plan-a2b3.md"
 	generatedHeader = "generated: {by: test/0.1.0, at: 2026-10-23T09:00:00+02:00}\n"
 )
 
 var extras = map[string]string{
+	renamePath: commitMessage("rename the list", "paths:\n  - src/list.ts\n  - src/invoices.ts\n"),
+	movePath:   commitMessage("move the feed", "follows: deliveries/portal-invoice-feed-c5rt/commit-messages/rename-the-list-k4wd\npaths:\n  - src/feed.ts\n"),
+	shipPath:   commitMessage("list the invoices", "follows: deliveries/portal-invoice-feed-c5rt/commit-messages/move-the-feed-m2qd\n"),
 	researchPath: "---\ntype: Workflow Research\nschema: workflow/research/1\ntitle: Feed facts\ndescription: What the feed accepts today.\n" + generatedHeader +
 		"subject: What the invoice feed accepts\nquestions:\n  - id: feed-format\n    text: Which format does the feed accept?\npage_corrections:\n  - id: p1\n    page: docs/feed.md\n    text: The page names the old format.\n---\n\n# Bottom line\n\nThe feed accepts JSON.\n",
 	correctionPath: "---\ntype: Workflow Research\nschema: workflow/research/1\ntitle: Feed facts corrected\ndescription: The feed accepts JSON lines.\n" + generatedHeader +
@@ -60,6 +67,13 @@ var extras = map[string]string{
 		"work: work/portal-invoice-feed-c5rt\nworktree_hash_method: git\nworktree_hash: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nchange_hash_method: git\nchange_hash: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nsource: independent\nresults:\n  - criterion: c1\n    result: pass\n    evidence: Opened the invoices page.\n---\n\n# Verdict\n\nOne criterion passed.\n",
 	commentPath: "---\ntype: Workflow Inline Comment\nschema: workflow/inline-comment/1\ntitle: Comment on the list\ndescription: Why the list reads the feed.\n" + generatedHeader +
 		"work: work/portal-invoice-feed-c5rt\npath: src/list.ts\nline: 12\nside: right\nmarker: list-feed\nlabel: decision\ndecision: decisions/delivery-method-b3ne\n---\n\nThe list reads the feed.\n",
+}
+
+// commitMessage is a commit message of the portal work item with the given
+// order keys.
+func commitMessage(subject, order string) string {
+	return "---\ntype: Workflow Commit Message\nschema: workflow/commit-message/1\ntitle: " + subject + "\ndescription: One commit of the portal feed.\n" + generatedHeader +
+		"work: work/portal-invoice-feed-c5rt\nbranch: portal-feed\n" + order + "---\n\nfeat(portal): " + subject + "\n"
 }
 
 // with returns the files of extras that a case adds.
@@ -152,6 +166,16 @@ var mutations = []mutation{
 	{name: "a gated close-out criterion without an owner", create: with(closeOutPath), edits: []edit{{closeOutPath, "status: met", "status: gated\n    gate: A review of the portal."}}},
 	{name: "an inline comment labelled decision without a decision", create: with(commentPath), edits: []edit{{commentPath, "decision: decisions/delivery-method-b3ne\n", ""}}},
 	{name: "an inline comment decision that is no decision", create: with(commentPath), edits: []edit{{commentPath, "decision: decisions/delivery-method-b3ne", "decision: work/portal-invoice-feed-c5rt"}}},
+	{name: "two first commit messages", create: with(renamePath, movePath, shipPath), edits: []edit{{movePath, "follows: deliveries/portal-invoice-feed-c5rt/commit-messages/rename-the-list-k4wd\n", ""}}},
+	{name: "two commit messages that follow one", create: with(renamePath, movePath, shipPath), edits: []edit{{shipPath, "move-the-feed-m2qd", "rename-the-list-k4wd"}}},
+	{name: "a follows cycle", create: with(renamePath, movePath, shipPath), edits: []edit{{renamePath, "paths:", "follows: deliveries/portal-invoice-feed-c5rt/commit-messages/list-the-invoices-q7wd\npaths:"}}},
+	{name: "a follows of another type", create: with(renamePath, movePath, shipPath, commentPath), edits: []edit{{shipPath, "commit-messages/move-the-feed-m2qd", "comments/k4wd"}}},
+	{name: "a follows of a missing commit message", create: with(renamePath, movePath, shipPath), edits: []edit{{shipPath, "move-the-feed-m2qd", "gone-zz22"}}},
+	{name: "a commit message without paths before the last", create: with(renamePath, movePath, shipPath), edits: []edit{{movePath, "paths:\n  - src/feed.ts\n", ""}}},
+	{name: "a last commit message with paths", create: with(renamePath, movePath, shipPath), edits: []edit{{shipPath, "branch: portal-feed\n", "branch: portal-feed\npaths:\n  - src/rest.ts\n"}}},
+	{name: "a path in two commits", create: with(renamePath, movePath, shipPath), edits: []edit{{movePath, "  - src/feed.ts\n", "  - src/feed.ts\n  - src/list.ts\n"}}},
+	{name: "a commit message of another work item", create: with(renamePath, movePath, shipPath), edits: []edit{{shipPath, "work: work/portal-invoice-feed-c5rt", "work: work/publish-invoice-events-m2qd"}}},
+	{name: "a commit message at the place of one message", create: map[string]string{"deliveries/portal-invoice-feed-c5rt/commit-message.md": commitMessage("list the invoices", "")}},
 	{name: "a self-check result outside the enum", create: with(notesPath), edits: []edit{{notesPath, "result: met", "result: done"}}},
 }
 

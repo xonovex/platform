@@ -14,7 +14,7 @@ plans/<change>/
   work/<slug>-<suffix>.md      type: Workflow Work Item
   implementation/<work-id>/notes.md   type: Workflow Implementation Notes
   verdicts/<work-id>.md        type: Workflow Verdict
-  deliveries/<work-id>/        commit-message.md, pull-request.md, comments/<suffix>.md
+  deliveries/<work-id>/        commit-messages/<slug>-<suffix>.md, pull-request.md, comments/<suffix>.md
   log/<date>-<skill>-<suffix>.md   type: Workflow Log Entry
   close-out.md                 type: Workflow Close-out Record
 ```

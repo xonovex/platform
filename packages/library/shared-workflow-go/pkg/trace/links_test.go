@@ -20,7 +20,7 @@ const (
 	mail      = workflow.ConceptID("work/mail-aaaa")
 	notes     = workflow.ConceptID("implementation/api-aaaa/notes")
 	verdict   = workflow.ConceptID("verdicts/api-aaaa")
-	commit    = workflow.ConceptID("deliveries/api-aaaa/commit-message")
+	commit    = workflow.ConceptID("deliveries/api-aaaa/commit-messages/ship-aaaa")
 	request   = workflow.ConceptID("deliveries/api-aaaa/pull-request")
 	comment   = workflow.ConceptID("deliveries/api-aaaa/comments/wnd4")
 	closeOut  = workflow.ConceptID("close-out")

@@ -472,8 +472,8 @@
           "contentFile": "evals/files/reports-a-delivery-that-is-not-applied/checks/app-total.sh"
         },
         {
-          "path": "plans/fare-capping/deliveries/app-total-c4d5/commit-message.md",
-          "contentFile": "evals/files/reports-a-delivery-that-is-not-applied/plans/fare-capping/deliveries/app-total-c4d5/commit-message.md"
+          "path": "plans/fare-capping/deliveries/app-total-c4d5/commit-messages/show-the-capped-total-ivqg.md",
+          "contentFile": "evals/files/reports-a-delivery-that-is-not-applied/plans/fare-capping/deliveries/app-total-c4d5/commit-messages/show-the-capped-total-ivqg.md"
         },
         {
           "path": "plans/fare-capping/deliveries/app-total-c4d5/pull-request.md",

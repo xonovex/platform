@@ -78,17 +78,19 @@ func TestAPackageShowsItsStateItsFileItsNextStepAndAGraphThatMarksItemsOfAnother
 
 func TestEachStepOfTheTrackSaysWhereItStands(t *testing.T) {
 	_, b := refundsBundle(t)
-	commit := &workflow.CommitMessage{Meta: workflow.Meta{ID: "deliveries/refund-api-k3ne/commit-message"}}
+	rename := workflow.CommitMessage{Meta: workflow.Meta{ID: "deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm"}}
+	start := workflow.CommitMessage{Meta: workflow.Meta{ID: "deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt"}}
 	for name, c := range map[string]struct {
 		item   snapshot.Item
 		words  [3]string
 		phases [3]Phase
 		link   string
 	}{
-		"delivered": {snapshot.Item{State: snapshot.ItemDelivered, Stage: progress.DeliveryPrepared, Class: snapshot.Proven, Next: next.Next{Step: next.Done}}, [3]string{"done", "proven", "delivered"}, [3]Phase{PhaseDone, PhaseDone, PhaseDone}, ""},
-		"to apply":  {snapshot.Item{State: snapshot.ItemToApply, Stage: progress.DeliveryPrepared, Class: snapshot.Proven, Progress: progress.Item{CommitMessage: commit}}, [3]string{"done", "proven", "prepared"}, [3]Phase{PhaseDone, PhaseDone, PhaseCurrent}, "/deliveries/refund-api-k3ne/commit-message"},
-		"stale":     {snapshot.Item{State: snapshot.ItemToDeliver, Stage: progress.Validated, Class: snapshot.Passed, Next: next.Next{Step: next.PrepareDelivery, Reason: next.VerdictAfterDelivery}}, [3]string{"done", "passed", "out of date"}, [3]Phase{PhaseDone, PhaseDone, PhaseCurrent}, ""},
-		"waiting":   {snapshot.Item{State: snapshot.ItemWaiting, Stage: progress.Defined, Class: snapshot.Unvalidated}, [3]string{"not started", "not validated", "not prepared"}, [3]Phase{PhasePending, PhasePending, PhasePending}, ""},
+		"delivered":               {snapshot.Item{State: snapshot.ItemDelivered, Stage: progress.DeliveryPrepared, Class: snapshot.Proven, Next: next.Next{Step: next.Done}}, [3]string{"done", "proven", "delivered"}, [3]Phase{PhaseDone, PhaseDone, PhaseDone}, ""},
+		"to apply":                {snapshot.Item{State: snapshot.ItemToApply, Stage: progress.DeliveryPrepared, Class: snapshot.Proven, Progress: progress.Item{CommitMessages: []workflow.CommitMessage{start}}}, [3]string{"done", "proven", "prepared"}, [3]Phase{PhaseDone, PhaseDone, PhaseCurrent}, "/deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt"},
+		"to apply in two commits": {snapshot.Item{State: snapshot.ItemToApply, Stage: progress.DeliveryPrepared, Class: snapshot.Proven, Progress: progress.Item{CommitMessages: []workflow.CommitMessage{rename, start}}}, [3]string{"done", "proven", "prepared"}, [3]Phase{PhaseDone, PhaseDone, PhaseCurrent}, "/deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm"},
+		"stale":                   {snapshot.Item{State: snapshot.ItemToDeliver, Stage: progress.Validated, Class: snapshot.Passed, Next: next.Next{Step: next.PrepareDelivery, Reason: next.VerdictAfterDelivery}}, [3]string{"done", "passed", "out of date"}, [3]Phase{PhaseDone, PhaseDone, PhaseCurrent}, ""},
+		"waiting":                 {snapshot.Item{State: snapshot.ItemWaiting, Stage: progress.Defined, Class: snapshot.Unvalidated}, [3]string{"not started", "not validated", "not prepared"}, [3]Phase{PhasePending, PhasePending, PhasePending}, ""},
 	} {
 		steps := track(b, c.item)
 		for i, step := range steps {
