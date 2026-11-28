@@ -1,9 +1,10 @@
 {{define "main" -}}
-{{- range .Days}}
-{{template "section" (part (print "day-" .Date) .Date)}}
-{{template "runs" .Runs}}
-</section>
+{{- with .Empty}}
+{{template "empty" .}}
 {{- else}}
-<p class="page-section__empty">No run is recorded yet.</p>
+{{template "record-summary" .Summary}}
+{{- range .Days}}
+{{template "folded" .}}
+{{- end}}
 {{- end}}
 {{- end}}

@@ -59,12 +59,14 @@
 {{- template "sidebar-nav-lists" (navLists "column" .Frame)}}
 </nav>
 {{- end}}
+{{- if .Frame.Nav}}
 <details class="layout__nav sidebar-nav{{if not .Frame.Wide}} sidebar-nav--narrow{{end}}">
 <summary class="sidebar-nav__summary"><span class="sidebar-nav__label">{{template "sidebar-nav-name" .Frame}}</span>{{with .Frame.Phases}}<span class="sidebar-nav__glance"><span class="visually-hidden">{{$.Frame.Progress}}</span>{{range .}}{{template "status-mark" .Mark}}{{end}}</span>{{end}}</summary>
 <nav class="sidebar-nav__body" aria-label="{{template "sidebar-nav-name" .Frame}}">
-{{- template "sidebar-nav-lists" (navLists "narrow" .Frame)}}
+{{- template "sidebar-nav-lists" (pageLists .Frame)}}
 </nav>
 </details>
+{{- end}}
 {{- end}}
 <main class="layout__main" id="main" tabindex="-1">
 {{- with .Frame.Crumbs}}
@@ -77,6 +79,9 @@
 </nav>
 {{- end}}
 {{template "page-head" .Head}}
+{{- with .Frame.Outline}}
+{{template "doc-contents" .}}
+{{- end}}
 {{template "main" .Body}}
 </main>
 </div>

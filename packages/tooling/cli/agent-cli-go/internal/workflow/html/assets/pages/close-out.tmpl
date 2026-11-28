@@ -1,23 +1,25 @@
 {{define "main" -}}
 {{template "notices" .Notices}}
-{{template "section" (part "close-out-criteria" "Criteria")}}
-{{template "table" .Criteria}}
-</section>
-{{- with .Blockers}}
-{{template "section" (part "blockers" "Blockers")}}
-{{template "entries" .}}
+{{template "record-summary" .Summary}}
+{{- with .Blockers.Items}}
+{{template "record-section" $.Blockers.Section}}
+<ul class="blocker-list">
+{{- range .}}
+<li class="blocker-list__item"><span class="blocker-list__name">{{.Name}}</span> {{template "value" .Kind}}<dl class="blocker-list__facts">{{range .Facts}}<div class="blocker-list__fact"><dt>{{.Label}}</dt><dd>{{if .Values}}{{template "values" .Values}}{{else}}none{{end}}</dd></div>{{end}}</dl></li>
+{{- end}}
+</ul>
 </section>
 {{- end}}
-{{- with .Register}}
-{{template "section" (part "register" "Register")}}
-{{template "entries" .}}
+{{template "success-criteria" .Criteria}}
+{{template "listing" .NotSettled}}
+{{- with .Seeds.Titles}}
+{{template "record-section" $.Seeds.Section}}
+<ul class="seed-list">
+{{- range .}}
+<li class="seed-list__item">{{.}}</li>
+{{- end}}
+</ul>
 </section>
 {{- end}}
-{{- with .Seeds}}
-{{template "section" (part "seeds" "Follow-up seeds")}}
-{{template "entries" .}}
-</section>
-{{- end}}
-{{template "details" .Facts}}
 {{template "record" .Record}}
 {{- end}}

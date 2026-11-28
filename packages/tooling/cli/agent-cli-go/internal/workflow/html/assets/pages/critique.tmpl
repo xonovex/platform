@@ -1,8 +1,16 @@
 {{define "main" -}}
-{{template "section" (part "critiques" "Critiques")}}
-{{template "entries" .Critiques}}
+{{- with .Empty}}
+{{template "empty" .}}
+{{- else}}
+{{template "record-summary" .Summary}}
+{{template "listing" .Critiques}}
+{{- if .Findings.Section.ID}}
+{{template "record-section" .Findings.Section}}
+{{- if .Findings.List.Groups}}
+{{template "record-list" .Findings.List}}
+{{- end}}
+{{template "folded" .Applied}}
 </section>
-{{template "section" (part "findings-of-critiques" "Findings")}}
-{{template "table" .Findings}}
-</section>
+{{- end}}
+{{- end}}
 {{- end}}

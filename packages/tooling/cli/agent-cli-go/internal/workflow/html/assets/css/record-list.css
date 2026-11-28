@@ -1,0 +1,229 @@
+/* A list of records as a table: the title takes the room, and each other
+   column holds one short fact that the reader scans. Below 36rem of
+   container each row stacks: the title, then the facts with their names. */
+.record-list {
+  container-type: inline-size;
+  max-width: var(--content);
+}
+
+.record-list__table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: var(--lh-ui);
+}
+
+.record-list__head {
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.record-list__cell {
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  text-align: left;
+  vertical-align: baseline;
+}
+.record-list__cell:last-child,
+.record-list__head:last-child {
+  padding-right: 0;
+}
+
+.record-list__row:target {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* The title keeps a width that reads well beside wide columns. */
+.record-list__cell.record-list__cell--title {
+  min-width: 16rem;
+  color: var(--text);
+  font-size: var(--fs-body);
+  overflow-wrap: break-word;
+}
+.record-list__cell--title a {
+  color: var(--text);
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.record-list__cell--title a:hover {
+  color: var(--blue-strong);
+  text-decoration-color: currentColor;
+}
+
+.record-list__cell--measure {
+  width: 11rem;
+  white-space: nowrap;
+}
+
+.record-list__cell--note {
+  width: 7rem;
+  white-space: nowrap;
+}
+
+.record-list__cell--key {
+  width: 1%;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.record-list__cell--wide {
+  width: 45%;
+  overflow-wrap: break-word;
+}
+
+.record-list__cell--plain {
+  width: 12rem;
+  overflow-wrap: break-word;
+}
+
+.record-list__cell--age {
+  width: 7rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.record-list__cell--clock {
+  width: 4.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.record-list__number {
+  display: inline-block;
+  min-width: 1.25em;
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-list__unit {
+  color: var(--muted);
+}
+
+.record-list__label {
+  display: none;
+}
+
+.record-list__group-head {
+  padding: var(--sp-6) 0 var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.record-list__table tbody:first-of-type .record-list__group-head {
+  padding-top: var(--sp-4);
+}
+
+.record-list__group-title {
+  font-weight: var(--fw-semibold);
+}
+
+.record-list__group-count {
+  margin-left: var(--sp-3);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+.record-list--quiet .record-list__cell.record-list__cell--title {
+  font-size: var(--fs-sm);
+}
+
+@container (max-width: 35.99rem) {
+  .record-list__table,
+  .record-list__table tbody,
+  .record-list__table tr,
+  .record-list__group-head {
+    display: block;
+  }
+
+  .record-list__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .record-list__table .record-list__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--sp-4);
+    padding: var(--sp-2) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .record-list__cell {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .record-list__cell.record-list__cell--title {
+    flex: 0 0 100%;
+    order: -1;
+    min-width: 0;
+    padding-bottom: var(--sp-1);
+  }
+  .record-list__cell[data-empty="true"] {
+    display: none;
+  }
+
+  .record-list__label {
+    display: inline;
+    margin-right: var(--sp-1);
+    color: var(--muted);
+  }
+  .record-list__cell--clock .record-list__label {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .record-list__cell a {
+    display: inline-block;
+    padding-block: var(--sp-1);
+  }
+}
+
+.record-list__cell--number {
+  width: 8rem;
+  white-space: nowrap;
+}
+
+.record-list__number[data-empty] {
+  color: var(--muted);
+  font-weight: var(--fw-regular);
+}
+
+/* The bar of a count, so the eye finds the large counts of a column. */
+.record-list__bar {
+  display: inline-block;
+  width: 4rem;
+  margin-right: var(--sp-2);
+  vertical-align: middle;
+}
+
+/* A link that stands alone in a row is at least 24px high. */
+.record-list__cell--title a {
+  padding-block: 2px;
+}
+
+.record-list--quiet .record-list__cell--title a,
+.record-list__cell--wide a,
+.record-list__group-title a {
+  padding-block: var(--sp-1);
+}

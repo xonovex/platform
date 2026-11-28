@@ -1,0 +1,45 @@
+/* What holds criteria back: the name, the kind, the owner and what it holds. */
+.blocker-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-width: var(--content);
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blocker-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  line-height: var(--lh-ui);
+}
+
+.blocker-list__name {
+  font-weight: var(--fw-semibold);
+}
+
+.blocker-list__facts {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-8);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.blocker-list__fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.blocker-list__fact dt {
+  color: var(--muted);
+}
+.blocker-list__fact dd {
+  margin: 0;
+}

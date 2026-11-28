@@ -25,6 +25,7 @@
 .item-list__meta {
   color: var(--secondary);
   font-size: var(--fs-sm);
+  overflow-wrap: break-word;
 }
 
 /* On a touch screen the link takes a tap a line above and below its text;

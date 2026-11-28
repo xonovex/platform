@@ -1,0 +1,65 @@
+/* A decision that waits for the reader, on the card of the design system. */
+.open-decision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: var(--content);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.open-decision__item {
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+}
+
+.open-decision__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.open-decision__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.open-decision__text {
+  max-width: 44rem;
+  margin: 0;
+  line-height: var(--lh-ui);
+}
+
+.open-decision__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-8);
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.open-decision__fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.open-decision__fact dt {
+  color: var(--muted);
+}
+.open-decision__fact dd {
+  margin: 0;
+}
+
+.open-decision__title a {
+  padding-block: 2px;
+}
+
+.open-decision__fact a {
+  padding-block: var(--sp-1);
+}

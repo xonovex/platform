@@ -1,6 +1,5 @@
 {{define "main" -}}
 {{template "notices" .Notices}}
-{{template "details" .Facts}}
 {{- with .Tasks}}
 {{template "section" (part "tasks" "Tasks")}}
 {{template "facts" .}}

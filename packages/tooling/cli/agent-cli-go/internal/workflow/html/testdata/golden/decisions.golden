@@ -74,23 +74,6 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">9</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">4</span></a></li>
 </ul>
-<h2 class="sidebar-nav__heading" id="narrow-nav-phases">Phases</h2>
-<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="narrow-nav-phases">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">3 open</span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/" aria-current="page"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__note badge badge--red">1 failing</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__count">5</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
-</ol>
-<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#needs-you"><span class="sidebar-nav__text">Needs you</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#settled"><span class="sidebar-nav__text">Settled</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#deprecated"><span class="sidebar-nav__text">Deprecated</span></a></li>
-</ul>
 </nav>
 </details>
 <main class="layout__main" id="main" tabindex="-1">
@@ -104,42 +87,93 @@
 <div class="page-head__heading">
 <h1 class="page-head__title">Decisions</h1>
 </div>
-<p class="page-head__lead">4 decisions: 2 settled, 1 not settled, 1 deprecated.</p>
 </header>
+<details class="doc-contents">
+<summary class="doc-contents__summary">On this page<span class="doc-contents__count">3 parts</span></summary>
+<nav aria-label="On this page">
+<ol class="doc-contents__list">
+<li class="doc-contents__item"><a class="doc-contents__link" href="#needs-you">Needs you</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#settled">Settled</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#deprecated">Deprecated</a></li>
+</ol>
+</nav>
+</details>
 
+
+<section class="record-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="record-summary__part">
+<p class="record-summary__title">4 decisions</p>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>settled: 2</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="50%" width="25%" height="100%"><title>not settled: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="75%" width="25%" height="100%"><title>deprecated: 1</title><rect class="meter__fill" data-tone="neutral"/></svg></svg>
+<ul class="meter__legend" aria-label="Decisions by state">
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#settled"><span class="badge badge--green">settled</span></a></span><span class="meter__count">2</span></li>
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#needs-you"><span class="badge badge--blue">not settled</span></a></span><span class="meter__count">1</span></li>
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#deprecated"><span class="badge">deprecated</span></a></span><span class="meter__count">1</span></li>
+</ul>
+</div>
+</div>
+<p class="record-summary__note">An agent wrote each settled decision and dana verified it.</p>
+</section>
 <section class="page-section" aria-labelledby="needs-you">
-<h2 class="page-section__title" id="needs-you">Needs you</h2>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a> <span class="badge badge--blue">open</span></span>
-<span class="item-list__meta">not verified<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-09T10:00:00Z" title="2026-11-09 10:00 UTC">11 days ago</time></span>
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="needs-you">Needs you <span class="page-section__count">1</span></h2></div>
+<ul class="open-decision">
+<li class="open-decision__item card">
+<div class="open-decision__head"><span class="open-decision__title"><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a></span> <span class="badge badge--blue">open</span></div>
+<p class="open-decision__text">Which team owns the refund entries of the ledger is not decided.</p>
+<dl class="open-decision__facts">
+<div class="open-decision__fact"><dt>Owner</dt><dd>finance</dd></div>
+<div class="open-decision__fact"><dt>Waits on it</dt><dd><a href="/work/refund-report-x4dn">Refund report</a> <span class="badge">waiting</span></dd></div>
+<div class="open-decision__fact"><dt>Changed</dt><dd><time datetime="2026-11-09T10:00:00Z" title="2026-11-09 10:00 UTC">11 days ago</time></dd></div>
+</dl>
 </li>
 </ul>
 </section>
+
 <section class="page-section" aria-labelledby="settled">
-<h2 class="page-section__title" id="settled">Settled</h2>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a> <span class="badge badge--green">settled</span></span>
-<span class="item-list__meta">verified by dana<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-09T11:00:00Z" title="2026-11-09 11:00 UTC">11 days ago</time></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/decisions/refund-window-7k2f">Refund within one day</a> <span class="badge badge--green">settled</span></span>
-<span class="item-list__meta">verified by dana<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-09T10:00:00Z" title="2026-11-09 10:00 UTC">11 days ago</time></span>
-</li>
-</ul>
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="settled">Settled <span class="page-section__count">2</span></h2><p class="page-section__note">The newest first. In one day, the decision that the most work items apply comes first.</p></div>
+<div class="record-list">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The settled decisions by the day of settling, the newest first</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Decision</th><th class="record-list__head" scope="col" role="columnheader">Work items</th><th class="record-list__head" scope="col" role="columnheader">Accepts</th></tr>
+</thead>
+<tbody role="rowgroup">
+<tr class="record-list__group" role="row" id="settled-2026-11-09"><th class="record-list__group-head" colspan="3" scope="rowgroup" role="rowheader"><span class="record-list__group-title">Settled on 2026-11-09</span><span class="record-list__group-count">2 decisions</span></th></tr>
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/refund-window-7k2f">Refund within one day</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>work items: 1</title><rect class="meter__fill" data-level="3"/></svg></svg></span><span class="record-list__number">1</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number" data-empty="true">0</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+</tbody>
+</table>
+</div>
 </section>
-<details class="disclosure" id="deprecated">
-<summary class="disclosure__summary">Deprecated decisions (1)</summary>
-<div class="disclosure__body">
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/decisions/old-window-awz4">The old refund window</a> <span class="badge">deprecated</span></span>
-<span class="item-list__meta">not verified<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-09T09:00:00Z" title="2026-11-09 09:00 UTC">11 days ago</time></span>
-</li>
-</ul></div>
+
+<details class="record-group" id="deprecated">
+<summary class="record-group__head"><span class="record-group__title">Deprecated decisions</span><span class="record-group__count">1</span></summary>
+<div class="record-group__body">
+<div class="record-list record-list--quiet">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The deprecated decisions and the decision that replaces each</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Decision</th><th class="record-list__head" scope="col" role="columnheader">Replaced by</th></tr>
+</thead>
+<tbody role="rowgroup">
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old-window-awz4">The old refund window</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 </details>
 </main>
 </div>

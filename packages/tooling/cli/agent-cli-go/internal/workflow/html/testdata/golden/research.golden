@@ -74,23 +74,6 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">9</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">4</span></a></li>
 </ul>
-<h2 class="sidebar-nav__heading" id="narrow-nav-phases">Phases</h2>
-<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="narrow-nav-phases">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/" aria-current="page"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">3 open</span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__note badge badge--red">1 failing</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__count">5</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
-</ol>
-<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#research"><span class="sidebar-nav__text">Research files</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#questions"><span class="sidebar-nav__text">Questions</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#corrections"><span class="sidebar-nav__text">Corrections</span></a></li>
-</ul>
 </nav>
 </details>
 <main class="layout__main" id="main" tabindex="-1">
@@ -104,62 +87,125 @@
 <div class="page-head__heading">
 <h1 class="page-head__title">Research</h1>
 </div>
-<p class="page-head__lead">3 research files: 1 of 2 questions answered.</p>
 </header>
-<section class="page-section" aria-labelledby="research">
-<h2 class="page-section__title" id="research">Research files</h2>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/research/refund-sources-4hki">Refund sources</a> 1 of 2 questions answered</span>
-<span class="item-list__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-08T10:00:00Z" title="2026-11-08 10:00 UTC">12 days ago</time></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/research/refund-sources-again-r2d2">Refund sources again</a> 0 of 0 questions answered</span>
-<span class="item-list__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-10T09:00:00Z" title="2026-11-10 09:00 UTC">10 days ago</time></span>
-</li>
-</ul>
-<details class="disclosure">
-<summary class="disclosure__summary">Corrected research files (1)</summary>
-<div class="disclosure__body">
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/research/early-sources-abc2">Early refund sources</a> 0 of 0 questions answered</span>
-<span class="item-list__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-07T09:00:00Z" title="2026-11-07 09:00 UTC">13 days ago</time></span>
-</li>
-</ul></div>
+<details class="doc-contents">
+<summary class="doc-contents__summary">On this page<span class="doc-contents__count">3 parts</span></summary>
+<nav aria-label="On this page">
+<ol class="doc-contents__list">
+<li class="doc-contents__item"><a class="doc-contents__link" href="#research">Research files</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#questions">Questions</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#corrections">Corrections</a></li>
+</ol>
+</nav>
 </details>
-</section>
-<section class="page-section" aria-labelledby="questions">
-<h2 class="page-section__title" id="questions">Questions</h2>
 
-<ul class="item-list">
-<li class="item-list__item" id="question-refund-window">
-<span class="item-list__main"><code>refund-window</code> How long after a return may a refund start? Answered by <a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a>  and <a href="/decisions/refund-window-7k2f">Refund within one day</a>.</span>
-<span class="item-list__meta"><a href="/research/refund-sources-4hki">Refund sources</a></span>
-</li>
-<li class="item-list__item" id="question-ledger-owner">
-<span class="item-list__main"><code>ledger-owner</code> Which team owns the refund entries of the ledger? <span class="badge badge--blue">open</span></span>
-<span class="item-list__meta"><a href="/research/refund-sources-4hki">Refund sources</a></span>
-</li>
+
+<section class="record-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="record-summary__part">
+<p class="record-summary__title">2 questions</p>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>open: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>answered: 1</title><rect class="meter__fill" data-tone="positive"/></svg></svg>
+<ul class="meter__legend" aria-label="Questions by state">
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">open</span></span><span class="meter__count">1</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--green">answered</span></span><span class="meter__count">1</span></li>
 </ul>
+</div>
+</div>
+<div class="record-summary__stats">
+<dl class="stat-group">
+<div class="stat"><dt class="stat__label">Research files</dt><dd class="stat__value">3</dd></div>
+<div class="stat"><dt class="stat__label">Corrections</dt><dd class="stat__value">3<span class="stat__note">1 with a disposition</span></dd></div>
+</dl>
+</div>
+<p class="record-summary__note">An agent wrote each research file.</p>
 </section>
-<details class="disclosure" id="corrections">
-<summary class="disclosure__summary">Corrections (3)</summary>
-<div class="disclosure__body">
-<ul class="item-list">
-<li class="item-list__item" id="correction-p1">
-<span class="item-list__main"><code>p1</code> The wiki names the support desk as the only way to refund. <span class="badge">applied</span> <a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></span>
-<span class="item-list__meta">page https://example.com/wiki/refunds<span class="visually-hidden">, </span><span aria-hidden="true"> · </span><a href="/research/refund-sources-4hki">Refund sources</a></span>
-</li>
-<li class="item-list__item" id="correction-p2">
-<span class="item-list__main"><code>p2</code> The ledger page lists a refund table that no longer exists. <span class="badge badge--blue">no disposition</span></span>
-<span class="item-list__meta">page https://example.com/wiki/ledger<span class="visually-hidden">, </span><span aria-hidden="true"> · </span><a href="/research/refund-sources-4hki">Refund sources</a></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/research/refund-sources-again-r2d2">Refund sources again</a> corrects <a href="/research/early-sources-abc2">Early refund sources</a> <span class="badge badge--blue">no disposition</span></span>
-</li>
-</ul></div>
+
+<section class="page-section" aria-labelledby="research">
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="research">Research files <span class="page-section__count">3</span></h2></div>
+<div class="record-list">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The research files</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Research file</th><th class="record-list__head" scope="col" role="columnheader">Questions answered</th><th class="record-list__head" scope="col" role="columnheader">Changed</th></tr>
+</thead>
+<tbody role="rowgroup">
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/research/early-sources-abc2">Early refund sources</a> <span class="badge">corrected</span></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Questions answered </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>less than the largest: 2</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number" data-empty="true">0</span> <span class="record-list__unit">of 0</span></td>
+<td class="record-list__cell record-list__cell--age" role="cell"><span class="record-list__label" aria-hidden="true">Changed </span><time datetime="2026-11-07T09:00:00Z" title="2026-11-07 09:00 UTC">13 days ago</time></td>
+</tr>
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/research/refund-sources-4hki">Refund sources</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Questions answered </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>questions answered: 1</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">1</span> <span class="record-list__unit">of 2</span></td>
+<td class="record-list__cell record-list__cell--age" role="cell"><span class="record-list__label" aria-hidden="true">Changed </span><time datetime="2026-11-08T10:00:00Z" title="2026-11-08 10:00 UTC">12 days ago</time></td>
+</tr>
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/research/refund-sources-again-r2d2">Refund sources again</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Questions answered </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>less than the largest: 2</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number" data-empty="true">0</span> <span class="record-list__unit">of 0</span></td>
+<td class="record-list__cell record-list__cell--age" role="cell"><span class="record-list__label" aria-hidden="true">Changed </span><time datetime="2026-11-10T09:00:00Z" title="2026-11-10 09:00 UTC">10 days ago</time></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="page-section" aria-labelledby="questions">
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="questions">Questions <span class="page-section__count">2</span></h2></div>
+<div class="record-list">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The questions of each research file and the decisions that answer each</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Question</th><th class="record-list__head" scope="col" role="columnheader">Answered by</th></tr>
+</thead>
+<tbody role="rowgroup">
+<tr class="record-list__group" role="row"><th class="record-list__group-head" colspan="2" scope="rowgroup" role="rowheader"><span class="record-list__group-title"><a href="/research/refund-sources-4hki">Refund sources</a></span><span class="record-list__group-count">2 questions</span></th></tr>
+<tr class="record-list__row" role="row" id="question-ledger-owner">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader">Which team owns the refund entries of the ledger?</th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Answered by </span><span class="badge badge--blue">open</span></td>
+</tr>
+<tr class="record-list__row" role="row" id="question-refund-window">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader">How long after a return may a refund start?</th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Answered by </span><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a>  and <a href="/decisions/refund-window-7k2f">Refund within one day</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<details class="record-group" id="corrections">
+<summary class="record-group__head"><span class="record-group__title">Corrections</span><span class="record-group__count">3</span></summary>
+<div class="record-group__body">
+<div class="record-list record-list--quiet">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The corrections that research asks of pages and of earlier research</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Correction</th><th class="record-list__head" scope="col" role="columnheader">Page</th><th class="record-list__head" scope="col" role="columnheader">Research file</th><th class="record-list__head" scope="col" role="columnheader">Disposition</th></tr>
+</thead>
+<tbody role="rowgroup">
+<tr class="record-list__row" role="row" id="correction-p1">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><code>p1</code> The wiki names the support desk as the only way to refund.</th>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Page </span>https://example.com/wiki/refunds</td>
+<td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Research file </span><a href="/research/refund-sources-4hki">Refund sources</a></td>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Disposition </span><span class="badge">applied</span> <a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td>
+</tr>
+<tr class="record-list__row" role="row" id="correction-p2">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><code>p2</code> The ledger page lists a refund table that no longer exists.</th>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Page </span>https://example.com/wiki/ledger</td>
+<td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Research file </span><a href="/research/refund-sources-4hki">Refund sources</a></td>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Disposition </span><span class="badge badge--blue">no disposition</span></td>
+</tr>
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/research/refund-sources-again-r2d2">Refund sources again</a> corrects <a href="/research/early-sources-abc2">Early refund sources</a></th>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+<td class="record-list__cell record-list__cell--plain" role="cell" data-empty="true"></td>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Disposition </span><span class="badge badge--blue">no disposition</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 </details>
 </main>
 </div>

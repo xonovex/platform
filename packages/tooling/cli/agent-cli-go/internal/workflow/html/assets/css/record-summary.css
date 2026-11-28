@@ -1,0 +1,75 @@
+/* The panel that opens a page of records: one or two meters, a row of
+   stats, lists of bars and one sentence that says a repeated fact once. */
+.record-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--sp-5) var(--sp-10);
+  max-width: var(--content);
+  margin: 0 0 var(--sp-8);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.record-summary__result {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.record-summary__part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 30rem;
+}
+
+.record-summary__title {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+
+.record-summary__stats,
+.record-summary__note {
+  grid-column: 1 / -1;
+}
+
+/* The panel is the frame of its stats, so the group has no rules of its
+   own, and a stat keeps a width near its words, so the stats stand
+   together at the start of the row. */
+.record-summary .stat-group {
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 12rem));
+  padding-block: 0;
+  border: 0;
+}
+
+/* A stat that stands alone has the whole row, so a title in its value
+   stays on one line. */
+.record-summary .stat-group:has(> .stat:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A value in words stands beside meters and counts here, so it keeps the
+   size of text. */
+.record-summary .stat__value--words {
+  font-size: var(--fs-body);
+  line-height: var(--lh-ui);
+}
+
+.record-summary__note {
+  margin: 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.record-summary__note a,
+.record-summary .stat__value--words a {
+  padding-block: var(--sp-1);
+}

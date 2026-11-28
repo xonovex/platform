@@ -138,6 +138,25 @@ func TestTheHintIsANodeOfItsOwnKind(t *testing.T) {
 	}
 }
 
+func TestATableStandsInABoxThatScrollsAndTakesTheFocus(t *testing.T) {
+	html := string(render(t, "Before.\n\n| Name | Value |\n| --- | --- |\n| a | 1 |\n\nAfter.\n").HTML)
+	open := `<div class="document-text__table" role="group" tabindex="0" aria-label="Table">` + "\n<table>"
+	if !strings.Contains(html, open) || !strings.Contains(html, "</table>\n</div>\n<p>After.</p>") {
+		t.Errorf("the table has no box of its own:\n%s", html)
+	}
+	if strings.Count(html, "<div") != 1 {
+		t.Errorf("a box stands around something else than the table:\n%s", html)
+	}
+}
+
+func TestTheBoxOfATableIsANodeOfItsOwnKind(t *testing.T) {
+	box := &scroll{}
+	box.Dump(nil, 0)
+	if box.Kind() != scrollKind {
+		t.Error("the box has another kind")
+	}
+}
+
 func TestAnAnchorIsTheIDOfTheHeadingThatAFragmentNames(t *testing.T) {
 	r := Render("# Options considered\n", resolver{}, Whole)
 	if got := Anchor("options-considered"); got != r.Outline[0].ID || Anchor("Options Considered") != got {

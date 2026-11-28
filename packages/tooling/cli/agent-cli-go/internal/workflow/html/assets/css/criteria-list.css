@@ -1,0 +1,54 @@
+/* The criteria of one status: the ID, the sentence, then its gate and its evidence. */
+.criteria-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.criteria-list__item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0 var(--sp-3);
+  align-items: baseline;
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+  line-height: var(--lh-ui);
+}
+.criteria-list__item:target {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.criteria-list__id {
+  justify-self: start;
+}
+
+.criteria-list__main {
+  max-width: 44rem;
+}
+
+.criteria-list__text {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.criteria-list__gate,
+.criteria-list__evidence {
+  margin: var(--sp-2) 0 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  overflow-wrap: break-word;
+}
+
+.criteria-list__gate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-4);
+}
+
+.criteria-list__label {
+  margin-right: var(--sp-1);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}

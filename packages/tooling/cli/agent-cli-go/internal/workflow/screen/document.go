@@ -15,8 +15,8 @@ import (
 )
 
 // Record is what every document page shows besides its own parts: the
-// notices, the typed facts, the body, the links in both directions and the
-// runs that changed it.
+// notices, the body, and at its end the facts of the file, the links in both
+// directions and the runs that changed it.
 type Record struct {
 	Notices []Notice
 	Facts   []Fact
@@ -24,6 +24,10 @@ type Record struct {
 	Links   Links
 	History []Run
 }
+
+// Long reports a document whose body has parts of its own, so its page ends
+// with a link back to its top.
+func (r Record) Long() bool { return len(r.Body.Outline) > 0 }
 
 // Links are the links that the bundle records between a document and other
 // documents: the links that lead to it from upstream and the links that lead
@@ -66,41 +70,62 @@ func (s site) documentPage(b *bundle, d document) content {
 	return s.delivery(b, d)
 }
 
-// head is the head of a document page: its kind and concept ID, its title,
-// its description, the meta line of its origin and age, and the link that
-// shows it in the flow.
+// head is the head of a document page: its kind, its title, its
+// description, and one line with what differs from the usual origin, the
+// last change and the link that shows the document in the flow.
 func (s site) head(b *bundle, d document) Head {
-	h := Head{Eyebrow: []Value{text(d.kind), code(string(d.meta.ID))}, Title: d.meta.Header.Title}
-	// A work item has the link in its status panel, and the flow shows no log
-	// entry and no extension document.
-	switch d.typed.(type) {
-	case workflow.WorkItem, workflow.LogEntry, snapshot.Extension:
-	default:
-		h.Action = b.flowLink(d.meta.ID)
-	}
+	h := Head{Eyebrow: []Value{text(d.kind)}, Title: d.meta.Header.Title, Meta: deviations(d)}
 	if d.meta.Header.Description != "" {
 		h.Lead = []Value{text(d.meta.Header.Description)}
 	}
-	h.Meta = s.meta(b, d)
+	changed := s.changed(b, d.meta)
+	changed.Text = "changed"
+	// The status panel of a work item has its age and the link to the flow, a
+	// log entry says when its run was, and the flow shows no log entry and no
+	// extension document.
+	switch d.typed.(type) {
+	case workflow.WorkItem, workflow.LogEntry:
+		return h
+	case snapshot.Extension:
+	default:
+		h.Flow = b.flowLink(d.meta.ID)
+	}
+	// A document without the instant of its generation and without a run has
+	// no age.
+	if !changed.At.IsZero() {
+		h.Meta = append(h.Meta, changed)
+	}
 	return h
 }
 
-// meta is the meta line of a document: who wrote it, the verified mark of a
-// plan, a decision or a work item, and its last change.
-func (s site) meta(b *bundle, d document) []Value {
-	p := provenance.Of(d.meta)
-	out := []Value{text("written by " + origin(p.Written))}
+// verifiable reports a document that a person verifies: a plan, a decision
+// or a work item.
+func verifiable(d document) bool {
 	switch d.typed.(type) {
 	case workflow.Plan, workflow.Decision, workflow.WorkItem:
-		out = append(out, text(verification(p).Text))
+		return true
 	}
-	changed := s.changed(b, d.meta)
-	changed.Text = "changed"
-	return append(out, changed)
+	return false
 }
 
-// record is the record of a document with its notices and facts: the common
-// facts first, then the typed ones.
+// deviations are the words of the origin of a document that differ from the
+// usual origin: an agent wrote it and, when a person verifies it, a person
+// verified it after its last change. The head of a page shows only these;
+// the facts of the file hold the whole origin.
+func deviations(d document) []Value {
+	p := provenance.Of(d.meta)
+	var out []Value
+	if by, _ := writer(p); p.Written.Kind != provenance.Producer {
+		out = append(out, word("written by "+by, Neutral))
+	}
+	if v := verification(p); verifiable(d) && v.Tone != Positive {
+		out = append(out, v)
+	}
+	return out
+}
+
+// record is the record of a document with its notices and the facts of its
+// file: the concept ID, the typed facts, then the origin.
 func (s site) record(b *bundle, d document, notices []Notice, facts ...Fact) Record {
 	p := provenance.Of(d.meta)
 	r := Record{Notices: notices, Body: s.body(b, d), Links: b.trace(d), History: s.history(b, d.meta.ID)}
@@ -108,12 +133,11 @@ func (s site) record(b *bundle, d document, notices []Notice, facts ...Fact) Rec
 	if _, isDecision := d.typed.(workflow.Decision); !isDecision && d.meta.Header.Status == workflow.Deprecated {
 		r.Notices = append(r.Notices, Notice{Tone: Neutral, Text: []Value{text("This document is deprecated.")}})
 	}
-	r.Facts = append(facts,
+	r.Facts = append(append([]Fact{{Label: "Concept ID", Values: []Value{code(string(d.meta.ID))}}}, facts...),
 		Fact{Label: "File", Values: []Value{code(d.meta.Path)}},
 		Fact{Label: "Written by", Values: []Value{text(actor(p.Written)), instant(p.At, s.snapshot.At)}},
 	)
-	switch d.typed.(type) {
-	case workflow.Plan, workflow.Decision, workflow.WorkItem:
+	if verifiable(d) {
 		r.Facts = append(r.Facts, Fact{Label: "Verified", Values: []Value{verification(p)}})
 	}
 	return r
@@ -167,8 +191,12 @@ func (s site) run(b *bundle, at time.Time, l workflow.LogEntry, by provenance.Ac
 	return Run{At: instant(at, s.snapshot.At), Skill: l.Skill, Action: runActions[l.Action], By: origin(by), Entry: b.link(l.ID)}
 }
 
+// recordID is the id of the part of a document page that holds the facts of
+// its file, its links and its history.
+const recordID = "record"
+
 // outline is the outline of a document page: its own parts, then the body
-// with its top headings below it, then the links and the history.
+// with its top headings below it, then the part about the document.
 func outline(parts []NavEntry, r Record) []NavEntry {
 	out := append([]NavEntry{}, parts...)
 	if r.Body.Markdown != "" || r.Body.Verbatim != "" {
@@ -179,8 +207,7 @@ func outline(parts []NavEntry, r Record) []NavEntry {
 			}
 		}
 	}
-	out = append(out, NavEntry{Text: "Trace links", URL: "#trace", Level: 1})
-	return append(out, NavEntry{Text: "History", URL: "#history", Level: 1})
+	return append(out, part("About this document", recordID))
 }
 
 // part is the outline entry of a part of a page.

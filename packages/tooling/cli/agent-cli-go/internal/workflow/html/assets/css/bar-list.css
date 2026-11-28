@@ -1,0 +1,43 @@
+/* A few counts with their labels and the bar of each: runs by day, runs by
+   skill. */
+.bar-list {
+  align-self: start;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.bar-list__title {
+  padding-bottom: var(--sp-1);
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+}
+
+.bar-list__label {
+  width: 1%;
+  padding: var(--sp-1) var(--sp-4) var(--sp-1) 0;
+  color: var(--secondary);
+  font-weight: var(--fw-regular);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bar-list__label a {
+  padding-block: var(--sp-1);
+}
+
+.bar-list__bar {
+  padding: var(--sp-1) 0;
+}
+
+.bar-list__value {
+  width: 1%;
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

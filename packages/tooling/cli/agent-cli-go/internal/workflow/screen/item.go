@@ -44,7 +44,6 @@ type WorkItem struct {
 	DependsOn []Dep
 	NeededBy  []Dep
 	Delivery  []Value
-	Details   []Fact
 }
 
 // Criteria are the criteria of a work item, or the results of a verdict, as
@@ -78,11 +77,10 @@ type PackageFile struct {
 	Status   StatusPanel
 	Package  WorkPackage
 	CloseOut Value
-	Details  []Fact
 }
 
 func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
-	page := WorkItem{Details: workDetails(b, w)}
+	var page WorkItem
 	item, current := b.item(w.ID)
 	if current {
 		page.Status = StatusPanel{State: itemState(item.State), Age: s.itemAge(b, item), Next: b.nextAction(item), Track: track(b, item)}
@@ -92,7 +90,7 @@ func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
 		page.Status = StatusPanel{State: itemState(snapshot.ItemDeprecated), Next: []Value{text("Nothing to do. The item is deprecated.")}}
 	}
 	page.Status.Flow = b.flowLink(w.ID)
-	page.Record = s.record(b, d, nil)
+	page.Record = s.record(b, d, nil, workFacts(b, w)...)
 	page.Criteria = b.criteria(w, item.Progress)
 	for _, id := range w.DependsOn {
 		page.DependsOn = append(page.DependsOn, b.dependency(id))
@@ -123,31 +121,25 @@ func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
 	if len(page.Delivery) > 0 {
 		parts = append(parts, part("Delivery", "delivery"))
 	}
-	parts = append(parts, part("Details", "details"))
 	h := s.head(b, d)
 	h.Eyebrow[0] = text("Work item")
-	h.Meta = append(workMeta(b, w), h.Meta...)
 	return content{head: h, body: page, outline: outline(parts, page.Record)}
 }
 
-// workMeta starts the meta line of a work item: its team, its repository and
-// its package.
-func workMeta(b *bundle, w workflow.WorkItem) []Value {
-	var out []Value
-	for _, m := range []string{w.Team, w.Repository} {
-		if m != "" {
-			out = append(out, text(m))
-		}
+// workFacts are the facts of the file of a work item: its team, its
+// repository and its package, then what the file declares.
+func workFacts(b *bundle, w workflow.WorkItem) []Fact {
+	var out []Fact
+	if w.Team != "" {
+		out = append(out, Fact{Label: "Team", Values: []Value{text(w.Team)}})
+	}
+	if w.Repository != "" {
+		out = append(out, Fact{Label: "Repository", Values: []Value{text(w.Repository)}})
 	}
 	if w.Parent != "" {
-		out = append(out, b.link(w.Parent))
+		out = append(out, Fact{Label: "Work package", Values: []Value{b.link(w.Parent)}})
 	}
-	return out
-}
-
-// workDetails are the facts of a work item as its file declares them.
-func workDetails(b *bundle, w workflow.WorkItem) []Fact {
-	out := []Fact{{Label: "Readiness", Values: []Value{readiness(w.Readiness)}}}
+	out = append(out, Fact{Label: "Readiness", Values: []Value{readiness(w.Readiness)}})
 	if len(w.Decisions) > 0 {
 		out = append(out, Fact{Label: "Decisions applied", Values: b.links(w.Decisions)})
 	}
@@ -317,7 +309,7 @@ func (s site) check(b *bundle, item snapshot.Item, back string) Check {
 }
 
 func (s site) packageFile(b *bundle, d document, w workflow.WorkItem) content {
-	page := PackageFile{Record: s.record(b, d, nil), Details: workDetails(b, w)}
+	page := PackageFile{Record: s.record(b, d, nil, workFacts(b, w)...)}
 	page.Status = StatusPanel{State: packageState(snapshot.PackageDeprecated), Next: []Value{text("Nothing to do. The package is deprecated.")}}
 	for _, p := range b.View.Packages {
 		if p.ID == w.ID {
@@ -337,10 +329,8 @@ func (s site) packageFile(b *bundle, d document, w workflow.WorkItem) content {
 	if page.CloseOut.Text != "" {
 		parts = append(parts, part("Close-out", "close-out"))
 	}
-	parts = append(parts, part("Details", "details"))
 	h := s.head(b, d)
 	h.Eyebrow[0] = text("Work package")
-	h.Meta = append(workMeta(b, w), h.Meta...)
 	return content{head: h, body: page, outline: outline(parts, page.Record)}
 }
 

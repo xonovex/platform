@@ -55,7 +55,7 @@ func (s site) verdict(b *bundle, d document, v workflow.Verdict) content {
 	page.Status.Pips = page.Results.Pips
 	h := s.head(b, d)
 	h.Title = "Verdict of " + b.link(v.Work).Text
-	parts := []NavEntry{part("Status", "status"), part("Results", "results"), part("Details", "details")}
+	parts := []NavEntry{part("Status", "status"), part("Results", "results")}
 	return content{head: h, body: page, outline: outline(parts, page.Record)}
 }
 

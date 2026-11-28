@@ -1,18 +1,63 @@
+/* The diagram files of the bundle as figures: each drawing in a frame of
+   one height, with its name and its download below. */
 .diagram-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: var(--sp-6);
+  max-width: var(--content);
   margin: var(--sp-4) 0;
   padding: 0;
   list-style: none;
 }
 
-.diagram-list__name {
-  margin: 0 0 var(--sp-2);
+.diagram-list__figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  height: 100%;
+  margin: 0;
+}
+
+.diagram-list__frame {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 12rem;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+}
+
+/* A file that Git LFS did not fetch has no drawing to show. */
+.diagram-list__frame--none {
+  border-style: dashed;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.diagram-list__hint {
+  margin: 0;
 }
 
 .diagram-list__image {
   display: block;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+  max-width: 100%;
+  max-height: 16rem;
+}
+
+.diagram-list__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.diagram-list__caption a {
+  padding-block: var(--sp-1);
 }

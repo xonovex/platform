@@ -60,13 +60,11 @@
 <h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#success-criteria"><span class="sidebar-nav__text">Success criteria</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-objective"><span class="sidebar-nav__text">Objective</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-scope"><span class="sidebar-nav__text">Scope</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-success-criteria"><span class="sidebar-nav__text">Success criteria</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
 <details class="layout__nav sidebar-nav sidebar-nav--narrow">
@@ -79,28 +77,6 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">9</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">4</span></a></li>
 </ul>
-<h2 class="sidebar-nav__heading" id="narrow-nav-phases">Phases</h2>
-<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="narrow-nav-phases">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">3 open</span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan" aria-current="page"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__note badge badge--red">1 failing</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__count">5</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
-</ol>
-<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#success-criteria"><span class="sidebar-nav__text">Success criteria</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-objective"><span class="sidebar-nav__text">Objective</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-scope"><span class="sidebar-nav__text">Scope</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-success-criteria"><span class="sidebar-nav__text">Success criteria</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
-</ul>
 </nav>
 </details>
 <main class="layout__main" id="main" tabindex="-1">
@@ -110,48 +86,73 @@
 </ol>
 </nav>
 <header class="page-head">
-<p class="page-head__eyebrow eyebrow">Plan <code>plan</code></p>
+<p class="page-head__eyebrow eyebrow">Plan</p>
 <div class="page-head__heading">
 <h1 class="page-head__title">Order refunds</h1>
 </div>
 <p class="page-head__lead">A shopper gets a refund for a returned order without a support ticket.</p>
-<p class="page-head__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-11T12:00:00Z" title="2026-11-11 12:00 UTC">9 days ago</time></p>
-<p class="page-head__action"><a class="button button--secondary button--sm" href="/flow/?focus=plan#flow-plan">Show in the flow</a></p>
+<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-11T12:00:00Z" title="2026-11-11 12:00 UTC">9 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=plan#flow-plan">Show in the flow</a></p>
 </header>
+<details class="doc-contents">
+<summary class="doc-contents__summary">On this page<span class="doc-contents__count">6 parts</span></summary>
+<nav aria-label="On this page">
+<ol class="doc-contents__list">
+<li class="doc-contents__item"><a class="doc-contents__link" href="#success-criteria">Success criteria</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#description">Text</a></li>
+<li class="doc-contents__item doc-contents__item--nested"><a class="doc-contents__link" href="#section-objective">Objective</a></li>
+<li class="doc-contents__item doc-contents__item--nested"><a class="doc-contents__link" href="#section-scope">Scope</a></li>
+<li class="doc-contents__item doc-contents__item--nested"><a class="doc-contents__link" href="#section-success-criteria">Success criteria</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#record">About this document</a></li>
+</ol>
+</nav>
+</details>
+
+
+<section class="record-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="record-summary__part">
+<p class="record-summary__title">2 success criteria</p>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>met: 1</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>gated: 1</title><rect class="meter__fill" data-tone="neutral"/></svg></svg>
+<ul class="meter__legend" aria-label="Criteria by status">
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#criteria-met"><span class="badge badge--green">met</span></a></span><span class="meter__count">1</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="badge badge--blue">open</span></span><span class="meter__count">0</span></li>
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#criteria-gated"><span class="badge">gated</span></a></span><span class="meter__count">1</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="badge">not closed out</span></span><span class="meter__count">0</span></li>
+</ul>
+</div>
+</div>
+<div class="record-summary__stats">
+<dl class="stat-group">
+<div class="stat"><dt class="stat__label">Close-out</dt><dd class="stat__value stat__value--words"><a href="/close-out">Close-out of the refunds</a> <span class="badge badge--blue">partly met</span><span class="stat__note">changed 3 days ago</span></dd></div>
+<div class="stat"><dt class="stat__label">Owners</dt><dd class="stat__value stat__value--words">payments</dd></div>
+<div class="stat"><dt class="stat__label">Repositories</dt><dd class="stat__value stat__value--words"><a href="https://example.com/shop-app" rel="noreferrer">shop-app</a></dd></div>
+</dl>
+</div>
+</section>
 
 <section class="page-section" aria-labelledby="success-criteria">
-<h2 class="page-section__title" id="success-criteria">Success criteria</h2>
-
-<div class="record-table">
-<div class="record-table__scroll" role="region" tabindex="0" aria-label="The success criteria and their close-out status">
-<table class="record-table__table">
-<caption class="record-table__caption visually-hidden">The success criteria and their close-out status</caption>
-<thead>
-<tr><th class="record-table__head record-table__cell record-table__cell--key" scope="col">ID</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Criterion</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Close-out</th></tr>
-</thead>
-<tbody>
-<tr id="criterion-s1"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>s1</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">A returned order is refunded within one day.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Close-out</span><span class="record-table__value"><span class="badge badge--green">met</span></span></td></tr>
-<tr id="criterion-s2"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>s2</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">The ledger records every refund once.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Close-out</span><span class="record-table__value"><span class="badge">gated</span></span></td></tr>
-</tbody>
-</table>
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="success-criteria">Success criteria <span class="page-section__count">2</span></h2><p class="page-section__note">The evidence of each criterion is in the <a href="/close-out#close-out-criteria">close-out</a>.</p></div>
+<details class="record-group" id="criteria-gated" open>
+<summary class="record-group__head"><span class="record-group__title">Gated</span><span class="record-group__count">1 criterion</span></summary>
+<div class="record-group__body">
+<ol class="criteria-list">
+<li class="criteria-list__item" id="criterion-s2"><code class="criteria-list__id">s2</code><div class="criteria-list__main"><p class="criteria-list__text">The ledger records every refund once.</p></div></li>
+</ol>
 </div>
+</details>
+<details class="record-group" id="criteria-met">
+<summary class="record-group__head"><span class="record-group__title">Met</span><span class="record-group__count">1 criterion</span></summary>
+<div class="record-group__body">
+<ol class="criteria-list">
+<li class="criteria-list__item" id="criterion-s1"><code class="criteria-list__id">s1</code><div class="criteria-list__main"><p class="criteria-list__text">A returned order is refunded within one day.</p></div></li>
+</ol>
 </div>
+</details>
 </section>
 
-<section class="page-section" aria-labelledby="details">
-<h2 class="page-section__title" id="details">Details</h2>
-
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Owners</dt><dd class="facts__value">payments</dd></div>
-<div class="facts__item"><dt class="facts__term">Repositories</dt><dd class="facts__value"><a href="https://example.com/shop-app" rel="noreferrer">shop-app</a></dd></div>
-<div class="facts__item"><dt class="facts__term">Skills to consult</dt><dd class="facts__value">none</dd></div>
-<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>plan.md</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent writing-plan 7.0.0, <time datetime="2026-11-10T10:00:00Z">2026-11-10 10:00 UTC</time> (10 days ago)</dd></div>
-<div class="facts__item"><dt class="facts__term">Verified</dt><dd class="facts__value"><span class="badge badge--green">verified by dana</span></dd></div>
-</dl>
-</section>
-
-<section class="page-section" aria-labelledby="description">
+<section class="page-section document-text" aria-labelledby="description">
 <h2 class="page-section__title" id="description">Text</h2>
 <div class="prose">
 <h3 id="section-objective">Objective</h3>
@@ -174,6 +175,20 @@
 
 </div>
 </section>
+<section class="record-foot" aria-labelledby="record">
+<h2 class="record-foot__title" id="record">About this document</h2>
+<details class="disclosure" id="details">
+<summary class="disclosure__summary">Details</summary>
+<div class="disclosure__body">
+<dl class="facts">
+<div class="facts__item"><dt class="facts__term">Concept ID</dt><dd class="facts__value"><code>plan</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Skills to consult</dt><dd class="facts__value">none</dd></div>
+<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>plan.md</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent writing-plan 7.0.0, <time datetime="2026-11-10T10:00:00Z">2026-11-10 10:00 UTC</time> (10 days ago)</dd></div>
+<div class="facts__item"><dt class="facts__term">Verified</dt><dd class="facts__value"><span class="badge badge--green">verified by dana</span></dd></div>
+</dl>
+</div>
+</details>
 <details class="disclosure" id="trace">
 <summary class="disclosure__summary">Trace links (2)</summary>
 <div class="disclosure__body">
@@ -200,6 +215,8 @@
 </ol>
 </div>
 </details>
+<p class="record-foot__top"><a href="#main">Back to the top</a></p>
+</section>
 </main>
 </div>
 <footer class="page-footer">

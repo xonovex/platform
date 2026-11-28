@@ -16,6 +16,7 @@ import (
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
+	east "github.com/yuin/goldmark/extension/ast"
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/text"
@@ -82,7 +83,7 @@ var engine = goldmark.New(
 		extension.GFM,
 		extension.NewFootnote(extension.WithFootnoteBacklinkHTML("back to the text")),
 	),
-	goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(hintRenderer{}, 500))),
+	goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(hintRenderer{}, 500), util.Prioritized(scrollRenderer{}, 500))),
 )
 
 // Part is the part of a body that a page shows in one place.
@@ -222,12 +223,13 @@ func keep(document ast.Node, source []byte, part Part) int {
 	return 2
 }
 
-// rewrite resolves the links and images of the document and gives each
-// heading an id.
+// rewrite resolves the links and images of the document, gives each heading
+// an id and puts each table in a box that scrolls.
 func rewrite(document ast.Node, source []byte, r Resolver) {
 	var images []*ast.Image
 	var links []ast.Node
 	var headings []*ast.Heading
+	var tables []*east.Table
 	_ = ast.Walk(document, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if entering {
 			switch node := n.(type) {
@@ -237,6 +239,8 @@ func rewrite(document ast.Node, source []byte, r Resolver) {
 				links = append(links, node)
 			case *ast.Heading:
 				headings = append(headings, node)
+			case *east.Table:
+				tables = append(tables, node)
 			}
 		}
 		return ast.WalkContinue, nil
@@ -246,6 +250,11 @@ func rewrite(document ast.Node, source []byte, r Resolver) {
 	}
 	for _, link := range links {
 		resolveLink(link, source, r)
+	}
+	for _, table := range tables {
+		box := &scroll{}
+		table.Parent().ReplaceChild(table.Parent(), table, box)
+		box.AppendChild(box, table)
 	}
 	used := map[string]bool{}
 	for _, h := range headings {
@@ -368,6 +377,33 @@ func (hintRenderer) RegisterFuncs(r renderer.NodeRendererFuncRegisterer) {
 				_, _ = w.WriteString(template.HTMLEscapeString(alt) + ": ")
 			}
 			_, _ = w.WriteString(PointerHint + "</span>")
+		}
+		return ast.WalkContinue, nil
+	})
+}
+
+// scroll is the block node around a table: a box that scrolls on its own, so
+// a wide table never makes the page wider than the screen.
+type scroll struct {
+	ast.BaseBlock
+}
+
+var scrollKind = ast.NewNodeKind("TableScroll")
+
+func (s *scroll) Kind() ast.NodeKind { return scrollKind }
+
+func (s *scroll) Dump(source []byte, level int) { ast.DumpHelper(s, source, level, nil, nil) }
+
+type scrollRenderer struct{}
+
+func (scrollRenderer) RegisterFuncs(r renderer.NodeRendererFuncRegisterer) {
+	r.Register(scrollKind, func(w util.BufWriter, _ []byte, _ ast.Node, entering bool) (ast.WalkStatus, error) {
+		if entering {
+			// The box takes the keyboard focus, so a reader without a pointer
+			// can scroll it.
+			_, _ = w.WriteString(`<div class="document-text__table" role="group" tabindex="0" aria-label="Table">` + "\n")
+		} else {
+			_, _ = w.WriteString("</div>\n")
 		}
 		return ast.WalkContinue, nil
 	})

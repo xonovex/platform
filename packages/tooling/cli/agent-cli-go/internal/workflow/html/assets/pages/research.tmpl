@@ -1,18 +1,10 @@
 {{define "main" -}}
-{{template "section" (part "research" "Research files")}}
-{{template "entries" .Files}}
-{{- with .Corrected}}
-<details class="disclosure">
-<summary class="disclosure__summary">Corrected research files ({{len .}})</summary>
-<div class="disclosure__body">{{template "entries" .}}</div>
-</details>
+{{- with .Empty}}
+{{template "empty" .}}
+{{- else}}
+{{template "record-summary" .Summary}}
+{{template "listing" .Files}}
+{{template "listing" .Questions}}
+{{template "folded" .Corrections}}
 {{- end}}
-</section>
-{{template "section" (part "questions" "Questions")}}
-{{template "entries" .Questions}}
-</section>
-<details class="disclosure" id="corrections">
-<summary class="disclosure__summary">Corrections ({{len .Corrections}})</summary>
-<div class="disclosure__body">{{template "entries" .Corrections}}</div>
-</details>
 {{- end}}

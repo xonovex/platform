@@ -41,46 +41,6 @@ type Fact struct {
 	Values []Value
 }
 
-// Column is one column of a table and the kind of its cells.
-type Column struct {
-	Text string
-	Kind ColumnKind
-}
-
-// ColumnKind is what the cells of a column hold, which sets how they wrap.
-type ColumnKind string
-
-const (
-	// Plain cells hold short values.
-	Plain ColumnKind = "plain"
-	// Prose cells hold sentences, which need room to wrap.
-	Prose ColumnKind = "prose"
-	// Status cells hold status words, which never wrap.
-	Status ColumnKind = "status"
-	// Key cells hold the ID of the row.
-	Key ColumnKind = "key"
-)
-
-// Table is a table of rows that the reader compares on fixed columns. Each
-// row may carry an id so a link can point at it.
-type Table struct {
-	Caption string
-	Columns []Column
-	Rows    []Row
-}
-
-// Row is one row of a table.
-type Row struct {
-	ID    string
-	Cells []Cell
-}
-
-// Cell is one cell of a table: its values, or the result of a criterion.
-type Cell struct {
-	Values []Value
-	Result *Result
-}
-
 // Result is the result of a criterion as the reader must act on it: the
 // word, and for an accepted criterion the result of the verdict and the
 // decision that accepts it. Withdrawn names the decisions whose acceptance no

@@ -59,15 +59,13 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#close-out-criteria"><span class="sidebar-nav__text">Criteria</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#blockers"><span class="sidebar-nav__text">Blockers</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#register"><span class="sidebar-nav__text">Register</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#close-out-criteria"><span class="sidebar-nav__text">Criteria</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#decisions-not-settled"><span class="sidebar-nav__text">Decisions not settled</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#seeds"><span class="sidebar-nav__text">Follow-up seeds</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-close-out"><span class="sidebar-nav__text">Close-out</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
 <details class="layout__nav sidebar-nav sidebar-nav--narrow">
@@ -80,29 +78,6 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">9</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">4</span></a></li>
 </ul>
-<h2 class="sidebar-nav__heading" id="narrow-nav-phases">Phases</h2>
-<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="narrow-nav-phases">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">3 open</span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__note badge badge--red">1 failing</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__count">5</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out" aria-current="page"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
-</ol>
-<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#close-out-criteria"><span class="sidebar-nav__text">Criteria</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#blockers"><span class="sidebar-nav__text">Blockers</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#register"><span class="sidebar-nav__text">Register</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#seeds"><span class="sidebar-nav__text">Follow-up seeds</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-close-out"><span class="sidebar-nav__text">Close-out</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
-</ul>
 </nav>
 </details>
 <main class="layout__main" id="main" tabindex="-1">
@@ -112,76 +87,106 @@
 </ol>
 </nav>
 <header class="page-head">
-<p class="page-head__eyebrow eyebrow">Close-out record <code>close-out</code></p>
+<p class="page-head__eyebrow eyebrow">Close-out record</p>
 <div class="page-head__heading">
 <h1 class="page-head__title">Close-out of the refunds</h1> <span class="page-head__state badge badge--blue">partly met</span>
 </div>
 <p class="page-head__lead">What the refunds achieved.</p>
-<p class="page-head__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></p>
-<p class="page-head__action"><a class="button button--secondary button--sm" href="/flow/?focus=close-out#flow-close-out">Show in the flow</a></p>
+<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=close-out#flow-close-out">Show in the flow</a></p>
 </header>
+<details class="doc-contents">
+<summary class="doc-contents__summary">On this page<span class="doc-contents__count">7 parts</span></summary>
+<nav aria-label="On this page">
+<ol class="doc-contents__list">
+<li class="doc-contents__item"><a class="doc-contents__link" href="#blockers">Blockers</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#close-out-criteria">Criteria</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#decisions-not-settled">Decisions not settled</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#seeds">Follow-up seeds</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#description">Text</a></li>
+<li class="doc-contents__item doc-contents__item--nested"><a class="doc-contents__link" href="#section-close-out">Close-out</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#record">About this document</a></li>
+</ol>
+</nav>
+</details>
 
-<section class="page-section" aria-labelledby="close-out-criteria">
-<h2 class="page-section__title" id="close-out-criteria">Criteria</h2>
 
-<div class="record-table">
-<div class="record-table__scroll" role="region" tabindex="0" aria-label="Each criterion of the close-out">
-<table class="record-table__table">
-<caption class="record-table__caption visually-hidden">Each criterion of the close-out</caption>
-<thead>
-<tr><th class="record-table__head record-table__cell record-table__cell--key" scope="col">Criterion</th><th class="record-table__head record-table__cell record-table__cell--key" scope="col">Success criterion</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Status</th><th class="record-table__head record-table__cell record-table__cell--plain" scope="col">Gate</th><th class="record-table__head record-table__cell record-table__cell--plain" scope="col">Owner</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Evidence</th></tr>
-</thead>
-<tbody>
-<tr id="criterion-s1"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value"><code>s1</code></span></td><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">Success criterion</span><span class="record-table__value"><code>s1</code></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Status</span><span class="record-table__value"><span class="badge badge--green">met</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Gate</span><span class="record-table__value"></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Owner</span><span class="record-table__value"></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Evidence</span><span class="record-table__value">The tests pass.</span></td></tr>
-<tr id="criterion-s2"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value"><code>s2</code></span></td><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">Success criterion</span><span class="record-table__value"><code>s2</code></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Status</span><span class="record-table__value"><span class="badge">gated</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Gate</span><span class="record-table__value">review</span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Owner</span><span class="record-table__value">dana</span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Evidence</span><span class="record-table__value">Waits on review.</span></td></tr>
-</tbody>
-</table>
+<section class="record-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<p class="record-summary__result">1 of 2 criteria met</p>
+<div class="record-summary__part">
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>met: 1</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>gated: 1</title><rect class="meter__fill" data-tone="neutral"/></svg></svg>
+<ul class="meter__legend" aria-label="Criteria by status">
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#criteria-met"><span class="badge badge--green">met</span></a></span><span class="meter__count">1</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="badge badge--blue">open</span></span><span class="meter__count">0</span></li>
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#criteria-gated"><span class="badge">gated</span></a></span><span class="meter__count">1</span></li>
+</ul>
 </div>
+</div>
+<div class="record-summary__stats">
+<dl class="stat-group">
+<div class="stat"><dt class="stat__label">Blockers</dt><dd class="stat__value">1<span class="stat__note">The review</span></dd></div>
+<div class="stat"><dt class="stat__label">Decisions not settled</dt><dd class="stat__value">1</dd></div>
+<div class="stat"><dt class="stat__label">Follow-up seeds</dt><dd class="stat__value">1</dd></div>
+<div class="stat"><dt class="stat__label">Source of the check</dt><dd class="stat__value stat__value--words">independent</dd></div>
+</dl>
 </div>
 </section>
 <section class="page-section" aria-labelledby="blockers">
-<h2 class="page-section__title" id="blockers">Blockers</h2>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main">The review <span class="badge">human gate</span></span>
-<span class="item-list__meta">owner dana<span class="visually-hidden">, </span><span aria-hidden="true"> · </span><code>s2</code></span>
-</li>
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="blockers">Blockers <span class="page-section__count">1</span></h2></div>
+<ul class="blocker-list">
+<li class="blocker-list__item"><span class="blocker-list__name">The review</span> <span class="badge">human gate</span><dl class="blocker-list__facts"><div class="blocker-list__fact"><dt>Owner</dt><dd>dana</dd></div><div class="blocker-list__fact"><dt>Holds back</dt><dd>s2</dd></div></dl></li>
 </ul>
 </section>
-<section class="page-section" aria-labelledby="register">
-<h2 class="page-section__title" id="register">Register</h2>
 
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main">Who owns the ledger?</span>
-<span class="item-list__meta">owner finance<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>recommendation: Finance<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>not recorded</span>
-</li>
-</ul>
+<section class="page-section" aria-labelledby="close-out-criteria">
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="close-out-criteria">Criteria <span class="page-section__count">2</span></h2></div>
+<details class="record-group" id="criteria-gated" open>
+<summary class="record-group__head"><span class="record-group__title">Gated</span><span class="record-group__count">1 criterion</span></summary>
+<div class="record-group__body">
+<ol class="criteria-list">
+<li class="criteria-list__item" id="criterion-s2"><code class="criteria-list__id">s2</code><div class="criteria-list__main"><p class="criteria-list__text">s2</p><p class="criteria-list__gate"><span class="criteria-list__fact"><span class="criteria-list__label">Gate</span> review</span><span class="visually-hidden">, </span><span class="criteria-list__fact"><span class="criteria-list__label">Owner</span> dana</span></p><p class="criteria-list__evidence"><span class="criteria-list__label">Evidence</span> Waits on review.</p></div></li>
+</ol>
+</div>
+</details>
+<details class="record-group" id="criteria-met">
+<summary class="record-group__head"><span class="record-group__title">Met</span><span class="record-group__count">1 criterion</span></summary>
+<div class="record-group__body">
+<ol class="criteria-list">
+<li class="criteria-list__item" id="criterion-s1"><code class="criteria-list__id">s1</code><div class="criteria-list__main"><p class="criteria-list__text">s1</p><p class="criteria-list__evidence"><span class="criteria-list__label">Evidence</span> The tests pass.</p></div></li>
+</ol>
+</div>
+</details>
+</section>
+
+<section class="page-section" aria-labelledby="decisions-not-settled">
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="decisions-not-settled">Decisions not settled <span class="page-section__count">1</span></h2></div>
+<div class="record-list">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The decisions that are not settled, with the recommendation for each</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Question</th><th class="record-list__head" scope="col" role="columnheader">Owner</th><th class="record-list__head" scope="col" role="columnheader">Recommendation</th><th class="record-list__head" scope="col" role="columnheader">Decision file</th></tr>
+</thead>
+<tbody role="rowgroup">
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader">Who owns the ledger?</th>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Owner </span>finance</td>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Recommendation </span>Finance</td>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Decision file </span>not recorded</td>
+</tr>
+</tbody>
+</table>
+</div>
 </section>
 <section class="page-section" aria-labelledby="seeds">
-<h2 class="page-section__title" id="seeds">Follow-up seeds</h2>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main">Report the refunds</span>
-</li>
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="seeds">Follow-up seeds <span class="page-section__count">1</span></h2></div>
+<ul class="seed-list">
+<li class="seed-list__item">Report the refunds</li>
 </ul>
 </section>
 
-<section class="page-section" aria-labelledby="details">
-<h2 class="page-section__title" id="details">Details</h2>
-
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Plan</dt><dd class="facts__value"><a href="/plan">Order refunds</a></dd></div>
-<div class="facts__item"><dt class="facts__term">Package</dt><dd class="facts__value"><a href="/work/refund-bundle-p4kg">Refund package</a></dd></div>
-<div class="facts__item"><dt class="facts__term">Source</dt><dd class="facts__value">independent</dd></div>
-<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>close-out.md</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent validating-work-package 7.0.0, <time datetime="2026-11-17T10:00:00Z">2026-11-17 10:00 UTC</time> (3 days ago)</dd></div>
-</dl>
-</section>
-
-<section class="page-section" aria-labelledby="description">
+<section class="page-section document-text" aria-labelledby="description">
 <h2 class="page-section__title" id="description">Text</h2>
 <div class="prose">
 <h3 id="section-close-out">Close-out</h3>
@@ -189,6 +194,20 @@
 
 </div>
 </section>
+<section class="record-foot" aria-labelledby="record">
+<h2 class="record-foot__title" id="record">About this document</h2>
+<details class="disclosure" id="details">
+<summary class="disclosure__summary">Details</summary>
+<div class="disclosure__body">
+<dl class="facts">
+<div class="facts__item"><dt class="facts__term">Concept ID</dt><dd class="facts__value"><code>close-out</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Plan</dt><dd class="facts__value"><a href="/plan">Order refunds</a></dd></div>
+<div class="facts__item"><dt class="facts__term">Package</dt><dd class="facts__value"><a href="/work/refund-bundle-p4kg">Refund package</a></dd></div>
+<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>close-out.md</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent validating-work-package 7.0.0, <time datetime="2026-11-17T10:00:00Z">2026-11-17 10:00 UTC</time> (3 days ago)</dd></div>
+</dl>
+</div>
+</details>
 <details class="disclosure" id="trace">
 <summary class="disclosure__summary">Trace links (3)</summary>
 <div class="disclosure__body">
@@ -214,12 +233,9 @@
 </ul>
 </div>
 </details>
-<details class="disclosure" id="history">
-<summary class="disclosure__summary">History (0)</summary>
-<div class="disclosure__body">
-<p class="page-section__empty">No run changed this document.</p>
-</div>
-</details>
+<p class="record-foot__empty">No run changed this document.</p>
+<p class="record-foot__top"><a href="#main">Back to the top</a></p>
+</section>
 </main>
 </div>
 <footer class="page-footer">

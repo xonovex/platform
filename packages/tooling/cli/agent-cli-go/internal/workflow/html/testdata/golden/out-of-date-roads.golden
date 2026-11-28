@@ -46,17 +46,6 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap"><span class="sidebar-nav__text">Roadmap</span></a></li>
 </ul>
 </nav>
-<details class="layout__nav sidebar-nav sidebar-nav--narrow">
-<summary class="sidebar-nav__summary"><span class="sidebar-nav__label">On this page</span></summary>
-<nav class="sidebar-nav__body" aria-label="On this page">
-<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#changes"><span class="sidebar-nav__text">Changes</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap-findings"><span class="sidebar-nav__text">Roadmap findings</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap"><span class="sidebar-nav__text">Roadmap</span></a></li>
-</ul>
-</nav>
-</details>
 <main class="layout__main" id="main" tabindex="-1">
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Family <code>shop</code></p>
@@ -65,6 +54,16 @@
 </div>
 <p class="page-head__lead">The changes that move the shop to self-service payments, in the order they ship.</p>
 </header>
+<details class="doc-contents">
+<summary class="doc-contents__summary">On this page<span class="doc-contents__count">3 parts</span></summary>
+<nav aria-label="On this page">
+<ol class="doc-contents__list">
+<li class="doc-contents__item"><a class="doc-contents__link" href="#changes">Changes</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#roadmap-findings">Roadmap findings</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#roadmap">Roadmap</a></li>
+</ol>
+</nav>
+</details>
 
 <dl class="stat-group">
 <div class="stat"><dt class="stat__label">Changes</dt><dd class="stat__value">2</dd></div>

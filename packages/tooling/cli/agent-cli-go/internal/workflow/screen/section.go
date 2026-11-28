@@ -11,27 +11,51 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
-// ResearchSection lists the research files, the corrected ones apart, every
-// question and every correction.
+// ResearchSection is the page of the research: the questions by state, the
+// research files, every question below its file, and the corrections.
 type ResearchSection struct {
-	Files       []Entry
-	Corrected   []Entry
-	Questions   []Entry
-	Corrections []Entry
+	Empty       *Empty
+	Summary     Summary
+	Files       Listing
+	Questions   Listing
+	Corrections Folded
 }
 
-// DecisionsSection lists the decisions that need the reader, the settled
-// ones and the deprecated ones.
+// DecisionsSection is the page of the decisions: the decisions by state, a
+// card for each that needs the reader, the settled ones by the day of
+// settling, and the deprecated ones.
 type DecisionsSection struct {
-	Open       []Entry
-	Settled    []Entry
-	Deprecated []Entry
+	Empty      *Empty
+	Summary    Summary
+	Open       OpenDecisions
+	Settled    Listing
+	Deprecated Folded
 }
 
-// CritiqueSection lists the critiques and every finding.
+// OpenDecisions are the decisions that need the reader.
+type OpenDecisions struct {
+	Section Section
+	Cards   []OpenDecision
+}
+
+// OpenDecision is a decision that is not settled: its question, and who
+// owns it, what waits on it and its last change as facts.
+type OpenDecision struct {
+	Title Value
+	State Value
+	Text  string
+	Facts []Fact
+}
+
+// CritiqueSection is the page of the critiques: the findings by severity and
+// by disposition, the critiques, the findings that were not applied in full
+// by disposition, and the applied ones.
 type CritiqueSection struct {
-	Critiques []Entry
-	Findings  Table
+	Empty     *Empty
+	Summary   Summary
+	Critiques Listing
+	Findings  Listing
+	Applied   Folded
 }
 
 // ValidationSection is the proof of each current work item: the items by
@@ -94,25 +118,31 @@ type DeliveryRow struct {
 	Comments    []Value
 }
 
-// LogSection lists every run, newest first, by day.
+// LogSection is the page of the log: the last run, the runs by day and by
+// skill, and the runs of each day, the newest day open.
 type LogSection struct {
-	Days []Day
+	Empty   *Empty
+	Summary Summary
+	Days    []Folded
 }
 
-// Day is the runs of one day.
-type Day struct {
-	Date string
-	Runs []Run
-}
-
-// DiagramsSection lists the diagram files and the extension documents.
+// DiagramsSection is the page of the diagram files and the extension
+// documents.
 type DiagramsSection struct {
-	Diagrams   []Diagram
-	Extensions []Entry
+	Empty      *Empty
+	Diagrams   DiagramList
+	Extensions Listing
 }
 
-// Diagram is one file of the diagrams directory: an image, the hint to fetch
-// a file that Git LFS has not fetched, or a file to download.
+// DiagramList is the part of the page with the diagram files.
+type DiagramList struct {
+	Section Section
+	Files   []Diagram
+}
+
+// Diagram is one file of the diagrams directory: an image, or the hint that
+// stands in its place for a file that Git LFS has not fetched and for a file
+// that is not an image. Only a file that is in the bundle has a download.
 type Diagram struct {
 	Name    string
 	URL     string
@@ -152,87 +182,6 @@ func (s site) entry(b *bundle, meta workflow.Meta, main ...Value) Entry {
 	changed := s.changed(b, meta)
 	changed.Text = "changed"
 	return Entry{Main: append([]Value{b.link(meta.ID)}, main...), Meta: []Value{text("written by " + origin(provenance.Of(meta).Written)), changed}}
-}
-
-func (s site) researchSection(b *bundle) content {
-	m := b.View.Model
-	corrected := map[workflow.ConceptID]bool{}
-	for _, r := range m.Research {
-		for _, id := range r.Corrects {
-			corrected[id] = true
-		}
-	}
-	answered := map[workflow.ConceptID]int{}
-	for _, q := range b.View.Trace.Questions {
-		if !q.Open() {
-			answered[q.Research]++
-		}
-	}
-	var page ResearchSection
-	for _, r := range m.Research {
-		e := s.entry(b, r.Meta, text(numbered(answered[r.ID], len(r.Questions), "question", "questions")+" answered"))
-		if corrected[r.ID] {
-			page.Corrected = append(page.Corrected, e)
-		} else {
-			page.Files = append(page.Files, e)
-		}
-	}
-	for _, q := range b.View.Trace.Questions {
-		page.Questions = append(page.Questions, question(b, q, true))
-	}
-	for _, c := range b.View.Trace.PageCorrections {
-		page.Corrections = append(page.Corrections, pageCorrection(b, c, true))
-	}
-	for _, c := range b.View.Trace.ResearchCorrections {
-		page.Corrections = append(page.Corrections, Entry{Main: append(append([]Value{b.link(c.Research), text("corrects")}, b.links(c.Corrects)...), dispositions(b, c.Records)...)})
-	}
-	c := b.View.Counts
-	lead := count(len(m.Research), "research file", "research files") + ": " + numbered(c.Answered, c.Questions, "question", "questions") + " answered."
-	return content{head: Head{Lead: []Value{text(lead)}}, body: page, outline: []NavEntry{part("Research files", "research"), part("Questions", "questions"), part("Corrections", "corrections")}}
-}
-
-func (s site) decisionsSection(b *bundle) content {
-	var page DecisionsSection
-	open := 0
-	for _, d := range b.View.Model.Decisions {
-		state := decisionState(d)
-		main := []Value{state}
-		if n := len(d.Accepts); n > 0 {
-			main = append(main, text("accepts "+count(n, "criterion", "criteria")))
-		}
-		e := s.entry(b, d.Meta, main...)
-		e.Meta = append([]Value{text(verification(provenance.Of(d.Meta)).Text)}, e.Meta...)
-		switch state.Text {
-		case "deprecated":
-			page.Deprecated = append(page.Deprecated, e)
-		case "settled":
-			page.Settled = append(page.Settled, e)
-		default:
-			page.Open = append(page.Open, e)
-			open++
-		}
-	}
-	lead := count(len(b.View.Model.Decisions), "decision", "decisions") + ": " + itoa(len(page.Settled)) + " settled, " + itoa(open) + " not settled, " + itoa(len(page.Deprecated)) + " deprecated."
-	var parts []NavEntry
-	if open > 0 {
-		parts = append(parts, part("Needs you", "needs-you"))
-	}
-	parts = append(parts, part("Settled", "settled"))
-	if len(page.Deprecated) > 0 {
-		parts = append(parts, part("Deprecated", "deprecated"))
-	}
-	return content{head: Head{Lead: []Value{text(lead)}}, body: page, outline: parts}
-}
-
-func (s site) critiqueSection(b *bundle) content {
-	var page CritiqueSection
-	for _, c := range b.View.Model.Critiques {
-		page.Critiques = append(page.Critiques, s.entry(b, c.Meta, text(count(len(c.Findings), "finding", "findings"))))
-	}
-	page.Findings = findingsTable(b, "")
-	c := b.View.Counts
-	lead := count(len(page.Critiques), "critique", "critiques") + ": " + numbered(c.Dispositioned, c.Findings, "finding", "findings") + " with a disposition."
-	return content{head: Head{Lead: []Value{text(lead)}}, body: page, outline: []NavEntry{part("Critiques", "critiques"), part("Findings", "findings-of-critiques")}}
 }
 
 func (s site) validationSection(b *bundle) content {
@@ -386,31 +335,36 @@ func (s site) deliverySection(b *bundle) content {
 	return content{head: Head{Lead: []Value{text(lead)}}, body: page, outline: outline}
 }
 
-func (s site) logSection(b *bundle) content {
-	var page LogSection
-	var parts []NavEntry
-	for _, e := range b.View.Activity {
-		date := e.At.UTC().Format("2006-01-02")
-		if len(page.Days) == 0 || page.Days[len(page.Days)-1].Date != date {
-			page.Days = append(page.Days, Day{Date: date})
-			parts = append(parts, part(date, "day-"+date))
-		}
-		day := &page.Days[len(page.Days)-1]
-		day.Runs = append(day.Runs, s.run(b, e.At, e.Log, e.By))
-	}
-	lead := count(len(b.View.Activity), "run", "runs") + ", newest first."
-	return content{head: Head{Lead: []Value{text(lead)}}, body: page, outline: parts}
-}
-
 func (s site) diagramsSection(b *bundle) content {
 	var page DiagramsSection
 	for _, d := range b.View.Diagrams {
-		shown := b.image(d)
-		page.Diagrams = append(page.Diagrams, Diagram{Name: d.Name, URL: route.FileURL(b.Name, d.Name), Image: shown.Kind == markdown.Shown, Pointer: d.Pointer, Hint: d.Name + ": " + markdown.PointerHint})
+		file := Diagram{Name: d.Name, URL: route.FileURL(b.Name, d.Name), Image: b.image(d).Kind == markdown.Shown, Pointer: d.Pointer}
+		switch {
+		case d.Pointer:
+			file.Hint = markdown.PointerHint
+		case !file.Image:
+			file.Hint = "not an image; download the file to read it"
+		}
+		page.Diagrams.Files = append(page.Diagrams.Files, file)
 	}
+	var rows []ListRow
 	for _, e := range b.View.Extensions {
-		page.Extensions = append(page.Extensions, Entry{Main: []Value{b.link(e.ID)}, Meta: []Value{code(e.Path)}})
+		rows = append(rows, ListRow{Cells: cells(one(b.link(e.ID)), one(code(e.Path)))})
 	}
-	lead := count(len(page.Diagrams), "diagram file", "diagram files") + " and " + count(len(page.Extensions), "extension document", "extension documents") + "."
-	return content{head: Head{Lead: []Value{text(lead)}}, body: page, outline: []NavEntry{part("Diagram files", "diagram-files"), part("Extension documents", "extensions")}}
+	if len(page.Diagrams.Files)+len(rows) == 0 {
+		return content{body: DiagramsSection{Empty: &Empty{Title: "No diagram and no extension document", Text: []Value{text("A diagram is a file in the directory "), code("diagrams/"), text(" of the bundle. An extension document is a document of a type that the workflow does not define.")}}}}
+	}
+	var parts []NavEntry
+	if n := len(page.Diagrams.Files); n > 0 {
+		page.Diagrams.Section = Section{ID: "diagram-files", Title: "Diagram files", Count: itoa(n)}
+		parts = append(parts, page.Diagrams.Section.entry())
+	}
+	if len(rows) > 0 {
+		page.Extensions = Listing{
+			Section: Section{ID: "extensions", Title: "Extension documents", Count: itoa(len(rows))},
+			List:    List{Caption: "The extension documents and their files", Columns: []Column{{"Document", Title}, {"File", Plain}}, Groups: ungrouped(rows)},
+		}
+		parts = append(parts, page.Extensions.Section.entry())
+	}
+	return content{body: page, outline: parts}
 }

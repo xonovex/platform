@@ -1,8 +1,7 @@
 {{define "main" -}}
 {{template "notices" .Notices}}
-{{template "section" (part "dispositions" "Dispositions")}}
-{{template "entries" .Dispositions}}
-</section>
-{{template "details" .Facts}}
+{{template "record-summary" .Summary}}
+{{template "listing" .Touched}}
+{{template "listing" .Dispositions}}
 {{template "record" .Record}}
 {{- end}}

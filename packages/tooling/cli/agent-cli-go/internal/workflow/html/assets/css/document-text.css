@@ -1,0 +1,87 @@
+/* The body of a document for reading: a measure near 75 characters, a rule
+   above each part, and tables in a box that scrolls on its own. */
+.document-text {
+  margin-top: var(--sp-12);
+}
+
+.document-text .prose {
+  max-width: none;
+  line-height: 1.65;
+}
+.document-text .prose > :not(.document-text__table) {
+  max-width: 40rem;
+}
+
+.document-text .prose h3:not([class]) {
+  margin: var(--sp-12) 0 var(--sp-3);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-h3);
+  scroll-margin-top: var(--sp-20);
+}
+.document-text .prose > h3:first-child {
+  margin-top: var(--sp-2);
+}
+
+.document-text .prose h4:not([class]) {
+  margin: var(--sp-8) 0 var(--sp-2);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  scroll-margin-top: var(--sp-20);
+}
+
+.document-text .prose h5:not([class]) {
+  margin: var(--sp-5) 0 var(--sp-1);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+
+.document-text .prose p:not([class]),
+.document-text .prose ul:not([class]),
+.document-text .prose ol:not([class]) {
+  margin: var(--sp-3) 0;
+}
+
+.document-text .prose li:not([class]) + li:not([class]) {
+  margin-top: var(--sp-2);
+}
+
+.document-text .prose code {
+  overflow-wrap: anywhere;
+}
+
+.document-text__table {
+  max-width: var(--content);
+  margin: var(--sp-5) 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+
+.document-text__table table:not([class]) {
+  margin: 0;
+}
+.document-text__table table:not([class]) th,
+.document-text__table table:not([class]) td {
+  padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  min-width: 9rem;
+}
+.document-text__table table:not([class]) tr:last-child td {
+  border-bottom: 0;
+}
+.document-text__table table:not([class]) code {
+  white-space: normal;
+}
+
+.document-text .footnotes {
+  max-width: 40rem;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}

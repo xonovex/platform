@@ -211,22 +211,9 @@ func outcome(o workflow.Outcome) Value {
 	return word(string(o), Risk)
 }
 
-func severity(s workflow.Severity) Value {
-	if s == workflow.SeverityHigh {
-		return word("high", Risk)
-	}
-	return word(string(s), Neutral)
-}
-
-func criterionStatus(s workflow.CriterionStatus) Value {
-	switch s {
-	case workflow.CriterionMet:
-		return word("met", Positive)
-	case workflow.CriterionOpen:
-		return word("open", Attention)
-	}
-	return word(string(s), Neutral)
-}
+// severity is the word of a severity. A severity is not a failure, so it
+// has no tone of its own.
+func severity(s workflow.Severity) Value { return word(string(s), Neutral) }
 
 func closeOutResult(r workflow.CloseOutResult) Value {
 	switch r {

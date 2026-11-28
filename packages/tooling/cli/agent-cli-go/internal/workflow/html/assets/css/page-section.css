@@ -29,12 +29,37 @@
   color: var(--secondary);
 }
 
-/* One quiet sentence about the whole section, below its title. */
+/* A head whose title is followed by one sentence about the whole part. */
+.page-section__head--note {
+  justify-content: flex-start;
+  gap: var(--sp-1) var(--sp-4);
+  margin-bottom: var(--sp-2);
+}
+
+.page-section__count {
+  margin-left: var(--sp-2);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+}
+
 .page-section__note {
-  margin: 0 0 var(--sp-4);
-  color: var(--secondary);
+  margin: 0;
+  color: var(--muted);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
+}
+
+/* The sentence stands below the title of a section that has no head. */
+.page-section > .page-section__note {
+  margin-bottom: var(--sp-4);
+  color: var(--secondary);
+}
+
+.page-section__note a {
+  padding-block: var(--sp-1);
 }
 
 /* The first section after the key numbers needs less room above it. */

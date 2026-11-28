@@ -38,8 +38,8 @@
 {{- with .Lead}}
 <p class="page-head__lead">{{template "sentence" .}}</p>
 {{- end}}
-{{- with .Meta}}
-<p class="page-head__meta">{{template "meta" .}}</p>
+{{- if or .Meta .Flow.URL}}
+<p class="page-head__meta">{{range $i, $v := .Meta}}{{if $i}}<span class="visually-hidden">, </span>{{end}}<span class="page-head__fact">{{if $v.At.IsZero}}{{template "value" $v}}{{else}}{{template "age" $v}}{{end}}</span>{{end}}{{with .Flow.URL}}{{if $.Meta}}<span class="visually-hidden">, </span>{{end}}<a class="page-head__flow" href="{{.}}">{{$.Flow.Text}}</a>{{end}}</p>
 {{- end}}
 {{- with .Action.URL}}
 <p class="page-head__action"><a class="button button--secondary button--sm" href="{{.}}">{{$.Action.Text}}</a></p>
@@ -94,28 +94,6 @@
 {{- end}}
 {{- end}}
 
-{{define "table" -}}
-{{if .Rows}}
-<div class="record-table">
-<div class="record-table__scroll" role="region" tabindex="0" aria-label="{{.Caption}}">
-<table class="record-table__table">
-<caption class="record-table__caption visually-hidden">{{.Caption}}</caption>
-<thead>
-<tr>{{range .Columns}}<th class="record-table__head {{cell .Kind}}" scope="col">{{.Text}}</th>{{end}}</tr>
-</thead>
-<tbody>
-{{- range .Rows}}
-<tr{{with .ID}} id="{{.}}"{{end}}>{{range $i, $c := .Cells}}<td class="{{cell (index $.Columns $i).Kind}}"><span class="record-table__label" aria-hidden="true">{{(index $.Columns $i).Text}}</span><span class="record-table__value">{{with $c.Result}}{{template "result" .}}{{else}}{{template "values" $c.Values}}{{end}}</span></td>{{end}}</tr>
-{{- end}}
-</tbody>
-</table>
-</div>
-</div>
-{{- else}}
-<p class="page-section__empty">None.</p>
-{{- end}}
-{{- end}}
-
 {{define "result" -}}
 <span class="result">
 <span class="result__word {{badge .Word.Tone}}">{{.Word.Text}}</span>
@@ -136,15 +114,6 @@
 <h2 class="page-section__title" id="{{.ID}}">{{.Title}}</h2>
 {{- end}}
 
-{{define "details" -}}
-{{with .}}
-<section class="page-section" aria-labelledby="details">
-<h2 class="page-section__title" id="details">Details</h2>
-{{template "facts" .}}
-</section>
-{{- end}}
-{{- end}}
-
 {{define "runs" -}}
 <ol class="activity-list">
 {{- range .}}
@@ -154,6 +123,11 @@
 {{- end}}
 
 {{define "record" -}}
+{{template "document-text" .}}
+{{template "record-foot" .}}
+{{- end}}
+
+{{define "document-text" -}}
 {{- with .Body.Frontmatter}}
 <section class="page-section" aria-labelledby="frontmatter">
 <h2 class="page-section__title" id="frontmatter">Frontmatter</h2>
@@ -161,7 +135,7 @@
 </section>
 {{- end}}
 {{- if or .Body.Markdown .Body.Verbatim}}
-<section class="page-section" aria-labelledby="{{.Body.ID}}">
+<section class="page-section document-text" aria-labelledby="{{.Body.ID}}">
 <h2 class="page-section__title" id="{{.Body.ID}}">{{.Body.Heading}}</h2>
 {{- with .Body.Verbatim}}
 <div class="code-block"><pre class="code-block__body" tabindex="0" aria-label="{{$.Body.Heading}}">{{.}}</pre></div>
@@ -172,6 +146,18 @@
 {{- end}}
 </section>
 {{- end}}
+{{- end}}
+
+{{define "record-foot" -}}
+<section class="record-foot" aria-labelledby="record">
+<h2 class="record-foot__title" id="record">About this document</h2>
+<details class="disclosure" id="details">
+<summary class="disclosure__summary">Details</summary>
+<div class="disclosure__body">
+{{- template "facts" .Facts}}
+</div>
+</details>
+{{- if .Links.Count}}
 <details class="disclosure" id="trace">
 <summary class="disclosure__summary">Trace links ({{.Links.Count}})</summary>
 <div class="disclosure__body">
@@ -183,21 +169,180 @@
 <p class="disclosure__label">Downstream</p>
 {{template "entries" .}}
 {{- end}}
-{{- if not .Links.Count}}
-<p class="page-section__empty">No document links to or from this document.</p>
-{{- end}}
 </div>
 </details>
+{{- else}}
+<p class="record-foot__empty">No document links to or from this document.</p>
+{{- end}}
+{{- if .History}}
 <details class="disclosure" id="history">
 <summary class="disclosure__summary">History ({{len .History}})</summary>
 <div class="disclosure__body">
-{{- if .History}}
 {{template "runs" .History}}
-{{- else}}
-<p class="page-section__empty">No run changed this document.</p>
-{{- end}}
 </div>
 </details>
+{{- else}}
+<p class="record-foot__empty">No run changed this document.</p>
+{{- end}}
+{{- if .Long}}
+<p class="record-foot__top"><a href="#main">Back to the top</a></p>
+{{- end}}
+</section>
+{{- end}}
+
+{{define "doc-contents" -}}
+<details class="doc-contents">
+<summary class="doc-contents__summary">On this page<span class="doc-contents__count">{{len .}} {{if eq (len .) 1}}part{{else}}parts{{end}}</span></summary>
+<nav aria-label="On this page">
+<ol class="doc-contents__list">
+{{- range .}}
+<li class="doc-contents__item{{if gt .Level 1}} doc-contents__item--nested{{end}}"><a class="doc-contents__link" href="{{.URL}}">{{.Text}}</a></li>
+{{- end}}
+</ol>
+</nav>
+</details>
+{{- end}}
+
+{{define "phrase" -}}
+{{range spaced .}}{{if .Space}} {{end}}{{if .Value.At.IsZero}}{{template "value" .Value}}{{else}}{{template "age" .Value}}{{end}}{{end}}
+{{- end}}
+
+{{define "empty" -}}
+<div class="empty-state">
+<p class="empty-state__title">{{.Title}}</p>
+<p class="empty-state__body">{{template "phrase" .Text}}</p>
+</div>
+{{- end}}
+
+{{define "record-summary" -}}
+{{- if or .Meters .Stats .Bars .Note}}
+<section class="record-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+{{- with .Result}}
+<p class="record-summary__result">{{.}}</p>
+{{- end}}
+{{- range .Meters}}
+<div class="record-summary__part">
+{{- with .Title}}
+<p class="record-summary__title">{{.}}</p>
+{{- end}}
+{{template "meter" .Meter}}
+</div>
+{{- end}}
+{{- with .Stats}}
+<div class="record-summary__stats">
+{{- template "stats" .}}
+</div>
+{{- end}}
+{{- range .Bars}}
+{{template "bar-list" .}}
+{{- end}}
+{{- with .Note}}
+<p class="record-summary__note">{{template "sentence" .}}</p>
+{{- end}}
+</section>
+{{- end}}
+{{- end}}
+
+{{define "bar-list" -}}
+<table class="bar-list">
+<caption class="bar-list__title">{{.Title}}</caption>
+<tbody>
+{{- range .Rows}}
+<tr><th class="bar-list__label" scope="row">{{template "value" .Label}}</th><td class="bar-list__bar">{{template "meter-bar" .Bar}}</td><td class="bar-list__value">{{.Count}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+{{- end}}
+
+{{define "level" -}}
+<svg class="level__mark" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><rect class="level__step level__step--on" x="0" y="8" width="4" height="4" rx="1"/><rect class="level__step{{if ge . 2}} level__step--on{{end}}" x="6" y="4" width="4" height="8" rx="1"/><rect class="level__step{{if ge . 3}} level__step--on{{end}}" x="12" y="0" width="4" height="12" rx="1"/></svg>
+{{- end}}
+
+{{define "record-section" -}}
+<section class="page-section" aria-labelledby="{{.ID}}">
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="{{.ID}}">{{.Title}}{{with .Count}} <span class="page-section__count">{{.}}</span>{{end}}</h2>{{with .Note}}<p class="page-section__note">{{template "sentence" .}}</p>{{end}}</div>
+{{- end}}
+
+{{define "record-group" -}}
+<details class="record-group"{{with .ID}} id="{{.}}"{{end}}{{if .Open}} open{{end}}>
+<summary class="record-group__head"><span class="record-group__title">{{.Title}}</span>{{with .Count}}<span class="record-group__count">{{.}}</span>{{end}}{{with .Note}}<span class="record-group__note">{{template "phrase" .}}</span>{{end}}</summary>
+<div class="record-group__body">
+{{- end}}
+
+{{define "record-list" -}}
+<div class="record-list{{if .Quiet}} record-list--quiet{{end}}">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">{{.Caption}}</caption>
+<thead{{if .Headless}} class="visually-hidden"{{end}} role="rowgroup">
+<tr role="row">{{range .Columns}}<th class="record-list__head" scope="col" role="columnheader">{{.Text}}</th>{{end}}</tr>
+</thead>
+{{- range .Groups}}
+<tbody role="rowgroup">
+{{- if .Title}}
+<tr class="record-list__group" role="row"{{with .ID}} id="{{.}}"{{end}}><th class="record-list__group-head" colspan="{{len $.Columns}}" scope="rowgroup" role="rowheader"><span class="record-list__group-title{{if .Level}} level{{end}}">{{with .Level}}{{template "level" .}}{{end}}{{template "words" .Title}}</span>{{with .Count}}<span class="record-list__group-count">{{.}}</span>{{end}}</th></tr>
+{{- end}}
+{{- range .Rows}}
+<tr class="record-list__row" role="row"{{with .ID}} id="{{.}}"{{end}}>
+{{- range $i, $c := .Cells}}
+{{- $column := index $.Columns $i}}
+{{- if eq $column.Kind "title"}}
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader">{{template "words" $c.Values}}</th>
+{{- else if or $c.Values $c.Result}}
+<td class="record-list__cell record-list__cell--{{$column.Kind}}" role="cell"><span class="record-list__label" aria-hidden="true">{{$column.Text}} </span>
+{{- if $c.Result}}{{template "result" $c.Result}}
+{{- else if eq $column.Kind "measure"}}<span class="record-list__bar">{{template "meter-bar" $c.Bar}}</span>{{range $j, $v := $c.Values}}{{if $j}} <span class="record-list__unit">{{$v.Text}}</span>{{else}}<span class="record-list__number"{{if $c.None}} data-empty="true"{{end}}>{{$v.Text}}</span>{{end}}{{end}}
+{{- else if eq $column.Kind "number"}}<span class="record-list__number"{{if $c.None}} data-empty="true"{{end}}>{{template "words" $c.Values}}</span>
+{{- else if eq $column.Kind "clock"}}{{range $c.Values}}<time datetime="{{rfc3339 .At}}" title="{{.Age}}">{{.Text}}</time>{{end}}
+{{- else if eq $column.Kind "age"}}{{template "phrase" $c.Values}}
+{{- else if $c.Level}}<span class="level">{{template "level" $c.Level}}{{template "words" $c.Values}}</span>
+{{- else}}{{template "words" $c.Values}}{{end}}</td>
+{{- else}}
+<td class="record-list__cell record-list__cell--{{$column.Kind}}" role="cell" data-empty="true"></td>
+{{- end}}
+{{- end}}
+</tr>
+{{- end}}
+</tbody>
+{{- end}}
+</table>
+</div>
+{{- end}}
+
+{{define "listing" -}}
+{{- if .Section.ID}}
+{{template "record-section" .Section}}
+{{template "record-list" .List}}
+</section>
+{{- end}}
+{{- end}}
+
+{{define "folded" -}}
+{{- if .Fold.ID}}
+{{template "record-group" .Fold}}
+{{template "record-list" .List}}
+</div>
+</details>
+{{- end}}
+{{- end}}
+
+{{define "success-criteria" -}}
+{{- if .Section.ID}}
+{{template "record-section" .Section}}
+{{- range .Groups}}
+{{template "record-group" .Fold}}
+<ol class="criteria-list">
+{{- range .Rows}}
+<li class="criteria-list__item" id="{{.Anchor}}"><code class="criteria-list__id">{{.ID}}</code><div class="criteria-list__main"><p class="criteria-list__text">{{.Text}}</p>
+{{- if or .Gate .Owner}}<p class="criteria-list__gate">{{with .Gate}}<span class="criteria-list__fact"><span class="criteria-list__label">Gate</span> {{.}}</span>{{end}}{{if and .Gate .Owner}}<span class="visually-hidden">, </span>{{end}}{{with .Owner}}<span class="criteria-list__fact"><span class="criteria-list__label">Owner</span> {{.}}</span>{{end}}</p>{{end}}
+{{- with .Evidence}}<p class="criteria-list__evidence"><span class="criteria-list__label">Evidence</span> {{.}}</p>{{end}}</div></li>
+{{- end}}
+</ol>
+</div>
+</details>
+{{- end}}
+</section>
+{{- end}}
 {{- end}}
 
 {{define "status-mark" -}}

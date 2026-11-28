@@ -1,8 +1,6 @@
 {{define "main" -}}
 {{template "notices" .Notices}}
-{{template "section" (part "findings-of-critique" "Findings")}}
-{{template "table" .Findings}}
-</section>
-{{template "details" .Facts}}
+{{template "record-summary" .Summary}}
+{{template "listing" .Findings}}
 {{template "record" .Record}}
 {{- end}}

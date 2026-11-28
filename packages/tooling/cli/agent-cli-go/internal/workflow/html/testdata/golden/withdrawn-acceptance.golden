@@ -61,11 +61,9 @@
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#section-decision"><span class="sidebar-nav__text">Decision</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#accepts"><span class="sidebar-nav__text">Accepts</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-reason"><span class="sidebar-nav__text">Reason</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
 <details class="layout__nav sidebar-nav sidebar-nav--narrow">
@@ -78,27 +76,6 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">4</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">0</span></a></li>
 </ul>
-<h2 class="sidebar-nav__heading" id="narrow-nav-phases">Phases</h2>
-<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="narrow-nav-phases">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/" aria-current="true"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">2</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, done</span></span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, done</span></span><span class="sidebar-nav__note badge badge--red">1 failing</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
-<li class="sidebar-nav__item"><span class="sidebar-nav__link sidebar-nav__link--absent"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, not started</span></span></span></li>
-</ol>
-<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#section-decision"><span class="sidebar-nav__text">Decision</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#accepts"><span class="sidebar-nav__text">Accepts</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-reason"><span class="sidebar-nav__text">Reason</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
-</ul>
 </nav>
 </details>
 <main class="layout__main" id="main" tabindex="-1">
@@ -109,65 +86,76 @@
 </ol>
 </nav>
 <header class="page-head">
-<p class="page-head__eyebrow eyebrow">Decision <code>decisions/credit-latency-first-m2qd</code></p>
+<p class="page-head__eyebrow eyebrow">Decision</p>
 <div class="page-head__heading">
 <h1 class="page-head__title">The slow credit API and the wallet ship as they are</h1> <span class="page-head__state badge">deprecated</span>
 </div>
 <p class="page-head__lead">The first acceptance of the latency and the wallet results.</p>
-<p class="page-head__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-19T11:00:00Z" title="2026-11-19 11:00 UTC">25 hours ago</time></p>
-<p class="page-head__action"><a class="button button--secondary button--sm" href="/flow/?focus=decisions/credit-latency-first-m2qd#flow-decisions/credit-latency-first-m2qd">Show in the flow</a></p>
+<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-19T11:00:00Z" title="2026-11-19 11:00 UTC">25 hours ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=decisions/credit-latency-first-m2qd#flow-decisions/credit-latency-first-m2qd">Show in the flow</a></p>
 </header>
+<details class="doc-contents">
+<summary class="doc-contents__summary">On this page<span class="doc-contents__count">5 parts</span></summary>
+<nav aria-label="On this page">
+<ol class="doc-contents__list">
+<li class="doc-contents__item"><a class="doc-contents__link" href="#section-decision">Decision</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#accepts">Accepts</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#description">Text</a></li>
+<li class="doc-contents__item doc-contents__item--nested"><a class="doc-contents__link" href="#section-reason">Reason</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#record">About this document</a></li>
+</ol>
+</nav>
+</details>
 
 <div class="page-notices">
 <div class="notice" data-tone="info">
 <p class="notice__body"><a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a> supersedes this decision. Its acceptance of c3 is withdrawn.</p>
 </div>
 </div>
-<section class="page-section" aria-labelledby="section-decision">
-<h2 class="page-section__title" id="section-decision">Decision</h2>
+<section class="statement" aria-labelledby="section-decision">
+<h2 class="statement__label" id="section-decision">Decision</h2>
 <div class="prose">
 <p>When the credit API ships, it shall ship with the latency and the wallet results as they are.</p>
 
 </div>
 </section>
-<section class="page-section" aria-labelledby="accepts">
-<h2 class="page-section__title" id="accepts">Accepts</h2>
 
-<div class="record-table">
-<div class="record-table__scroll" role="region" tabindex="0" aria-label="The criteria this decision accepts and the result of the latest verdict">
-<table class="record-table__table">
-<caption class="record-table__caption visually-hidden">The criteria this decision accepts and the result of the latest verdict</caption>
-<thead>
-<tr><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Work item</th><th class="record-table__head record-table__cell record-table__cell--key" scope="col">Criterion</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Result now</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Acceptance</th></tr>
+<section class="page-section" aria-labelledby="accepts">
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="accepts">Accepts <span class="page-section__count">2</span></h2></div>
+<div class="record-list">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The criteria this decision accepts and the result of the latest verdict</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Work item</th><th class="record-list__head" scope="col" role="columnheader">Criterion</th><th class="record-list__head" scope="col" role="columnheader">Result now</th><th class="record-list__head" scope="col" role="columnheader">Acceptance</th></tr>
 </thead>
-<tbody>
-<tr><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Work item</span><span class="record-table__value"><a href="/work/credit-api-c5rt">Store credit API</a>, <span class="badge badge--red">failing</span></span></td><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value"><a href="/work/credit-api-c5rt#criterion-c2">c2</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Result now</span><span class="record-table__value"><span class="result">
+<tbody role="rowgroup">
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/work/credit-api-c5rt">Store credit API</a> <span class="badge badge--red">failing</span></th>
+<td class="record-list__cell record-list__cell--key" role="cell"><span class="record-list__label" aria-hidden="true">Criterion </span><a href="/work/credit-api-c5rt#criterion-c2">c2</a></td>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Result now </span><span class="result">
 <span class="result__word badge badge--green">accepted</span>
 <span class="result__verdict">verdict: fail</span>
 <span class="result__by">by <a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a></span>
-</span></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Acceptance</span><span class="record-table__value"><span class="badge">withdrawn: the decision is deprecated</span></span></td></tr>
-<tr><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Work item</span><span class="record-table__value"><a href="/work/credit-api-c5rt">Store credit API</a>, <span class="badge badge--red">failing</span></span></td><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value"><a href="/work/credit-api-c5rt#criterion-c3">c3</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Result now</span><span class="record-table__value"><span class="result">
+</span></td>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Acceptance </span><span class="badge">withdrawn: the decision is deprecated</span></td>
+</tr>
+<tr class="record-list__row" role="row">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/work/credit-api-c5rt">Store credit API</a> <span class="badge badge--red">failing</span></th>
+<td class="record-list__cell record-list__cell--key" role="cell"><span class="record-list__label" aria-hidden="true">Criterion </span><a href="/work/credit-api-c5rt#criterion-c3">c3</a></td>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Result now </span><span class="result">
 <span class="result__word badge badge--red">blocked</span>
 <span class="result__by">acceptance withdrawn: <a href="/decisions/credit-latency-first-m2qd">The slow credit API and the wallet ship as they are</a></span>
-</span></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Acceptance</span><span class="record-table__value"><span class="badge">withdrawn: the decision is deprecated</span></span></td></tr>
+</span></td>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Acceptance </span><span class="badge">withdrawn: the decision is deprecated</span></td>
+</tr>
 </tbody>
 </table>
 </div>
-</div>
 </section>
 
-<section class="page-section" aria-labelledby="details">
-<h2 class="page-section__title" id="details">Details</h2>
 
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Owner</dt><dd class="facts__value">payments</dd></div>
-<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>decisions/credit-latency-first-m2qd.md</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent settling-questions 7.0.0, <time datetime="2026-11-19T09:00:00Z">2026-11-19 09:00 UTC</time> (27 hours ago)</dd></div>
-<div class="facts__item"><dt class="facts__term">Verified</dt><dd class="facts__value"><span class="badge badge--green">verified by dana</span></dd></div>
-</dl>
-</section>
+<p class="page-section__empty">This decision applies to no work item and answers no question of research.</p>
 
-<section class="page-section" aria-labelledby="description">
+<section class="page-section document-text" aria-labelledby="description">
 <h2 class="page-section__title" id="description">Text</h2>
 <div class="prose">
 <h3 id="section-reason">Reason</h3>
@@ -175,6 +163,20 @@
 
 </div>
 </section>
+<section class="record-foot" aria-labelledby="record">
+<h2 class="record-foot__title" id="record">About this document</h2>
+<details class="disclosure" id="details">
+<summary class="disclosure__summary">Details</summary>
+<div class="disclosure__body">
+<dl class="facts">
+<div class="facts__item"><dt class="facts__term">Concept ID</dt><dd class="facts__value"><code>decisions/credit-latency-first-m2qd</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Owner</dt><dd class="facts__value">payments</dd></div>
+<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>decisions/credit-latency-first-m2qd.md</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent settling-questions 7.0.0, <time datetime="2026-11-19T09:00:00Z">2026-11-19 09:00 UTC</time> (27 hours ago)</dd></div>
+<div class="facts__item"><dt class="facts__term">Verified</dt><dd class="facts__value"><span class="badge badge--green">verified by dana</span></dd></div>
+</dl>
+</div>
+</details>
 <details class="disclosure" id="trace">
 <summary class="disclosure__summary">Trace links (2)</summary>
 <div class="disclosure__body">
@@ -200,6 +202,8 @@
 </ol>
 </div>
 </details>
+<p class="record-foot__top"><a href="#main">Back to the top</a></p>
+</section>
 </main>
 </div>
 <footer class="page-footer">

@@ -79,7 +79,7 @@ func TestAnAcceptedFailureNeverShowsAsAFailure(t *testing.T) {
 		t.Errorf("the findings of the verdict are %v", got)
 	}
 	decision := build(t, s, "/decisions/points-latency-kept-q3fa").Body.(Decision)
-	if got := decision.Accepts.Rows[0].Cells[3].Values[0]; got != word("in force", Positive) {
+	if got := decision.Accepts.List.Groups[0].Rows[0].Cells[3].Values[0]; got != word("in force", Positive) {
 		t.Errorf("the acceptance is %+v", got)
 	}
 	validation := build(t, s, "/verdicts/").Body.(ValidationSection)
@@ -112,7 +112,7 @@ func TestAWithdrawnAcceptanceShowsTheFailureAndWhyTheAcceptanceDoesNotHold(t *te
 	if got := deprecated.Notices[0]; got.Tone != Attention || !strings.HasSuffix(got.Text[len(got.Text)-1].Text, "Its acceptance of c3 is withdrawn.") {
 		t.Errorf("the notice of the deprecated decision is %+v", got)
 	}
-	if got := deprecated.Accepts.Rows[0].Cells[3].Values[0]; got != word("withdrawn: the decision is deprecated", Neutral) {
+	if got := deprecated.Accepts.List.Groups[0].Rows[0].Cells[3].Values[0]; got != word("withdrawn: the decision is deprecated", Neutral) {
 		t.Errorf("the withdrawn acceptance is %+v", got)
 	}
 }
@@ -199,8 +199,8 @@ func TestADocumentThatIsNotCurrentSaysSo(t *testing.T) {
 	s, b := refundsBundle(t)
 	gone := workflow.WorkItem{Meta: workflow.Meta{ID: "work/gone-zzz2"}, SkillsToConsult: []string{"implementing-work-item"}}
 	item := s.workItem(b, document{meta: gone.Meta, typed: gone}, gone).body.(WorkItem)
-	if item.Status.State != word("deprecated", Neutral) || item.Status.Check != nil || item.Details[1].Label != "Skills to consult" {
-		t.Errorf("the work item that is not current is %+v with %+v", item.Status, item.Details)
+	if item.Status.State != word("deprecated", Neutral) || item.Status.Check != nil || item.Facts[2].Label != "Skills to consult" {
+		t.Errorf("the work item that is not current is %+v with %+v", item.Status, item.Facts)
 	}
 	old := workflow.Verdict{Meta: workflow.Meta{ID: "verdicts/refund-api-old"}, Work: "work/refund-api-k3ne"}
 	if got := s.verdict(b, document{meta: old.Meta, typed: old}, old).body.(Verdict).Status; got.State != word("not the latest verdict", Neutral) || got.Next[1] != link("Verdict of Refund API", "/verdicts/refund-api-k3ne") && got.Next[1].URL != "/verdicts/refund-api-k3ne" {
@@ -229,11 +229,12 @@ func TestTheFactsOfDocumentsTheFixturesDoNotHold(t *testing.T) {
 		t.Errorf("decision notes %+v", got)
 	}
 	closeOut := workflow.CloseOut{Meta: workflow.Meta{ID: "close-out"}, Register: []workflow.Registration{{Question: "Who?", Recorded: true}}}
-	if got := s.closeOut(b, document{meta: closeOut.Meta, typed: closeOut}, closeOut).body.(CloseOut).Register[0].Meta[2]; got != text("recorded") {
+	if got := s.closeOut(b, document{meta: closeOut.Meta, typed: closeOut}, closeOut).body.(CloseOut).NotSettled.List.Groups[0].Rows[0].Cells[3].Values[0]; got != text("recorded") {
 		t.Errorf("a recorded question is %+v", got)
 	}
-	if got := findingsTable(b, "critiques/other-zzz2"); len(got.Rows) != 0 {
-		t.Errorf("the findings of another critique are %+v", got.Rows)
+	other := workflow.Critique{Meta: workflow.Meta{ID: "critiques/other-zzz2"}}
+	if got := s.critiqueFile(b, document{meta: other.Meta, typed: other}, other).body.(CritiqueFile); got.Findings.List.Len() != 0 || got.Summary.Meters != nil {
+		t.Errorf("the findings of another critique are %+v", got.Findings)
 	}
 	if _, current, c := b.criterion(workflow.Acceptance{Work: "work/refund-api-k3ne", Criterion: "c9"}); !current || c.Criterion.ID != "" {
 		t.Errorf("a missing criterion of a current item is %+v", c)

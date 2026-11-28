@@ -19,11 +19,9 @@ var functions = template.FuncMap{
 	"render":  render,
 	"path":    pathData,
 	"points":  points,
-	"cell":    cell,
 	"percent": percent,
 	"inc":     func(i int) int { return i + 1 },
 	"spaced":  spaced,
-	"facts":   func(a, b []screen.Fact) []screen.Fact { return append(append([]screen.Fact{}, a...), b...) },
 	"join":    func(list []string) string { return strings.Join(list, ", ") },
 	"font":    func() int { return graph.FontSize },
 	"part":    func(id, title string) part { return part{ID: id, Title: title} },
@@ -32,6 +30,9 @@ var functions = template.FuncMap{
 	"navLists": func(prefix string, f screen.Frame) navLists {
 		return navLists{Prefix: prefix, Nav: f.Nav, Phases: f.Phases, Outline: f.Outline}
 	},
+	// The navigation that a narrow screen folds lists the pages only: the
+	// page shows its own outline below its head.
+	"pageLists": func(f screen.Frame) navLists { return navLists{Prefix: "narrow", Nav: f.Nav} },
 }
 
 // navLists are the lists of one copy of the side navigation. Prefix keeps
@@ -125,11 +126,6 @@ func notice(t screen.Tone) string {
 // is "33.34%".
 func percent(p screen.Percent) string {
 	return strconv.FormatFloat(float64(p)/100, 'f', -1, 64) + "%"
-}
-
-// cell is the class of a cell of a table by the kind of its column.
-func cell(k screen.ColumnKind) string {
-	return "record-table__cell record-table__cell--" + string(k)
 }
 
 // render renders the Markdown of a body with its resolver.

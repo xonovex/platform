@@ -1,26 +1,25 @@
 {{define "main" -}}
-{{template "section" (part "diagram-files" "Diagram files")}}
-{{- if .Diagrams}}
-<ul class="diagram-list">
-{{- range .Diagrams}}
-<li class="diagram-list__item">
-<p class="diagram-list__name"><code>{{.Name}}</code></p>
-{{- if .Pointer}}
-<div class="notice" data-tone="info"><p class="notice__body">{{.Hint}}</p></div>
+{{- with .Empty}}
+{{template "empty" .}}
 {{- else}}
+{{- with .Diagrams.Files}}
+{{template "record-section" $.Diagrams.Section}}
+<ul class="diagram-list">
+{{- range .}}
+<li class="diagram-list__item">
+<figure class="diagram-list__figure">
 {{- if .Image}}
-<img class="diagram-list__image" src="{{.URL}}" alt="Diagram {{.Name}}">
+<a class="diagram-list__frame" href="{{.URL}}"><img class="diagram-list__image" src="{{.URL}}" alt="Diagram {{.Name}}" loading="lazy"></a>
+{{- else}}
+<div class="diagram-list__frame diagram-list__frame--none"><p class="diagram-list__hint">{{.Hint}}</p></div>
 {{- end}}
-<p><a href="{{.URL}}">Download {{.Name}}</a></p>
-{{- end}}
+<figcaption class="diagram-list__caption"><code>{{.Name}}</code>{{if not .Pointer}}<a href="{{.URL}}" download>Download<span class="visually-hidden"> {{.Name}}</span></a>{{end}}</figcaption>
+</figure>
 </li>
 {{- end}}
 </ul>
-{{- else}}
-<p class="page-section__empty">None.</p>
+</section>
 {{- end}}
-</section>
-{{template "section" (part "extensions" "Extension documents")}}
-{{template "entries" .Extensions}}
-</section>
+{{template "listing" .Extensions}}
+{{- end}}
 {{- end}}

@@ -1,28 +1,18 @@
 {{define "main" -}}
 {{template "notices" .Notices}}
 {{- if .Text.Markdown}}
-<section class="page-section" aria-labelledby="{{.Text.ID}}">
-<h2 class="page-section__title" id="{{.Text.ID}}">{{.Text.Heading}}</h2>
+<section class="statement" aria-labelledby="{{.Text.ID}}">
+<h2 class="statement__label" id="{{.Text.ID}}">{{.Text.Heading}}</h2>
 <div class="prose">
 {{render .Text}}
 </div>
 </section>
 {{- end}}
-{{- with .Accepts.Rows}}
-{{template "section" (part "accepts" "Accepts")}}
-{{template "table" $.Accepts}}
-</section>
+{{template "listing" .Accepts}}
+{{template "listing" .Applies}}
+{{template "listing" .Answers}}
+{{- with .Without}}
+<p class="page-section__empty">{{.}}</p>
 {{- end}}
-{{- with .Answers}}
-{{template "section" (part "answers" "Answers")}}
-{{template "entries" .}}
-</section>
-{{- end}}
-{{- with .Applies}}
-{{template "section" (part "applies" "Applies to")}}
-{{template "entries" .}}
-</section>
-{{- end}}
-{{template "details" .Facts}}
 {{template "record" .Record}}
 {{- end}}

@@ -1,0 +1,58 @@
+/* A group of a list that the reader can fold: a rule, a title with its
+   count, and the said-once fact of the group at the right. */
+.record-group {
+  max-width: var(--content);
+  margin: var(--sp-6) 0 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.record-group + .record-group {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.record-group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-3);
+  min-height: var(--touch-min);
+  padding: var(--sp-2) 0;
+  line-height: var(--lh-ui);
+  cursor: pointer;
+}
+.record-group__head::before {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: var(--sp-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+.record-group[open] > .record-group__head::before {
+  transform: rotate(45deg);
+}
+
+.record-group__title {
+  font-weight: var(--fw-semibold);
+}
+
+.record-group__count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-group__note {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.record-group__body {
+  padding: 0 0 var(--sp-4);
+}
+.record-group__body > .record-list {
+  margin: 0;
+}

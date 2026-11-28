@@ -401,7 +401,12 @@ func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
 		}
 	}
 	diagrams := rendered(t, r, "/diagrams/")
-	for _, want := range []string{`<img class="diagram-list__image" src="` + route.FileURL(b.Name, "flow.svg") + `" alt="Diagram flow.svg">`, `<div class="notice" data-tone="info"><p class="notice__body">order.png: diagram not fetched; run git lfs pull</p></div>`, `<a href="` + route.FileURL(b.Name, "flow.puml") + `">Download flow.puml</a>`} {
+	for _, want := range []string{
+		`<img class="diagram-list__image" src="` + route.FileURL(b.Name, "flow.svg") + `" alt="Diagram flow.svg" loading="lazy">`,
+		`<p class="diagram-list__hint">diagram not fetched; run git lfs pull</p></div>` + "\n" + `<figcaption class="diagram-list__caption"><code>order.png</code></figcaption>`,
+		`<p class="diagram-list__hint">not an image; download the file to read it</p>`,
+		`<a href="` + route.FileURL(b.Name, "flow.puml") + `" download>Download<span class="visually-hidden"> flow.puml</span></a>`,
+	} {
 		if !strings.Contains(diagrams, want) {
 			t.Errorf("the diagrams page lacks %s", want)
 		}

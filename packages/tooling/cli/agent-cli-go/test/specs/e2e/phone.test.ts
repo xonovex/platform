@@ -171,6 +171,8 @@ describe.each(["light", "dark"] as const)(
         "/deliveries/",
         "/flow/",
         "/log/",
+        "/decisions/",
+        "/plan",
       ]) {
         await visit(page, viewer.base + path, path);
         // The controls and the list of the flow are in closed disclosures.
@@ -181,7 +183,7 @@ describe.each(["light", "dark"] as const)(
         small.push(
           ...(
             await page.$$eval(
-              ".breadcrumb__link, .step-track__link, .work-list__title, .work-list__action, .work-list__cell--verdict a, .work-list__doc a, .title-list__item a, .flow-list__action, .flow-controls__link, .flow-phases__link, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link",
+              ".breadcrumb__link, .step-track__link, .work-list__title, .work-list__action, .work-list__cell--verdict a, .work-list__doc a, .title-list__item a, .flow-list__action, .flow-controls__link, .flow-phases__link, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link, .record-list__cell a, .bar-list__label a, .record-summary a, .open-decision a, .page-head__meta a, .doc-contents__summary, .doc-contents__link, .record-group__head, .record-foot__top a",
               (links) =>
                 links
                   .filter((a) => a.getBoundingClientRect().height < 24)

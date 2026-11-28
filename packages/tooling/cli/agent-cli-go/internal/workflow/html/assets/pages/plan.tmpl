@@ -1,8 +1,6 @@
 {{define "main" -}}
 {{template "notices" .Notices}}
-{{template "section" (part "success-criteria" "Success criteria")}}
-{{template "table" .Criteria}}
-</section>
-{{template "details" .Facts}}
+{{template "record-summary" .Summary}}
+{{template "success-criteria" .Criteria}}
 {{template "record" .Record}}
 {{- end}}

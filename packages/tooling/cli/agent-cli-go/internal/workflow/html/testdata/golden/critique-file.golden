@@ -60,11 +60,9 @@
 <h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#findings-of-critique"><span class="sidebar-nav__text">Findings</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-findings"><span class="sidebar-nav__text">Findings</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
 <details class="layout__nav sidebar-nav sidebar-nav--narrow">
@@ -77,26 +75,6 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">9</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">4</span></a></li>
 </ul>
-<h2 class="sidebar-nav__heading" id="narrow-nav-phases">Phases</h2>
-<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="narrow-nav-phases">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">3 open</span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/" aria-current="true"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__note badge badge--blue">1 open</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__note badge badge--red">1 failing</span><span class="sidebar-nav__count">4</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, needs you</span></span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__count">5</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
-</ol>
-<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#findings-of-critique"><span class="sidebar-nav__text">Findings</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-findings"><span class="sidebar-nav__text">Findings</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
-</ul>
 </nav>
 </details>
 <main class="layout__main" id="main" tabindex="-1">
@@ -107,47 +85,89 @@
 </ol>
 </nav>
 <header class="page-head">
-<p class="page-head__eyebrow eyebrow">Critique <code>critiques/refund-plan-phue</code></p>
+<p class="page-head__eyebrow eyebrow">Critique</p>
 <div class="page-head__heading">
 <h1 class="page-head__title">Refund plan, round one</h1>
 </div>
 <p class="page-head__lead">A blind red-team review of the refund plan.</p>
-<p class="page-head__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-11T10:00:00Z" title="2026-11-11 10:00 UTC">9 days ago</time></p>
-<p class="page-head__action"><a class="button button--secondary button--sm" href="/flow/?focus=critiques/refund-plan-phue#flow-critiques/refund-plan-phue">Show in the flow</a></p>
+<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-11T10:00:00Z" title="2026-11-11 10:00 UTC">9 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=critiques/refund-plan-phue#flow-critiques/refund-plan-phue">Show in the flow</a></p>
 </header>
+<details class="doc-contents">
+<summary class="doc-contents__summary">On this page<span class="doc-contents__count">4 parts</span></summary>
+<nav aria-label="On this page">
+<ol class="doc-contents__list">
+<li class="doc-contents__item"><a class="doc-contents__link" href="#findings-of-critique">Findings</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#description">Text</a></li>
+<li class="doc-contents__item doc-contents__item--nested"><a class="doc-contents__link" href="#section-findings">Findings</a></li>
+<li class="doc-contents__item"><a class="doc-contents__link" href="#record">About this document</a></li>
+</ol>
+</nav>
+</details>
+
+
+<section class="record-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="record-summary__part">
+<p class="record-summary__title">2 findings by severity</p>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>high: 1</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>medium: 1</title><rect class="meter__fill" data-level="2"/></svg></svg>
+<ul class="meter__legend" aria-label="Findings by severity">
+<li class="meter__key"><span class="meter__word"><span class="meter__swatch" data-level="3" aria-hidden="true"></span>high</span><span class="meter__count">1</span></li>
+<li class="meter__key"><span class="meter__word"><span class="meter__swatch" data-level="2" aria-hidden="true"></span>medium</span><span class="meter__count">1</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="meter__swatch" data-level="1" aria-hidden="true"></span>low</span><span class="meter__count">0</span></li>
+</ul>
+</div>
+</div>
+<div class="record-summary__part">
+<p class="record-summary__title">Dispositions</p>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>no disposition: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>sent to settling questions: 1</title><rect class="meter__fill" data-level="2"/></svg></svg>
+<ul class="meter__legend" aria-label="Findings by disposition">
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">no disposition</span></span><span class="meter__count">1</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="meter__swatch" data-level="3" aria-hidden="true"></span>not applied</span><span class="meter__count">0</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="meter__swatch" data-level="2" aria-hidden="true"></span>partly applied</span><span class="meter__count">0</span></li>
+<li class="meter__key"><span class="meter__word"><span class="meter__swatch" data-level="2" aria-hidden="true"></span>sent to settling questions</span><span class="meter__count">1</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="meter__swatch" data-level="1" aria-hidden="true"></span>applied</span><span class="meter__count">0</span></li>
+</ul>
+</div>
+</div>
+</section>
 
 <section class="page-section" aria-labelledby="findings-of-critique">
-<h2 class="page-section__title" id="findings-of-critique">Findings</h2>
-
-<div class="record-table">
-<div class="record-table__scroll" role="region" tabindex="0" aria-label="The findings and their dispositions">
-<table class="record-table__table">
-<caption class="record-table__caption visually-hidden">The findings and their dispositions</caption>
-<thead>
-<tr><th class="record-table__head record-table__cell record-table__cell--key" scope="col">Finding</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Title</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Severity</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Confidence</th><th class="record-table__head record-table__cell record-table__cell--plain" scope="col">Section</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Disposition</th></tr>
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="findings-of-critique">Findings <span class="page-section__count">2</span></h2></div>
+<div class="record-list">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The findings by severity</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">ID</th><th class="record-list__head" scope="col" role="columnheader">Finding</th><th class="record-list__head" scope="col" role="columnheader">Confidence</th><th class="record-list__head" scope="col" role="columnheader">Section of the plan</th><th class="record-list__head" scope="col" role="columnheader">Disposition</th></tr>
 </thead>
-<tbody>
-<tr id="finding-f1"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">Finding</span><span class="record-table__value"><code>f1</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Title</span><span class="record-table__value">The refund window has no owner</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Severity</span><span class="record-table__value"><span class="badge badge--red">high</span></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Confidence</span><span class="record-table__value">likely</span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Section</span><span class="record-table__value">Objective</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Disposition</span><span class="record-table__value"><span class="badge">sent to settling questions</span>, <a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></span></td></tr>
-<tr id="finding-f2"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">Finding</span><span class="record-table__value"><code>f2</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Title</span><span class="record-table__value">A double refund is possible</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Severity</span><span class="record-table__value"><span class="badge">medium</span></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Confidence</span><span class="record-table__value">possible</span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Section</span><span class="record-table__value">Scope</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Disposition</span><span class="record-table__value"><span class="badge badge--blue">no disposition</span></span></td></tr>
+<tbody role="rowgroup">
+<tr class="record-list__group" role="row"><th class="record-list__group-head" colspan="5" scope="rowgroup" role="rowheader"><span class="record-list__group-title level"><svg class="level__mark" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><rect class="level__step level__step--on" x="0" y="8" width="4" height="4" rx="1"/><rect class="level__step level__step--on" x="6" y="4" width="4" height="8" rx="1"/><rect class="level__step level__step--on" x="12" y="0" width="4" height="12" rx="1"/></svg>high</span><span class="record-list__group-count">1 finding</span></th></tr>
+<tr class="record-list__row" role="row" id="finding-f1">
+<td class="record-list__cell record-list__cell--key" role="cell"><span class="record-list__label" aria-hidden="true">ID </span><code>f1</code></td>
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader">The refund window has no owner</th>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Confidence </span>likely</td>
+<td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Section of the plan </span>Objective</td>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Disposition </span><span class="badge">sent to settling questions</span> <a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td>
+</tr>
+</tbody>
+<tbody role="rowgroup">
+<tr class="record-list__group" role="row"><th class="record-list__group-head" colspan="5" scope="rowgroup" role="rowheader"><span class="record-list__group-title level"><svg class="level__mark" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><rect class="level__step level__step--on" x="0" y="8" width="4" height="4" rx="1"/><rect class="level__step level__step--on" x="6" y="4" width="4" height="8" rx="1"/><rect class="level__step" x="12" y="0" width="4" height="12" rx="1"/></svg>medium</span><span class="record-list__group-count">1 finding</span></th></tr>
+<tr class="record-list__row" role="row" id="finding-f2">
+<td class="record-list__cell record-list__cell--key" role="cell"><span class="record-list__label" aria-hidden="true">ID </span><code>f2</code></td>
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader">A double refund is possible</th>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Confidence </span>possible</td>
+<td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Section of the plan </span>Scope</td>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Disposition </span><span class="badge badge--blue">no disposition</span></td>
+</tr>
 </tbody>
 </table>
 </div>
-</div>
 </section>
 
-<section class="page-section" aria-labelledby="details">
-<h2 class="page-section__title" id="details">Details</h2>
-
-<dl class="facts">
-<div class="facts__item"><dt class="facts__term">Reviews</dt><dd class="facts__value"><a href="/plan">Order refunds</a></dd></div>
-<div class="facts__item"><dt class="facts__term">Lenses</dt><dd class="facts__value">red-team</dd></div>
-<div class="facts__item"><dt class="facts__term">Blind first pass</dt><dd class="facts__value">yes</dd></div>
-<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>critiques/refund-plan-phue.md</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent critiquing-plan 7.0.0, <time datetime="2026-11-11T10:00:00Z">2026-11-11 10:00 UTC</time> (9 days ago)</dd></div>
-</dl>
-</section>
-
-<section class="page-section" aria-labelledby="description">
+<section class="page-section document-text" aria-labelledby="description">
 <h2 class="page-section__title" id="description">Text</h2>
 <div class="prose">
 <h3 id="section-findings">Findings</h3>
@@ -158,6 +178,21 @@
 
 </div>
 </section>
+<section class="record-foot" aria-labelledby="record">
+<h2 class="record-foot__title" id="record">About this document</h2>
+<details class="disclosure" id="details">
+<summary class="disclosure__summary">Details</summary>
+<div class="disclosure__body">
+<dl class="facts">
+<div class="facts__item"><dt class="facts__term">Concept ID</dt><dd class="facts__value"><code>critiques/refund-plan-phue</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Reviews</dt><dd class="facts__value"><a href="/plan">Order refunds</a></dd></div>
+<div class="facts__item"><dt class="facts__term">Lenses</dt><dd class="facts__value">red-team</dd></div>
+<div class="facts__item"><dt class="facts__term">Blind first pass</dt><dd class="facts__value">yes</dd></div>
+<div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>critiques/refund-plan-phue.md</code></dd></div>
+<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent critiquing-plan 7.0.0, <time datetime="2026-11-11T10:00:00Z">2026-11-11 10:00 UTC</time> (9 days ago)</dd></div>
+</dl>
+</div>
+</details>
 <details class="disclosure" id="trace">
 <summary class="disclosure__summary">Trace links (1)</summary>
 <div class="disclosure__body">
@@ -179,6 +214,8 @@
 </ol>
 </div>
 </details>
+<p class="record-foot__top"><a href="#main">Back to the top</a></p>
+</section>
 </main>
 </div>
 <footer class="page-footer">

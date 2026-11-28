@@ -1,16 +1,28 @@
 {{define "main" -}}
-{{- with .Open}}
-{{template "section" (part "needs-you" "Needs you")}}
-{{template "entries" .}}
+{{- with .Empty}}
+{{template "empty" .}}
+{{- else}}
+{{template "record-summary" .Summary}}
+{{- with .Open.Cards}}
+{{template "record-section" $.Open.Section}}
+<ul class="open-decision">
+{{- range .}}
+<li class="open-decision__item card">
+<div class="open-decision__head"><span class="open-decision__title">{{template "value" .Title}}</span> {{template "value" .State}}</div>
+{{- with .Text}}
+<p class="open-decision__text">{{.}}</p>
+{{- end}}
+<dl class="open-decision__facts">
+{{- range .Facts}}
+<div class="open-decision__fact"><dt>{{.Label}}</dt><dd>{{template "phrase" .Values}}</dd></div>
+{{- end}}
+</dl>
+</li>
+{{- end}}
+</ul>
 </section>
 {{- end}}
-{{template "section" (part "settled" "Settled")}}
-{{template "entries" .Settled}}
-</section>
-{{- with .Deprecated}}
-<details class="disclosure" id="deprecated">
-<summary class="disclosure__summary">Deprecated decisions ({{len .}})</summary>
-<div class="disclosure__body">{{template "entries" .}}</div>
-</details>
+{{template "listing" .Settled}}
+{{template "folded" .Deprecated}}
 {{- end}}
 {{- end}}

@@ -220,15 +220,15 @@ func TestEveryDocumentOfTheFlowLinksItsFocusView(t *testing.T) {
 	if got := overview.Body.(Overview).Flow; got != link("Flow of the documents", "/flow/") {
 		t.Errorf("the overview links the flow with %+v", got)
 	}
-	if got := build(t, s, "/plan").Head.Action; got != link("Show in the flow", "/flow/?focus=plan#flow-plan") {
+	if got := build(t, s, "/plan").Head.Flow; got != link("Show in the flow", "/flow/?focus=plan#flow-plan") {
 		t.Errorf("the plan shows the flow with %+v", got)
 	}
-	if got := build(t, s, "/deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt").Head.Action.URL; got != "/flow/?focus=deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt#flow-deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt" {
+	if got := build(t, s, "/deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt").Head.Flow.URL; got != "/flow/?focus=deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt#flow-deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt" {
 		t.Errorf("a commit message shows the flow at %q", got)
 	}
 	item := build(t, s, "/work/refund-api-k3ne")
-	if item.Head.Action.URL != "" || item.Body.(WorkItem).Status.Flow != link("Show in the flow", "/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne") {
-		t.Errorf("a work item shows the flow with %+v and %+v", item.Head.Action, item.Body.(WorkItem).Status.Flow)
+	if item.Head.Flow.URL != "" || item.Body.(WorkItem).Status.Flow != link("Show in the flow", "/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne") {
+		t.Errorf("a work item shows the flow with %+v and %+v", item.Head.Flow, item.Body.(WorkItem).Status.Flow)
 	}
 	if got := build(t, s, "/work/refund-bundle-p4kg").Body.(PackageFile).Status.Flow.URL; got != "/flow/?focus=work/refund-bundle-p4kg#flow-work/refund-bundle-p4kg" {
 		t.Errorf("a package file shows the flow at %q", got)

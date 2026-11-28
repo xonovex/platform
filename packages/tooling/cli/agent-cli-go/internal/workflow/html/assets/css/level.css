@@ -1,0 +1,20 @@
+/* A level of three as a shape beside its word: as many dark steps as the
+   level. */
+.level {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+
+.level__mark {
+  flex: none;
+}
+
+.level__step {
+  fill: var(--border);
+}
+
+.level__step--on {
+  fill: var(--strong);
+}
