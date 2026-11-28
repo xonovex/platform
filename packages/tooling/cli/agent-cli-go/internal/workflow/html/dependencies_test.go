@@ -16,10 +16,14 @@ var (
 	edgePath  = regexp.MustCompile(`<path class="dependency-graph__edge" data-done="(true|false)" d="M[0-9 C]+"/>`)
 	arrowHead = regexp.MustCompile(`<polygon class="dependency-graph__head" data-done="(true|false)" points="[0-9, ]+"/>`)
 	nodeTitle = regexp.MustCompile(`<title>([^<]*)</title>`)
-	itemList  = regexp.MustCompile(`(?s)<ol class="work-package__items" id="([a-z0-9-]+)".*?\n</li>\n</ol>\n`)
-	rowTitle  = regexp.MustCompile(`<a class="work-row__title" href="[^"]*">([^<]*)</a>`)
-	rowDeps   = regexp.MustCompile(`<p class="work-row__deps">Depends on: (.*)</p>`)
+	itemList  = regexp.MustCompile(`(?s)<div class="work-list" id="([a-z0-9-]+)">.*?</table>`)
+	rowTitle  = regexp.MustCompile(`<a class="work-list__title" href="[^"]*">([^<]*)</a>`)
+	rowNote   = regexp.MustCompile(`<p class="work-list__note">(.*?)</p>`)
 )
+
+// legendStart is where the legend of a drawn graph starts. The legend draws
+// a sample of each sign, which is no edge and no node of the graph.
+const legendStart = `<ul class="dependency-graph__legend">`
 
 // drawn renders a graph through the "graph" template alone.
 func drawn(t *testing.T, g *screen.Graph) string {
@@ -36,6 +40,7 @@ func drawn(t *testing.T, g *screen.Graph) string {
 // each node with its full title and status.
 func edgesOf(t *testing.T, name, drawing string, g *screen.Graph) {
 	t.Helper()
+	drawing, _, _ = strings.Cut(drawing, legendStart)
 	paths, heads := edgePath.FindAllStringSubmatch(drawing, -1), arrowHead.FindAllStringSubmatch(drawing, -1)
 	if len(paths) != len(g.Edges) || len(heads) != len(g.Edges) {
 		t.Fatalf("%s: %d paths and %d arrowheads for %d edges", name, len(paths), len(heads), len(g.Edges))
@@ -54,8 +59,8 @@ func edgesOf(t *testing.T, name, drawing string, g *screen.Graph) {
 		t.Fatalf("%s: %d nodes drawn for %d", name, len(titles), len(g.Nodes))
 	}
 	for i, n := range g.Nodes {
-		if titles[i][1] != escaped(n.Title+": "+n.Status) {
-			t.Errorf("%s: node %d is %q, want %q", name, i, titles[i][1], n.Title+": "+n.Status)
+		if titles[i][1] != escaped(n.Label) {
+			t.Errorf("%s: node %d is %q, want %q", name, i, titles[i][1], n.Label)
 		}
 	}
 }
@@ -67,9 +72,10 @@ func escaped(s string) string {
 
 // TestTheGraphOfEachPackageShowsWhatItsItemListSays saves the graph of each
 // package of the fixture pages as a golden file, and checks that the graph
-// describes the item list of its package by id, that each item of the list
-// is a node of the graph, and that the dependencies the rows name are the
-// edges of the drawing.
+// describes the item list of its package by id, that it stands before the
+// list, that each item of the list is a node of the graph, and that the
+// dependencies the notes of the rows name are the edges of the drawing that
+// are not done.
 func TestTheGraphOfEachPackageShowsWhatItsItemListSays(t *testing.T) {
 	for _, c := range []struct {
 		name string
@@ -97,16 +103,22 @@ func TestTheGraphOfEachPackageShowsWhatItsItemListSays(t *testing.T) {
 				continue
 			}
 			drawing, named := f[0], 0
+			if strings.Index(page, drawing) > strings.Index(page, list) {
+				t.Errorf("%s: the graph %s stands after its item list", c.name, f[1])
+			}
 			for _, title := range rowTitle.FindAllStringSubmatch(list, -1) {
 				if !strings.Contains(drawing, "<title>"+title[1]+": ") {
 					t.Errorf("%s: the graph %s lacks the item %s", c.name, f[1], title[1])
 				}
 			}
-			for _, deps := range rowDeps.FindAllStringSubmatch(list, -1) {
-				named += strings.Count(deps[1], "<a ") + strings.Count(deps[1], "<code>")
+			for _, note := range rowNote.FindAllStringSubmatch(list, -1) {
+				named += strings.Count(note[1], "Depends on ")
+				if strings.HasPrefix(note[1], "Waits on <") {
+					named += strings.Count(note[1], "<a ") + strings.Count(note[1], "<code>")
+				}
 			}
-			if paths := len(edgePath.FindAllString(drawing, -1)); paths != named {
-				t.Errorf("%s: the graph %s draws %d edges and the rows name %d dependencies", c.name, f[1], paths, named)
+			if paths := strings.Count(drawing, `<path class="dependency-graph__edge" data-done="false" d="M`) - strings.Count(drawing, `data-done="false" d="M1 6H28"`); paths != named {
+				t.Errorf("%s: the graph %s draws %d edges that are not done and the rows name %d dependencies", c.name, f[1], paths, named)
 			}
 			all.WriteString(drawing + "\n")
 		}
@@ -139,9 +151,10 @@ var workflowView = []struct {
 // graphOf builds the graph of the nodes and the edges from each dependency
 // to the node that depends on it, done when the dependency is delivered.
 func graphOf(id string, nodes []screen.Node, dependsOn [][]int) *screen.Graph {
-	g := &screen.Graph{ID: "graph-" + id, Caption: "Dependency graph of " + id, Describes: "items-" + id, Nodes: nodes}
+	g := &screen.Graph{ID: "graph-" + id, Caption: "Dependency graph of " + id, Summary: "what " + id + " holds", Describes: "items-" + id, Nodes: nodes}
 	var shapes []graph.Node
-	for _, n := range nodes {
+	for i, n := range nodes {
+		g.Nodes[i].Label = n.Title + ": " + n.Status + "."
 		shapes = append(shapes, graph.Node{Title: n.Title, Status: n.Status})
 	}
 	var edges []graph.Edge
@@ -163,7 +176,7 @@ func TestTheGraphsOfALargeBundleLongTitlesAndOtherPackagesShowEveryEdgeOnce(t *t
 		dependsOn = append(dependsOn, w.dependsOn)
 	}
 	long := []screen.Node{
-		{URL: "/work/a", Title: "Typed bundle keys in the skills and both checkers, with the parity cases of every rule that the recording-handoff skill states", Status: "to deliver, accepted", Tone: screen.Attention},
+		{URL: "/work/a", Title: "Typed bundle keys in the skills and both checkers, with the parity cases of every rule that the recording-handoff skill states", Status: "to deliver, accepted", Tone: screen.Attention, Marks: []screen.NodeMark{{Mark: screen.MarkDone, At: graph.Point{X: 30, Y: 50}}, {Mark: screen.MarkAccepted, At: graph.Point{X: 49, Y: 50}}}},
 		{URL: "/work/b", Title: "A title with a word wider than its box: Supercalifragilisticexpialidociousandevenlonger", Status: "to validate", Tone: screen.Attention},
 		{Title: "work/missing-zz9z", Status: "not in the bundle", Tone: screen.Attention},
 		{URL: "/work/c", Title: "Überprüfung der Abhängigkeiten zwischen den Änderungen & <Werkzeugen>", Status: "delivered, in Other package", Tone: screen.Positive, External: "in Other package"},
@@ -176,18 +189,54 @@ func TestTheGraphsOfALargeBundleLongTitlesAndOtherPackagesShowEveryEdgeOnce(t *t
 		"long-titles":   {graphOf("long-titles", long, [][]int{{3}, {0, 2}, nil, nil}), 3},
 		"no-edges":      {graphOf("no-edges", long[:2], [][]int{nil, nil}), 0},
 	} {
+		c.g.Open = c.edges > 0
 		drawing := drawn(t, c.g)
 		golden(t, "graphs/"+name, []byte(drawing))
 		if len(c.g.Edges) != c.edges {
 			t.Errorf("%s: %d edges, want %d", name, len(c.g.Edges), c.edges)
 		}
 		edgesOf(t, name, drawing, c.g)
-		if open := strings.HasPrefix(drawing, `<details class="work-package__graph disclosure" open>`); open != (c.edges > 0) {
-			t.Errorf("%s: the graph is open %v with %d edges", name, open, c.edges)
+		if open := strings.HasPrefix(drawing, `<details class="work-package__graph disclosure" open>`); open != c.g.Open {
+			t.Errorf("%s: the graph is open %v, want %v", name, open, c.g.Open)
+		}
+		if !strings.Contains(drawing, `Dependency graph <span class="work-package__graph-facts">what `+name+` holds</span></summary>`) || strings.Contains(drawing, legendStart) {
+			t.Errorf("%s: the summary or the legend of a graph without keys is wrong:\n%s", name, drawing)
+		}
+	}
+	marked := drawn(t, graphOf("long-titles", long, [][]int{nil, nil, nil, nil}))
+	for _, want := range []string{
+		`<svg class="dependency-graph__mark" x="30" y="50" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done"`,
+		`<svg class="dependency-graph__mark" x="49" y="50" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="accepted"`,
+	} {
+		if !strings.Contains(marked, want) {
+			t.Errorf("the node lacks the mark %s:\n%s", want, marked)
 		}
 	}
 	external := drawn(t, graphOf("long-titles", long, [][]int{nil, nil, nil, nil}))
 	if !strings.Contains(external, `<a class="dependency-graph__node" href="/work/c" data-tone="positive" data-external="true">`) || !strings.Contains(external, `<g class="dependency-graph__node" data-tone="attention">`) {
 		t.Errorf("the graph does not mark the item of another package or the missing item:\n%s", external)
+	}
+}
+
+func TestTheLegendOfAGraphExplainsOnlyTheSignsThatTheGraphUses(t *testing.T) {
+	entries := map[string]screen.GraphKeys{
+		"The item waits on this dependency.":                             {Waits: true},
+		"The dependency is done.":                                        {Done: true},
+		"The item is failing.":                                           {Failing: true},
+		"The item is in another package.":                                {External: true},
+		"The three marks are the steps Implement, Validate and Deliver.": {Marks: true},
+	}
+	for sentence, keys := range entries {
+		g := graphOf("keys", []screen.Node{{Title: "One", Status: "waiting"}}, [][]int{nil})
+		g.Keys = keys
+		drawing := drawn(t, g)
+		if strings.Count(drawing, `<li class="dependency-graph__key">`) != 1 || !strings.Contains(drawing, sentence+"</li>") {
+			t.Errorf("the legend of %+v is not the one entry %q:\n%s", keys, sentence, drawing)
+		}
+	}
+	g := graphOf("keys", []screen.Node{{Title: "One", Status: "waiting"}}, [][]int{nil})
+	g.Keys = screen.GraphKeys{Waits: true, Done: true, Failing: true, External: true, Marks: true}
+	if drawing := drawn(t, g); strings.Count(drawing, `<li class="dependency-graph__key">`) != len(entries) || strings.Count(drawing, `aria-hidden="true"`) < len(entries) {
+		t.Errorf("the legend of every sign is:\n%s", drawing)
 	}
 }

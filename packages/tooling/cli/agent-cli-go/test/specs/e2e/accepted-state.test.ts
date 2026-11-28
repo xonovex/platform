@@ -9,12 +9,11 @@ import {fixtures, harness, visit, type Session} from "./support/viewer.js";
 const bundle = join(fixtures, "loyalty-points");
 const decision = "The slow points API ships as it is";
 
-/** The row of the work item: the list item with its title link and its concept ID. */
-function row(page: Page, title: string, id: string): Locator {
+/** The row of the work item: the table row with its title link. */
+function row(page: Page, title: string): Locator {
   return page
-    .getByRole("listitem")
-    .filter({has: page.getByRole("link", {name: title, exact: true})})
-    .filter({has: page.getByText(id, {exact: true})});
+    .getByRole("row")
+    .filter({has: page.getByRole("link", {name: title, exact: true})});
 }
 
 /** The step of the track of a row, by its label. */
@@ -22,11 +21,11 @@ function step(within: Locator, label: string): Locator {
   return within.getByRole("listitem").filter({hasText: label});
 }
 
-/** The row of a table with the criterion ID in its first cell. */
+/** The entry of the criteria list with the criterion ID. */
 function criterion(page: Page, id: string): Locator {
   return page
-    .getByRole("row")
-    .filter({has: page.getByRole("cell", {name: id, exact: true})});
+    .getByRole("listitem")
+    .filter({has: page.getByText(id, {exact: true})});
 }
 
 describe("an accepted work item of the workflow viewer", () => {
@@ -45,12 +44,12 @@ describe("an accepted work item of the workflow viewer", () => {
   it("shows its state as accepted, not failing, on the work page", async () => {
     const {page, viewer} = session;
     await visit(page, viewer.base + "/work/", "/work/");
-    const api = row(page, "Points API", "work/points-api-r2xk");
+    const api = row(page, "Points API");
     expect(await api.count()).toBe(1);
     expect(await api.innerText()).toMatch(/^to deliver/);
     expect(await api.innerText()).not.toMatch(/fail/);
     expect(await step(api, "Validate").innerText()).toMatch(
-      /Validate\s+accepted\s+Verdict, independent/,
+      /Validate:\s*accepted/,
     );
     expect(await api.innerText()).toContain(`${decision} accepts c2.`);
     // The summary counts it under its state, never as failing.
@@ -68,20 +67,23 @@ describe("an accepted work item of the workflow viewer", () => {
     });
     expect(await rollout.innerText()).toMatch(/^Points rollout\s*waiting/);
     expect(await rollout.getByText("failing", {exact: true}).count()).toBe(0);
-    const email = row(page, "Points email", "work/points-email-t6jw");
+    const email = row(page, "Points email");
     expect(await email.innerText()).toMatch(/^to implement/);
     expect(await step(email, "Implement").innerText()).toMatch(
       /not started\s+\(the next step\)/,
     );
-    expect(await email.innerText()).toContain(
-      "Depends on: Points API: done (accepted)",
-    );
-    // The dependency graph of the package names the same state in words.
+    // A row names a dependency only when the dependency is not done.
+    expect(await email.innerText()).not.toMatch(/Depends on|Waits on/);
+    // The dependency graph of the package names the same state in words,
+    // and draws the dependency as done.
     expect(
       await rollout
         .getByRole("link", {name: "Points API: to deliver, accepted"})
         .count(),
     ).toBe(1);
+    const graph = rollout.getByRole("figure");
+    expect(await graph.innerText()).toContain("The dependency is done");
+    expect(await graph.innerText()).not.toContain("not done");
     // The validation phase of the overview counts it with the passed items.
     await visit(page, viewer.base + "/", "/");
     const main = page.getByRole("main");
@@ -123,17 +125,16 @@ describe("an accepted work item of the workflow viewer", () => {
     const status = page.getByRole("region", {name: "Status"});
     expect(await status.innerText()).toMatch(/^Status\s+to deliver/);
     expect(await step(status, "Validate").innerText()).toMatch(
-      /Validate\s+accepted/,
+      /Validate\s*:\s*accepted\s+Verdict, independent/,
     );
-    expect(await page.getByRole("main").innerText()).toContain(
-      `${decision} accepts the fail result of c2. The verdict still gives fail for c2. The item does not count as failing.`,
-    );
+    // The entry of the accepted criterion is open, so its acceptance shows.
     const c2 = criterion(page, "c2");
-    expect(await c2.innerText()).toMatch(
-      new RegExp(`accepted\\s+verdict: fail\\s+by ${decision}`),
+    expect(await c2.innerText()).toMatch(/^accepted\s+c2/);
+    expect(await c2.innerText()).toContain(
+      `The verdict gives fail. ${decision} accepts this result, so the item does not count as failing.`,
     );
     expect(await c2.getByRole("link", {name: decision}).count()).toBe(1);
-    expect(await criterion(page, "c1").innerText()).toMatch(/\bpass\b/);
+    expect(await criterion(page, "c1").innerText()).toMatch(/^pass\s+c1/);
   });
 
   it("shows the verdict as accepted with its result and the decision", async () => {
@@ -149,8 +150,9 @@ describe("an accepted work item of the workflow viewer", () => {
       `1 of 2 criteria pass. c2 fails, and ${decision} accepts it.`,
     );
     const c2 = criterion(page, "c2");
-    expect(await c2.innerText()).toMatch(
-      new RegExp(`accepted\\s+verdict: fail\\s+by ${decision}`),
+    expect(await c2.innerText()).toMatch(/^accepted\s+c2/);
+    expect(await c2.innerText()).toContain(
+      `The verdict gives fail. ${decision} accepts this result, so the item does not count as failing.`,
     );
     expect(await c2.getByRole("link", {name: decision}).count()).toBe(1);
   });

@@ -1,0 +1,46 @@
+/* The summary on top of a list of work items: a panel with one set of the
+   items, or two sets side by side from 44rem of its own width. */
+.work-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  container-type: inline-size;
+}
+
+.work-summary__part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.work-summary__title {
+  margin: 0;
+  color: var(--secondary);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+
+.work-summary__text,
+.work-summary__action {
+  margin: 0;
+}
+
+.work-summary__parts {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+@container (min-width: 44rem) {
+  .work-summary__parts {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--sp-8);
+  }
+}

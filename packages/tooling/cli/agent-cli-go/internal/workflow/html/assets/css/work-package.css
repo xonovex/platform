@@ -1,5 +1,5 @@
 .work-package {
-  margin-block: var(--sp-12) 0;
+  margin-block: var(--sp-8) 0;
 }
 
 .work-package__head {
@@ -26,22 +26,25 @@
   color: var(--secondary);
 }
 
-/* The rows lay out by the width of the list, so they fit the main column
-   at any viewport. */
-.work-package__items {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  margin: var(--sp-4) 0 0;
-  padding: 0;
-  list-style: none;
-  container-type: inline-size;
-}
-
+/* The graph stands between the head of the package and its rows. Its
+   summary says what it holds, so a closed graph tells the reader whether to
+   open it. */
 .work-package__graph {
-  margin: var(--sp-4) 0 0;
+  margin: var(--sp-3) 0 0;
   border: 0;
 }
+
 .work-package__graph-summary {
+  flex-wrap: wrap;
   padding-inline: 0;
+}
+
+.work-package__graph-facts {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+.work-package__graph > .dependency-graph {
+  margin: 0 0 var(--sp-4);
 }

@@ -1,5 +1,45 @@
 {{define "main" -}}
-{{template "section" (part "delivery-items" "Work items")}}
-{{template "entries" .Items}}
+{{- if .Groups}}
+<section class="work-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="work-summary__parts">
+<div class="work-summary__part">
+<h3 class="work-summary__title">By delivery</h3>
+{{template "meter" .Summary}}
+</div>
+</div>
 </section>
+{{- range .Groups}}
+<section class="delivery-group" aria-labelledby="{{.ID}}">
+<h2 class="delivery-group__title" id="{{.ID}}">{{template "value" .Word}}<span class="delivery-group__count">{{.Count}}</span><span class="visually-hidden"> {{.Unit}}</span></h2>
+{{- if .Rows}}
+<div class="work-list">
+<div class="work-list__frame">
+<table class="work-list__table">
+<caption class="visually-hidden">Work items with the delivery {{.Word.Text}} and their delivery documents</caption>
+<thead><tr><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col">Commit messages</th><th class="work-list__head" scope="col">Pull request</th><th class="work-list__head" scope="col">Comments</th></tr></thead>
+<tbody>
+{{- range .Rows}}
+<tr class="work-list__row"><th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="{{.Item.URL}}">{{.Item.Text}}</a></th><td class="work-list__cell work-list__cell--documents" data-label="Commit messages">{{template "delivery-documents" .Commits}}</td><td class="work-list__cell work-list__cell--documents" data-label="Pull request">{{template "delivery-documents" .PullRequest}}</td><td class="work-list__cell work-list__cell--documents" data-label="Comments">{{template "delivery-documents" .Comments}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+</div>
+{{- else}}
+<ul class="title-list" aria-labelledby="{{.ID}}">
+{{- range .Titles}}
+<li class="title-list__item">{{template "value" .}}</li>
+{{- end}}
+</ul>
+{{- end}}
+</section>
+{{- end}}
+{{- else}}
+<div class="empty-state"><p class="empty-state__title">The change has no current work item.</p></div>
+{{- end}}
+{{- end}}
+
+{{define "delivery-documents" -}}
+{{if .}}<ul class="work-list__docs">{{range .}}<li class="work-list__doc">{{template "value" .}}</li>{{end}}</ul>{{else}}<span class="work-list__quiet">none</span>{{end}}
 {{- end}}

@@ -1,8 +1,11 @@
 /* A dependency graph keeps the size its text is laid out for, so a wide one
    scrolls in its own focusable region instead of shrinking its text. A node
    takes the fill and border of the diagram role of its tone; an item of
-   another package takes the panel role. An edge whose dependency is not done
-   is thick, and the legend and the item rows say the same in words. */
+   another package takes the panel role. A node of a current item shows the
+   marks of its three steps before its state. An edge whose dependency is not
+   done is thick. The legend draws each sign beside its meaning and has only
+   the signs that the graph uses; the rows of the items say the same in
+   words. */
 .dependency-graph {
   margin: var(--sp-2) 0 0;
 }
@@ -81,29 +84,43 @@
   fill: var(--secondary);
 }
 
+/* The mark fills the square that the node gives it, whatever the size of
+   the text of the page. */
+.dependency-graph__mark > .status-mark {
+  width: 100%;
+  height: 100%;
+}
+
 .dependency-graph__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-1) var(--sp-6);
+  gap: var(--sp-2) var(--sp-6);
   margin: var(--sp-3) 0 0;
+  padding: 0;
   color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
+  list-style: none;
 }
 
 .dependency-graph__key {
-  display: flex;
-  gap: var(--sp-1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 
-.dependency-graph__term {
-  color: var(--text);
-  font-weight: var(--fw-semibold);
-}
-.dependency-graph__term::after {
-  content: ":";
+.dependency-graph__sample {
+  flex: none;
 }
 
-.dependency-graph__meaning {
-  margin: 0;
+.dependency-graph__sample-box {
+  fill: var(--red-soft);
+  stroke: var(--red-strong);
+  stroke-dasharray: 4 3;
+}
+
+.dependency-graph__sample-box[data-external="true"] {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-dasharray: none;
 }

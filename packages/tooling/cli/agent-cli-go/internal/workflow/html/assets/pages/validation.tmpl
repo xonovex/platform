@@ -1,8 +1,52 @@
 {{define "main" -}}
+{{- if .Rows}}
+<section class="work-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="work-summary__parts">
+<div class="work-summary__part">
+<h3 class="work-summary__title">By proof</h3>
+{{template "meter" .Summary}}
+</div>
+<div class="work-summary__part">
+<h3 class="work-summary__title">Tree check</h3>
+<p class="work-summary__text">{{.Tree}}</p>
+<p class="work-summary__action"><a class="button button--secondary button--sm" href="{{.Action.URL}}">{{.Action.Text}}</a></p>
+</div>
+</div>
+</section>
 {{template "section" (part "proof" "Proof")}}
-{{template "table" .Items}}
+<div class="work-list">
+<div class="work-list__frame">
+<table class="work-list__table">
+<caption class="visually-hidden">The proof of each current work item, its verdict and its last tree check</caption>
+<thead>
+<tr><th class="work-list__head" scope="col">Proof</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col">Criteria that pass</th><th class="work-list__head" scope="col">Verdict</th><th class="work-list__head work-list__cell--tree" scope="col">Tree check</th></tr>
+</thead>
+<tbody>
+{{- range .Rows}}
+<tr class="work-list__row"{{if eq .Proof.Tone "risk"}} data-tone="risk"{{end}}>
+<td class="work-list__cell work-list__cell--proof">{{template "value" .Proof}}</td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="{{.Item.URL}}">{{.Item.Text}}</a>{{with .Note}}<p class="work-list__note">{{template "sentence" .}}</p>{{end}}</th>
+<td class="work-list__cell work-list__cell--criteria" data-label="Criteria">{{if .Pips}}<span class="result-pips">{{template "result-pips" .Pips}}<span class="result-pips__text">{{.Count}}<span class="visually-hidden"> {{.Unit}}</span></span></span>{{else}}<span class="work-list__quiet">no result</span>{{end}}</td>
+<td class="work-list__cell work-list__cell--verdict">{{if .Verdict.URL}}<a href="{{.Verdict.URL}}">{{.Verdict.Text}}<span class="visually-hidden"> of {{.Item.Text}}</span></a>{{range .Meta}} <span class="work-list__quiet">{{template "value" .}}</span>{{end}} <span class="work-list__quiet">{{template "age" .Age}}</span>{{else}}<span class="work-list__quiet">no verdict</span>{{end}}</td>
+<td class="work-list__cell work-list__cell--tree"{{if $.Checked}} data-label="Tree check"{{end}}>{{if $.Checked}}{{template "value" .Check.State}} <span class="work-list__quiet">{{if .Check.At.At.IsZero}}never{{else}}{{template "age" .Check.At}}{{end}}</span> {{end}}<a class="work-list__action" href="{{.Check.Action}}">Check now<span class="visually-hidden"> {{.Item.Text}}</span></a></td>
+</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- with .Shared}}
+<p class="work-list__shared">{{.}}</p>
+{{- end}}
+</div>
 </section>
-{{template "section" (part "verdicts" "Verdicts")}}
-{{template "entries" .Verdicts}}
-</section>
+{{- else}}
+<div class="empty-state"><p class="empty-state__title">The change has no current work item.</p></div>
+{{- end}}
+{{- with .Earlier}}
+<details class="disclosure" id="earlier-verdicts">
+<summary class="disclosure__summary">Earlier verdicts ({{len .}})</summary>
+<div class="disclosure__body">{{template "entries" .}}</div>
+</details>
+{{- end}}
 {{- end}}

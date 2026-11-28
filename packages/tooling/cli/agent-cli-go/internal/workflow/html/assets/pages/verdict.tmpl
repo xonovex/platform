@@ -2,7 +2,11 @@
 {{template "status-panel" .Status}}
 {{template "notices" .Notices}}
 {{template "section" (part "results" "Results")}}
-{{template "table" .Results}}
+{{- if .Results.Rows}}
+{{template "criteria" .Results}}
+{{- else}}
+<p class="page-section__empty">The verdict has no result.</p>
+{{- end}}
 </section>
 {{template "details" .Facts}}
 {{template "record" .Record}}

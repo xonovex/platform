@@ -1,0 +1,27 @@
+/* Titles of work items that share one state, in columns of about 18rem that
+   read from top to bottom. */
+.title-list {
+  columns: 18rem;
+  column-gap: var(--sp-8);
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  line-height: var(--lh-ui);
+  list-style: none;
+}
+
+.title-list__item {
+  padding-block: var(--sp-1);
+  break-inside: avoid;
+}
+
+/* On a touch screen the link takes a tap a line above and below its text. */
+@media (pointer: coarse) {
+  .title-list__item {
+    padding-block: var(--sp-2);
+  }
+
+  .title-list__item a {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}

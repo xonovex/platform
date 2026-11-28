@@ -7,35 +7,46 @@
 <polygon class="dependency-graph__head" data-done="false" points="659,115 664,124 669,115"/>
 </g>
 <a class="dependency-graph__node" href="/work/refund-api-k3ne" data-tone="attention">
-<title>Refund API: to validate</title>
+<title>Refund API: to validate. Implement done, Validate self-checked, Deliver prepared.</title>
 <rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="39">Refund API</text>
-<text class="dependency-graph__state" x="30" y="61">to validate</text>
+<svg class="dependency-graph__mark" x="30" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<svg class="dependency-graph__mark" x="68" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<text class="dependency-graph__state" x="92" y="61">to validate</text>
 </a>
 <a class="dependency-graph__node" href="/work/refund-email-c5rt" data-tone="attention">
-<title>Refund email: to validate</title>
+<title>Refund email: to validate. Implement done, Validate changed, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="280" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="294" y="39">Refund email</text>
-<text class="dependency-graph__state" x="294" y="61">to validate</text>
+<svg class="dependency-graph__mark" x="294" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="313" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<svg class="dependency-graph__mark" x="332" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="356" y="61">to validate</text>
 </a>
 <a class="dependency-graph__node" href="/work/refund-ledger-q7wd" data-tone="risk">
-<title>Refund ledger entry: failing</title>
+<title>Refund ledger entry: failing. Implement done, Validate failing, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="544" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="558" y="39">Refund ledger entry</text>
-<text class="dependency-graph__state" x="558" y="61">failing</text>
+<svg class="dependency-graph__mark" x="558" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="577" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="failing" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-failing"/></svg></svg>
+<svg class="dependency-graph__mark" x="596" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="620" y="61">failing</text>
 </a>
 <a class="dependency-graph__node" href="/work/refund-report-x4dn" data-tone="neutral">
-<title>Refund report: waiting</title>
+<title>Refund report: waiting. Implement not started, Validate not validated, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="544" y="124" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="558" y="147">Refund report</text>
-<text class="dependency-graph__state" x="558" y="169">waiting</text>
+<svg class="dependency-graph__mark" x="558" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<svg class="dependency-graph__mark" x="577" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<svg class="dependency-graph__mark" x="596" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="620" y="169">waiting</text>
 </a>
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
+<ul class="dependency-graph__legend">
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 36 12" width="36" height="12" aria-hidden="true" focusable="false"><path class="dependency-graph__edge" data-done="false" d="M1 6H28"/><polygon class="dependency-graph__head" data-done="false" points="27,2 35,6 27,10"/></svg>The item waits on this dependency.</li>
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 28 16" width="28" height="16" aria-hidden="true" focusable="false"><rect class="dependency-graph__sample-box" x="1" y="1" width="26" height="14" rx="3"/></svg>The item is failing.</li>
+<li class="dependency-graph__key"><span class="step-track step-track--marks" aria-hidden="true"><span class="step-track__steps"><span class="step-track__step"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></span></span>The three marks are the steps Implement, Validate and Deliver.</li>
+</ul>
 </figure>

@@ -59,8 +59,8 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#proof"><span class="sidebar-nav__text">Proof</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#verdicts"><span class="sidebar-nav__text">Verdicts</span></a></li>
 </ul>
 </nav>
 <details class="layout__nav sidebar-nav sidebar-nav--narrow">
@@ -86,8 +86,8 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#proof"><span class="sidebar-nav__text">Proof</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#verdicts"><span class="sidebar-nav__text">Verdicts</span></a></li>
 </ul>
 </nav>
 </details>
@@ -103,45 +103,74 @@
 <h1 class="page-head__title">Validation</h1>
 </div>
 <p class="page-head__lead">4 work items: 1 not validated, 1 failing, 1 self-checked and 1 changed.</p>
-<p class="page-head__action"><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;return=%2Fverdicts%2F">Check every work item now</a></p>
 </header>
-<section class="page-section" aria-labelledby="proof">
-<h2 class="page-section__title" id="proof">Proof</h2>
 
-<div class="record-table">
-<div class="record-table__scroll" role="region" tabindex="0" aria-label="The proof of each current work item and its last tree check">
-<table class="record-table__table">
-<caption class="record-table__caption visually-hidden">The proof of each current work item and its last tree check</caption>
-<thead>
-<tr><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Work item</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Proof</th><th class="record-table__head record-table__cell record-table__cell--plain" scope="col">Verdict</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Tree check</th><th class="record-table__head record-table__cell record-table__cell--plain" scope="col">Checked</th><th class="record-table__head record-table__cell record-table__cell--plain" scope="col">Check</th></tr>
-</thead>
-<tbody>
-<tr><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Work item</span><span class="record-table__value"><a href="/work/refund-api-k3ne">Refund API</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Proof</span><span class="record-table__value"><span class="badge badge--blue">self-checked</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Verdict</span><span class="record-table__value"><a href="/verdicts/refund-api-k3ne">Verdict, self check</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Tree check</span><span class="record-table__value"><span class="badge badge--green">matches</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Checked</span><span class="record-table__value"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Check</span><span class="record-table__value"><a href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fverdicts%2F">Check work/refund-api-k3ne</a></span></td></tr>
-<tr><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Work item</span><span class="record-table__value"><a href="/work/refund-email-c5rt">Refund email</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Proof</span><span class="record-table__value"><span class="badge badge--blue">changed</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Verdict</span><span class="record-table__value"><a href="/verdicts/refund-email-c5rt">Verdict, independent</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Tree check</span><span class="record-table__value"><span class="badge badge--blue">differs</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Checked</span><span class="record-table__value"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Check</span><span class="record-table__value"><a href="/_/check?bundle=&amp;item=work%2Frefund-email-c5rt&amp;return=%2Fverdicts%2F">Check work/refund-email-c5rt</a></span></td></tr>
-<tr><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Work item</span><span class="record-table__value"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Proof</span><span class="record-table__value"><span class="badge badge--red">failing</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Verdict</span><span class="record-table__value"><a href="/verdicts/refund-ledger-q7wd">Verdict, independent</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Tree check</span><span class="record-table__value"><span class="badge badge--blue">worktree elsewhere</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Checked</span><span class="record-table__value"><time datetime="2026-11-20T11:15:00Z">2026-11-20 11:15 UTC</time> (45 minutes ago)</span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Check</span><span class="record-table__value"><a href="/_/check?bundle=&amp;item=work%2Frefund-ledger-q7wd&amp;return=%2Fverdicts%2F">Check work/refund-ledger-q7wd</a></span></td></tr>
-<tr><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Work item</span><span class="record-table__value"><a href="/work/refund-report-x4dn">Refund report</a></span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Proof</span><span class="record-table__value"><span class="badge">not validated</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Verdict</span><span class="record-table__value">no verdict</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Tree check</span><span class="record-table__value"><span class="badge">not checked</span></span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Checked</span><span class="record-table__value">never</span></td><td class="record-table__cell record-table__cell--plain"><span class="record-table__label" aria-hidden="true">Check</span><span class="record-table__value"><a href="/_/check?bundle=&amp;item=work%2Frefund-report-x4dn&amp;return=%2Fverdicts%2F">Check work/refund-report-x4dn</a></span></td></tr>
-</tbody>
-</table>
+<section class="work-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="work-summary__parts">
+<div class="work-summary__part">
+<h3 class="work-summary__title">By proof</h3>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="25%" height="100%"><title>not validated: 1</title><rect class="meter__fill" data-tone="neutral"/></svg><svg class="meter__segment" x="25%" width="25%" height="100%"><title>failing: 1</title><rect class="meter__fill" data-tone="risk"/></svg><svg class="meter__segment" x="50%" width="25%" height="100%"><title>self-checked: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="75%" width="25%" height="100%"><title>changed: 1</title><rect class="meter__fill" data-tone="attention"/></svg></svg>
+<ul class="meter__legend" aria-label="Work items by proof">
+<li class="meter__key"><span class="meter__word"><span class="badge">not validated</span></span><span class="meter__count">1</span><span class="meter__note">The item has no verdict.</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--red">failing</span></span><span class="meter__count">1</span><span class="meter__note">The verdict fails a criterion that no decision accepts.</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">self-checked</span></span><span class="meter__count">1</span><span class="meter__note">The implementer wrote the verdict, so the item needs an independent verdict.</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">changed</span></span><span class="meter__count">1</span><span class="meter__note">The work changed after the verdict, so the item needs a new verdict.</span></li>
+</ul>
+</div>
+</div>
+<div class="work-summary__part">
+<h3 class="work-summary__title">Tree check</h3>
+<p class="work-summary__text">Tree check: 1 matches, 1 differs, 1 worktree elsewhere and 1 not checked.</p>
+<p class="work-summary__action"><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;return=%2Fverdicts%2F">Check every work item now</a></p>
 </div>
 </div>
 </section>
-<section class="page-section" aria-labelledby="verdicts">
-<h2 class="page-section__title" id="verdicts">Verdicts</h2>
-
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/verdicts/refund-api-k3ne">Verdict of refund-api-k3ne</a> self check 2 of 2 criteria pass</span>
-<span class="item-list__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/verdicts/refund-email-c5rt">Verdict of refund-email-c5rt</a> independent 1 of 1 criterion passes</span>
-<span class="item-list__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/verdicts/refund-ledger-q7wd">Verdict of refund-ledger-q7wd</a> independent 1 of 2 criteria pass</span>
-<span class="item-list__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span>
-</li>
-</ul>
+<section class="page-section" aria-labelledby="proof">
+<h2 class="page-section__title" id="proof">Proof</h2>
+<div class="work-list">
+<div class="work-list__frame">
+<table class="work-list__table">
+<caption class="visually-hidden">The proof of each current work item, its verdict and its last tree check</caption>
+<thead>
+<tr><th class="work-list__head" scope="col">Proof</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col">Criteria that pass</th><th class="work-list__head" scope="col">Verdict</th><th class="work-list__head work-list__cell--tree" scope="col">Tree check</th></tr>
+</thead>
+<tbody>
+<tr class="work-list__row">
+<td class="work-list__cell work-list__cell--proof"><span class="badge badge--blue">self-checked</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-api-k3ne">Refund API</a></th>
+<td class="work-list__cell work-list__cell--criteria" data-label="Criteria"><span class="result-pips"><span class="result-pips__row" aria-hidden="true"><span class="result-pips__pip" data-result="pass"></span><span class="result-pips__pip" data-result="pass"></span></span><span class="result-pips__text">2 of 2<span class="visually-hidden"> criteria pass</span></span></span></td>
+<td class="work-list__cell work-list__cell--verdict"><a href="/verdicts/refund-api-k3ne">Verdict<span class="visually-hidden"> of Refund API</span></a> <span class="work-list__quiet">self check</span> <span class="work-list__quiet"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></td>
+<td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge badge--green">matches</span> <span class="work-list__quiet"><time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time></span> <a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Refund API</span></a></td>
+</tr>
+<tr class="work-list__row">
+<td class="work-list__cell work-list__cell--proof"><span class="badge badge--blue">changed</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-email-c5rt">Refund email</a></th>
+<td class="work-list__cell work-list__cell--criteria" data-label="Criteria"><span class="result-pips"><span class="result-pips__row" aria-hidden="true"><span class="result-pips__pip" data-result="pass"></span></span><span class="result-pips__text">1 of 1<span class="visually-hidden"> criterion passes</span></span></span></td>
+<td class="work-list__cell work-list__cell--verdict"><a href="/verdicts/refund-email-c5rt">Verdict<span class="visually-hidden"> of Refund email</span></a> <span class="work-list__quiet">independent</span> <span class="work-list__quiet"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></td>
+<td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge badge--blue">differs</span> <span class="work-list__quiet"><time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time></span> <a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Frefund-email-c5rt&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Refund email</span></a></td>
+</tr>
+<tr class="work-list__row" data-tone="risk">
+<td class="work-list__cell work-list__cell--proof"><span class="badge badge--red">failing</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-ledger-q7wd">Refund ledger entry</a></th>
+<td class="work-list__cell work-list__cell--criteria" data-label="Criteria"><span class="result-pips"><span class="result-pips__row" aria-hidden="true"><span class="result-pips__pip" data-result="pass"></span><span class="result-pips__pip" data-result="fail"></span></span><span class="result-pips__text">1 of 2<span class="visually-hidden"> criteria pass</span></span></span></td>
+<td class="work-list__cell work-list__cell--verdict"><a href="/verdicts/refund-ledger-q7wd">Verdict<span class="visually-hidden"> of Refund ledger entry</span></a> <span class="work-list__quiet">independent</span> <span class="work-list__quiet"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></td>
+<td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge badge--blue">worktree elsewhere</span> <span class="work-list__quiet"><time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time></span> <a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Frefund-ledger-q7wd&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Refund ledger entry</span></a></td>
+</tr>
+<tr class="work-list__row">
+<td class="work-list__cell work-list__cell--proof"><span class="badge">not validated</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-report-x4dn">Refund report</a></th>
+<td class="work-list__cell work-list__cell--criteria" data-label="Criteria"><span class="work-list__quiet">no result</span></td>
+<td class="work-list__cell work-list__cell--verdict"><span class="work-list__quiet">no verdict</span></td>
+<td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge">not checked</span> <span class="work-list__quiet">never</span> <a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Frefund-report-x4dn&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Refund report</span></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="work-list__shared">The same for all 3 verdicts: written by agent.</p>
+</div>
 </section>
 </main>
 </div>

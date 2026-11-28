@@ -6,24 +6,22 @@ import (
 )
 
 // Verdict is the page of a verdict: what it found and whether it still
-// holds, then each result.
+// holds, then each result with the sentence of its criterion.
 type Verdict struct {
 	Record
 	Status  StatusPanel
-	Results Table
+	Results Criteria
 }
 
 func (s site) verdict(b *bundle, d document, v workflow.Verdict) content {
 	item, current := b.item(v.Work)
 	latest := current && item.Progress.Verdict != nil && item.Progress.Verdict.ID == v.ID
 	criteria := map[string]progress.Criterion{}
-	var notices []Notice
 	page := Verdict{}
 	if latest {
 		for _, c := range item.Progress.Criteria {
 			criteria[c.Criterion.ID] = c
 		}
-		notices = b.acceptanceNotices(item.Progress)
 		check := s.check(b, item, b.documentURL(v.ID))
 		page.Status = StatusPanel{State: proofClass(item.Class), Next: b.findings(v, criteria), Check: &check}
 	} else {
@@ -32,20 +30,29 @@ func (s site) verdict(b *bundle, d document, v workflow.Verdict) content {
 			page.Status.Next = []Value{text("A later verdict replaces this verdict: "), b.link(item.Progress.Verdict.ID), text(".")}
 		}
 	}
-	page.Status.Facts = []Fact{{Label: "Source", Values: []Value{text(spoken(v.Source))}}}
-	page.Record = s.record(b, d, notices,
+	page.Status.Age = s.changed(b, v.Meta)
+	page.Status.Facts = []Fact{{Label: "Work item", Values: []Value{b.link(v.Work)}}, {Label: "Source", Values: []Value{text(spoken(v.Source))}}}
+	page.Record = s.record(b, d, nil,
 		Fact{Label: "Work item", Values: []Value{b.link(v.Work)}},
 		Fact{Label: "Worktree hash", Values: hash(v.WorktreeHashMethod, v.WorktreeHash)},
 		Fact{Label: "Change hash", Values: hash(v.ChangeHashMethod, v.ChangeHash)},
 	)
-	page.Results = Table{Caption: "The result of each criterion with its evidence", Columns: []Column{{"Criterion", Key}, {"Result", Status}, {"Evidence", Prose}}}
-	for _, r := range v.Results {
-		result := Result{Word: outcome(r.Outcome)}
-		if c, found := criteria[r.Criterion]; found {
-			result = b.result(c)
+	sentences := map[string]string{}
+	for _, w := range b.View.Model.WorkItems {
+		if w.ID == v.Work {
+			for _, c := range w.Criteria {
+				sentences[c.ID] = c.Text
+			}
 		}
-		page.Results.Rows = append(page.Results.Rows, Row{ID: anchor("criterion", r.Criterion), Cells: []Cell{{Values: []Value{code(r.Criterion)}}, {Result: &result}, {Values: []Value{text(r.Evidence)}}}})
 	}
+	var rows []Criterion
+	for _, r := range v.Results {
+		row := b.criterionRow(r.Criterion, sentences[r.Criterion], r.Outcome, criteria[r.Criterion])
+		row.Facts = append(row.Facts, proseFacts("Evidence", r.Evidence)...)
+		rows = append(rows, row)
+	}
+	page.Results = criteriaOf(rows, false)
+	page.Status.Pips = page.Results.Pips
 	h := s.head(b, d)
 	h.Title = "Verdict of " + b.link(v.Work).Text
 	parts := []NavEntry{part("Status", "status"), part("Results", "results"), part("Details", "details")}

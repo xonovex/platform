@@ -1,0 +1,51 @@
+/* One small square for each criterion of a verdict, in the order of the
+   criteria: filled for pass, a soft square for accepted, a cross for fail or
+   blocked, and an empty square for no result. The text beside the pips says
+   the same in words. */
+.result-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+
+.result-pips__row {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.result-pips__pip {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 2px;
+}
+
+.result-pips__pip[data-result="pass"] {
+  border-color: var(--green-strong);
+  background: var(--green-strong);
+}
+
+.result-pips__pip[data-result="accepted"] {
+  border-color: var(--green-strong);
+  background: var(--green-soft);
+}
+
+.result-pips__pip[data-result="fail"],
+.result-pips__pip[data-result="blocked"] {
+  border-color: var(--red-strong);
+  background:
+    linear-gradient(
+      45deg,
+      transparent 42%,
+      var(--red-strong) 42% 58%,
+      transparent 58%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 42%,
+      var(--red-strong) 42% 58%,
+      transparent 58%
+    ),
+    var(--red-soft);
+}

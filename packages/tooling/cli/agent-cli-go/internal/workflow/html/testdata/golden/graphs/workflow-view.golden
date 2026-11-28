@@ -1,5 +1,5 @@
 <details class="work-package__graph disclosure" open>
-<summary class="disclosure__summary work-package__graph-summary">Dependency graph of workflow-view</summary>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">what workflow-view holds</span></summary>
 <figure class="dependency-graph" aria-labelledby="graph-workflow-view-caption" aria-describedby="items-workflow-view">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-workflow-view-caption">Dependency graph of workflow-view</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-workflow-view-caption">
@@ -39,97 +39,91 @@
 <polygon class="dependency-graph__head" data-done="true" points="427,889 432,898 437,889"/>
 </g>
 <a class="dependency-graph__node" href="/work/item-a" data-tone="positive">
-<title>Change detection port: delivered</title>
+<title>Change detection port: delivered.</title>
 <rect class="dependency-graph__box" x="280" y="781" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="294" y="804">Change detection port</text>
 <text class="dependency-graph__state" x="294" y="826">delivered</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-b" data-tone="attention">
-<title>Snapshot of a bundle in agent-cli: to apply</title>
+<title>Snapshot of a bundle in agent-cli: to apply.</title>
 <rect class="dependency-graph__box" x="284" y="646" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="298" y="669">Snapshot of a bundle in</text>
 <text class="dependency-graph__title" x="298" y="687">agent-cli</text>
 <text class="dependency-graph__state" x="298" y="709">to apply</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-c" data-tone="neutral">
-<title>Dependency graphs: to implement</title>
+<title>Dependency graphs: to implement.</title>
 <rect class="dependency-graph__box" x="184" y="1114" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="198" y="1137">Dependency graphs</text>
 <text class="dependency-graph__state" x="198" y="1159">to implement</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-d" data-tone="positive">
-<title>Key migration of the bundles in this repository: delivered</title>
+<title>Key migration of the bundles in this repository: delivered.</title>
 <rect class="dependency-graph__box" x="218" y="16" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="232" y="39">Key migration of the bundles</text>
 <text class="dependency-graph__title" x="232" y="57">in this repository</text>
 <text class="dependency-graph__state" x="232" y="79">delivered</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-e" data-tone="positive">
-<title>Library derivations of the skills&#39; rules: delivered</title>
+<title>Library derivations of the skills&#39; rules: delivered.</title>
 <rect class="dependency-graph__box" x="284" y="520" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="298" y="543">Library derivations of the</text>
 <text class="dependency-graph__title" x="298" y="561">skills&#39; rules</text>
 <text class="dependency-graph__state" x="298" y="583">delivered</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-f" data-tone="positive">
-<title>Typed model and key contract: delivered</title>
+<title>Typed model and key contract: delivered.</title>
 <rect class="dependency-graph__box" x="284" y="403" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="298" y="426">Typed model and key contract</text>
 <text class="dependency-graph__state" x="298" y="448">delivered</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-g" data-tone="risk">
-<title>Evaluation baselines of the changed skills: failing</title>
+<title>Evaluation baselines of the changed skills: failing.</title>
 <rect class="dependency-graph__box" x="218" y="142" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="232" y="165">Evaluation baselines of the</text>
 <text class="dependency-graph__title" x="232" y="183">changed skills</text>
 <text class="dependency-graph__state" x="232" y="205">failing</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-h" data-tone="attention">
-<title>Tree check port with a git adapter: to validate</title>
+<title>Tree check port with a git adapter: to validate.</title>
 <rect class="dependency-graph__box" x="16" y="772" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="30" y="795">Tree check port with a git</text>
 <text class="dependency-graph__title" x="30" y="813">adapter</text>
 <text class="dependency-graph__state" x="30" y="835">to validate</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-i" data-tone="positive">
-<title>Typed bundle keys in the skills and both checkers: delivered</title>
+<title>Typed bundle keys in the skills and both checkers: delivered.</title>
 <rect class="dependency-graph__box" x="86" y="268" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="100" y="291">Typed bundle keys in the</text>
 <text class="dependency-graph__title" x="100" y="309">skills and both checkers</text>
 <text class="dependency-graph__state" x="100" y="331">delivered</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-j" data-tone="positive">
-<title>Typed family roadmap: delivered</title>
+<title>Typed family roadmap: delivered.</title>
 <rect class="dependency-graph__box" x="350" y="277" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="364" y="300">Typed family roadmap</text>
 <text class="dependency-graph__state" x="364" y="322">delivered</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-k" data-tone="positive">
-<title>Version-control operations in the workflow skills: delivered</title>
+<title>Version-control operations in the workflow skills: delivered.</title>
 <rect class="dependency-graph__box" x="20" y="394" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="34" y="417">Version-control operations in</text>
 <text class="dependency-graph__title" x="34" y="435">the workflow skills</text>
 <text class="dependency-graph__state" x="34" y="457">delivered</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-l" data-tone="attention">
-<title>Viewer pages: to validate</title>
+<title>Viewer pages: to validate.</title>
 <rect class="dependency-graph__box" x="184" y="1006" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="198" y="1029">Viewer pages</text>
 <text class="dependency-graph__state" x="198" y="1051">to validate</text>
 </a>
 <a class="dependency-graph__node" href="/work/item-m" data-tone="neutral">
-<title>The workflow serve command: waiting</title>
+<title>The workflow serve command: waiting.</title>
 <rect class="dependency-graph__box" x="352" y="898" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="366" y="921">The workflow serve command</text>
 <text class="dependency-graph__state" x="366" y="943">waiting</text>
 </a>
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
 </figure>
 </details>

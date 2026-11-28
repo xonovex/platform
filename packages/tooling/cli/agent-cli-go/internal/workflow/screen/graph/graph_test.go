@@ -115,6 +115,20 @@ func TestASingleNodeSitsAtTheMarginWithItsTitleAndStatus(t *testing.T) {
 	}
 }
 
+func TestTheStatusOfANodeStartsAfterItsIndentAndWrapsInTheRoomThatIsLeft(t *testing.T) {
+	status := "a status long enough to take two lines of the box"
+	plain := Lay([]Node{{Title: "Short", Status: status}}, nil, Options{}).Boxes[0]
+	indented := Lay([]Node{{Title: "Short", Status: status, Indent: 60}}, nil, Options{}).Boxes[0]
+	if len(indented.Status) <= len(plain.Status) {
+		t.Fatalf("the indented status has %d lines and the plain one %d", len(indented.Status), len(plain.Status))
+	}
+	for i, line := range indented.Status {
+		if line.At.X != plain.Status[0].At.X+60 || line.At.X+width(line.Text, FontSize) > indented.X+indented.Width-padRight {
+			t.Errorf("line %d is %+v", i, line)
+		}
+	}
+}
+
 func TestNodesWithoutEdgesShareOneRow(t *testing.T) {
 	l := lay(t, named("a", "b", "c"), nil)
 	for i, b := range l.Boxes {

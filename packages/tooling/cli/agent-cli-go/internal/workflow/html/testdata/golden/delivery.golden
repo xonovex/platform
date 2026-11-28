@@ -59,7 +59,9 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#delivery-items"><span class="sidebar-nav__text">Work items</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#delivery-prepared"><span class="sidebar-nav__text">Prepared</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#delivery-not-prepared"><span class="sidebar-nav__text">Not prepared</span></a></li>
 </ul>
 </nav>
 <details class="layout__nav sidebar-nav sidebar-nav--narrow">
@@ -85,7 +87,9 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#delivery-items"><span class="sidebar-nav__text">Work items</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#delivery-prepared"><span class="sidebar-nav__text">Prepared</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#delivery-not-prepared"><span class="sidebar-nav__text">Not prepared</span></a></li>
 </ul>
 </nav>
 </details>
@@ -102,23 +106,43 @@
 </div>
 <p class="page-head__lead">4 work items: 1 prepared and 3 not prepared.</p>
 </header>
-<section class="page-section" aria-labelledby="delivery-items">
-<h2 class="page-section__title" id="delivery-items">Work items</h2>
 
-<ul class="item-list">
-<li class="item-list__item">
-<span class="item-list__main"><a href="/work/refund-api-k3ne">Refund API</a> <span class="badge badge--green">prepared</span></span>
-<span class="item-list__meta"><a href="/deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm">Rename the refund module</a><span class="visually-hidden">, </span><span aria-hidden="true"> · </span><a href="/deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt">Commit message of refund-api-k3ne</a><span class="visually-hidden">, </span><span aria-hidden="true"> · </span><a href="/deliveries/refund-api-k3ne/pull-request">Pull request of refund-api-k3ne</a><span class="visually-hidden">, </span><span aria-hidden="true"> · </span><a href="/deliveries/refund-api-k3ne/comments/nte5">A note</a><span class="visually-hidden">, </span><span aria-hidden="true"> · </span><a href="/deliveries/refund-api-k3ne/comments/wnd4">Why the window is fourteen days</a></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/work/refund-email-c5rt">Refund email</a> <span class="badge">not prepared</span></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a> <span class="badge">not prepared</span></span>
-</li>
-<li class="item-list__item">
-<span class="item-list__main"><a href="/work/refund-report-x4dn">Refund report</a> <span class="badge">not prepared</span></span>
-</li>
+<section class="work-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="work-summary__parts">
+<div class="work-summary__part">
+<h3 class="work-summary__title">By delivery</h3>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="25%" height="100%"><title>prepared: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="25%" width="75%" height="100%"><title>not prepared: 3</title><rect class="meter__fill" data-tone="neutral"/></svg></svg>
+<ul class="meter__legend" aria-label="Work items by delivery">
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">prepared</span></span><span class="meter__count">1</span><span class="meter__note">The delivery is prepared. Commit the change and open the pull request.</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge">not prepared</span></span><span class="meter__count">3</span><span class="meter__note">The item has no commit message and no pull request description.</span></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section class="delivery-group" aria-labelledby="delivery-prepared">
+<h2 class="delivery-group__title" id="delivery-prepared"><span class="badge badge--blue">prepared</span><span class="delivery-group__count">1</span><span class="visually-hidden"> work item</span></h2>
+<div class="work-list">
+<div class="work-list__frame">
+<table class="work-list__table">
+<caption class="visually-hidden">Work items with the delivery prepared and their delivery documents</caption>
+<thead><tr><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col">Commit messages</th><th class="work-list__head" scope="col">Pull request</th><th class="work-list__head" scope="col">Comments</th></tr></thead>
+<tbody>
+<tr class="work-list__row"><th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-api-k3ne">Refund API</a></th><td class="work-list__cell work-list__cell--documents" data-label="Commit messages"><ul class="work-list__docs"><li class="work-list__doc"><a href="/deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm">Rename the refund module</a></li><li class="work-list__doc"><a href="/deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt">Commit message of refund-api-k3ne</a></li></ul></td><td class="work-list__cell work-list__cell--documents" data-label="Pull request"><ul class="work-list__docs"><li class="work-list__doc"><a href="/deliveries/refund-api-k3ne/pull-request">Pull request of refund-api-k3ne</a></li></ul></td><td class="work-list__cell work-list__cell--documents" data-label="Comments"><ul class="work-list__docs"><li class="work-list__doc"><a href="/deliveries/refund-api-k3ne/comments/nte5">A note</a></li><li class="work-list__doc"><a href="/deliveries/refund-api-k3ne/comments/wnd4">Why the window is fourteen days</a></li></ul></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="delivery-group" aria-labelledby="delivery-not-prepared">
+<h2 class="delivery-group__title" id="delivery-not-prepared"><span class="badge">not prepared</span><span class="delivery-group__count">3</span><span class="visually-hidden"> work items</span></h2>
+<ul class="title-list" aria-labelledby="delivery-not-prepared">
+<li class="title-list__item"><a href="/work/refund-email-c5rt">Refund email</a></li>
+<li class="title-list__item"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a></li>
+<li class="title-list__item"><a href="/work/refund-report-x4dn">Refund report</a></li>
 </ul>
 </section>
 </main>

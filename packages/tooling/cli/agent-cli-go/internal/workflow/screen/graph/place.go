@@ -362,7 +362,10 @@ func boxOf(n Node, boxWidth int, f typeface) Box {
 		b.Bar, b.BarWidth = Point{f.padLeft, y + barGap}, room
 		y += BarHeight + 2*barGap
 	}
-	b.Status = lines(wrap(n.Status, room, f.size))
+	b.Status = lines(wrap(n.Status, room-n.Indent, f.size))
+	for i := range b.Status {
+		b.Status[i].At.X += n.Indent
+	}
 	b.Height = y + f.padY
 	return b
 }

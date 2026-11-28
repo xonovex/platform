@@ -59,6 +59,7 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#package-work-refund-bundle-p4kg"><span class="sidebar-nav__text">Refund package</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#without-a-package"><span class="sidebar-nav__text">Work items without a package</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#deprecated"><span class="sidebar-nav__text">Deprecated work items</span></a></li>
@@ -87,6 +88,7 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#package-work-refund-bundle-p4kg"><span class="sidebar-nav__text">Refund package</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#without-a-package"><span class="sidebar-nav__text">Work items without a package</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#deprecated"><span class="sidebar-nav__text">Deprecated work items</span></a></li>
@@ -104,16 +106,36 @@
 <div class="page-head__heading">
 <h1 class="page-head__title">Work</h1>
 </div>
-<p class="page-head__lead">4 work items, none of them in a package.</p>
+<p class="page-head__lead">4 work items: 3 need an action and 1 waits. 1 is failing.</p>
 </header>
 
-<ul class="state-summary" aria-label="Work items by state">
-<li class="state-summary__item"><span class="badge badge--blue">to validate</span><span class="state-summary__count">2</span></li>
-<li class="state-summary__item"><span class="badge badge--red">failing</span><span class="state-summary__count">1</span></li>
-<li class="state-summary__item"><span class="badge">waiting</span><span class="state-summary__count">1</span></li>
+<section class="work-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="work-summary__parts">
+<div class="work-summary__part">
+<h3 class="work-summary__title">By state</h3>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>to validate: 2</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="50%" width="25%" height="100%"><title>failing: 1</title><rect class="meter__fill" data-tone="risk"/></svg><svg class="meter__segment" x="75%" width="25%" height="100%"><title>waiting: 1</title><rect class="meter__fill" data-tone="neutral"/></svg></svg>
+<ul class="meter__legend" aria-label="Work items by state">
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">to validate</span></span><span class="meter__count">2</span><span class="meter__note">Validate the item (validating-work-item).</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--red">failing</span></span><span class="meter__count">1</span><span class="meter__note">Fix the item (implementing-work-item).</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge">waiting</span></span><span class="meter__count">1</span><span class="meter__note">Finish the work items and settle the decisions that the item waits on.</span></li>
 </ul>
+</div>
+</div>
+<div class="work-summary__part">
+<h3 class="work-summary__title">By step</h3>
+<dl class="step-totals">
+<div class="step-totals__step"><dt class="step-totals__label">Implement</dt><dd class="step-totals__value"><ul class="step-totals__words"><li class="step-totals__word"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span><span class="step-totals__count">3</span> done</span></li><li class="step-totals__word"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span><span class="step-totals__count">1</span> not started</span></li></ul></dd></div>
+<div class="step-totals__step"><dt class="step-totals__label">Validate</dt><dd class="step-totals__value"><ul class="step-totals__words"><li class="step-totals__word"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span><span class="step-totals__count">1</span> self-checked</span></li><li class="step-totals__word"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span><span class="step-totals__count">1</span> changed</span></li><li class="step-totals__word"><svg class="status-mark" data-mark="failing" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-failing"/></svg><span><span class="step-totals__count">1</span> failing</span></li><li class="step-totals__word"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span><span class="step-totals__count">1</span> not validated</span></li></ul></dd></div>
+<div class="step-totals__step"><dt class="step-totals__label">Deliver</dt><dd class="step-totals__value"><ul class="step-totals__words"><li class="step-totals__word"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span><span class="step-totals__count">1</span> prepared</span></li><li class="step-totals__word"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span><span class="step-totals__count">3</span> not prepared</span></li></ul></dd></div>
+</dl>
+</div>
+</div>
+</section>
 <details class="state-legend">
-<summary class="state-legend__summary">What the states mean</summary>
+<summary class="state-legend__summary">What the states and the marks mean</summary>
 <dl class="state-legend__list">
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">delivered</span></dt><dd class="state-legend__meaning">The delivery is applied, or the work has no version control to apply it to. Nothing is left to do.</dd></div>
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">to apply</span></dt><dd class="state-legend__meaning">The delivery is prepared. Commit the change and open the pull request.</dd></div>
@@ -135,6 +157,14 @@
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">proven</span></dt><dd class="state-legend__meaning">An independent verdict passes, and the tree check proves that it matches the work now.</dd></div>
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">accepted</span></dt><dd class="state-legend__meaning">The verdict fails a criterion, and a decision that a person verified accepts the failure. The command workflow status keeps the stage failing.</dd></div>
 </dl>
+<p class="state-legend__heading">The marks of a step</p>
+<dl class="state-legend__list">
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="visually-hidden">done</span></dt><dd class="state-legend__meaning">The step is done.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg><span class="visually-hidden">accepted</span></dt><dd class="state-legend__meaning">The step is done because a decision accepts a criterion that fails.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">due</span></dt><dd class="state-legend__meaning">The step needs an action now.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="failing" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-failing"/></svg><span class="visually-hidden">failing</span></dt><dd class="state-legend__meaning">A criterion fails and no decision accepts it.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">pending</span></dt><dd class="state-legend__meaning">The step has not started, or it is not its turn.</dd></div>
+</dl>
 </details>
 <section class="work-package" id="package-work-refund-bundle-p4kg" aria-labelledby="package-work-refund-bundle-p4kg-title" data-state="deprecated">
 <div class="work-package__head"><h2 class="work-package__title" id="package-work-refund-bundle-p4kg-title">Refund package</h2><span class="work-package__state"><span class="badge">deprecated</span></span><a class="work-package__file" href="/work/refund-bundle-p4kg">Package file</a></div>
@@ -145,59 +175,8 @@
 <section class="work-package" id="without-a-package" aria-labelledby="without-a-package-title">
 <div class="work-package__head"><h2 class="work-package__title" id="without-a-package-title">Work items without a package</h2></div>
 
-<ol class="work-package__items" id="items-without-a-package" aria-label="Work items of Work items without a package">
-<li class="work-row" id="item-work-refund-api-k3ne" data-state="to validate">
-<div class="work-row__state"><span class="badge badge--blue">to validate</span><span class="work-row__age"><time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></span></div>
-<div class="work-row__main"><a class="work-row__title" href="/work/refund-api-k3ne">Refund API</a><code class="work-row__code">work/refund-api-k3ne</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><div class="work-track">
-<ol class="work-track__steps">
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-api-k3ne/notes">Implementation notes</a></span></li>
-<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-api-k3ne">Verdict, self check</a></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="positive"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">prepared</span> <a class="work-track__link" href="/deliveries/refund-api-k3ne/pull-request">Pull request description</a></span></li>
-</ol>
-</div></div>
-<p class="work-row__next">Validate the item (<code>validating-work-item</code>): the implementer wrote the verdict.</p>
-</li>
-<li class="work-row" id="item-work-refund-email-c5rt" data-state="to validate">
-<div class="work-row__state"><span class="badge badge--blue">to validate</span><span class="work-row__age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></div>
-<div class="work-row__main"><a class="work-row__title" href="/work/refund-email-c5rt">Refund email</a><code class="work-row__code">work/refund-email-c5rt</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><div class="work-track">
-<ol class="work-track__steps">
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-email-c5rt/notes">Implementation notes</a></span></li>
-<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">changed</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-email-c5rt">Verdict, independent</a></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
-</ol>
-</div></div>
-<p class="work-row__next">Validate the item (<code>validating-work-item</code>): the work changed after the verdict.</p>
-</li>
-<li class="work-row" id="item-work-refund-ledger-q7wd" data-state="failing">
-<div class="work-row__state"><span class="badge badge--red">failing</span><span class="work-row__age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></div>
-<div class="work-row__main"><a class="work-row__title" href="/work/refund-ledger-q7wd">Refund ledger entry</a><code class="work-row__code">work/refund-ledger-q7wd</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><div class="work-track">
-<ol class="work-track__steps">
-<li class="work-track__step" data-phase="current" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/implementation/refund-ledger-q7wd/notes">Implementation notes</a></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="risk"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">failing</span> <a class="work-track__link" href="/verdicts/refund-ledger-q7wd">Verdict, independent</a></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
-</ol>
-</div></div>
-<p class="work-row__next">Fix the item (<code>implementing-work-item</code>): c2 fails.</p>
-</li>
-<li class="work-row" id="item-work-refund-report-x4dn" data-state="waiting">
-<div class="work-row__state"><span class="badge">waiting</span><span class="work-row__age"><time datetime="2026-11-12T10:00:00Z" title="2026-11-12 10:00 UTC">8 days ago</time></span></div>
-<div class="work-row__main"><a class="work-row__title" href="/work/refund-report-x4dn">Refund report</a><code class="work-row__code">work/refund-report-x4dn</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><div class="work-track">
-<ol class="work-track__steps">
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">not started</span></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">not validated</span></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
-</ol>
-</div></div>
-<p class="work-row__next">Settle the decisions it waits on (<code>settling-questions</code>): <a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a>.</p>
-<p class="work-row__deps">Depends on: <span class="dependency" data-done="false"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a>: not done (failing)</span></p>
-</li>
-</ol>
 <details class="work-package__graph disclosure" open>
-<summary class="disclosure__summary work-package__graph-summary">Dependency graph of the work items without a package</summary>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">4 work items, 1 dependency, 1 not done</span></summary>
 <figure class="dependency-graph" aria-labelledby="graph-without-a-package-caption" aria-describedby="items-without-a-package">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-without-a-package-caption">Dependency graph of the work items without a package</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-without-a-package-caption">
@@ -207,39 +186,111 @@
 <polygon class="dependency-graph__head" data-done="false" points="659,115 664,124 669,115"/>
 </g>
 <a class="dependency-graph__node" href="/work/refund-api-k3ne" data-tone="attention">
-<title>Refund API: to validate</title>
+<title>Refund API: to validate. Implement done, Validate self-checked, Deliver prepared.</title>
 <rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="39">Refund API</text>
-<text class="dependency-graph__state" x="30" y="61">to validate</text>
+<svg class="dependency-graph__mark" x="30" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<svg class="dependency-graph__mark" x="68" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<text class="dependency-graph__state" x="92" y="61">to validate</text>
 </a>
 <a class="dependency-graph__node" href="/work/refund-email-c5rt" data-tone="attention">
-<title>Refund email: to validate</title>
+<title>Refund email: to validate. Implement done, Validate changed, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="280" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="294" y="39">Refund email</text>
-<text class="dependency-graph__state" x="294" y="61">to validate</text>
+<svg class="dependency-graph__mark" x="294" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="313" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<svg class="dependency-graph__mark" x="332" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="356" y="61">to validate</text>
 </a>
 <a class="dependency-graph__node" href="/work/refund-ledger-q7wd" data-tone="risk">
-<title>Refund ledger entry: failing</title>
+<title>Refund ledger entry: failing. Implement done, Validate failing, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="544" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="558" y="39">Refund ledger entry</text>
-<text class="dependency-graph__state" x="558" y="61">failing</text>
+<svg class="dependency-graph__mark" x="558" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="577" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="failing" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-failing"/></svg></svg>
+<svg class="dependency-graph__mark" x="596" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="620" y="61">failing</text>
 </a>
 <a class="dependency-graph__node" href="/work/refund-report-x4dn" data-tone="neutral">
-<title>Refund report: waiting</title>
+<title>Refund report: waiting. Implement not started, Validate not validated, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="544" y="124" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="558" y="147">Refund report</text>
-<text class="dependency-graph__state" x="558" y="169">waiting</text>
+<svg class="dependency-graph__mark" x="558" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<svg class="dependency-graph__mark" x="577" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<svg class="dependency-graph__mark" x="596" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="620" y="169">waiting</text>
 </a>
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
+<ul class="dependency-graph__legend">
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 36 12" width="36" height="12" aria-hidden="true" focusable="false"><path class="dependency-graph__edge" data-done="false" d="M1 6H28"/><polygon class="dependency-graph__head" data-done="false" points="27,2 35,6 27,10"/></svg>The item waits on this dependency.</li>
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 28 16" width="28" height="16" aria-hidden="true" focusable="false"><rect class="dependency-graph__sample-box" x="1" y="1" width="26" height="14" rx="3"/></svg>The item is failing.</li>
+<li class="dependency-graph__key"><span class="step-track step-track--marks" aria-hidden="true"><span class="step-track__steps"><span class="step-track__step"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></span></span>The three marks are the steps Implement, Validate and Deliver.</li>
+</ul>
 </figure>
 </details>
+<div class="work-list" id="items-without-a-package">
+<div class="work-list__frame">
+<table class="work-list__table">
+<caption class="visually-hidden">Work items of Work items without a package</caption>
+<thead>
+<tr><th class="work-list__head" scope="col">State</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col"><span class="step-track__heads"><span class="step-track__head">Implement</span><span class="visually-hidden">, </span><span class="step-track__head">Validate</span><span class="visually-hidden">, </span><span class="step-track__head">Deliver</span></span></th><th class="work-list__head work-list__cell--age" scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr class="work-list__row" id="item-work-refund-api-k3ne" data-state="to validate">
+<td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to validate</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-api-k3ne">Refund API</a><p class="work-list__note">The implementer wrote the verdict.</p></th>
+<td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
+<ol class="step-track__steps">
+<li class="step-track__step" data-mark="done"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">done</span></li>
+<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span></li>
+<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">prepared</span></li>
+</ol>
+</div></td>
+<td class="work-list__cell work-list__cell--age"><time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></td>
+</tr>
+<tr class="work-list__row" id="item-work-refund-email-c5rt" data-state="to validate">
+<td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to validate</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-email-c5rt">Refund email</a><p class="work-list__note">The work changed after the verdict.</p></th>
+<td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
+<ol class="step-track__steps">
+<li class="step-track__step" data-mark="done"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">done</span></li>
+<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">changed</span><span class="visually-hidden"> (the next step)</span></li>
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
+</ol>
+</div></td>
+<td class="work-list__cell work-list__cell--age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></td>
+</tr>
+<tr class="work-list__row" id="item-work-refund-ledger-q7wd" data-state="failing" data-tone="risk">
+<td class="work-list__cell work-list__cell--state"><span class="badge badge--red">failing</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-ledger-q7wd">Refund ledger entry</a><p class="work-list__note">c2 fails.</p></th>
+<td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
+<ol class="step-track__steps">
+<li class="step-track__step" data-mark="done"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">done</span><span class="visually-hidden"> (the next step)</span></li>
+<li class="step-track__step" data-mark="failing"><svg class="status-mark" data-mark="failing" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-failing"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">failing</span></li>
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
+</ol>
+</div></td>
+<td class="work-list__cell work-list__cell--age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></td>
+</tr>
+<tr class="work-list__row" id="item-work-refund-report-x4dn" data-state="waiting">
+<td class="work-list__cell work-list__cell--state"><span class="badge">waiting</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-report-x4dn">Refund report</a><p class="work-list__note">Waits on the decision <a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a>. Depends on <a href="/work/refund-ledger-q7wd">Refund ledger entry</a>: not done (failing).</p></th>
+<td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
+<ol class="step-track__steps">
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">not started</span></li>
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">not validated</span></li>
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
+</ol>
+</div></td>
+<td class="work-list__cell work-list__cell--age"><time datetime="2026-11-12T10:00:00Z" title="2026-11-12 10:00 UTC">8 days ago</time></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="work-list__shared">The same for all 4 work items: team payments, repository shop-app, written by agent, verified by dana.</p>
+</div>
 </section>
 <details class="disclosure" id="deprecated">
 <summary class="disclosure__summary">Deprecated work items (1)</summary>

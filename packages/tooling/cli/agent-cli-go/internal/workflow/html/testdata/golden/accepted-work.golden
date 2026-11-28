@@ -59,6 +59,7 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#package-work-points-rollout-h4nb"><span class="sidebar-nav__text">Points rollout</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#without-a-package"><span class="sidebar-nav__text">Work items without a package</span></a></li>
 </ul>
@@ -86,6 +87,7 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#package-work-points-rollout-h4nb"><span class="sidebar-nav__text">Points rollout</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#without-a-package"><span class="sidebar-nav__text">Work items without a package</span></a></li>
 </ul>
@@ -102,15 +104,35 @@
 <div class="page-head__heading">
 <h1 class="page-head__title">Work</h1>
 </div>
-<p class="page-head__lead">3 work items: 2 in Points rollout and 1 without a package.</p>
+<p class="page-head__lead">3 work items: 3 need an action.</p>
 </header>
 
-<ul class="state-summary" aria-label="Work items by state">
-<li class="state-summary__item"><span class="badge badge--blue">to deliver</span><span class="state-summary__count">1</span></li>
-<li class="state-summary__item"><span class="badge badge--blue">to implement</span><span class="state-summary__count">2</span></li>
+<section class="work-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="work-summary__parts">
+<div class="work-summary__part">
+<h3 class="work-summary__title">By state</h3>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="33.33%" height="100%"><title>to deliver: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="33.33%" width="66.67%" height="100%"><title>to implement: 2</title><rect class="meter__fill" data-tone="attention"/></svg></svg>
+<ul class="meter__legend" aria-label="Work items by state">
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">to deliver</span></span><span class="meter__count">1</span><span class="meter__note">Prepare the delivery (preparing-delivery).</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">to implement</span></span><span class="meter__count">2</span><span class="meter__note">Implement the item (implementing-work-item).</span></li>
 </ul>
+</div>
+</div>
+<div class="work-summary__part">
+<h3 class="work-summary__title">By step</h3>
+<dl class="step-totals">
+<div class="step-totals__step"><dt class="step-totals__label">Implement</dt><dd class="step-totals__value"><ul class="step-totals__words"><li class="step-totals__word"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span><span class="step-totals__count">1</span> done</span></li><li class="step-totals__word"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span><span class="step-totals__count">2</span> not started</span></li></ul></dd></div>
+<div class="step-totals__step"><dt class="step-totals__label">Validate</dt><dd class="step-totals__value"><ul class="step-totals__words"><li class="step-totals__word"><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg><span><span class="step-totals__count">1</span> accepted</span></li><li class="step-totals__word"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span><span class="step-totals__count">2</span> not validated</span></li></ul></dd></div>
+<div class="step-totals__step"><dt class="step-totals__label">Deliver</dt><dd class="step-totals__value"><ul class="step-totals__words"><li class="step-totals__word"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span><span class="step-totals__count">3</span> not prepared</span></li></ul></dd></div>
+</dl>
+</div>
+</div>
+</section>
 <details class="state-legend">
-<summary class="state-legend__summary">What the states mean</summary>
+<summary class="state-legend__summary">What the states and the marks mean</summary>
 <dl class="state-legend__list">
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">delivered</span></dt><dd class="state-legend__meaning">The delivery is applied, or the work has no version control to apply it to. Nothing is left to do.</dd></div>
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--blue">to apply</span></dt><dd class="state-legend__meaning">The delivery is prepared. Commit the change and open the pull request.</dd></div>
@@ -132,40 +154,21 @@
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">proven</span></dt><dd class="state-legend__meaning">An independent verdict passes, and the tree check proves that it matches the work now.</dd></div>
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">accepted</span></dt><dd class="state-legend__meaning">The verdict fails a criterion, and a decision that a person verified accepts the failure. The command workflow status keeps the stage failing.</dd></div>
 </dl>
+<p class="state-legend__heading">The marks of a step</p>
+<dl class="state-legend__list">
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="visually-hidden">done</span></dt><dd class="state-legend__meaning">The step is done.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg><span class="visually-hidden">accepted</span></dt><dd class="state-legend__meaning">The step is done because a decision accepts a criterion that fails.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">due</span></dt><dd class="state-legend__meaning">The step needs an action now.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="failing" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-failing"/></svg><span class="visually-hidden">failing</span></dt><dd class="state-legend__meaning">A criterion fails and no decision accepts it.</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">pending</span></dt><dd class="state-legend__meaning">The step has not started, or it is not its turn.</dd></div>
+</dl>
 </details>
 <section class="work-package" id="package-work-points-rollout-h4nb" aria-labelledby="package-work-points-rollout-h4nb-title" data-state="waiting">
 <div class="work-package__head"><h2 class="work-package__title" id="package-work-points-rollout-h4nb-title">Points rollout</h2><span class="work-package__state"><span class="badge">waiting</span></span><a class="work-package__file" href="/work/points-rollout-h4nb">Package file</a></div>
 <p class="work-package__next">Waits on 2 of 2 work items. Then validate the package (<code>validating-work-package</code>).</p>
 
-<ol class="work-package__items" id="items-package-work-points-rollout-h4nb" aria-label="Work items of Points rollout">
-<li class="work-row" id="item-work-points-api-r2xk" data-state="to deliver">
-<div class="work-row__state"><span class="badge badge--blue">to deliver</span><span class="work-row__age"><time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC">2 days ago</time></span></div>
-<div class="work-row__main"><a class="work-row__title" href="/work/points-api-r2xk">Points API</a><code class="work-row__code">work/points-api-r2xk</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><div class="work-track">
-<ol class="work-track__steps">
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/points-api-r2xk/notes">Implementation notes</a></span></li>
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">accepted</span> <a class="work-track__link" href="/verdicts/points-api-r2xk">Verdict, independent</a></span></li>
-<li class="work-track__step" data-phase="current" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span><span class="visually-hidden"> (the next step)</span></span></li>
-</ol>
-</div></div>
-<p class="work-row__next">Prepare the delivery (<code>preparing-delivery</code>). <a href="/decisions/points-latency-kept-q3fa">The slow points API ships as it is</a> accepts c2.</p>
-</li>
-<li class="work-row" id="item-work-points-email-t6jw" data-state="to implement">
-<div class="work-row__state"><span class="badge badge--blue">to implement</span><span class="work-row__age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></span></div>
-<div class="work-row__main"><a class="work-row__title" href="/work/points-email-t6jw">Points email</a><code class="work-row__code">work/points-email-t6jw</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><div class="work-track">
-<ol class="work-track__steps">
-<li class="work-track__step" data-phase="current" data-tone="neutral"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">not started</span><span class="visually-hidden"> (the next step)</span></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">not validated</span></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
-</ol>
-</div></div>
-<p class="work-row__next">Implement the item (<code>implementing-work-item</code>).</p>
-<p class="work-row__deps">Depends on: <span class="dependency" data-done="true"><a href="/work/points-api-r2xk">Points API</a>: done (accepted)</span></p>
-</li>
-</ol>
 <details class="work-package__graph disclosure" open>
-<summary class="disclosure__summary work-package__graph-summary">Dependency graph of Points rollout</summary>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">2 work items, 1 dependency, done</span></summary>
 <figure class="dependency-graph" aria-labelledby="graph-package-work-points-rollout-h4nb-caption" aria-describedby="items-package-work-points-rollout-h4nb">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-package-work-points-rollout-h4nb-caption">Dependency graph of Points rollout</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-package-work-points-rollout-h4nb-caption">
@@ -175,47 +178,74 @@
 <polygon class="dependency-graph__head" data-done="true" points="131,115 136,124 141,115"/>
 </g>
 <a class="dependency-graph__node" href="/work/points-api-r2xk" data-tone="attention">
-<title>Points API: to deliver, accepted</title>
+<title>Points API: to deliver, accepted. Implement done, Validate accepted, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="39">Points API</text>
-<text class="dependency-graph__state" x="30" y="61">to deliver, accepted</text>
+<svg class="dependency-graph__mark" x="30" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg></svg>
+<svg class="dependency-graph__mark" x="68" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<text class="dependency-graph__state" x="92" y="61">to deliver, accepted</text>
 </a>
 <a class="dependency-graph__node" href="/work/points-email-t6jw" data-tone="attention">
-<title>Points email: to implement</title>
+<title>Points email: to implement. Implement not started, Validate not validated, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="16" y="124" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="147">Points email</text>
-<text class="dependency-graph__state" x="30" y="169">to implement</text>
+<svg class="dependency-graph__mark" x="30" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<svg class="dependency-graph__mark" x="68" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="92" y="169">to implement</text>
 </a>
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
+<ul class="dependency-graph__legend">
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 36 12" width="36" height="12" aria-hidden="true" focusable="false"><path class="dependency-graph__edge" data-done="true" d="M1 6H28"/><polygon class="dependency-graph__head" data-done="true" points="27,2 35,6 27,10"/></svg>The dependency is done.</li>
+<li class="dependency-graph__key"><span class="step-track step-track--marks" aria-hidden="true"><span class="step-track__steps"><span class="step-track__step"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></span></span>The three marks are the steps Implement, Validate and Deliver.</li>
+</ul>
 </figure>
 </details>
+<div class="work-list" id="items-package-work-points-rollout-h4nb">
+<div class="work-list__frame">
+<table class="work-list__table">
+<caption class="visually-hidden">Work items of Points rollout</caption>
+<thead>
+<tr><th class="work-list__head" scope="col">State</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col"><span class="step-track__heads"><span class="step-track__head">Implement</span><span class="visually-hidden">, </span><span class="step-track__head">Validate</span><span class="visually-hidden">, </span><span class="step-track__head">Deliver</span></span></th><th class="work-list__head work-list__cell--age" scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr class="work-list__row" id="item-work-points-api-r2xk" data-state="to deliver">
+<td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to deliver</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-api-r2xk">Points API</a><p class="work-list__note"><a href="/decisions/points-latency-kept-q3fa">The slow points API ships as it is</a> accepts c2.</p></th>
+<td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
+<ol class="step-track__steps">
+<li class="step-track__step" data-mark="done"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">done</span></li>
+<li class="step-track__step" data-mark="accepted"><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">accepted</span></li>
+<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span><span class="visually-hidden"> (the next step)</span></li>
+</ol>
+</div></td>
+<td class="work-list__cell work-list__cell--age"><time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC">2 days ago</time></td>
+</tr>
+<tr class="work-list__row" id="item-work-points-email-t6jw" data-state="to implement">
+<td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to implement</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-email-t6jw">Points email</a></th>
+<td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
+<ol class="step-track__steps">
+<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">not started</span><span class="visually-hidden"> (the next step)</span></li>
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">not validated</span></li>
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
+</ol>
+</div></td>
+<td class="work-list__cell work-list__cell--age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="work-list__shared">The same for all 2 work items: team payments, repository shop-app, written by agent, verified by dana.</p>
+</div>
 </section>
 <section class="work-package" id="without-a-package" aria-labelledby="without-a-package-title">
 <div class="work-package__head"><h2 class="work-package__title" id="without-a-package-title">Work items without a package</h2></div>
 
-<ol class="work-package__items" id="items-without-a-package" aria-label="Work items of Work items without a package">
-<li class="work-row" id="item-work-points-help-w3ms" data-state="to implement">
-<div class="work-row__state"><span class="badge badge--blue">to implement</span><span class="work-row__age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></span></div>
-<div class="work-row__main"><a class="work-row__title" href="/work/points-help-w3ms">Points help page</a><code class="work-row__code">work/points-help-w3ms</code><span class="work-row__meta">support<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><div class="work-track">
-<ol class="work-track__steps">
-<li class="work-track__step" data-phase="current" data-tone="neutral"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">not started</span><span class="visually-hidden"> (the next step)</span></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">not validated</span></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
-</ol>
-</div></div>
-<p class="work-row__next">Implement the item (<code>implementing-work-item</code>).</p>
-</li>
-</ol>
-<details class="work-package__graph disclosure">
-<summary class="disclosure__summary work-package__graph-summary">Dependency graph of the work items without a package</summary>
+<details class="work-package__graph disclosure" open>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">1 work item, no dependency</span></summary>
 <figure class="dependency-graph" aria-labelledby="graph-without-a-package-caption" aria-describedby="items-without-a-package">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-without-a-package-caption">Dependency graph of the work items without a package</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-without-a-package-caption">
@@ -223,21 +253,45 @@
 <g aria-hidden="true">
 </g>
 <a class="dependency-graph__node" href="/work/points-help-w3ms" data-tone="attention">
-<title>Points help page: to implement</title>
+<title>Points help page: to implement. Implement not started, Validate not validated, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="39">Points help page</text>
-<text class="dependency-graph__state" x="30" y="61">to implement</text>
+<svg class="dependency-graph__mark" x="30" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<svg class="dependency-graph__mark" x="68" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="92" y="61">to implement</text>
 </a>
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
+<ul class="dependency-graph__legend">
+<li class="dependency-graph__key"><span class="step-track step-track--marks" aria-hidden="true"><span class="step-track__steps"><span class="step-track__step"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></span></span>The three marks are the steps Implement, Validate and Deliver.</li>
+</ul>
 </figure>
 </details>
+<div class="work-list" id="items-without-a-package">
+<div class="work-list__frame">
+<table class="work-list__table">
+<caption class="visually-hidden">Work items of Work items without a package</caption>
+<thead>
+<tr><th class="work-list__head" scope="col">State</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col"><span class="step-track__heads"><span class="step-track__head">Implement</span><span class="visually-hidden">, </span><span class="step-track__head">Validate</span><span class="visually-hidden">, </span><span class="step-track__head">Deliver</span></span></th><th class="work-list__head work-list__cell--age" scope="col">Last change</th></tr>
+</thead>
+<tbody>
+<tr class="work-list__row" id="item-work-points-help-w3ms" data-state="to implement">
+<td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to implement</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-help-w3ms">Points help page</a><p class="work-list__meta">team support<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>repository shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</p></th>
+<td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
+<ol class="step-track__steps">
+<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">not started</span><span class="visually-hidden"> (the next step)</span></li>
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">not validated</span></li>
+<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
+</ol>
+</div></td>
+<td class="work-list__cell work-list__cell--age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 </section>
 </main>
 </div>

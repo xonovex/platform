@@ -44,3 +44,31 @@
 .status-panel__flow {
   margin-inline-start: auto;
 }
+
+/* The pips stand before the sentence that gives the same count. */
+.status-panel__pips {
+  margin-inline-end: var(--sp-1);
+}
+
+/* The facts of the state stand on one line and wrap as whole facts. */
+.status-panel__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-6);
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.status-panel__fact {
+  display: inline-flex;
+  gap: var(--sp-2);
+}
+
+.status-panel__term {
+  color: var(--secondary);
+}
+
+.status-panel__value {
+  margin: 0;
+}

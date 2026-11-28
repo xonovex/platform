@@ -263,19 +263,9 @@
 </div>
 {{- end}}
 
-{{define "state-summary" -}}
-{{with .}}
-<ul class="state-summary" aria-label="Work items by state">
-{{- range .}}
-<li class="state-summary__item">{{template "value" .Word}}<span class="state-summary__count">{{.Count}}</span></li>
-{{- end}}
-</ul>
-{{- end}}
-{{- end}}
-
 {{define "state-legend" -}}
 <details class="state-legend">
-<summary class="state-legend__summary">What the states mean</summary>
+<summary class="state-legend__summary">What the states{{if .Marks}} and the marks{{end}} mean</summary>
 <dl class="state-legend__list">
 {{- range .States}}
 <div class="state-legend__entry"><dt class="state-legend__term">{{template "value" .Word}}</dt><dd class="state-legend__meaning">{{.Meaning}}</dd></div>
@@ -287,53 +277,135 @@
 <div class="state-legend__entry"><dt class="state-legend__term">{{template "value" .Word}}</dt><dd class="state-legend__meaning">{{.Meaning}}</dd></div>
 {{- end}}
 </dl>
+{{- with .Marks}}
+<p class="state-legend__heading">The marks of a step</p>
+<dl class="state-legend__list">
+{{- range .}}
+<div class="state-legend__entry"><dt class="state-legend__term">{{template "status-mark" .Mark}}<span class="visually-hidden">{{.Mark}}</span></dt><dd class="state-legend__meaning">{{.Meaning}}</dd></div>
+{{- end}}
+</dl>
+{{- end}}
 </details>
 {{- end}}
 
-{{define "track" -}}
-<div class="work-track">
-<ol class="work-track__steps">
+{{define "step-track" -}}
+<div class="step-track">
+<ol class="step-track__steps">
 {{- range .}}
-<li class="work-track__step" data-phase="{{.Phase}}" data-tone="{{.Word.Tone}}"><span class="work-track__label">{{.Label}}</span> <span class="work-track__state"><span class="work-track__word">{{.Word.Text}}</span>{{if eq .Phase "current"}}<span class="visually-hidden"> (the next step)</span>{{end}}{{if .Link.URL}} <a class="work-track__link" href="{{.Link.URL}}">{{.Link.Text}}</a>{{end}}</span></li>
+<li class="step-track__step" data-mark="{{.Mark}}">{{template "status-mark" .Mark}}<span class="step-track__label">{{.Label}}</span><span class="visually-hidden">: </span><span class="step-track__body"><span class="step-track__word">{{.Word.Text}}</span>{{if .Current}}<span class="visually-hidden"> (the next step)</span>{{end}}{{if .Link.URL}} <a class="step-track__link" href="{{.Link.URL}}">{{.Link.Text}}</a>{{end}}</span></li>
 {{- end}}
 </ol>
 </div>
+{{- end}}
+
+{{define "step-track-compact" -}}
+<div class="step-track step-track--compact">
+<ol class="step-track__steps">
+{{- range .}}
+<li class="step-track__step" data-mark="{{.Mark}}">{{template "status-mark" .Mark}}<span class="visually-hidden">{{.Label}}: </span><span class="step-track__word">{{.Word.Text}}</span>{{if .Current}}<span class="visually-hidden"> (the next step)</span>{{end}}</li>
+{{- end}}
+</ol>
+</div>
+{{- end}}
+
+{{define "step-track-heads" -}}
+<span class="step-track__heads">{{range $i, $s := .}}{{if $i}}<span class="visually-hidden">, </span>{{end}}<span class="step-track__head">{{$s.Label}}</span>{{end}}</span>
+{{- end}}
+
+{{define "result-pips" -}}
+<span class="result-pips__row" aria-hidden="true">{{range .}}<span class="result-pips__pip" data-result="{{.Text}}"></span>{{end}}</span>
+{{- end}}
+
+{{define "criteria" -}}
+<div class="criteria">
+<ol class="criteria__list">
+{{- range .Rows}}
+<li class="criteria__item" id="{{.ID}}" data-result="{{.Result.Text}}">
+{{- if and $.Folded .Facts}}
+<details class="criteria__fold"{{if .Open}} open{{end}}>
+<summary class="criteria__row"><span class="criteria__result">{{template "value" .Result}}</span><code class="criteria__id">{{.Code}}</code><span class="criteria__text">{{.Text}}</span></summary>
+{{template "criterion-facts" .Facts}}
+</details>
+{{- else}}
+<div class="criteria__row"><span class="criteria__result">{{template "value" .Result}}</span><code class="criteria__id">{{.Code}}</code><span class="criteria__text">{{.Text}}</span></div>
+{{- with .Facts}}
+{{template "criterion-facts" .}}
+{{- end}}
+{{- end}}
+</li>
+{{- end}}
+</ol>
+</div>
+{{- end}}
+
+{{define "criterion-facts" -}}
+<dl class="criteria__more">
+{{- range .}}
+<div class="criteria__fact"><dt class="criteria__term">{{.Label}}</dt><dd class="criteria__value">{{template "sentence" .Values}}</dd></div>
+{{- end}}
+</dl>
 {{- end}}
 
 {{define "deps" -}}
 {{range $i, $d := .}}{{if $i}}; {{end}}<span class="dependency" data-done="{{$d.Done}}">{{template "value" $d.Name}}: {{$d.Word}}</span>{{end}}
 {{- end}}
 
-{{define "work-row" -}}
-<li class="work-row" id="{{.ID}}" data-state="{{.State.Text}}">
-<div class="work-row__state"><span class="{{badge .State.Tone}}">{{.State.Text}}</span><span class="work-row__age">{{template "age" .Age}}</span></div>
-<div class="work-row__main"><a class="work-row__title" href="{{.Title.URL}}">{{.Title.Text}}</a><code class="work-row__code">{{.Code}}</code>{{with .Meta}}<span class="work-row__meta">{{template "meta" .}}</span>{{end}}</div>
-<div class="work-row__track">{{template "track" .Track}}</div>
-<p class="work-row__next">{{template "sentence" .Next}}</p>
-{{- with .Deps}}
-<p class="work-row__deps">Depends on: {{template "deps" .}}</p>
+{{define "work-summary" -}}
+<section class="work-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="work-summary__parts">
+<div class="work-summary__part">
+<h3 class="work-summary__title">By state</h3>
+{{template "meter" .States}}
+</div>
+<div class="work-summary__part">
+<h3 class="work-summary__title">By step</h3>
+<dl class="step-totals">
+{{- range .Steps}}
+<div class="step-totals__step"><dt class="step-totals__label">{{.Label}}</dt><dd class="step-totals__value"><ul class="step-totals__words">{{range .Words}}<li class="step-totals__word">{{template "status-mark" .Mark}}<span><span class="step-totals__count">{{.Count}}</span> {{.Word}}</span></li>{{end}}</ul></dd></div>
 {{- end}}
-</li>
+</dl>
+</div>
+</div>
+</section>
 {{- end}}
 
 {{define "package-items" -}}
-{{- if .Rows}}
-<ol class="work-package__items" id="items-{{.ID}}" aria-label="Work items of {{.Title}}">
-{{- range .Rows}}
-{{template "work-row" .}}
-{{- end}}
-</ol>
-{{- else}}
-<p class="page-section__empty">The package has no current work item.</p>
-{{- end}}
 {{- with .Graph}}
 {{template "graph" .}}
+{{- end}}
+{{- if .Rows}}
+<div class="work-list" id="items-{{.ID}}">
+<div class="work-list__frame">
+<table class="work-list__table">
+<caption class="visually-hidden">Work items of {{.Title}}</caption>
+<thead>
+<tr><th class="work-list__head" scope="col">State</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col">{{template "step-track-heads" (index .Rows 0).Track}}</th><th class="work-list__head work-list__cell--age" scope="col">Last change</th></tr>
+</thead>
+<tbody>
+{{- range .Rows}}
+<tr class="work-list__row" id="{{.ID}}" data-state="{{.State.Text}}"{{if eq .State.Tone "risk"}} data-tone="risk"{{end}}>
+<td class="work-list__cell work-list__cell--state"><span class="{{badge .State.Tone}}">{{.State.Text}}</span></td>
+<th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="{{.Title.URL}}">{{.Title.Text}}</a>{{with .Note}}<p class="work-list__note">{{template "sentence" .}}</p>{{end}}{{with .Meta}}<p class="work-list__meta">{{template "meta" .}}</p>{{end}}</th>
+<td class="work-list__cell work-list__cell--track">{{template "step-track-compact" .Track}}</td>
+<td class="work-list__cell work-list__cell--age">{{template "age" .Age}}</td>
+</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- with .Shared}}
+<p class="work-list__shared">{{.}}</p>
+{{- end}}
+</div>
+{{- else}}
+<p class="page-section__empty">The package has no current work item.</p>
 {{- end}}
 {{- end}}
 
 {{define "graph" -}}
-<details class="work-package__graph disclosure"{{if .Edges}} open{{end}}>
-<summary class="disclosure__summary work-package__graph-summary">{{.Caption}}</summary>
+<details class="work-package__graph disclosure"{{if .Open}} open{{end}}>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">{{.Summary}}</span></summary>
 <figure class="dependency-graph" aria-labelledby="{{.ID}}-caption" aria-describedby="{{.Describes}}">
 <figcaption class="dependency-graph__caption visually-hidden" id="{{.ID}}-caption">{{.Caption}}</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="{{.ID}}-caption">
@@ -352,10 +424,13 @@
 {{- else}}
 <g class="dependency-graph__node" data-tone="{{$n.Tone}}"{{with $n.External}} data-external="true"{{end}}>
 {{- end}}
-<title>{{$n.Title}}: {{$n.Status}}</title>
+<title>{{$n.Label}}</title>
 <rect class="dependency-graph__box" x="{{$box.X}}" y="{{$box.Y}}" width="{{$box.Width}}" height="{{$box.Height}}" rx="6"/>
 {{- range $box.Title}}
 <text class="dependency-graph__title" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
+{{- end}}
+{{- range $n.Marks}}
+<svg class="dependency-graph__mark" x="{{.At.X}}" y="{{.At.Y}}" width="16" height="16" viewBox="0 0 16 16">{{template "status-mark" .Mark}}</svg>
 {{- end}}
 {{- range $box.Status}}
 <text class="dependency-graph__state" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
@@ -368,12 +443,27 @@
 {{- end}}
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
+{{- with .Keys}}
+{{- if or .Waits .Done .Failing .External .Marks}}
+<ul class="dependency-graph__legend">
+{{- if .Waits}}
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 36 12" width="36" height="12" aria-hidden="true" focusable="false"><path class="dependency-graph__edge" data-done="false" d="M1 6H28"/><polygon class="dependency-graph__head" data-done="false" points="27,2 35,6 27,10"/></svg>The item waits on this dependency.</li>
+{{- end}}
+{{- if .Done}}
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 36 12" width="36" height="12" aria-hidden="true" focusable="false"><path class="dependency-graph__edge" data-done="true" d="M1 6H28"/><polygon class="dependency-graph__head" data-done="true" points="27,2 35,6 27,10"/></svg>The dependency is done.</li>
+{{- end}}
+{{- if .Failing}}
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 28 16" width="28" height="16" aria-hidden="true" focusable="false"><rect class="dependency-graph__sample-box" x="1" y="1" width="26" height="14" rx="3"/></svg>The item is failing.</li>
+{{- end}}
+{{- if .External}}
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 28 16" width="28" height="16" aria-hidden="true" focusable="false"><rect class="dependency-graph__sample-box" data-external="true" x="1" y="1" width="26" height="14" rx="3"/></svg>The item is in another package.</li>
+{{- end}}
+{{- if .Marks}}
+<li class="dependency-graph__key"><span class="step-track step-track--marks" aria-hidden="true"><span class="step-track__steps"><span class="step-track__step">{{template "status-mark" "done"}}</span><span class="step-track__step">{{template "status-mark" "due"}}</span><span class="step-track__step">{{template "status-mark" "pending"}}</span></span></span>The three marks are the steps Implement, Validate and Deliver.</li>
+{{- end}}
+</ul>
+{{- end}}
+{{- end}}
 </figure>
 </details>
 {{- end}}
@@ -384,13 +474,19 @@
 <div class="status-panel__head"><span class="status-panel__state {{badge .State.Tone}}">{{.State.Text}}</span>
 {{- if not .Age.At.IsZero}}<span class="status-panel__age">changed {{template "age" .Age}}</span>{{end}}
 {{- with .Flow.URL}}<a class="status-panel__flow button button--secondary button--sm" href="{{.}}">{{$.Flow.Text}}</a>{{end}}</div>
-{{- with .Next}}
-<p class="status-panel__next">{{template "sentence" .}}</p>
+{{- if or .Pips .Next}}
+<p class="status-panel__next">{{with .Pips}}<span class="status-panel__pips result-pips">{{template "result-pips" .}}</span> {{end}}{{template "sentence" .Next}}</p>
 {{- end}}
 {{- with .Track}}
-<div class="status-panel__track">{{template "track" .}}</div>
+<div class="status-panel__track">{{template "step-track" .}}</div>
 {{- end}}
-{{- template "facts" .Facts}}
+{{- with .Facts}}
+<dl class="status-panel__facts">
+{{- range .}}
+<div class="status-panel__fact"><dt class="status-panel__term">{{.Label}}</dt><dd class="status-panel__value">{{template "values" .Values}}</dd></div>
+{{- end}}
+</dl>
+{{- end}}
 {{- with .Check}}
 <div class="status-panel__check">
 <p class="status-panel__check-line">Tree check {{template "value" .State}} {{if .At.At.IsZero}}never checked{{else}}checked {{template "age" .At}}{{end}} <a class="button button--secondary button--sm" href="{{.Action}}">Check now</a></p>

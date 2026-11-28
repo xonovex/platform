@@ -455,7 +455,7 @@ func TestTheValidationPageChecksEveryItemAndEachItemAndReturnsToIt(t *testing.T)
 	page := rendered(t, shop(t), "/payments-api/verdicts/")
 	for _, want := range []string{
 		`href="/_/check?bundle=payments-api&amp;return=%2Fpayments-api%2Fverdicts%2F">Check every work item now</a>`,
-		`<a href="/_/check?bundle=payments-api&amp;item=work%2Fcharge-k3ne&amp;return=%2Fpayments-api%2Fverdicts%2F">Check work/charge-k3ne</a>`,
+		`<a class="work-list__action" href="/_/check?bundle=payments-api&amp;item=work%2Fcharge-k3ne&amp;return=%2Fpayments-api%2Fverdicts%2F">Check now<span class="visually-hidden"> `,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the validation page lacks %s", want)
@@ -485,14 +485,14 @@ func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 
 // TestAnAcceptedCriterionShowsAsAcceptedBesideItsFailedResult renders the
 // pages of store-credit: c2 fails and a decision accepts it, and c3 is blocked
-// and the decision that accepted it is deprecated.
+// and the decision that accepted it is deprecated. The row of each of the two
+// criteria on the pages of the work item and of the verdict says why in a
+// fact, and the row of the work item is open.
 func TestAnAcceptedCriterionShowsAsAcceptedBesideItsFailedResult(t *testing.T) {
 	s := credit(t)
 	accepted := `<span class="result__word badge badge--green">accepted</span>`
 	blocked := `<span class="result__word badge badge--red">blocked</span>`
 	for name, p := range map[string]string{
-		"accepted-work-item":   "/work/credit-api-c5rt",
-		"accepted-verdict":     "/verdicts/credit-api-c5rt",
 		"accepting-decision":   "/decisions/credit-latency-kept-k4wd",
 		"withdrawn-acceptance": "/decisions/credit-latency-first-m2qd",
 	} {
@@ -500,6 +500,30 @@ func TestAnAcceptedCriterionShowsAsAcceptedBesideItsFailedResult(t *testing.T) {
 		golden(t, name, []byte(page))
 		if !strings.Contains(page, accepted) || name != "accepting-decision" && !strings.Contains(page, blocked) {
 			t.Errorf("%s: c2 is not shown as accepted, or c3 not as blocked", name)
+		}
+	}
+	for name, p := range map[string]string{
+		"accepted-work-item": "/work/credit-api-c5rt",
+		"accepted-verdict":   "/verdicts/credit-api-c5rt",
+	} {
+		page := rendered(t, s, p)
+		golden(t, name, []byte(page))
+		for _, want := range []string{
+			`<li class="criteria__item" id="criterion-c2" data-result="accepted">`,
+			`<span class="criteria__result"><span class="badge badge--green">accepted</span></span><code class="criteria__id">c2</code>`,
+			`<dt class="criteria__term">Acceptance</dt><dd class="criteria__value">The verdict gives fail. <a href="/decisions/credit-latency-kept-k4wd">`,
+			` accepts this result, so the item does not count as failing. The acceptance by <a href="/decisions/credit-latency-first-m2qd">`,
+			`<li class="criteria__item" id="criterion-c3" data-result="blocked">`,
+			`<span class="criteria__result"><span class="badge badge--red">blocked</span></span><code class="criteria__id">c3</code>`,
+			`<dt class="criteria__term">Acceptance</dt><dd class="criteria__value">The acceptance by <a href="/decisions/credit-latency-first-m2qd">`,
+			`<span class="result-pips__pip" data-result="accepted"></span><span class="result-pips__pip" data-result="blocked"></span>`,
+		} {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s lacks %s", name, want)
+			}
+		}
+		if folded := strings.Count(page, `<details class="criteria__fold" open>`); (name == "accepted-work-item") != (folded == 2) {
+			t.Errorf("%s has %d open rows", name, folded)
 		}
 	}
 }

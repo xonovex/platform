@@ -1,6 +1,8 @@
 {{define "main" -}}
-{{template "state-summary" .States}}
+{{- if .Packages}}
+{{template "work-summary" .Summary}}
 {{template "state-legend" .Legend}}
+{{- end}}
 {{- range .Packages}}
 <section class="work-package" id="{{.ID}}" aria-labelledby="{{.ID}}-title"{{with .State.Text}} data-state="{{.}}"{{end}}>
 <div class="work-package__head"><h2 class="work-package__title" id="{{.ID}}-title">{{.Title}}</h2>{{if .State.Text}}<span class="work-package__state">{{template "value" .State}}</span>{{end}}{{with .File.URL}}<a class="work-package__file" href="{{.}}">Package file</a>{{end}}</div>

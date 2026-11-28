@@ -92,17 +92,48 @@ describe.each(["light", "dark"] as const)(
       await pause.click();
     });
 
-    it("stacks a table so every column shows beside its name", async () => {
+    it("stacks the row of a list of work items and names a cell without a head", async () => {
+      const {page, viewer} = session;
+      await visit(page, viewer.base + "/verdicts/", "verdicts");
+      const row = page.getByRole("row").filter({
+        has: page.getByRole("link", {name: "Points API", exact: true}),
+      });
+      expect(await row.count()).toBe(1);
+      expect(await row.innerText()).toMatch(/^accepted\s+Points API/);
+      const cells = await row.locator("td, th").evaluateAll((all) =>
+        all.map((c) => ({
+          label: getComputedStyle(c, "::before").content,
+          top: c.getBoundingClientRect().top,
+          bottom: c.getBoundingClientRect().bottom,
+          right: c.getBoundingClientRect().right,
+        })),
+      );
+      const [proof, item, criteria, verdict, tree] = cells;
+      // The criteria stand beside the proof and say what they are. The
+      // other cells stand under each other.
+      expect(criteria?.label).toBe('"Criteria"');
+      expect(criteria?.top).toBeLessThan(item?.top ?? 0);
+      expect(item?.top).toBeGreaterThanOrEqual(proof?.bottom ?? Infinity);
+      expect(verdict?.top).toBeGreaterThanOrEqual(item?.bottom ?? Infinity);
+      expect(tree?.top).toBeGreaterThanOrEqual(verdict?.bottom ?? Infinity);
+      for (const cell of cells) {
+        expect(cell.right).toBeLessThanOrEqual(width);
+      }
+    });
+
+    it("shows the facts of a criterion under its sentence", async () => {
       const {page, viewer} = session;
       await visit(page, viewer.base + "/work/points-api-r2xk", "item");
-      const row = page
-        .getByRole("row")
-        .filter({has: page.getByRole("cell", {name: "c2", exact: true})});
-      expect(await row.count()).toBe(1);
-      const text = await row.innerText();
+      const entry = page
+        .getByRole("listitem")
+        .filter({has: page.getByText("c2", {exact: true})});
+      expect(await entry.count()).toBe(1);
+      const text = await entry.innerText();
+      expect(text).toMatch(/^accepted\s+c2/);
       expect(text).toMatch(/Verification\s+Run the load test\./);
-      expect(text).toMatch(/Result\s+accepted/);
-      const right = await row.evaluate((r) => r.getBoundingClientRect().right);
+      const right = await entry.evaluate(
+        (e) => e.getBoundingClientRect().right,
+      );
       expect(right).toBeLessThanOrEqual(width);
     });
 
@@ -132,7 +163,15 @@ describe.each(["light", "dark"] as const)(
     it("gives every link of a list or a track a target of 24px at least", async () => {
       const {page, viewer} = session;
       const small: string[] = [];
-      for (const path of ["/", "/work/", "/flow/", "/log/"]) {
+      for (const path of [
+        "/",
+        "/work/",
+        "/work/points-api-r2xk",
+        "/verdicts/",
+        "/deliveries/",
+        "/flow/",
+        "/log/",
+      ]) {
         await visit(page, viewer.base + path, path);
         // The controls and the list of the flow are in closed disclosures.
         await page.$$eval(".flow-graph__view, .flow-list", (all) => {
@@ -142,7 +181,7 @@ describe.each(["light", "dark"] as const)(
         small.push(
           ...(
             await page.$$eval(
-              ".breadcrumb__link, .work-track__link, .flow-list__action, .flow-controls__link, .flow-phases__link, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link",
+              ".breadcrumb__link, .step-track__link, .work-list__title, .work-list__action, .work-list__cell--verdict a, .work-list__doc a, .title-list__item a, .flow-list__action, .flow-controls__link, .flow-phases__link, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link",
               (links) =>
                 links
                   .filter((a) => a.getBoundingClientRect().height < 24)

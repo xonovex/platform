@@ -1,0 +1,288 @@
+/* A table of work items with one line for each item. A row that differs has
+   a note below its title, and a failing row has the soft red ground. Below
+   40rem of its own width each row stacks: the state and the age, the title,
+   then the other cells, and a cell without a visible head shows its label. */
+.work-list {
+  container-type: inline-size;
+  margin: var(--sp-3) 0 0;
+}
+
+.work-list__frame {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.work-list__table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: var(--lh-ui);
+}
+
+.work-list__head {
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.work-list__cell {
+  padding: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.work-list__row:last-child > .work-list__cell {
+  border-bottom: 0;
+}
+
+.work-list__head,
+.work-list__cell {
+  padding-inline: var(--sp-2);
+}
+
+.work-list__head:first-child,
+.work-list__cell:first-child {
+  padding-inline-start: var(--sp-3);
+}
+
+.work-list__head:last-child,
+.work-list__cell:last-child {
+  padding-inline-end: var(--sp-3);
+}
+
+.work-list__row:target {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.work-list__row[data-tone="risk"] {
+  background: var(--red-soft);
+}
+
+/* --muted on --red-soft is 4.4 to 1 in the light scheme, below 4.5. */
+.work-list__row[data-tone="risk"] .work-list__quiet,
+.work-list__row[data-tone="risk"] .work-list__meta,
+.work-list__row[data-tone="risk"] .work-list__cell--age,
+.work-list__row[data-tone="risk"] .work-list__cell[data-label]::before,
+.work-list__row[data-tone="risk"]
+  .step-track__step[data-mark="pending"]
+  .step-track__word {
+  color: var(--secondary);
+}
+
+.work-list__cell--state,
+.work-list__cell--proof {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.work-list__cell--item {
+  min-width: 12rem;
+  font-size: var(--fs-body);
+}
+
+.work-list__title {
+  font-family: var(--font-body);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: break-word;
+}
+
+.work-list__note {
+  max-width: var(--content);
+  margin: var(--sp-1) 0 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+}
+
+/* The facts of a row that not every row of the list shares. */
+.work-list__meta {
+  margin: var(--sp-1) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.work-list__cell--track {
+  width: 24rem;
+}
+
+.work-list__cell--age {
+  width: 1%;
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.work-list__cell--criteria,
+.work-list__cell--verdict {
+  white-space: nowrap;
+}
+
+.work-list__cell--tree {
+  text-align: right;
+}
+
+.work-list__cell--tree .badge {
+  margin-inline-end: var(--sp-1);
+}
+
+.work-list__action {
+  display: inline-block;
+  min-height: var(--sp-6);
+  margin-inline-start: var(--sp-2);
+  white-space: nowrap;
+}
+
+/* A link that stands alone in its cell starts where the cell starts. */
+.work-list__action:first-child {
+  margin-inline-start: 0;
+}
+
+.work-list__docs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-list__quiet {
+  color: var(--muted);
+}
+
+.work-list__shared {
+  margin: var(--sp-3) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+/* A link in a quiet cell keeps a target of 24 pixels. */
+.work-list__cell--verdict a {
+  display: inline-block;
+  min-width: var(--sp-6);
+  min-height: var(--sp-6);
+}
+
+@container (max-width: 39.99rem) {
+  .work-list__table,
+  .work-list__table tbody {
+    display: block;
+  }
+
+  .work-list__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .work-list__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-2) var(--sp-3);
+    padding: var(--sp-3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .work-list__row:last-child {
+    border-bottom: 0;
+  }
+
+  .work-list__cell,
+  .work-list__cell--track,
+  .work-list__cell--state,
+  .work-list__cell--proof,
+  .work-list__cell--age {
+    display: block;
+    width: auto;
+    padding: 0;
+    border-bottom: 0;
+    text-align: left;
+  }
+
+  .work-list__cell:first-child,
+  .work-list__cell:last-child {
+    padding-inline: 0;
+  }
+
+  .work-list__cell--item,
+  .work-list__cell--track,
+  .work-list__cell--tree,
+  .work-list__cell--documents {
+    grid-column: 1 / -1;
+  }
+
+  .work-list__cell--tree {
+    text-align: left;
+  }
+
+  .work-list__cell--documents {
+    display: grid;
+    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .work-list__row > .work-list__cell--item:first-child {
+    grid-row: 1;
+  }
+
+  .work-list__cell--state,
+  .work-list__cell--proof {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .work-list__cell--age {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .work-list__cell--item {
+    grid-row: 2;
+  }
+
+  .work-list__cell--track .step-track__steps {
+    gap: 0 var(--sp-2);
+  }
+
+  .work-list__cell--track .step-track__step {
+    gap: var(--sp-1);
+  }
+
+  .work-list__cell--track .step-track__word {
+    white-space: normal;
+  }
+
+  /* On a phone a cell without a head says what it holds. */
+  .work-list__cell[data-label]::before {
+    color: var(--muted);
+    content: attr(data-label);
+  }
+
+  .work-list__cell--criteria[data-label]::before,
+  .work-list__cell--tree[data-label]::before {
+    margin-inline-end: var(--sp-2);
+  }
+}
+
+@media (pointer: coarse) {
+  .work-list__title,
+  .work-list__action,
+  .work-list__cell--verdict a,
+  .work-list__doc a {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}

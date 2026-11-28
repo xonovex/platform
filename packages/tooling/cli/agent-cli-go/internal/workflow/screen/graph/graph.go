@@ -11,12 +11,15 @@ import "cmp"
 // Node is one node to draw: an eyebrow above the title, a title and a status
 // below it, each wrapped to the width of a box. A node without an eyebrow has
 // no line for it. Bar keeps a strip between the title and the status for a
-// bar that the caller draws.
+// bar that the caller draws. Indent is the width in pixels that the caller
+// draws on before the status, as the marks of a work item: the lines of the
+// status start after it.
 type Node struct {
 	Eyebrow string
 	Title   string
 	Status  string
 	Bar     bool
+	Indent  int
 }
 
 // Edge leads from the node at index From to the node at index To of the list

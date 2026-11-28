@@ -13,11 +13,13 @@ import (
 )
 
 // StatusPanel says where a work item, a verdict or a work package stands: the
-// state and its age, the next action, the track, facts of the state, the
-// last tree check and, for a work item, the link that shows it in the flow.
+// state and its age, the results of a verdict as pips, the next action, the
+// track, facts of the state, the last tree check and, for a work item, the
+// link that shows it in the flow.
 type StatusPanel struct {
 	State Value
 	Age   Value
+	Pips  []Value
 	Next  []Value
 	Track []Step
 	Facts []Fact
@@ -38,11 +40,35 @@ type Check struct {
 type WorkItem struct {
 	Record
 	Status    StatusPanel
-	Criteria  Table
+	Criteria  Criteria
 	DependsOn []Dep
 	NeededBy  []Dep
 	Delivery  []Value
 	Details   []Fact
+}
+
+// Criteria are the criteria of a work item, or the results of a verdict, as
+// a list of results: the result word of each criterion as a pip, the count
+// of the results in words, and one row for each criterion. Folded rows show
+// their facts on request.
+type Criteria struct {
+	Pips   []Value
+	Count  string
+	Rows   []Criterion
+	Folded bool
+}
+
+// Criterion is one criterion with its result: the id of its row, its ID, its
+// result word, its sentence, and the facts behind the result, as how it is
+// verified and the evidence. Open is whether a folded row shows its facts at
+// once.
+type Criterion struct {
+	ID     string
+	Code   string
+	Result Value
+	Text   string
+	Facts  []Fact
+	Open   bool
 }
 
 // PackageFile is the page of the file of a work package: its state and next
@@ -58,17 +84,15 @@ type PackageFile struct {
 func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
 	page := WorkItem{Details: workDetails(b, w)}
 	item, current := b.item(w.ID)
-	var notices []Notice
 	if current {
 		page.Status = StatusPanel{State: itemState(item.State), Age: s.itemAge(b, item), Next: b.nextAction(item), Track: track(b, item)}
 		check := s.check(b, item, b.documentURL(w.ID))
 		page.Status.Check = &check
-		notices = b.acceptanceNotices(item.Progress)
 	} else {
 		page.Status = StatusPanel{State: itemState(snapshot.ItemDeprecated), Next: []Value{text("Nothing to do. The item is deprecated.")}}
 	}
 	page.Status.Flow = b.flowLink(w.ID)
-	page.Record = s.record(b, d, notices)
+	page.Record = s.record(b, d, nil)
 	page.Criteria = b.criteria(w, item.Progress)
 	for _, id := range w.DependsOn {
 		page.DependsOn = append(page.DependsOn, b.dependency(id))
@@ -136,20 +160,98 @@ func workDetails(b *bundle, w workflow.WorkItem) []Fact {
 	return out
 }
 
-// criteria is the table of the acceptance criteria of a work item with the
-// result of each in its latest verdict.
-func (b *bundle) criteria(w workflow.WorkItem, p progress.Item) Table {
+// criteria are the acceptance criteria of a work item with the result of
+// each in its latest verdict, how it is verified and the evidence. The rows
+// are folded.
+func (b *bundle) criteria(w workflow.WorkItem, p progress.Item) Criteria {
 	results := map[string]progress.Criterion{}
 	for _, c := range p.Criteria {
 		results[c.Criterion.ID] = c
 	}
-	t := Table{Caption: "The acceptance criteria and their results", Columns: []Column{{"ID", Key}, {"Criterion", Prose}, {"Verification", Prose}, {"Result", Status}, {"Evidence", Prose}}}
+	var rows []Criterion
 	for _, c := range w.Criteria {
 		r := results[c.ID]
-		result := b.result(r)
-		t.Rows = append(t.Rows, Row{ID: anchor("criterion", c.ID), Cells: []Cell{{Values: []Value{code(c.ID)}}, {Values: []Value{text(c.Text)}}, {Values: []Value{text(c.Verification)}}, {Result: &result}, {Values: []Value{text(r.Evidence)}}}})
+		row := b.criterionRow(c.ID, c.Text, r.Outcome, r)
+		row.Facts = append(row.Facts, proseFacts("Verification", c.Verification, "Evidence", r.Evidence)...)
+		rows = append(rows, row)
 	}
-	return t
+	return criteriaOf(rows, true)
+}
+
+// criterionRow is the row of a criterion with the outcome that a verdict gives
+// it. An accepted failure is accepted, never a failure, and its first fact
+// names the decision; a withdrawn acceptance says why it does not hold. A
+// row whose criterion fails, or whose acceptance is in question, is open.
+func (b *bundle) criterionRow(id, sentence string, o workflow.Outcome, c progress.Criterion) Criterion {
+	row := Criterion{ID: anchor("criterion", id), Code: id, Result: resultWord(o, c), Text: sentence}
+	var acceptance []Value
+	if c.Accepted() {
+		acceptance = []Value{text("The verdict gives " + string(c.Outcome) + ". "), b.link(c.AcceptedBy), text(" accepts this result, so the item does not count as failing.")}
+	}
+	for _, w := range c.Withdrawn {
+		if len(acceptance) > 0 {
+			acceptance = append(acceptance, text(" "))
+		}
+		acceptance = append(acceptance, text("The acceptance by "), b.link(w.Decision), text(" does not hold: "+standingReason(w.Standing)+"."))
+	}
+	if len(acceptance) > 0 {
+		row.Facts = []Fact{{Label: "Acceptance", Values: acceptance}}
+	}
+	row.Open = row.Result.Tone == Risk || len(acceptance) > 0
+	return row
+}
+
+// resultWord is the word of the result of a criterion: the outcome that the
+// verdict gives it, or accepted when a decision accepts its failure.
+func resultWord(o workflow.Outcome, c progress.Criterion) Value {
+	if c.Accepted() {
+		return proofClass(snapshot.Accepted)
+	}
+	return outcome(o)
+}
+
+// proseFacts are the facts of the pairs of a label and a text that have a
+// text.
+func proseFacts(pairs ...string) []Fact {
+	var out []Fact
+	for i := 0; i < len(pairs); i += 2 {
+		if pairs[i+1] != "" {
+			out = append(out, Fact{Label: pairs[i], Values: []Value{text(pairs[i+1])}})
+		}
+	}
+	return out
+}
+
+// criteriaOf is the list of the rows with a pip for each result and the
+// count of the results in words: how many pass of all, then how many are
+// accepted, fail and have no result.
+func criteriaOf(rows []Criterion, folded bool) Criteria {
+	out := Criteria{Rows: rows, Folded: folded}
+	passed, accepted, failed, open := 0, 0, 0, 0
+	for _, r := range rows {
+		out.Pips = append(out.Pips, r.Result)
+		switch {
+		case r.Result == proofClass(snapshot.Accepted):
+			accepted++
+		case r.Result.Tone == Positive:
+			passed++
+		case r.Result.Tone == Risk:
+			failed++
+		default:
+			open++
+		}
+	}
+	out.Count = numbered(passed, len(rows), "criterion passes", "criteria pass")
+	if accepted > 0 {
+		out.Count += ", " + itoa(accepted) + " accepted"
+	}
+	if failed > 0 {
+		out.Count += ", " + itoa(failed) + " " + plural(failed, "fails", "fail")
+	}
+	if open > 0 {
+		out.Count += ", " + itoa(open) + " without a result"
+	}
+	return out
 }
 
 // result is the result of a criterion in the latest verdict of its item. An
@@ -164,22 +266,6 @@ func (b *bundle) result(c progress.Criterion) Result {
 		r.Withdrawn = append(r.Withdrawn, b.link(w.Decision))
 	}
 	return r
-}
-
-// acceptanceNotices say for each accepted criterion that the decision accepts
-// its result, and for each withdrawn acceptance that it no longer holds.
-func (b *bundle) acceptanceNotices(p progress.Item) []Notice {
-	var out []Notice
-	for _, c := range p.Criteria {
-		id := c.Criterion.ID
-		if c.Accepted() {
-			out = append(out, Notice{Tone: Attention, Text: []Value{b.link(c.AcceptedBy), text(" accepts the " + string(c.Outcome) + " result of " + id + ". The verdict still gives " + string(c.Outcome) + " for " + id + ". The item does not count as failing.")}})
-		}
-		for _, w := range c.Withdrawn {
-			out = append(out, Notice{Tone: Attention, Text: []Value{text("The acceptance of " + id + " by "), b.link(w.Decision), text(" does not hold: " + standingReason(w.Standing) + ".")}})
-		}
-	}
-	return out
 }
 
 // standingReason says why an acceptance does not hold.

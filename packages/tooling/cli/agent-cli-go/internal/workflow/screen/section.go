@@ -1,6 +1,8 @@
 package screen
 
 import (
+	"strings"
+
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/provenance"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
@@ -32,17 +34,64 @@ type CritiqueSection struct {
 	Findings  Table
 }
 
-// ValidationSection is the proof of each current work item with its last
-// tree check, and the verdicts.
+// ValidationSection is the proof of each current work item: the items by
+// the word of their proof, what the tree checks found, the link that checks
+// every item, one row for each item, what all verdicts share, and the
+// verdicts that are not the latest of a current item. Checked is whether a
+// tree check ran for any item.
 type ValidationSection struct {
-	Items    Table
-	Verdicts []Entry
+	Summary Meter
+	Tree    string
+	Action  Value
+	Checked bool
+	Rows    []ProofRow
+	Shared  string
+	Earlier []Entry
 }
 
-// DeliverySection is the delivery state of each current work item with its
-// delivery documents.
+// ProofRow is the proof of one work item: the word, the item, the note of
+// an accepted failure, the result of each criterion as a pip, how many of
+// them pass with the words that complete the count, its latest verdict with
+// its age and the facts that not every verdict shares, and its last tree
+// check.
+type ProofRow struct {
+	Proof   Value
+	Item    Value
+	Note    []Value
+	Pips    []Value
+	Count   string
+	Unit    string
+	Verdict Value
+	Meta    []Value
+	Age     Value
+	Check   Check
+}
+
+// DeliverySection is the delivery of the current work items: the items by
+// the word of their delivery, and one group for each word.
 type DeliverySection struct {
-	Items []Entry
+	Summary Meter
+	Groups  []DeliveryGroup
+}
+
+// DeliveryGroup is the work items with one word of the Deliver step: the
+// word, the number of items and its unit. A group with delivery documents
+// has a row for each item; a group without them lists the titles.
+type DeliveryGroup struct {
+	ID     string
+	Word   Value
+	Count  int
+	Unit   string
+	Rows   []DeliveryRow
+	Titles []Value
+}
+
+// DeliveryRow is one work item with its delivery documents by kind.
+type DeliveryRow struct {
+	Item        Value
+	Commits     []Value
+	PullRequest []Value
+	Comments    []Value
 }
 
 // LogSection lists every run, newest first, by day.
@@ -188,27 +237,88 @@ func (s site) critiqueSection(b *bundle) content {
 
 func (s site) validationSection(b *bundle) content {
 	back := b.sectionURL(validationSection)
-	var page ValidationSection
-	page.Items = Table{Caption: "The proof of each current work item and its last tree check", Columns: []Column{{"Work item", Prose}, {"Proof", Status}, {"Verdict", Plain}, {"Tree check", Status}, {"Checked", Plain}, {"Check", Plain}}}
-	for _, item := range b.View.Items {
-		c := s.check(b, item, back)
-		verdict := []Value{text("no verdict")}
+	page := ValidationSection{Action: link("Check every work item now", route.CheckURL(b.Name, "", back))}
+	var parts []MeterPart
+	for _, each := range proofWords {
+		if n := b.View.Counts.Classes[each.class]; n > 0 {
+			parts = append(parts, MeterPart{Word: each.word, Count: n, Note: each.meaning})
+		}
+	}
+	page.Summary = NewMeter("Work items by proof", parts)
+	latest := map[workflow.ConceptID]bool{}
+	var facts [][]string
+	var with []int
+	var found []string
+	for i, item := range b.View.Items {
+		row := ProofRow{Proof: proofClass(item.Class), Item: b.link(item.Work), Check: s.check(b, item, back)}
+		if item.Class == snapshot.Accepted {
+			row.Note = b.acceptances(item.Progress)
+		}
 		if v := item.Progress.Verdict; v != nil {
-			verdict = []Value{link("Verdict, "+spoken(v.Source), b.documentURL(v.ID))}
-		}
-		page.Items.Rows = append(page.Items.Rows, Row{Cells: []Cell{{Values: []Value{b.link(item.Work)}}, {Values: []Value{proofClass(item.Class)}}, {Values: verdict}, {Values: []Value{c.State}}, {Values: []Value{c.At}}, {Values: []Value{link("Check "+string(item.Work), c.Action)}}}})
-	}
-	for _, v := range b.View.Model.Verdicts {
-		passed := 0
-		for _, r := range v.Results {
-			if r.Outcome == workflow.Pass {
-				passed++
+			latest[v.ID] = true
+			row.Verdict, row.Age = link("Verdict", b.documentURL(v.ID)), s.changed(b, v.Meta)
+			passed := 0
+			for _, c := range item.Progress.Criteria {
+				w := resultWord(c.Outcome, c)
+				row.Pips = append(row.Pips, w)
+				if w.Tone == Positive && !c.Accepted() {
+					passed++
+				}
 			}
+			row.Count = itoa(passed) + " of " + itoa(len(row.Pips))
+			row.Unit = plural(len(row.Pips), "criterion passes", "criteria pass")
+			facts = append(facts, []string{spoken(v.Source), "written by " + origin(provenance.Of(v.Meta).Written)})
+			with = append(with, i)
 		}
-		page.Verdicts = append(page.Verdicts, s.entry(b, v.Meta, text(spoken(v.Source)), text(numbered(passed, len(v.Results), "criterion passes", "criteria pass"))))
+		page.Checked = page.Checked || !item.Check.At.IsZero()
+		found = append(found, row.Check.State.Text)
+		page.Rows = append(page.Rows, row)
 	}
-	h := Head{Lead: []Value{text(classLead(b.View))}, Action: link("Check every work item now", route.CheckURL(b.Name, "", back))}
-	return content{head: h, body: page, outline: []NavEntry{part("Proof", "proof"), part("Verdicts", "verdicts")}}
+	same, rest := shared(facts)
+	if len(same) > 0 {
+		page.Shared = "The same for all " + itoa(len(facts)) + " verdicts: " + strings.Join(same, ", ") + "."
+	}
+	for i, at := range with {
+		page.Rows[at].Meta = texts(rest[i])
+	}
+	page.Tree = treeLead(found, page.Checked)
+	for _, v := range b.View.Model.Verdicts {
+		if !latest[v.ID] {
+			page.Earlier = append(page.Earlier, s.entry(b, v.Meta, text(spoken(v.Source))))
+		}
+	}
+	c := content{head: Head{Lead: []Value{text(classLead(b.View))}}, body: page}
+	if len(page.Rows) > 0 {
+		c.outline = []NavEntry{part("Summary", "summary"), part("Proof", "proof")}
+	}
+	if len(page.Earlier) > 0 {
+		c.outline = append(c.outline, part("Earlier verdicts", "earlier-verdicts"))
+	}
+	return c
+}
+
+// treeLead says what the tree checks of the items found: that none ran, or
+// how many items have each result, in the order the results first occur.
+func treeLead(found []string, checked bool) string {
+	switch {
+	case len(found) == 0:
+		return ""
+	case !checked:
+		return "No tree check ran for " + plural(len(found), "the work item", "any of the "+itoa(len(found))+" work items") + "."
+	}
+	counts := map[string]int{}
+	var order []string
+	for _, f := range found {
+		if counts[f] == 0 {
+			order = append(order, f)
+		}
+		counts[f]++
+	}
+	parts := make([]string, len(order))
+	for i, f := range order {
+		parts[i] = itoa(counts[f]) + " " + f
+	}
+	return "Tree check: " + joinAnd(parts) + "."
 }
 
 // classLead counts the current items by the word of their proof.
@@ -227,36 +337,53 @@ func classLead(v *snapshot.View) string {
 
 func (s site) deliverySection(b *bundle) content {
 	var page DeliverySection
-	states := map[string]int{}
-	var order []string
-	for _, item := range b.View.Items {
-		w := deliveryWord(item)
-		if states[w.Text] == 0 {
-			order = append(order, w.Text)
+	var parts []MeterPart
+	var leads []string
+	var outline []NavEntry
+	for _, each := range deliveryWords {
+		g := DeliveryGroup{ID: anchor("delivery", each.word.Text), Word: each.word}
+		documents := false
+		for _, item := range b.View.Items {
+			if deliveryWord(item) != each.word {
+				continue
+			}
+			p := item.Progress
+			row := DeliveryRow{Item: b.link(item.Work)}
+			for _, c := range p.CommitMessages {
+				row.Commits = append(row.Commits, b.link(c.ID))
+			}
+			if p.PullRequest != nil {
+				row.PullRequest = []Value{b.link(p.PullRequest.ID)}
+			}
+			for _, c := range p.Comments {
+				row.Comments = append(row.Comments, b.link(c.ID))
+			}
+			documents = documents || len(row.Commits)+len(row.PullRequest)+len(row.Comments) > 0
+			g.Rows = append(g.Rows, row)
 		}
-		states[w.Text]++
-		e := Entry{Main: []Value{b.link(item.Work), w}}
-		p := item.Progress
-		for _, c := range p.CommitMessages {
-			e.Meta = append(e.Meta, b.link(c.ID))
+		n := len(g.Rows)
+		if n == 0 {
+			continue
 		}
-		if p.PullRequest != nil {
-			e.Meta = append(e.Meta, b.link(p.PullRequest.ID))
+		g.Count, g.Unit = n, plural(n, "work item", "work items")
+		if !documents {
+			for _, row := range g.Rows {
+				g.Titles = append(g.Titles, row.Item)
+			}
+			g.Rows = nil
 		}
-		for _, c := range p.Comments {
-			e.Meta = append(e.Meta, b.link(c.ID))
-		}
-		page.Items = append(page.Items, e)
+		parts = append(parts, MeterPart{Word: each.word, Count: n, Note: each.meaning})
+		leads = append(leads, itoa(n)+" "+each.word.Text)
+		outline = append(outline, part(capital(each.word.Text), g.ID))
+		page.Groups = append(page.Groups, g)
 	}
-	var parts []string
-	for _, w := range order {
-		parts = append(parts, itoa(states[w])+" "+w)
-	}
+	page.Summary = NewMeter("Work items by delivery", parts)
 	lead := "The change has no current work item."
-	if len(parts) > 0 {
-		lead = count(len(b.View.Items), "work item", "work items") + ": " + joinAnd(parts) + "."
+	if len(leads) > 0 {
+		lead = count(len(b.View.Items), "work item", "work items") + ": " + joinAnd(leads) + "."
+		outline = append([]NavEntry{part("Summary", "summary")}, outline...)
 	}
-	return content{head: Head{Lead: []Value{text(lead)}}, body: page, outline: []NavEntry{part("Work items", "delivery-items")}}
+	return content{head: Head{Lead: []Value{text(lead)}}, body: page, outline: outline}
 }
 
 func (s site) logSection(b *bundle) content {

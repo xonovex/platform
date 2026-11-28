@@ -1,0 +1,135 @@
+/* The criteria of a work item or the results of a verdict as a list. The
+   result is the first thing in each row, then the ID and the sentence of the
+   criterion. The facts behind the result stand below the row: folded on the
+   page of a work item, where a criterion that fails is open, and shown on
+   the page of a verdict. */
+.criteria {
+  container-type: inline-size;
+}
+
+.criteria__list {
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  line-height: var(--lh-ui);
+  list-style: none;
+}
+
+.criteria__item {
+  border-bottom: 1px solid var(--border);
+}
+
+.criteria__item:last-child {
+  border-bottom: 0;
+}
+
+.criteria__item:target {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.criteria__row {
+  display: grid;
+  grid-template-columns: 5rem 2rem minmax(0, 1fr) auto;
+  gap: var(--sp-1) var(--sp-3);
+  align-items: baseline;
+  min-height: var(--touch-min);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+summary.criteria__row {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.criteria__row::-webkit-details-marker {
+  display: none;
+}
+
+summary.criteria__row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* The chevron of a folded row points down when the row is open. */
+summary.criteria__row::after {
+  align-self: center;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: var(--sp-1);
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  content: "";
+  transform: rotate(-45deg);
+}
+
+.criteria__fold[open] > summary.criteria__row::after {
+  transform: rotate(45deg);
+}
+
+.criteria__id {
+  justify-self: start;
+  font-size: var(--fs-sm);
+}
+
+.criteria__text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.criteria__more {
+  display: grid;
+  grid-template-columns: calc(7rem + var(--sp-3)) minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0;
+  padding: 0 var(--sp-4) var(--sp-4);
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+}
+
+.criteria__fact {
+  display: contents;
+}
+
+.criteria__term {
+  color: var(--muted);
+}
+
+.criteria__value {
+  max-width: var(--content);
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+@container (max-width: 31.99rem) {
+  .criteria__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .criteria__text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .criteria__more {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .criteria__value {
+    margin-bottom: var(--sp-2);
+  }
+}
+
+/* The count of the results beside the heading of the section. */
+.criteria__count {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}

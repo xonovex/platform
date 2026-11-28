@@ -1,0 +1,194 @@
+/* The three steps of one work item. The default shows each step with its
+   mark, its label, its word and the link to its document: side by side with
+   a rail from 26rem of its own width, and one row for each step below it.
+   --compact shows the mark and the word of each step in three columns and
+   hides the label for the eye; the heads of a table name the columns.
+   --marks shows only the three marks, as a sample in a legend. The word of
+   a step carries its state; the mark and its color support it. */
+.step-track {
+  container-type: inline-size;
+}
+
+.step-track--compact,
+.step-track--marks {
+  container-type: normal;
+}
+
+.step-track__steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  list-style: none;
+}
+
+.step-track__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25rem 5.5rem minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  column-gap: var(--sp-2);
+  min-width: 0;
+}
+
+.step-track__step > .status-mark {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.step-track__label {
+  color: var(--secondary);
+}
+
+.step-track__step[data-mark="due"] > .step-track__label {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+
+.step-track__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-2);
+  min-width: 0;
+}
+
+.step-track__word {
+  color: var(--secondary);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.step-track__step[data-mark="pending"] .step-track__word {
+  color: var(--muted);
+  font-weight: var(--fw-regular);
+}
+
+.step-track__step[data-mark="due"] .step-track__word {
+  color: var(--text);
+}
+
+.step-track__step[data-mark="failing"] .step-track__word {
+  color: var(--red-strong);
+}
+
+.step-track__link {
+  white-space: nowrap;
+}
+
+/* The rail joins the marks. It is decoration: the order of the list says the
+   same. Below 26rem it runs down between the rows. */
+.step-track__step:not(:last-child)::after {
+  position: absolute;
+  top: calc(1.25rem + var(--sp-1));
+  bottom: calc(-1 * var(--sp-2));
+  left: calc(0.625rem - 0.5px);
+  border-left: 1px solid var(--border);
+  content: "";
+}
+
+@container (min-width: 26rem) {
+  .step-track__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-4);
+  }
+
+  .step-track__step {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-1);
+  }
+
+  .step-track__step > .status-mark {
+    margin-bottom: var(--sp-1);
+  }
+
+  .step-track__body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .step-track__step:not(:last-child)::after {
+    top: calc(0.625rem - 0.5px);
+    right: calc(-1 * var(--sp-4) + var(--sp-2));
+    bottom: auto;
+    left: calc(1.25rem + var(--sp-2));
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}
+
+.step-track--compact .step-track__steps {
+  grid-template-columns: minmax(0, 12fr) minmax(0, 15fr) minmax(0, 15fr);
+  gap: 0 var(--sp-2);
+}
+
+.step-track--compact .step-track__step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.step-track--compact .step-track__step > .status-mark {
+  width: 1rem;
+  height: 1rem;
+  margin: 0.15rem 0 0;
+}
+
+.step-track--compact .step-track__step::after,
+.step-track--marks .step-track__step::after {
+  content: none;
+}
+
+.step-track--compact .step-track__word {
+  font-weight: var(--fw-regular);
+  white-space: nowrap;
+}
+
+.step-track--compact .step-track__step[data-mark="due"] .step-track__word,
+.step-track--compact .step-track__step[data-mark="failing"] .step-track__word {
+  font-weight: var(--fw-medium);
+}
+
+/* The heads of the three columns of a compact track, for the head cell of a
+   table. The text starts where the words start. */
+.step-track__heads {
+  display: grid;
+  grid-template-columns: minmax(0, 12fr) minmax(0, 15fr) minmax(0, 15fr);
+  gap: 0 var(--sp-2);
+}
+
+.step-track__head {
+  padding-inline-start: calc(1rem + var(--sp-2));
+}
+
+.step-track--marks {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.step-track--marks .step-track__steps {
+  display: inline-flex;
+  gap: var(--sp-1);
+  vertical-align: middle;
+}
+
+.step-track--marks .step-track__step {
+  display: flex;
+}
+
+.step-track--marks .step-track__step > .status-mark {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
+/* On a touch screen the link takes a tap a line above and below its text. */
+@media (pointer: coarse) {
+  .step-track__link {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}

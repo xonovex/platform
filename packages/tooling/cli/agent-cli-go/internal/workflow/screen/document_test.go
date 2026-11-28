@@ -56,19 +56,26 @@ func TestAnAcceptedFailureNeverShowsAsAFailure(t *testing.T) {
 			}
 		}
 	}
-	accepted := Result{Word: word("accepted", Positive), Verdict: "verdict: fail", By: link("The slow points API ships as it is", "/decisions/points-latency-kept-q3fa")}
+	by := link("The slow points API ships as it is", "/decisions/points-latency-kept-q3fa")
+	acceptance := Fact{Label: "Acceptance", Values: []Value{text("The verdict gives fail. "), by, text(" accepts this result, so the item does not count as failing.")}}
 	item := build(t, s, "/work/points-api-r2xk").Body.(WorkItem)
-	if got := *item.Criteria.Rows[1].Cells[3].Result; !reflect.DeepEqual(got, accepted) {
+	if got := item.Criteria.Rows[1]; got.Result != word("accepted", Positive) || !got.Open || !reflect.DeepEqual(got.Facts[0], acceptance) || got.Facts[1].Label != "Verification" || got.ID != "criterion-c2" {
 		t.Errorf("the criterion of the work item is %+v", got)
 	}
-	if item.Status.State != word("to deliver", Attention) || item.Status.Track[1].Word != word("accepted", Positive) || len(item.Notices) != 1 || !strings.HasSuffix(item.Notices[0].Text[1].Text, "The item does not count as failing.") {
+	if got := item.Criteria; !got.Folded || got.Count != "1 of 2 criteria pass, 1 accepted" || !reflect.DeepEqual(got.Pips, []Value{word("pass", Positive), word("accepted", Positive)}) || got.Rows[0].Open {
+		t.Errorf("the criteria of the work item are %+v", got)
+	}
+	if item.Status.State != word("to deliver", Attention) || item.Status.Track[1].Word != word("accepted", Positive) || item.Status.Track[1].Mark != MarkAccepted || len(item.Notices) != 0 {
 		t.Errorf("the status of the work item is %+v with %+v", item.Status.State, item.Notices)
 	}
 	verdict := build(t, s, "/verdicts/points-api-r2xk").Body.(Verdict)
-	if got := *verdict.Results.Rows[1].Cells[1].Result; !reflect.DeepEqual(got, accepted) || verdict.Status.State != word("accepted", Positive) {
+	if got := verdict.Results.Rows[1]; got.Result != word("accepted", Positive) || !reflect.DeepEqual(got.Facts[0], acceptance) || got.Text != item.Criteria.Rows[1].Text || verdict.Status.State != word("accepted", Positive) {
 		t.Errorf("the verdict shows %+v and %+v", verdict.Status.State, got)
 	}
-	if got := verdict.Status.Next; got[0].Text != "1 of 2 criteria pass." || got[2].Text != "c2 fails, and " || got[3] != accepted.By {
+	if got := verdict.Status; verdict.Results.Folded || !reflect.DeepEqual(got.Pips, item.Criteria.Pips) || got.Facts[0].Values[0] != link("Points API", "/work/points-api-r2xk") || got.Facts[1].Label != "Source" || got.Age.At.IsZero() {
+		t.Errorf("the panel of the verdict is %+v", got)
+	}
+	if got := verdict.Status.Next; got[0].Text != "1 of 2 criteria pass." || got[2].Text != "c2 fails, and " || got[3] != by {
 		t.Errorf("the findings of the verdict are %v", got)
 	}
 	decision := build(t, s, "/decisions/points-latency-kept-q3fa").Body.(Decision)
@@ -76,9 +83,9 @@ func TestAnAcceptedFailureNeverShowsAsAFailure(t *testing.T) {
 		t.Errorf("the acceptance is %+v", got)
 	}
 	validation := build(t, s, "/verdicts/").Body.(ValidationSection)
-	for _, r := range validation.Items.Rows {
-		if r.Cells[0].Values[0].Text == "Points API" && r.Cells[1].Values[0] != word("accepted", Positive) {
-			t.Errorf("the validation row is %+v", r.Cells[1])
+	for _, r := range validation.Rows {
+		if r.Item.Text == "Points API" && (r.Proof != word("accepted", Positive) || r.Count != "1 of 2" || r.Unit != "criteria pass" || len(r.Note) != 2 || r.Note[0] != by) {
+			t.Errorf("the validation row is %+v", r)
 		}
 	}
 	overview := build(t, s, "/")
@@ -97,8 +104,8 @@ func TestAnAcceptedFailureNeverShowsAsAFailure(t *testing.T) {
 func TestAWithdrawnAcceptanceShowsTheFailureAndWhyTheAcceptanceDoesNotHold(t *testing.T) {
 	s := credit(t)
 	item := build(t, s, "/work/credit-api-c5rt").Body.(WorkItem)
-	blocked := *item.Criteria.Rows[2].Cells[3].Result
-	if blocked.Word != word("blocked", Risk) || len(blocked.Withdrawn) != 1 {
+	blocked := item.Criteria.Rows[2]
+	if blocked.Result != word("blocked", Risk) || !blocked.Open || blocked.Facts[0].Label != "Acceptance" || blocked.Facts[0].Values[0].Text != "The acceptance by " || !strings.HasPrefix(blocked.Facts[0].Values[2].Text, " does not hold: ") {
 		t.Errorf("the blocked criterion is %+v", blocked)
 	}
 	deprecated := build(t, s, "/decisions/credit-latency-first-m2qd").Body.(Decision)

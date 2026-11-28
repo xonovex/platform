@@ -122,11 +122,11 @@
 <h2 class="visually-hidden" id="status">Status</h2>
 <div class="status-panel__head"><span class="status-panel__state badge badge--blue">to validate</span><span class="status-panel__age">changed <time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></span><a class="status-panel__flow button button--secondary button--sm" href="/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne">Show in the flow</a></div>
 <p class="status-panel__next">Validate the item (<code>validating-work-item</code>): the implementer wrote the verdict.</p>
-<div class="status-panel__track"><div class="work-track">
-<ol class="work-track__steps">
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-api-k3ne/notes">Implementation notes</a></span></li>
-<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-api-k3ne">Verdict, self check</a></span></li>
-<li class="work-track__step" data-phase="pending" data-tone="positive"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">prepared</span> <a class="work-track__link" href="/deliveries/refund-api-k3ne/pull-request">Pull request description</a></span></li>
+<div class="status-panel__track"><div class="step-track">
+<ol class="step-track__steps">
+<li class="step-track__step" data-mark="done"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="step-track__label">Implement</span><span class="visually-hidden">: </span><span class="step-track__body"><span class="step-track__word">done</span> <a class="step-track__link" href="/implementation/refund-api-k3ne/notes">Implementation notes</a></span></li>
+<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="step-track__label">Validate</span><span class="visually-hidden">: </span><span class="step-track__body"><span class="step-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span> <a class="step-track__link" href="/verdicts/refund-api-k3ne">Verdict, self check</a></span></li>
+<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="step-track__label">Deliver</span><span class="visually-hidden">: </span><span class="step-track__body"><span class="step-track__word">prepared</span> <a class="step-track__link" href="/deliveries/refund-api-k3ne/pull-request">Pull request description</a></span></li>
 </ol>
 </div></div>
 <div class="status-panel__check">
@@ -138,25 +138,28 @@
 </section>
 
 <section class="page-section" aria-labelledby="criteria">
-<h2 class="page-section__title" id="criteria">Acceptance criteria</h2>
-
-<div class="record-table">
-<div class="record-table__scroll" role="region" tabindex="0" aria-label="The acceptance criteria and their results">
-<table class="record-table__table">
-<caption class="record-table__caption visually-hidden">The acceptance criteria and their results</caption>
-<thead>
-<tr><th class="record-table__head record-table__cell record-table__cell--key" scope="col">ID</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Criterion</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Verification</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Result</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Evidence</th></tr>
-</thead>
-<tbody>
-<tr id="criterion-c1"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>c1</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">A refund request for a returned order starts a refund.</span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Verification</span><span class="record-table__value">Run the refund API tests.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Result</span><span class="record-table__value"><span class="result">
-<span class="result__word badge badge--green">pass</span>
-</span></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Evidence</span><span class="record-table__value">the API tests pass</span></td></tr>
-<tr id="criterion-c2"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>c2</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">A refund request for an order that was not returned is refused.</span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Verification</span><span class="record-table__value">Run the refund API tests.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Result</span><span class="record-table__value"><span class="result">
-<span class="result__word badge badge--green">pass</span>
-</span></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Evidence</span><span class="record-table__value">the API tests pass</span></td></tr>
-</tbody>
-</table>
-</div>
+<div class="page-section__head"><h2 class="page-section__title" id="criteria">Acceptance criteria</h2><p class="criteria__count result-pips"><span class="result-pips__row" aria-hidden="true"><span class="result-pips__pip" data-result="pass"></span><span class="result-pips__pip" data-result="pass"></span></span><span class="result-pips__text">2 of 2 criteria pass</span></p></div>
+<div class="criteria">
+<ol class="criteria__list">
+<li class="criteria__item" id="criterion-c1" data-result="pass">
+<details class="criteria__fold">
+<summary class="criteria__row"><span class="criteria__result"><span class="badge badge--green">pass</span></span><code class="criteria__id">c1</code><span class="criteria__text">A refund request for a returned order starts a refund.</span></summary>
+<dl class="criteria__more">
+<div class="criteria__fact"><dt class="criteria__term">Verification</dt><dd class="criteria__value">Run the refund API tests.</dd></div>
+<div class="criteria__fact"><dt class="criteria__term">Evidence</dt><dd class="criteria__value">the API tests pass</dd></div>
+</dl>
+</details>
+</li>
+<li class="criteria__item" id="criterion-c2" data-result="pass">
+<details class="criteria__fold">
+<summary class="criteria__row"><span class="criteria__result"><span class="badge badge--green">pass</span></span><code class="criteria__id">c2</code><span class="criteria__text">A refund request for an order that was not returned is refused.</span></summary>
+<dl class="criteria__more">
+<div class="criteria__fact"><dt class="criteria__term">Verification</dt><dd class="criteria__value">Run the refund API tests.</dd></div>
+<div class="criteria__fact"><dt class="criteria__term">Evidence</dt><dd class="criteria__value">the API tests pass</dd></div>
+</dl>
+</details>
+</li>
+</ol>
 </div>
 </section>
 <section class="page-section" aria-labelledby="delivery">

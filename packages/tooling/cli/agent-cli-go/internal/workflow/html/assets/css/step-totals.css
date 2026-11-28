@@ -1,0 +1,39 @@
+/* The work items by step: for each step of the track, the number of items
+   with each of its words, each word with its mark. */
+.step-totals {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.step-totals__step {
+  display: contents;
+}
+
+.step-totals__label {
+  color: var(--secondary);
+}
+
+.step-totals__words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-totals__word {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+
+.step-totals__count {
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}

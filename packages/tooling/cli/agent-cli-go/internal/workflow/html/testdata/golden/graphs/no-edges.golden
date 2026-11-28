@@ -1,5 +1,5 @@
 <details class="work-package__graph disclosure">
-<summary class="disclosure__summary work-package__graph-summary">Dependency graph of no-edges</summary>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">what no-edges holds</span></summary>
 <figure class="dependency-graph" aria-labelledby="graph-no-edges-caption" aria-describedby="items-no-edges">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-no-edges-caption">Dependency graph of no-edges</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-no-edges-caption">
@@ -7,14 +7,16 @@
 <g aria-hidden="true">
 </g>
 <a class="dependency-graph__node" href="/work/a" data-tone="attention">
-<title>Typed bundle keys in the skills and both checkers, with the parity cases of every rule that the recording-handoff skill states: to deliver, accepted</title>
+<title>Typed bundle keys in the skills and both checkers, with the parity cases of every rule that the recording-handoff skill states: to deliver, accepted.</title>
 <rect class="dependency-graph__box" x="16" y="16" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="30" y="39">Typed bundle keys in the</text>
 <text class="dependency-graph__title" x="30" y="57">skills and both checkers, wit...</text>
+<svg class="dependency-graph__mark" x="30" y="50" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="50" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg></svg>
 <text class="dependency-graph__state" x="30" y="79">to deliver, accepted</text>
 </a>
 <a class="dependency-graph__node" href="/work/b" data-tone="attention">
-<title>A title with a word wider than its box: Supercalifragilisticexpialidociousandevenlonger: to validate</title>
+<title>A title with a word wider than its box: Supercalifragilisticexpialidociousandevenlonger: to validate.</title>
 <rect class="dependency-graph__box" x="280" y="16" width="240" height="78" rx="6"/>
 <text class="dependency-graph__title" x="294" y="39">A title with a word wider than</text>
 <text class="dependency-graph__title" x="294" y="57">its box:...</text>
@@ -22,11 +24,5 @@
 </a>
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
 </figure>
 </details>

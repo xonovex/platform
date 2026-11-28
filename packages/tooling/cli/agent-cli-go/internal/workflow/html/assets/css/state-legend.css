@@ -51,3 +51,9 @@
   margin: var(--sp-4) 0 0;
   font-weight: var(--fw-semibold);
 }
+
+/* An entry of the marks has the mark in the place of the badge. */
+.state-legend__term > .status-mark {
+  display: block;
+  margin-top: 0.15rem;
+}

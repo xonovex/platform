@@ -7,25 +7,29 @@
 <polygon class="dependency-graph__head" data-done="true" points="131,115 136,124 141,115"/>
 </g>
 <a class="dependency-graph__node" href="/work/points-api-r2xk" data-tone="attention">
-<title>Points API: to deliver, accepted</title>
+<title>Points API: to deliver, accepted. Implement done, Validate accepted, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="39">Points API</text>
-<text class="dependency-graph__state" x="30" y="61">to deliver, accepted</text>
+<svg class="dependency-graph__mark" x="30" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg></svg>
+<svg class="dependency-graph__mark" x="68" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<text class="dependency-graph__state" x="92" y="61">to deliver, accepted</text>
 </a>
 <a class="dependency-graph__node" href="/work/points-email-t6jw" data-tone="attention">
-<title>Points email: to implement</title>
+<title>Points email: to implement. Implement not started, Validate not validated, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="16" y="124" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="147">Points email</text>
-<text class="dependency-graph__state" x="30" y="169">to implement</text>
+<svg class="dependency-graph__mark" x="30" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<svg class="dependency-graph__mark" x="68" y="156" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="92" y="169">to implement</text>
 </a>
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
+<ul class="dependency-graph__legend">
+<li class="dependency-graph__key"><svg class="dependency-graph__sample" viewBox="0 0 36 12" width="36" height="12" aria-hidden="true" focusable="false"><path class="dependency-graph__edge" data-done="true" d="M1 6H28"/><polygon class="dependency-graph__head" data-done="true" points="27,2 35,6 27,10"/></svg>The dependency is done.</li>
+<li class="dependency-graph__key"><span class="step-track step-track--marks" aria-hidden="true"><span class="step-track__steps"><span class="step-track__step"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></span></span>The three marks are the steps Implement, Validate and Deliver.</li>
+</ul>
 </figure>
 <figure class="dependency-graph" aria-labelledby="graph-without-a-package-caption" aria-describedby="items-without-a-package">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-without-a-package-caption">Dependency graph of the work items without a package</figcaption>
@@ -34,17 +38,17 @@
 <g aria-hidden="true">
 </g>
 <a class="dependency-graph__node" href="/work/points-help-w3ms" data-tone="attention">
-<title>Points help page: to implement</title>
+<title>Points help page: to implement. Implement not started, Validate not validated, Deliver not prepared.</title>
 <rect class="dependency-graph__box" x="16" y="16" width="240" height="60" rx="6"/>
 <text class="dependency-graph__title" x="30" y="39">Points help page</text>
-<text class="dependency-graph__state" x="30" y="61">to implement</text>
+<svg class="dependency-graph__mark" x="30" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></svg>
+<svg class="dependency-graph__mark" x="49" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<svg class="dependency-graph__mark" x="68" y="48" width="16" height="16" viewBox="0 0 16 16"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></svg>
+<text class="dependency-graph__state" x="92" y="61">to implement</text>
 </a>
 </svg>
 </div>
-<dl class="dependency-graph__legend">
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thick line</dt><dd class="dependency-graph__meaning">the item waits on this dependency.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Thin line</dt><dd class="dependency-graph__meaning">the dependency is done.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Dashed border</dt><dd class="dependency-graph__meaning">failing.</dd></div>
-<div class="dependency-graph__key"><dt class="dependency-graph__term">Grey panel</dt><dd class="dependency-graph__meaning">an item of another package.</dd></div>
-</dl>
+<ul class="dependency-graph__legend">
+<li class="dependency-graph__key"><span class="step-track step-track--marks" aria-hidden="true"><span class="step-track__steps"><span class="step-track__step"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="step-track__step"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></span></span>The three marks are the steps Implement, Validate and Deliver.</li>
+</ul>
 </figure>

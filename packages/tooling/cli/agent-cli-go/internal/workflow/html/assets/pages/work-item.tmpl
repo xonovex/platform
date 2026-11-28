@@ -1,8 +1,13 @@
 {{define "main" -}}
 {{template "status-panel" .Status}}
 {{template "notices" .Notices}}
-{{template "section" (part "criteria" "Acceptance criteria")}}
-{{template "table" .Criteria}}
+<section class="page-section" aria-labelledby="criteria">
+<div class="page-section__head"><h2 class="page-section__title" id="criteria">Acceptance criteria</h2>{{if .Criteria.Rows}}<p class="criteria__count result-pips">{{template "result-pips" .Criteria.Pips}}<span class="result-pips__text">{{.Criteria.Count}}</span></p>{{end}}</div>
+{{- if .Criteria.Rows}}
+{{template "criteria" .Criteria}}
+{{- else}}
+<p class="page-section__empty">The work item has no acceptance criterion.</p>
+{{- end}}
 </section>
 {{- if or .DependsOn .NeededBy}}
 {{template "section" (part "dependencies" "Dependencies")}}

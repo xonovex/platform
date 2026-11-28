@@ -133,25 +133,53 @@ type Run struct {
 
 // Graph is a dependency graph: the layout of its boxes and the edges in the
 // order of the layout's routes, each with whether its dependency is done.
-// Describes is the id of the list that says the same in words.
+// Summary says what the graph holds, Open is whether the page shows the
+// drawing at once, and Keys are the signs that the drawing uses. Describes is
+// the id of the list that says the same in words.
 type Graph struct {
 	ID        string
 	Caption   string
+	Summary   string
+	Open      bool
 	Describes string
 	Layout    graph.Layout
 	Nodes     []Node
 	Edges     []Edge
+	Keys      GraphKeys
+}
+
+// GraphKeys are the signs that a dependency graph uses, so its legend
+// explains those and no other: an edge whose dependency is not done, an
+// edge whose dependency is done, a failing item, an item of another package
+// and the marks of the steps of an item.
+type GraphKeys struct {
+	Waits    bool
+	Done     bool
+	Failing  bool
+	External bool
+	Marks    bool
 }
 
 // Node is one node of a graph: the link to its item, the full title, which
-// the box may cut, its status line, its tone, and the package of an item of
-// another package.
+// the box may cut, its status line, its tone, the sentence that names it
+// with its status and its steps, the marks of the steps of a current item,
+// each at its place in the drawing, and the package of an item of another
+// package.
 type Node struct {
 	URL      string
 	Title    string
 	Status   string
 	Tone     Tone
+	Label    string
+	Marks    []NodeMark
 	External string
+}
+
+// NodeMark is the mark of one step of an item at the corner of its square
+// in a drawing.
+type NodeMark struct {
+	Mark Mark
+	At   graph.Point
 }
 
 // Edge is one edge of a graph: whether the dependency it starts at is done.
