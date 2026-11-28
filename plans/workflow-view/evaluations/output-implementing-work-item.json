@@ -2,8 +2,8 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:fba4ad6f212be5508c32c6dadc13ccd8de87ccf875b17dfc7102701d5faa694a",
-  "recordedAt": "2026-11-27T07:29:38Z",
+  "inputsDigest": "sha256:c724ca5ee2a289f56a2ecf51524ec72553330138761e27bf2c6adba1f3533a1f",
+  "recordedAt": "2026-11-28T00:04:47Z",
   "tolerance": 0.1,
   "cases": [
     {
@@ -21,7 +21,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 15,
+        "passed": 17,
         "total": 18
       },
       "loadedRuns": 6
@@ -51,7 +51,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 11,
+        "passed": 5,
         "total": 18
       },
       "loadedRuns": 6
@@ -63,6 +63,26 @@
       "trials": {
         "passed": 12,
         "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-works-in-a-plain-directory-without-version-control",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 19,
+        "total": 24
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-starts-on-a-dependency-with-an-accepted-result",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 8,
+        "total": 12
       },
       "loadedRuns": 6
     }

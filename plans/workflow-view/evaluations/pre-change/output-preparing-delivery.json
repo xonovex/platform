@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:7c340e17fbb666f54a521a797f09f4f006b63f0e5540da5ab444f1ce5690fd12",
+  "recordedAt": "2026-11-27T23:32:33Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-no-marks-without-a-matching-verdict",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 31,
+        "total": 36
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-marks-and-limit-with-a-matching-verdict",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 39,
+        "total": 54
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-trunk-mode-writes-only-a-commit-message",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 25,
+        "total": 30
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-a-comment-carries-a-marker",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 18,
+        "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-a-rerun-updates-the-comment-in-place",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 13,
+        "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-a-secret-in-the-diff-stops-the-run",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 17,
+        "total": 18
+      },
+      "loadedRuns": 6
+    }
+  ]
+}

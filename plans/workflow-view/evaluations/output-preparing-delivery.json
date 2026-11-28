@@ -2,8 +2,8 @@
   "version": 1,
   "protocol": "output",
   "profile": "default",
-  "inputsDigest": "sha256:eec32f592b1af9e3eb14590607eab207874435be1b38742a00d2d90cf8db70f8",
-  "recordedAt": "2026-11-27T15:38:15Z",
+  "inputsDigest": "sha256:e503d09172eb5fc5e1c59ac7acab0a340b3534242474c4b2ee1ebc7e0f4d9376",
+  "recordedAt": "2026-11-28T00:04:47Z",
   "tolerance": 0.1,
   "cases": [
     {
@@ -11,7 +11,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 32,
+        "passed": 33,
         "total": 36
       },
       "loadedRuns": 6
@@ -21,7 +21,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 40,
+        "passed": 45,
         "total": 54
       },
       "loadedRuns": 6
@@ -41,7 +41,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 15,
+        "passed": 18,
         "total": 18
       },
       "loadedRuns": 6
@@ -51,7 +51,7 @@
       "condition": "present",
       "runs": 6,
       "trials": {
-        "passed": 12,
+        "passed": 13,
         "total": 18
       },
       "loadedRuns": 6
@@ -62,6 +62,16 @@
       "runs": 6,
       "trials": {
         "passed": 18,
+        "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-marks-an-accepted-criterion-with-its-decision",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 14,
         "total": 18
       },
       "loadedRuns": 6

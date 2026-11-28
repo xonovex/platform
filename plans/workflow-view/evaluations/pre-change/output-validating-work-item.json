@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "protocol": "output",
+  "profile": "default",
+  "inputsDigest": "sha256:46993aef1ae233fc1e5a2a059933062e7b9776d6525ffc60ac6aef5e3d34ed41",
+  "recordedAt": "2026-11-28T00:04:35Z",
+  "tolerance": 0.1,
+  "cases": [
+    {
+      "id": "case-blocked-is-not-pass-and-the-hash-is-recorded",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 19,
+        "total": 42
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-judges-from-the-diff-before-the-notes",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 18,
+        "total": 30
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-reports-a-failure-and-fixes-nothing",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 19,
+        "total": 24
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-own-build-without-a-fresh-agent-is-a-self-check",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 17,
+        "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-an-empty-diff-stops-the-run",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 12,
+        "total": 12
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-a-rerun-replaces-the-verdict",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 6,
+        "total": 18
+      },
+      "loadedRuns": 6
+    },
+    {
+      "id": "case-a-directory-without-version-control-records-none",
+      "condition": "present",
+      "runs": 6,
+      "trials": {
+        "passed": 15,
+        "total": 30
+      },
+      "loadedRuns": 6
+    }
+  ]
+}
