@@ -315,7 +315,7 @@ func TestFoldOpenAndClosedChangeTheFoldingRule(t *testing.T) {
 	s := loyalty(t)
 	_, all := flowAt(t, s, "fold=all")
 	pack, found := boxOf(all, "work:work/points-rollout-h4nb")
-	if !found || pack.Title != "Points rollout" || pack.Eyebrow != "Group of 3 work items" || pack.Href != "/flow/?fold=all&open=work:work/points-rollout-h4nb#flow-work/points-rollout-h4nb" {
+	if !found || pack.Title != "Points rollout" || pack.Eyebrow != "Work package" || pack.Href != "/flow/?fold=all&open=work:work/points-rollout-h4nb#flow-work/points-rollout-h4nb" {
 		t.Errorf("fold=all gives %v, the package %+v", keys(all), pack)
 	}
 	if got := all.Graph.Bands[2].Fold; got == nil || got.Href != pack.Href {

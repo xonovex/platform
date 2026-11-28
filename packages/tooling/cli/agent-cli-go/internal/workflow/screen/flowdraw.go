@@ -84,8 +84,18 @@ func (f flowBuilder) group(sb selBox) (eyebrow, title string, state []Value, old
 	var words []Value
 	work := map[workflow.ConceptID]bool{}
 	old = true
+	// The file of a work package names the group and is not one of its
+	// work items, so it is left out of the counts.
+	pack := false
+	members := 0
 	for _, key := range sb.items {
 		it := f.item(key)
+		if sb.column == snapshot.WorkColumn && string(it.doc.ID) == sb.group {
+			pack = true
+			old = old && it.doc.Old
+			continue
+		}
+		members++
 		_, _, _, st := f.content(it)
 		if tally[st[0].Text] == 0 {
 			words = append(words, st[0])
@@ -102,7 +112,10 @@ func (f flowBuilder) group(sb selBox) (eyebrow, title string, state []Value, old
 	if !found {
 		noun = [2]string{"document", "documents"}
 	}
-	eyebrow = "Group of " + count(len(sb.items), noun[0], noun[1])
+	eyebrow = "Group of " + count(members, noun[0], noun[1])
+	if pack {
+		eyebrow = "Work package"
+	}
 	title, fixed := groupTitles[groupKey(sb.column, sb.group)]
 	switch {
 	case chainColumns[sb.column]:

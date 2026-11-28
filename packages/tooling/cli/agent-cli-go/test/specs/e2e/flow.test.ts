@@ -189,7 +189,7 @@ for (const javaScript of [true, false]) {
       const folded = await boxes(page);
       expect(folded.length).toBeLessThan(everyTitle.length);
       const group = drawing(page).getByRole("link", {
-        name: /^Group of 3 work items: Points rollout\. .* Unfold the group\.$/,
+        name: /^Work package: Points rollout\. .* Unfold the group\.$/,
       });
       expect(await group.count()).toBe(1);
       expect(await drawnTitles(page)).not.toContain("Points API");
