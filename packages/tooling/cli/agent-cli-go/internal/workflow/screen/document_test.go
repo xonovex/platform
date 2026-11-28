@@ -82,15 +82,15 @@ func TestAnAcceptedFailureNeverShowsAsAFailure(t *testing.T) {
 		}
 	}
 	overview := build(t, s, "/")
-	for _, p := range overview.Body.(Overview).Phases {
-		if p.Key == "" || p.Name.Text == "Validation" && p.Fact != "1 of 3 work items passed, proven or accepted" {
-			t.Errorf("the validation phase is %+v", p)
-		}
+	o := overview.Body.(Overview)
+	if got := o.Phases.Steps[5]; got.Name.Text != "Validation" || got.Figure != "1 of 3" || got.Unit != "work items" {
+		t.Errorf("the validation step is %+v", got)
 	}
-	for _, n := range overview.Frame.Nav {
-		if n.Text == "Work" && n.Note != "" {
-			t.Errorf("the work section notes %q", n.Note)
-		}
+	if got := o.Counts[2]; got != (PhaseCount{Phase: "Validation", Fact: "1 of 3 work items passed, proven or accepted"}) {
+		t.Errorf("the validation phase counts %+v", got)
+	}
+	if got := overview.Frame.Phases[4]; got.Text != "Work" || got.Note != (Value{}) {
+		t.Errorf("the work phase notes %+v", got)
 	}
 }
 

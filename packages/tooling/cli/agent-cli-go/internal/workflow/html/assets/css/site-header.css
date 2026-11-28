@@ -1,17 +1,36 @@
+/* The name of the change is the way home, not the title of the page, so it
+   is smaller than the title. */
+.site-header__inner {
+  min-height: 56px;
+}
+
+.site-header__brand {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+}
+
+/* From 640px the header has the inline padding of the layout, so its ends
+   stand above the ends of the columns. */
+@media (min-width: 640px) {
+  .site-header__inner {
+    padding-inline: var(--sp-6);
+  }
+}
+
 /* Below 640px the name of the change takes the room the tools leave and
    wraps inside it, so the tools stay on the first line beside it and the
    sticky header stays one short row on a phone. */
 @media (max-width: 639.98px) {
   .site-header__inner {
     gap: var(--sp-3);
-    min-height: 56px;
+    min-height: 52px;
     padding-block: var(--sp-2);
   }
 
   .site-header__brand {
     flex: 1 1 8rem;
     min-width: 0;
-    font-size: var(--fs-h3);
+    font-size: var(--fs-body);
     overflow-wrap: anywhere;
   }
 }

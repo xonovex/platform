@@ -10,3 +10,9 @@
   margin: 0 auto;
   padding: var(--sp-6) var(--sp-4);
 }
+
+@media (min-width: 640px) {
+  .page-footer__text {
+    padding-inline: var(--sp-6);
+  }
+}

@@ -27,15 +27,25 @@ func instant(at, now time.Time) Value {
 
 // age says how long ago something happened, in the largest whole unit.
 func age(d time.Duration) string {
-	unit := func(n int, name string) string {
+	n, unit := elapsed(d)
+	if n == 0 {
+		return unit
+	}
+	return strconv.Itoa(n) + " " + unit
+}
+
+// elapsed is the age of something as a number and its unit in words, as 15
+// and "hours ago". Less than a minute has no number.
+func elapsed(d time.Duration) (int, string) {
+	unit := func(n int, name string) (int, string) {
 		if n == 1 {
-			return "1 " + name + " ago"
+			return 1, name + " ago"
 		}
-		return strconv.Itoa(n) + " " + name + "s ago"
+		return n, name + "s ago"
 	}
 	switch {
 	case d < time.Minute:
-		return "less than a minute ago"
+		return 0, "less than a minute ago"
 	case d < time.Hour:
 		return unit(int(d/time.Minute), "minute")
 	case d < 48*time.Hour:

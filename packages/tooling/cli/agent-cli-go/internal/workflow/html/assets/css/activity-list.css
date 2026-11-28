@@ -46,3 +46,42 @@
     padding-block: var(--sp-2);
   }
 }
+
+/* The brief list of the overview: the age, the run and its skill. The log
+   and the page of the entry say who wrote the entry. Below 640px the run
+   takes the first line and the age and the skill the second. */
+.activity-list--brief .activity-list__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--sp-4);
+}
+
+.activity-list--brief .activity-list__target {
+  grid-row: 1;
+  grid-column: 1 / -1;
+}
+
+.activity-list--brief .activity-list__age,
+.activity-list--brief .activity-list__skill {
+  color: var(--secondary);
+  font-size: var(--fs-xs);
+}
+
+.activity-list--brief .activity-list__skill {
+  text-align: end;
+}
+
+@media (min-width: 640px) {
+  .activity-list--brief .activity-list__item {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+  }
+
+  .activity-list--brief .activity-list__target {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .activity-list--brief .activity-list__age {
+    font-size: inherit;
+  }
+}

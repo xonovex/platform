@@ -164,7 +164,7 @@ func TestTheNextStepOfAPackageNamesItsSkill(t *testing.T) {
 	}
 }
 
-func TestAnOverviewCountsTheDeliveredItemsOfAPackage(t *testing.T) {
+func TestAnOverviewShowsTheItemsOfEachPackageByStateAndCountsTheDeliveredOnes(t *testing.T) {
 	read := readOf(t, "plans/loyalty-points", "", fixture(t, "loyalty-points"))
 	s := snapshot.OfBundle(snapshot.Snapshot{}, read, now)
 	for i, item := range s.Bundles[0].View.Items {
@@ -173,9 +173,17 @@ func TestAnOverviewCountsTheDeliveredItemsOfAPackage(t *testing.T) {
 		}
 	}
 	o := build(t, s, "/").Body.(Overview)
-	for _, p := range o.Packages {
-		if p.Title.Text == "Points rollout" && p.Fact != "1 of 2 work items delivered" {
-			t.Errorf("the package line is %+v", p)
-		}
+	if len(o.Packages) != 2 {
+		t.Fatalf("%d package rows", len(o.Packages))
+	}
+	rollout, without := o.Packages[0], o.Packages[1]
+	if rollout.Title != link("Points rollout", "/work/#package-work-points-rollout-h4nb") || rollout.State.Text == "" || rollout.Figure != "1 of 2 work items delivered" {
+		t.Errorf("the row of the package is %+v", rollout)
+	}
+	if got := rollout.Segments; len(got) != 2 || got[0].Word != "delivered" || got[0].Tone != Positive || got[0].Count != 1 || got[0].Width != 5000 || got[1].Start != 5000 {
+		t.Errorf("the bar of the package is %+v", got)
+	}
+	if without.Title.Text != "Work items without a package" || without.State != (Value{}) || without.Figure != "0 of 1 work item delivered" || len(without.Segments) != 1 {
+		t.Errorf("the row of the items without a package is %+v", without)
 	}
 }

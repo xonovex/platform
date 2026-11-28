@@ -2,7 +2,10 @@
    column, and from 960px a sticky column with a scroll of its own. The page
    holds both copies and shows one, because the content of a closed details
    element is hidden from assistive technology and from the keyboard however
-   it is styled. The wide layout keeps the disclosure at every width. */
+   it is styled. The wide layout keeps the disclosure at every width. The
+   phases are a list of their own with the mark of each status, so the
+   navigation shows where the change stands, and the summary of the
+   disclosure shows the marks while it is closed. */
 .sidebar-nav {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -55,10 +58,13 @@
   list-style: none;
 }
 
+/* The count takes the last column, which has a least width, so the counts
+   of every entry end on one line whether or not the entry has a note. */
 .sidebar-nav__link {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(1.5em, auto);
   align-content: center;
+  align-items: center;
   column-gap: var(--sp-2);
   min-height: var(--touch-min);
   padding: var(--sp-1) var(--sp-3);
@@ -84,18 +90,64 @@
   padding-inline-start: var(--sp-6);
 }
 
+/* A phase without a page: its name and its mark, and nothing to follow. */
+.sidebar-nav__link--absent,
+.sidebar-nav__link--absent:hover {
+  color: var(--secondary);
+}
+
+.sidebar-nav__list--phases .sidebar-nav__link {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(1.5em, auto);
+}
+
+.sidebar-nav__item {
+  position: relative;
+}
+
+/* The line from the mark of one phase to the mark of the next. */
+.sidebar-nav__list--phases .sidebar-nav__item:not(:last-child)::after {
+  position: absolute;
+  top: calc(50% + 11px);
+  bottom: calc(-50% + 11px);
+  left: calc(var(--sp-3) + 7px);
+  width: 2px;
+  border-radius: var(--r-pill);
+  background: var(--border);
+  content: "";
+  pointer-events: none;
+}
+
+.sidebar-nav__mark {
+  display: inline-flex;
+}
+
 .sidebar-nav__text {
   overflow-wrap: break-word;
 }
 
 .sidebar-nav__count {
+  grid-column: -2 / -1;
+  color: var(--secondary);
+  font-weight: var(--fw-regular);
   font-variant-numeric: tabular-nums;
+  text-align: end;
 }
 
 .sidebar-nav__note {
-  grid-column: 1 / -1;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
+  grid-column: -3 / -2;
+}
+
+/* The marks of the phases at the end of the summary. */
+.sidebar-nav__glance {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: auto;
+}
+
+.sidebar-nav__glance .status-mark {
+  width: 12px;
+  height: 12px;
 }
 
 .sidebar-nav--column {
@@ -107,11 +159,14 @@
     display: none;
   }
 
+  /* The text of the links stands below the name of the change in the
+     header, and the fill of the current page reaches into the page margin. */
   .sidebar-nav--column {
     display: block;
     position: sticky;
     top: var(--sp-20);
     max-height: calc(100vh - var(--sp-20) - var(--sp-4));
+    margin-inline-start: calc(-1 * var(--sp-3));
     overflow-y: auto;
     border: 0;
     background: none;
@@ -119,6 +174,6 @@
 
   .sidebar-nav--column .sidebar-nav__link {
     min-height: 0;
-    padding-block: var(--sp-2);
+    padding-block: 6px;
   }
 }

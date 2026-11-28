@@ -189,3 +189,12 @@
     grid-template-columns: minmax(0, 1fr) 12rem 14rem;
   }
 }
+
+/* On a touch screen the link of a label takes a tap a line above and below
+   its text; the negative margin keeps the layout of every pointer. */
+@media (pointer: coarse) {
+  .meter__label a {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}

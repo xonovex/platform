@@ -3,6 +3,7 @@ package screen
 import (
 	"path"
 	"strconv"
+	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
@@ -14,27 +15,37 @@ import (
 // every run.
 const latestRuns = 5
 
-// Overview is the overview of a change: what needs the reader, the state of
-// the work, the phases with the link to the flow of the documents, and the
-// latest runs.
+// needsShown is the number of entries that a group of the "needs you" panel
+// shows before it folds the others.
+const needsShown = 3
+
+// Overview is the overview of a change: what needs the reader, the key
+// numbers, the phases as a pipeline with what each figure counts and the
+// link to the flow of the documents, the work items by state with one row
+// for each work package, and the latest runs. Needs is empty when nothing
+// needs the reader, and the lead of the page says so.
 type Overview struct {
 	Needs    []NeedGroup
-	States   []StateCount
-	Packages []PackageLine
-	All      Value
-	Legend   Legend
-	Phases   []PhaseEntry
+	Stats    []Stat
+	Phases   Pipeline
+	Counts   []PhaseCount
 	Flow     Value
+	Work     Meter
+	Legend   Legend
+	Packages []MeterRow
+	All      Value
 	Activity []Run
 	Log      Value
 }
 
 // NeedGroup is what needs the reader for one action: the action with its
-// count, the skill that takes it and each entry.
+// count, the skill that takes it, the entries that show at once and the
+// entries behind a disclosure.
 type NeedGroup struct {
 	Heading string
 	Skill   string
 	Entries []NeedEntry
+	More    []NeedEntry
 }
 
 // NeedEntry is one thing that needs the reader: the link to it, its word and
@@ -43,23 +54,6 @@ type NeedEntry struct {
 	Link Value
 	Word Value
 	Age  Value
-}
-
-// PackageLine is one work package in the work summary: its title, its state
-// and how many of its items are delivered.
-type PackageLine struct {
-	Title Value
-	State Value
-	Fact  string
-}
-
-// PhaseEntry is one entry of the phase list: the phase, its one status word
-// and its one fact, empty for a phase with nothing to count.
-type PhaseEntry struct {
-	Name   Value
-	Key    snapshot.PhaseStatus
-	Status Value
-	Fact   string
 }
 
 // needs are the actions of the "needs you" list in their order, each with
@@ -77,19 +71,6 @@ var needs = []struct {
 	{snapshot.NoteOpen, "Apply", "FIXME note", "FIXME notes", "revising-plan"},
 	{snapshot.PageCorrectionOpen, "Apply", "page correction", "page corrections", "revising-plan"},
 	{snapshot.ResearchCorrectionOpen, "Apply", "research correction", "research corrections", "revising-plan"},
-}
-
-// phaseFacts say what Done of Total counts for each phase, as the counts of
-// the Snapshot define it.
-var phaseFacts = map[snapshot.PhaseName][2]string{
-	snapshot.Research:   {"question answered", "questions answered"},
-	snapshot.Decisions:  {"decision settled", "decisions settled"},
-	snapshot.Plan:       {"note or correction with a disposition", "notes and corrections with a disposition"},
-	snapshot.Critique:   {"finding with a disposition", "findings with a disposition"},
-	snapshot.Work:       {"work item ready", "work items ready"},
-	snapshot.Validation: {"work item passed, proven or accepted", "work items passed, proven or accepted"},
-	snapshot.Delivery:   {"work item with delivery text", "work items with delivery text"},
-	snapshot.CloseOut:   {"criterion met", "criteria met"},
 }
 
 var phaseLabels = map[snapshot.PhaseName]string{
@@ -114,31 +95,23 @@ var phaseSections = map[snapshot.PhaseName]*section{
 
 func (s site) overview(b *bundle) content {
 	v := b.View
-	page := Overview{States: stateCounts(v.Counts), All: link("All work", b.sectionURL(workSection)), Legend: legend(), Flow: link("Flow of the documents", b.flowURL(route.FlowView{}, "")), Log: link("Full log", b.sectionURL(logSection))}
-	page.Needs = s.needGroups(b)
-	for _, p := range s.packages(b) {
-		line := PackageLine{Title: link(p.Title, b.sectionURL(workSection)+"#"+p.ID), State: p.State, Fact: count(len(p.Rows), "work item", "work items")}
-		switch {
-		case len(p.Rows) == 0:
-			line.Fact = "no current work item"
-		case p.State.Text != "":
-			delivered := 0
-			for _, r := range p.Rows {
-				if r.State.Text == itemState(snapshot.ItemDelivered).Text {
-					delivered++
-				}
-			}
-			line.Fact = numbered(delivered, len(p.Rows), "work item", "work items") + " delivered"
-		}
-		page.Packages = append(page.Packages, line)
+	page := Overview{
+		Needs:    s.needGroups(b),
+		Phases:   b.pipeline(),
+		Counts:   phaseCounts(v.Phases),
+		Flow:     link("Flow of the documents", b.flowURL(route.FlowView{}, "")),
+		Work:     workMeter(v.Counts),
+		Legend:   legend(),
+		Packages: s.packageRows(b),
+		All:      link("All work", b.sectionURL(workSection)),
+		Log:      link("Full log", b.sectionURL(logSection)),
 	}
-	for _, p := range v.Phases {
-		entry := PhaseEntry{Name: b.phaseLink(p.Name), Key: p.Status, Status: phaseStatus(p.Status)}
-		if p.Total > 0 {
-			noun := phaseFacts[p.Name]
-			entry.Fact = numbered(p.Done, p.Total, noun[0], noun[1])
-		}
-		page.Phases = append(page.Phases, entry)
+	page.Stats = []Stat{
+		{Label: "Phases done", Count: donePhases(v.Phases), Unit: "of " + itoa(len(v.Phases))},
+		{Label: "Work items", Count: v.Counts.WorkItems},
+	}
+	if len(v.Activity) > 0 {
+		page.Stats = append(page.Stats, runStat(v.Activity[0].At, s.snapshot.At))
 	}
 	for i, e := range v.Activity {
 		if i == latestRuns {
@@ -147,13 +120,77 @@ func (s site) overview(b *bundle) content {
 		page.Activity = append(page.Activity, s.run(b, e.At, e.Log, e.By))
 	}
 	needing := 0
+	var parts []NavEntry
 	for _, g := range page.Needs {
-		needing += len(g.Entries)
+		needing += len(g.Entries) + len(g.More)
+	}
+	if needing > 0 {
+		parts = append(parts, part("Needs you", "needs-you"))
 	}
 	lead := []Value{text(progressSentence(v.Phases) + " " + needSentence(needing))}
 	h := Head{Eyebrow: []Value{text("Change"), code(path.Base(b.Path))}, Title: b.title(), Lead: lead}
-	parts := []NavEntry{part("Needs you", "needs-you"), part("Work", "work-summary"), part("Phases", "phases"), part("Latest activity", "activity")}
+	parts = append(parts, part("Phases", "phases"), part("Work", "work-summary"), part("Latest activity", "activity"))
 	return content{head: h, body: page, outline: parts}
+}
+
+// runStat is the age of the latest run as a number with its unit, or in
+// words while the age has no number.
+func runStat(at, now time.Time) Stat {
+	st := Stat{Label: "Latest run"}
+	if n, unit := elapsed(now.Sub(at)); !at.IsZero() && n > 0 {
+		st.Count, st.Unit = n, unit
+		return st
+	}
+	st.Words = []Value{instant(at, now)}
+	return st
+}
+
+// workMeter is the work items of a change by state, the furthest state
+// first. A state without items has no part, and a change without work items
+// has no meter.
+func workMeter(c snapshot.Counts) Meter {
+	return NewMeter("Work items by state", stateParts(func(state snapshot.ItemState) int { return c.States[state] }))
+}
+
+// stateParts is the part of each item state that has items, in the order of
+// the summaries.
+func stateParts(items func(snapshot.ItemState) int) []MeterPart {
+	var parts []MeterPart
+	for _, each := range itemStates {
+		if n := items(each.state); n > 0 {
+			parts = append(parts, MeterPart{Word: each.word, Count: n})
+		}
+	}
+	return parts
+}
+
+// packageRows is one row for each work package of a change that has a
+// package file: its title, its state, its items by state and how many of
+// them are delivered. The items without a package are a row only beside a
+// package, because without one the meter of the change already shows them.
+func (s site) packageRows(b *bundle) []MeterRow {
+	packages := s.packages(b)
+	grouped := false
+	for _, p := range packages {
+		grouped = grouped || p.State.Text != ""
+	}
+	if !grouped {
+		return nil
+	}
+	var out []MeterRow
+	for _, p := range packages {
+		states := map[string]int{}
+		for _, r := range p.Rows {
+			states[r.State.Text]++
+		}
+		figure := "no current work item"
+		if len(p.Rows) > 0 {
+			figure = numbered(states[itemState(snapshot.ItemDelivered).Text], len(p.Rows), "work item", "work items") + " delivered"
+		}
+		parts := stateParts(func(state snapshot.ItemState) int { return states[itemState(state).Text] })
+		out = append(out, NewMeterRow(link(p.Title, b.sectionURL(workSection)+"#"+p.ID), p.State, figure, parts))
+	}
+	return out
 }
 
 // progressSentence names the furthest phase that has started and its status.
@@ -186,7 +223,9 @@ func needSentence(n int) string {
 }
 
 // needGroups groups what needs the reader by the action it asks for, and
-// adds the findings of the latest read last.
+// adds the findings of the latest read last. A group shows its first entries
+// and folds the others; one entry more than it shows stays in sight, because
+// the disclosure takes the room of an entry.
 func (s site) needGroups(b *bundle) []NeedGroup {
 	var out []NeedGroup
 	for _, n := range needs {
@@ -197,7 +236,11 @@ func (s site) needGroups(b *bundle) []NeedGroup {
 			}
 		}
 		if len(entries) > 0 {
-			out = append(out, NeedGroup{Heading: n.verb + " " + count(len(entries), n.singular, n.plural), Skill: n.skill, Entries: entries})
+			group := NeedGroup{Heading: n.verb + " " + count(len(entries), n.singular, n.plural), Skill: n.skill, Entries: entries}
+			if len(entries) > needsShown+1 {
+				group.Entries, group.More = entries[:needsShown], entries[needsShown:]
+			}
+			out = append(out, group)
 		}
 	}
 	if n := len(b.Findings); n > 0 {

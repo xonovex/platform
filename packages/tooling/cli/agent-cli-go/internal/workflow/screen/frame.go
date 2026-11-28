@@ -13,14 +13,19 @@ import (
 // Frame is what every page shows around its head and body: the title of the
 // browser tab, the name of the change or family in the header, the
 // breadcrumb, the pages of the change, the parts of this page, the banners
-// and the instant of the read. Wide gives the main column the whole width, so
-// the pages of the change stay a disclosure at every width.
+// and the instant of the read. Nav holds the views of the whole change, and
+// Phases the eight phases in the order of the workflow with Progress, the
+// sentence that counts the phases that are done; both are empty while no
+// read of the change has been valid. Wide gives the main column the whole
+// width, so the pages of the change stay a disclosure at every width.
 type Frame struct {
 	Title     string
 	Site      string
 	Home      string
 	Crumbs    []Value
 	Nav       []NavEntry
+	Phases    []NavEntry
+	Progress  string
 	Outline   []NavEntry
 	OutOfDate *OutOfDate
 	Running   bool
@@ -29,14 +34,18 @@ type Frame struct {
 }
 
 // NavEntry is one entry of the side navigation: a page of the change with the
-// count of what it lists and a note when something on it needs the reader,
-// or a part of this page at its level. Current marks the page shown, and
-// Within the section of the document shown.
+// count of what it lists, or a part of this page at its level. An entry of a
+// phase has the mark and the word of the status of the phase, a note when
+// something on its page needs the reader, and no URL while the change has no
+// page for the phase. Current marks the page shown, and Within the section
+// of the document shown.
 type NavEntry struct {
 	Text    string
 	URL     string
 	Count   string
-	Note    string
+	Note    Value
+	Mark    Mark
+	Status  string
 	Current bool
 	Within  bool
 	Level   int
@@ -66,8 +75,11 @@ func (s site) within(b *bundle, at place, c content) Page {
 	if c.head.Title != f.Site {
 		f.Title += ": " + f.Site
 	}
-	f.Crumbs = s.crumbs(b, at, c.head.Title)
-	f.Nav = b.navigation(at)
+	f.Crumbs = s.crumbs(b, at)
+	f.Nav, f.Phases = b.navigation(at)
+	if b.View != nil {
+		f.Progress = phasesDone(b.View.Phases)
+	}
 	if b.State() == snapshot.OutOfDate {
 		f.OutOfDate = &OutOfDate{Since: instant(b.OutOfDateSince, s.snapshot.At), Findings: count(len(b.Findings), "finding", "findings"), URL: b.sectionURL(findingsSection)}
 	}
@@ -75,26 +87,22 @@ func (s site) within(b *bundle, at place, c content) Page {
 }
 
 // crumbs leads from the family, when there is one, and the overview down to
-// the page itself, each step named by its title. In a family the change
-// title stands for the overview of the change.
-func (s site) crumbs(b *bundle, at place, title string) []Value {
+// the page above this one, each step named by its title. The page itself is
+// not a step, because its title follows the breadcrumb. In a family the
+// change title stands for the overview of the change.
+func (s site) crumbs(b *bundle, at place) []Value {
 	var out []Value
 	overview := "Overview"
 	if s.snapshot.Family != nil {
 		out = append(out, link(s.familyTitle(), "/"))
 		overview = b.title()
 	}
-	if at.flow {
-		return append(out, link(overview, b.overviewURL()), text(title))
+	if b.View == nil || at == (place{}) {
+		return out
 	}
-	if at.section == nil && at.document == nil {
-		return append(out, text(overview))
-	}
-	if b.View != nil {
-		out = append(out, link(overview, b.overviewURL()))
-	}
+	out = append(out, link(overview, b.overviewURL()))
 	if at.document == nil {
-		return append(out, text(at.section.label))
+		return out
 	}
 	if at.section != nil {
 		out = append(out, link(at.section.label, b.sectionURL(at.section)))
@@ -102,7 +110,7 @@ func (s site) crumbs(b *bundle, at place, title string) []Value {
 	if w, isWork := at.document.typed.(workflow.WorkItem); isWork && w.Parent != "" {
 		out = append(out, b.link(w.Parent))
 	}
-	return append(out, text(title))
+	return out
 }
 
 // familyTitle is the name of the family: the title of its roadmap, or the
@@ -114,32 +122,38 @@ func (s site) familyTitle() string {
 	return path.Base(s.snapshot.Path)
 }
 
-// navigation lists the pages of a bundle: its overview, its flow with the
-// count of its current documents, its sections, and its plan and close-out
-// where it has them, each section with the count of what it lists and a note
-// of what needs the reader; only the findings while no read has been valid.
-func (b *bundle) navigation(at place) []NavEntry {
+// navigation lists the pages of a bundle in two groups. The views are the
+// pages of the whole change: its overview, its flow with the count of its
+// current documents, its log, its diagrams and, while the latest read has
+// some, its findings. The phases are the eight phases in the order of the
+// workflow, each with the mark and the word of its status, the count of what
+// its page lists and a note of what needs the reader there. A phase whose
+// page the change lacks, as a plan that is not written, keeps its entry
+// without a URL, so the list has the same shape in every change. A bundle
+// without a valid read has only the findings.
+func (b *bundle) navigation(at place) (views, phases []NavEntry) {
 	findings := NavEntry{Text: findingsSection.label, URL: b.sectionURL(findingsSection), Count: strconv.Itoa(len(b.Findings)), Current: at.section == findingsSection}
 	if b.View == nil {
-		return []NavEntry{findings}
+		return []NavEntry{findings}, nil
 	}
 	v := b.View
 	open := map[snapshot.Need]int{}
 	for _, a := range v.Attention {
 		open[a.Need]++
 	}
-	note := func(n int, word string) string {
+	note := func(n int, state string, tone Tone) Value {
 		if n == 0 {
-			return ""
+			return Value{}
 		}
-		return strconv.Itoa(n) + " " + word
+		return word(strconv.Itoa(n)+" "+state, tone)
 	}
 	m := v.Model
-	notes := map[*section]string{
-		researchSection:  note(open[snapshot.QuestionOpen]+open[snapshot.PageCorrectionOpen]+open[snapshot.ResearchCorrectionOpen], "open"),
-		decisionsSection: note(open[snapshot.DecisionOpen], "open"),
-		critiquesSection: note(open[snapshot.FindingOpen], "open"),
-		workSection:      note(v.Counts.States[snapshot.ItemFailing], "failing"),
+	notes := map[snapshot.PhaseName]Value{
+		snapshot.Research:  note(open[snapshot.QuestionOpen]+open[snapshot.PageCorrectionOpen]+open[snapshot.ResearchCorrectionOpen], "open", Attention),
+		snapshot.Decisions: note(open[snapshot.DecisionOpen], "open", Attention),
+		snapshot.Plan:      note(open[snapshot.NoteOpen], "open", Attention),
+		snapshot.Critique:  note(open[snapshot.FindingOpen], "open", Attention),
+		snapshot.Work:      note(v.Counts.States[snapshot.ItemFailing], "failing", Risk),
 	}
 	counts := map[*section]int{
 		researchSection:   len(m.Research),
@@ -157,24 +171,34 @@ func (b *bundle) navigation(at place) []NavEntry {
 			current++
 		}
 	}
-	out := []NavEntry{
-		{Text: "Overview", URL: b.overviewURL(), Current: at.section == nil && at.document == nil && !at.flow},
+	listed := func(sec *section) NavEntry {
+		return NavEntry{Text: sec.label, URL: b.sectionURL(sec), Count: strconv.Itoa(counts[sec]), Current: at.section == sec && at.document == nil, Within: at.section == sec && at.document != nil}
+	}
+	views = []NavEntry{
+		{Text: "Overview", URL: b.overviewURL(), Current: at == place{}},
 		{Text: "Flow", URL: b.flowURL(route.FlowView{}, ""), Count: strconv.Itoa(current), Current: at.flow},
-	}
-	single := func(label string, id workflow.ConceptID, n string) {
-		out = append(out, NavEntry{Text: label, URL: b.documentURL(id), Note: n, Current: at.document != nil && at.document.meta.ID == id})
-	}
-	for _, sec := range sections[:len(sections)-1] {
-		switch {
-		case sec == critiquesSection && m.Plan != nil:
-			single("Plan", m.Plan.ID, note(open[snapshot.NoteOpen], "open"))
-		case sec == logSection && m.CloseOut != nil:
-			single("Close-out", m.CloseOut.ID, "")
-		}
-		out = append(out, NavEntry{Text: sec.label, URL: b.sectionURL(sec), Count: strconv.Itoa(counts[sec]), Note: notes[sec], Current: at.section == sec && at.document == nil, Within: at.section == sec && at.document != nil})
+		listed(logSection),
+		listed(diagramsSection),
 	}
 	if len(b.Findings) > 0 || at.section == findingsSection {
-		out = append(out, findings)
+		views = append(views, findings)
 	}
-	return out
+	single := map[snapshot.PhaseName]workflow.ConceptID{}
+	if m.Plan != nil {
+		single[snapshot.Plan] = m.Plan.ID
+	}
+	if m.CloseOut != nil {
+		single[snapshot.CloseOut] = m.CloseOut.ID
+	}
+	for _, p := range v.Phases {
+		e := NavEntry{Text: phaseLabels[p.Name]}
+		if sec, isSection := phaseSections[p.Name]; isSection {
+			e = listed(sec)
+		} else if id, written := single[p.Name]; written {
+			e.URL, e.Current = b.documentURL(id), at.document != nil && at.document.meta.ID == id
+		}
+		e.Mark, e.Status, e.Note = phaseMark(p.Status), phaseStatus(p.Status).Text, notes[p.Name]
+		phases = append(phases, e)
+	}
+	return views, phases
 }

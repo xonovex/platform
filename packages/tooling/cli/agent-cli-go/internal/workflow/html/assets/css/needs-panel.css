@@ -1,0 +1,24 @@
+/* The one loud element of the overview: what needs the reader, in a panel
+   with a fill. The page draws it only when something needs the reader. */
+.needs-panel {
+  container-type: inline-size;
+  margin: 0 0 var(--sp-6);
+  padding: var(--sp-4) var(--sp-5) var(--sp-2);
+  border: 1px solid var(--blue-strong);
+  border-radius: var(--r-lg);
+  background: var(--blue-soft);
+}
+
+.needs-panel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+}
+
+.needs-panel__title .status-mark {
+  width: 20px;
+  height: 20px;
+}

@@ -133,7 +133,7 @@ func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 	if page.Head.Title != "Flow" || page.Head.Eyebrow[0].Text != "Change: Loyalty points" || page.Frame.Title != "Flow: Loyalty points" {
 		t.Errorf("the head is %+v, the frame title %q", page.Head, page.Frame.Title)
 	}
-	if got := page.Frame.Crumbs; len(got) != 2 || got[0] != link("Overview", "/") || got[1] != text("Flow") {
+	if got := page.Frame.Crumbs; len(got) != 1 || got[0] != link("Overview", "/") {
 		t.Errorf("the crumbs are %+v", got)
 	}
 	if got := page.Head.Lead[0].Text; got != "8 current documents in 5 phases, with 4 links." {
@@ -221,7 +221,7 @@ func TestAFamilyMemberHasAFlowPageOfItsOwn(t *testing.T) {
 	if !found {
 		t.Fatal("the member has no flow page")
 	}
-	if got := page.Frame.Crumbs; len(got) != 3 || got[1].URL != "/payments-api/" || got[2] != text("Flow") {
+	if got := page.Frame.Crumbs; len(got) != 2 || got[1].URL != "/payments-api/" {
 		t.Errorf("the crumbs are %+v", got)
 	}
 	if f := page.Body.(Flow); f.Reset.URL != "/payments-api/flow/" {

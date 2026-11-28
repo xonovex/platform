@@ -28,3 +28,16 @@
   margin: var(--sp-2) 0;
   color: var(--secondary);
 }
+
+/* One quiet sentence about the whole section, below its title. */
+.page-section__note {
+  margin: 0 0 var(--sp-4);
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+/* The first section after the key numbers needs less room above it. */
+.stat-group + .page-section {
+  margin-top: var(--sp-8);
+}

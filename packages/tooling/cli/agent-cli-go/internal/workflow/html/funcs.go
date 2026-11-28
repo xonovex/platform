@@ -25,12 +25,11 @@ var functions = template.FuncMap{
 	"facts":   func(a, b []screen.Fact) []screen.Fact { return append(append([]screen.Fact{}, a...), b...) },
 	"join":    func(list []string) string { return strings.Join(list, ", ") },
 	"font":    func() int { return graph.FontSize },
-	"inc":     func(i int) int { return i + 1 },
 	"part":    func(id, title string) part { return part{ID: id, Title: title} },
 	"lines":   func(class string, lines []graph.Line) textLines { return textLines{Class: class, Lines: lines} },
 	"pill":    pillOf,
 	"navLists": func(prefix string, f screen.Frame) navLists {
-		return navLists{Prefix: prefix, Nav: f.Nav, Outline: f.Outline}
+		return navLists{Prefix: prefix, Nav: f.Nav, Phases: f.Phases, Outline: f.Outline}
 	},
 }
 
@@ -39,6 +38,7 @@ var functions = template.FuncMap{
 type navLists struct {
 	Prefix  string
 	Nav     []screen.NavEntry
+	Phases  []screen.NavEntry
 	Outline []screen.NavEntry
 }
 

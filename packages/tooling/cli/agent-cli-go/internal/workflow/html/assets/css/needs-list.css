@@ -1,10 +1,29 @@
+/* What needs the reader, by the action it asks for. The groups stand in two
+   columns when their container has the room, and a lone group takes both.
+   The list stands on a soft fill, so its small text takes the secondary
+   color: the muted color is for the canvas and the surface. */
 .needs-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--sp-8);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@container (min-width: 38rem) {
+  .needs-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .needs-list__group:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.needs-list__group {
+  padding-block: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--border);
 }
 
 .needs-list__head {
@@ -18,48 +37,75 @@
 .needs-list__heading {
   margin: 0;
   font-family: var(--font-body);
-  font-size: var(--fs-body);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-ui);
 }
 
 .needs-list__skill {
-  font-size: var(--fs-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  font-size: var(--fs-xs);
 }
 
 .needs-list__items {
-  margin: var(--sp-2) 0 0;
+  margin: 0;
   padding: 0;
-  border-top: 1px solid var(--border);
   list-style: none;
 }
 
 .needs-list__item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--sp-1) var(--sp-4);
-  padding: var(--sp-2) 0;
-  border-bottom: 1px solid var(--border);
+  gap: 0 var(--sp-3);
+  padding: var(--sp-1) 0 0;
   line-height: var(--lh-ui);
 }
 
 .needs-list__link {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
   overflow-wrap: break-word;
 }
 
 .needs-list__meta {
   color: var(--secondary);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
 }
 
-@media (min-width: 640px) {
-  .needs-list__item {
-    grid-template-columns: minmax(0, 1fr) 7rem 9rem;
-  }
+/* The entries of a long group after the first ones. */
+.needs-list__more-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-min);
+  color: var(--blue-strong);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+  cursor: pointer;
+}
 
-  .needs-list__link {
-    grid-column: auto;
+.needs-list__more-summary::before {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+.needs-list__more[open] > .needs-list__more-summary::before {
+  transform: rotate(45deg);
+}
+
+/* On a touch screen the link takes a tap a line above and below its text;
+   the negative margin keeps the layout of every pointer. */
+@media (pointer: coarse) {
+  .needs-list__link a {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
   }
 }

@@ -43,56 +43,57 @@
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/" aria-current="page"><span class="sidebar-nav__text">Overview</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/flow/"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">8</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">0</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__text">Decisions</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__text">Plan</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__text">Critique</span><span class="sidebar-nav__count">0</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__text">Work</span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__text">Validation</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__text">Delivery</span><span class="sidebar-nav__count">0</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">5</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">0</span></a></li>
 </ul>
+<h2 class="sidebar-nav__heading" id="column-nav-phases">Phases</h2>
+<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="column-nav-phases">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">1</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, done</span></span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">3</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__count">1</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><span class="sidebar-nav__link sidebar-nav__link--absent"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, not started</span></span></span></li>
+</ol>
 <h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#needs-you"><span class="sidebar-nav__text">Needs you</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#work-summary"><span class="sidebar-nav__text">Work</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#phases"><span class="sidebar-nav__text">Phases</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#work-summary"><span class="sidebar-nav__text">Work</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#activity"><span class="sidebar-nav__text">Latest activity</span></a></li>
 </ul>
 </nav>
 <details class="layout__nav sidebar-nav sidebar-nav--narrow">
-<summary class="sidebar-nav__summary">Pages of this change</summary>
+<summary class="sidebar-nav__summary"><span class="sidebar-nav__label">Pages of this change</span><span class="sidebar-nav__glance"><span class="visually-hidden">3 of 8 phases done</span><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></summary>
 <nav class="sidebar-nav__body" aria-label="Pages of this change">
 <h2 class="sidebar-nav__heading" id="narrow-nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="narrow-nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/" aria-current="page"><span class="sidebar-nav__text">Overview</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/flow/"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">8</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">0</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__text">Decisions</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__text">Plan</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__text">Critique</span><span class="sidebar-nav__count">0</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__text">Work</span><span class="sidebar-nav__count">3</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__text">Validation</span><span class="sidebar-nav__count">1</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__text">Delivery</span><span class="sidebar-nav__count">0</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">5</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">0</span></a></li>
 </ul>
+<h2 class="sidebar-nav__heading" id="narrow-nav-phases">Phases</h2>
+<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="narrow-nav-phases">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">1</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, done</span></span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">3</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__count">1</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><span class="sidebar-nav__link sidebar-nav__link--absent"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, not started</span></span></span></li>
+</ol>
 <h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#needs-you"><span class="sidebar-nav__text">Needs you</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#work-summary"><span class="sidebar-nav__text">Work</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#phases"><span class="sidebar-nav__text">Phases</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#work-summary"><span class="sidebar-nav__text">Work</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#activity"><span class="sidebar-nav__text">Latest activity</span></a></li>
 </ul>
 </nav>
 </details>
 <main class="layout__main" id="main" tabindex="-1">
-<nav class="breadcrumb" aria-label="Breadcrumb">
-<ol class="breadcrumb__list">
-<li class="breadcrumb__item"><span aria-current="page">Overview</span></li>
-</ol>
-</nav>
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Change <code>loyalty-points</code></p>
 <div class="page-head__heading">
@@ -100,16 +101,46 @@
 </div>
 <p class="page-head__lead">Validation is in progress. Nothing needs you now.</p>
 </header>
-<section class="page-section" aria-labelledby="needs-you">
-<h2 class="page-section__title" id="needs-you">Needs you</h2>
-<div class="empty-state"><p class="empty-state__title">Nothing needs you now.</p></div>
+
+<dl class="stat-group">
+<div class="stat"><dt class="stat__label">Phases done</dt><dd class="stat__value">3 <span class="stat__unit">of 8</span></dd></div>
+<div class="stat"><dt class="stat__label">Work items</dt><dd class="stat__value">3</dd></div>
+<div class="stat"><dt class="stat__label">Latest run</dt><dd class="stat__value">25 <span class="stat__unit">hours ago</span></dd></div>
+</dl>
+<section class="page-section" aria-labelledby="phases">
+<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="/flow/">Flow of the documents</a></div>
+<div class="pipeline">
+<ol class="pipeline__steps">
+<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name"><a href="/research/">Research</a></span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
+<li class="pipeline__step" data-tone="positive"><span class="pipeline__marker"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="pipeline__name"><a href="/decisions/">Decisions</a></span><span class="pipeline__status">done</span><span class="pipeline__fact"><span class="pipeline__figure">1 of 1</span> <span class="pipeline__unit">decision</span></span></li>
+<li class="pipeline__step" data-tone="positive"><span class="pipeline__marker"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="pipeline__name"><a href="/plan">Plan</a></span><span class="pipeline__status">done</span><span class="pipeline__fact"></span></li>
+<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name"><a href="/critiques/">Critique</a></span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
+<li class="pipeline__step" data-tone="positive"><span class="pipeline__marker"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="pipeline__name"><a href="/work/">Work</a></span><span class="pipeline__status">done</span><span class="pipeline__fact"><span class="pipeline__figure">3 of 3</span> <span class="pipeline__unit">work items</span></span></li>
+<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="pipeline__name"><a href="/verdicts/">Validation</a></span><span class="pipeline__status">in progress</span><span class="pipeline__fact"><span class="pipeline__figure">1 of 3</span> <span class="pipeline__unit">work items</span></span></li>
+<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name"><a href="/deliveries/">Delivery</a></span><span class="pipeline__status">not started</span><span class="pipeline__fact"><span class="pipeline__figure">0 of 3</span> <span class="pipeline__unit">work items</span></span></li>
+<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name">Close-out</span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
+</ol>
+</div>
+<details class="state-legend">
+<summary class="state-legend__summary">What the numbers count</summary>
+<dl class="state-legend__list">
+<div class="state-legend__entry"><dt class="state-legend__term">Decisions</dt><dd class="state-legend__meaning">1 of 1 decision settled</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term">Work</dt><dd class="state-legend__meaning">3 of 3 work items ready</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term">Validation</dt><dd class="state-legend__meaning">1 of 3 work items passed, proven or accepted</dd></div>
+<div class="state-legend__entry"><dt class="state-legend__term">Delivery</dt><dd class="state-legend__meaning">0 of 3 work items with delivery text</dd></div>
+</dl>
+</details>
 </section>
 <section class="page-section" aria-labelledby="work-summary">
 <div class="page-section__head"><h2 class="page-section__title" id="work-summary">Work</h2><a class="page-section__action" href="/work/">All work</a></div>
-<ul class="state-summary" aria-label="Work items by state">
-<li class="state-summary__item"><span class="badge badge--blue">to deliver</span><span class="state-summary__count">1</span></li>
-<li class="state-summary__item"><span class="badge badge--blue">to implement</span><span class="state-summary__count">2</span></li>
-</ul><details class="state-legend">
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="33.33%" height="100%"><title>to deliver: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="33.33%" width="66.67%" height="100%"><title>to implement: 2</title><rect class="meter__fill" data-tone="attention"/></svg></svg>
+<ul class="meter__legend" aria-label="Work items by state">
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">to deliver</span></span><span class="meter__count">1</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">to implement</span></span><span class="meter__count">2</span></li>
+</ul>
+</div>
+<details class="state-legend">
 <summary class="state-legend__summary">What the states mean</summary>
 <dl class="state-legend__list">
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">delivered</span></dt><dd class="state-legend__meaning">The delivery is applied, or the work has no version control to apply it to. Nothing is left to do.</dd></div>
@@ -133,32 +164,19 @@
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">accepted</span></dt><dd class="state-legend__meaning">The verdict fails a criterion, and a decision that a person verified accepts the failure. The command workflow status keeps the stage failing.</dd></div>
 </dl>
 </details>
-<ul class="item-list">
-<li class="item-list__item"><span class="item-list__main"><a href="/work/#package-work-points-rollout-h4nb">Points rollout</a> <span class="badge">waiting</span></span><span class="item-list__meta">0 of 2 work items delivered</span></li>
-<li class="item-list__item"><span class="item-list__main"><a href="/work/#without-a-package">Work items without a package</a></span><span class="item-list__meta">1 work item</span></li>
+<ul class="meter-list">
+<li class="meter meter--row"><span class="meter__label"><a href="/work/#package-work-points-rollout-h4nb">Points rollout</a> <span class="badge">waiting</span></span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>to deliver: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>to implement: 1</title><rect class="meter__fill" data-tone="attention"/></svg></svg><span class="meter__figure">0 of 2 work items delivered</span></li>
+<li class="meter meter--row"><span class="meter__label"><a href="/work/#without-a-package">Work items without a package</a></span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>to implement: 1</title><rect class="meter__fill" data-tone="attention"/></svg></svg><span class="meter__figure">0 of 1 work item delivered</span></li>
 </ul>
-</section>
-<section class="page-section" aria-labelledby="phases">
-<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="/flow/">Flow of the documents</a></div>
-<ol class="phase-list">
-<li class="phase-list__item" data-status="not-started"><span class="phase-list__number" aria-hidden="true">1</span><span class="phase-list__name"><a href="/research/">Research</a></span><span class="phase-list__status"><span class="badge">not started</span></span><span class="phase-list__fact"></span></li>
-<li class="phase-list__item" data-status="done"><span class="phase-list__number" aria-hidden="true">2</span><span class="phase-list__name"><a href="/decisions/">Decisions</a></span><span class="phase-list__status"><span class="badge badge--green">done</span></span><span class="phase-list__fact">1 of 1 decision settled</span></li>
-<li class="phase-list__item" data-status="done"><span class="phase-list__number" aria-hidden="true">3</span><span class="phase-list__name"><a href="/plan">Plan</a></span><span class="phase-list__status"><span class="badge badge--green">done</span></span><span class="phase-list__fact"></span></li>
-<li class="phase-list__item" data-status="not-started"><span class="phase-list__number" aria-hidden="true">4</span><span class="phase-list__name"><a href="/critiques/">Critique</a></span><span class="phase-list__status"><span class="badge">not started</span></span><span class="phase-list__fact"></span></li>
-<li class="phase-list__item" data-status="done"><span class="phase-list__number" aria-hidden="true">5</span><span class="phase-list__name"><a href="/work/">Work</a></span><span class="phase-list__status"><span class="badge badge--green">done</span></span><span class="phase-list__fact">3 of 3 work items ready</span></li>
-<li class="phase-list__item" data-status="in-progress"><span class="phase-list__number" aria-hidden="true">6</span><span class="phase-list__name"><a href="/verdicts/">Validation</a></span><span class="phase-list__status"><span class="badge">in progress</span></span><span class="phase-list__fact">1 of 3 work items passed, proven or accepted</span></li>
-<li class="phase-list__item" data-status="not-started"><span class="phase-list__number" aria-hidden="true">7</span><span class="phase-list__name"><a href="/deliveries/">Delivery</a></span><span class="phase-list__status"><span class="badge">not started</span></span><span class="phase-list__fact">0 of 3 work items with delivery text</span></li>
-<li class="phase-list__item" data-status="not-started"><span class="phase-list__number" aria-hidden="true">8</span><span class="phase-list__name">Close-out</span><span class="phase-list__status"><span class="badge">not started</span></span><span class="phase-list__fact"></span></li>
-</ol>
 </section>
 <section class="page-section" aria-labelledby="activity">
 <div class="page-section__head"><h2 class="page-section__title" id="activity">Latest activity</h2><a class="page-section__action" href="/log/">Full log</a></div>
-<ol class="activity-list">
-<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-19T11:00:00Z" title="2026-11-19 11:00 UTC">25 hours ago</time></span><span class="activity-list__skill"><code>settling-questions</code></span><span class="activity-list__action">created by agent</span><span class="activity-list__target"><a href="/log/2026-11-19-settling-questions-s3wd">Accept the latency failure</a></span></li>
-<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC">2 days ago</time></span><span class="activity-list__skill"><code>validating-work-item</code></span><span class="activity-list__action">created by agent</span><span class="activity-list__target"><a href="/log/2026-11-18-validating-work-item-v6nc">Validate the points API</a></span></li>
-<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-18T09:00:00Z" title="2026-11-18 09:00 UTC">2 days ago</time></span><span class="activity-list__skill"><code>implementing-work-item</code></span><span class="activity-list__action">created by agent</span><span class="activity-list__target"><a href="/log/2026-11-18-implementing-work-item-r5tb">Implement the points API</a></span></li>
-<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></span><span class="activity-list__skill"><code>defining-work-items</code></span><span class="activity-list__action">created by agent</span><span class="activity-list__target"><a href="/log/2026-11-17-defining-work-items-m4qe">Define the work items</a></span></li>
-<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></span><span class="activity-list__skill"><code>writing-plan</code></span><span class="activity-list__action">created by agent</span><span class="activity-list__target"><a href="/log/2026-11-16-writing-plan-k7pa">Write the plan</a></span></li>
+<ol class="activity-list activity-list--brief">
+<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-19T11:00:00Z" title="2026-11-19 11:00 UTC">25 hours ago</time></span><span class="activity-list__target"><a href="/log/2026-11-19-settling-questions-s3wd">Accept the latency failure</a></span><span class="activity-list__skill">settling-questions</span></li>
+<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC">2 days ago</time></span><span class="activity-list__target"><a href="/log/2026-11-18-validating-work-item-v6nc">Validate the points API</a></span><span class="activity-list__skill">validating-work-item</span></li>
+<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-18T09:00:00Z" title="2026-11-18 09:00 UTC">2 days ago</time></span><span class="activity-list__target"><a href="/log/2026-11-18-implementing-work-item-r5tb">Implement the points API</a></span><span class="activity-list__skill">implementing-work-item</span></li>
+<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></span><span class="activity-list__target"><a href="/log/2026-11-17-defining-work-items-m4qe">Define the work items</a></span><span class="activity-list__skill">defining-work-items</span></li>
+<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></span><span class="activity-list__target"><a href="/log/2026-11-16-writing-plan-k7pa">Write the plan</a></span><span class="activity-list__skill">writing-plan</span></li>
 </ol>
 </section>
 </main>

@@ -1,22 +1,31 @@
 {{define "main" -}}
+{{- template "stats" .Stats}}
 {{template "section" (part "changes" "Changes")}}
+{{- if .Valid}}
+<p class="page-section__note">The latest read of each change is valid.</p>
+{{- end}}
 <div class="catalog">
 <ul class="catalog__grid">
 {{- range .Cards}}
-<li class="card card--interactive">
+<li class="card card--interactive change-card">
+<div class="change-card__head">
 <h3 class="card__title">{{template "value" .Title}}</h3>
-<p class="card__meta"><code>{{.Name}}</code><span>read {{template "value" .Read}}</span></p>
-<dl class="card__body facts facts--stacked">
-<div class="facts__item"><dt class="facts__term">Phase</dt><dd class="facts__value">{{template "words" .Phase}}</dd></div>
-{{- with .Counts}}
-<div class="facts__item"><dt class="facts__term">Work items</dt><dd class="facts__value">{{join .}}</dd></div>
+<p class="change-card__needs">{{if .Needs.Text}}<span>{{template "value" .Needs}}</span>{{end}}{{if .Read.Text}}<span>read {{template "value" .Read}}</span>{{end}}</p>
+</div>
+{{- if .Phases.Steps}}
+<div class="change-card__part">
+{{template "pipeline-marks" .Phases}}
+<p class="change-card__caption">{{.Progress}}</p>
+</div>
+<div class="change-card__part">
+{{- if .Work.Parts}}
+{{- template "meter" .Work}}
+{{- else}}
+<p class="change-card__caption">No work item is defined yet.</p>
 {{- end}}
-<div class="facts__item"><dt class="facts__term">Needs you</dt><dd class="facts__value">{{.NeedsYou}}</dd></div>
-<div class="facts__item"><dt class="facts__term">Close-out</dt><dd class="facts__value">{{template "value" .CloseOut}}</dd></div>
-{{- with .DependsOn}}
-<div class="facts__item"><dt class="facts__term">Depends on</dt><dd class="facts__value">{{template "values" .}}</dd></div>
+</div>
 {{- end}}
-</dl>
+<p class="card__meta change-card__meta"><code>{{.Name}}</code>{{with .DependsOn}}<span>Depends on {{template "values" .}}</span>{{end}}{{if .CloseOut.Text}}<span>Close-out {{template "value" .CloseOut}}</span>{{end}}</p>
 </li>
 {{- end}}
 </ul>
@@ -30,10 +39,15 @@
 {{- end}}
 {{- with .Roadmap}}
 {{template "section" (part "roadmap" "Roadmap")}}
-{{template "facts" .Facts}}
 <div class="prose">
 {{render .Body}}
 </div>
+<details class="disclosure">
+<summary class="disclosure__summary">Details of the file</summary>
+<div class="disclosure__body">
+{{template "facts" .Facts}}
+</div>
+</details>
 </section>
 {{- end}}
 {{- end}}

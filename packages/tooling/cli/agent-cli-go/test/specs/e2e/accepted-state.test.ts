@@ -84,7 +84,13 @@ describe("an accepted work item of the workflow viewer", () => {
     ).toBe(1);
     // The validation phase of the overview counts it with the passed items.
     await visit(page, viewer.base + "/", "/");
-    expect(await page.getByRole("main").innerText()).toContain(
+    const main = page.getByRole("main");
+    const validation = main.getByRole("listitem").filter({
+      has: page.getByRole("link", {name: "Validation", exact: true}),
+    });
+    expect(await validation.innerText()).toMatch(/1 of 3\s+work items/);
+    await main.getByText("What the numbers count", {exact: true}).click();
+    expect(await main.innerText()).toContain(
       "1 of 3 work items passed, proven or accepted",
     );
   });

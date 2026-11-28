@@ -1,49 +1,66 @@
 {{define "main" -}}
-<section class="page-section" aria-labelledby="needs-you">
-<h2 class="page-section__title" id="needs-you">Needs you</h2>
-{{- if .Needs}}
+{{- with .Needs}}
+<section class="needs-panel" aria-labelledby="needs-you">
+<h2 class="needs-panel__title" id="needs-you">{{template "status-mark" "due"}}Needs you</h2>
 <ul class="needs-list">
-{{- range .Needs}}
+{{- range .}}
 <li class="needs-list__group">
 <div class="needs-list__head"><h3 class="needs-list__heading">{{.Heading}}</h3>{{with .Skill}}<code class="needs-list__skill">{{.}}</code>{{end}}</div>
-<ul class="needs-list__items">
-{{- range .Entries}}
-<li class="needs-list__item"><span class="needs-list__link">{{template "value" .Link}}</span><span class="needs-list__word">{{if .Word.Text}}{{template "value" .Word}}{{end}}</span><span class="needs-list__meta">{{if .Age.Text}}{{template "age" .Age}}{{end}}</span></li>
+{{template "needs-entries" .Entries}}
+{{- with .More}}
+<details class="needs-list__more">
+<summary class="needs-list__more-summary">{{len .}} more</summary>
+{{template "needs-entries" .}}
+</details>
 {{- end}}
-</ul>
 </li>
 {{- end}}
 </ul>
-{{- else}}
-<div class="empty-state"><p class="empty-state__title">Nothing needs you now.</p></div>
+</section>
+{{- end}}
+{{- template "stats" .Stats}}
+<section class="page-section" aria-labelledby="phases">
+<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="{{.Flow.URL}}">{{.Flow.Text}}</a></div>
+{{template "pipeline" .Phases}}
+{{- with .Counts}}
+<details class="state-legend">
+<summary class="state-legend__summary">What the numbers count</summary>
+<dl class="state-legend__list">
+{{- range .}}
+<div class="state-legend__entry"><dt class="state-legend__term">{{.Phase}}</dt><dd class="state-legend__meaning">{{.Fact}}</dd></div>
+{{- end}}
+</dl>
+</details>
 {{- end}}
 </section>
 <section class="page-section" aria-labelledby="work-summary">
 <div class="page-section__head"><h2 class="page-section__title" id="work-summary">Work</h2><a class="page-section__action" href="{{.All.URL}}">{{.All.Text}}</a></div>
-{{- template "state-summary" .States}}
-{{- template "state-legend" .Legend}}
-{{- with .Packages}}
-<ul class="item-list">
-{{- range .}}
-<li class="item-list__item"><span class="item-list__main">{{template "value" .Title}}{{if .State.Text}} {{template "value" .State}}{{end}}</span><span class="item-list__meta">{{.Fact}}</span></li>
+{{- if .Work.Parts}}
+{{- template "meter" .Work}}
+{{template "state-legend" .Legend}}
+{{- else}}
+<p class="page-section__empty">No work item is defined yet.</p>
 {{- end}}
-</ul>
-{{- end}}
-</section>
-<section class="page-section" aria-labelledby="phases">
-<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="{{.Flow.URL}}">{{.Flow.Text}}</a></div>
-<ol class="phase-list">
-{{- range $i, $p := .Phases}}
-<li class="phase-list__item" data-status="{{$p.Key}}"><span class="phase-list__number" aria-hidden="true">{{inc $i}}</span><span class="phase-list__name">{{template "value" $p.Name}}</span><span class="phase-list__status">{{template "value" $p.Status}}</span><span class="phase-list__fact">{{$p.Fact}}</span></li>
-{{- end}}
-</ol>
+{{- template "meter-list" .Packages}}
 </section>
 <section class="page-section" aria-labelledby="activity">
 <div class="page-section__head"><h2 class="page-section__title" id="activity">Latest activity</h2><a class="page-section__action" href="{{.Log.URL}}">{{.Log.Text}}</a></div>
 {{- if .Activity}}
-{{template "runs" .Activity}}
+<ol class="activity-list activity-list--brief">
+{{- range .Activity}}
+<li class="activity-list__item"><span class="activity-list__age">{{template "age" .At}}</span><span class="activity-list__target">{{template "value" .Entry}}</span><span class="activity-list__skill">{{.Skill}}</span></li>
+{{- end}}
+</ol>
 {{- else}}
 <p class="page-section__empty">No run is recorded yet.</p>
 {{- end}}
 </section>
+{{- end}}
+
+{{define "needs-entries" -}}
+<ul class="needs-list__items">
+{{- range .}}
+<li class="needs-list__item"><span class="needs-list__link">{{template "value" .Link}}</span>{{if .Word.Text}}<span class="needs-list__word">{{template "value" .Word}}</span>{{end}}{{if .Age.Text}}<span class="needs-list__meta">{{template "age" .Age}}</span>{{end}}</li>
+{{- end}}
+</ul>
 {{- end}}

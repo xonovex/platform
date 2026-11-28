@@ -12,24 +12,32 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
-// Family is the page of a family: one card for each change, the findings of
-// the roadmap and the roadmap.
+// Family is the page of a family: its key numbers, one card for each
+// change, the findings of the roadmap and the roadmap. Valid says that the
+// latest read of every change is valid, so the page says it once and no card
+// repeats it.
 type Family struct {
+	Stats    []Stat
+	Valid    bool
 	Cards    []Card
 	Findings *RoadmapFindings
 	Roadmap  *Roadmap
 }
 
-// Card is one change of a family: its title and directory, the state of its
-// read, its furthest phase, the counts of its work, what needs the reader,
-// its close-out and the changes it depends on.
+// Card is one change of a family: its title and directory, what needs the
+// reader, its phases as marks with the sentence of its progress, its work
+// items by state, the result of its close-out when it has one and the
+// changes it depends on. Read is the state of its read when that is not
+// valid. A change without a valid read has no status to show: its card has
+// the read state and neither needs, phases nor work.
 type Card struct {
 	Title     Value
 	Name      string
 	Read      Value
-	Phase     []Value
-	Counts    []string
-	NeedsYou  string
+	Needs     Value
+	Phases    Pipeline
+	Progress  string
+	Work      Meter
 	CloseOut  Value
 	DependsOn []Value
 }
@@ -83,8 +91,13 @@ func (s site) familyPage() Page {
 			dependsOn[c.Bundle] = c.DependsOn
 		}
 	}
+	needing, closed := 0, 0
+	page.Valid = true
 	for _, b := range s.bundles {
-		card := Card{Title: link(b.title(), b.overviewURL()), Name: b.Name, Read: readState(b.State()), Phase: furthest(b), NeedsYou: "not known", CloseOut: word("no close-out", Neutral)}
+		card := Card{Title: link(b.title(), b.overviewURL()), Name: b.Name}
+		if state := b.State(); state != snapshot.Valid {
+			card.Read, page.Valid = readState(state), false
+		}
 		for _, name := range dependsOn[b.Name] {
 			on := code(name)
 			if other, found := s.member(name); found {
@@ -93,19 +106,24 @@ func (s site) familyPage() Page {
 			card.DependsOn = append(card.DependsOn, on)
 		}
 		if v := b.View; v != nil {
-			c := v.Counts
-			card.NeedsYou = needSentence(c.NeedsYou)
-			for _, n := range []struct {
-				n    int
-				word string
-			}{{c.Classes[snapshot.Proven], "proven"}, {c.Classes[snapshot.Accepted], "accepted"}, {c.States[snapshot.ItemFailing], "failing"}, {c.States[snapshot.ItemWaiting], "waiting"}} {
-				card.Counts = append(card.Counts, strconv.Itoa(n.n)+" "+n.word)
+			card.Needs = text(needSentence(0))
+			if n := v.Counts.NeedsYou; n > 0 {
+				card.Needs = word(strings.TrimSuffix(needSentence(n), "."), Attention)
+				needing++
 			}
+			card.Phases, card.Progress, card.Work = b.pipeline(), progressSentence(v.Phases)+" "+phasesDone(v.Phases)+".", workMeter(v.Counts)
 			if v.Model.CloseOut != nil {
 				card.CloseOut = closeOutResult(v.Model.CloseOut.Result)
+				closed++
 			}
 		}
 		page.Cards = append(page.Cards, card)
+	}
+	of := "of " + itoa(len(s.bundles))
+	page.Stats = []Stat{
+		{Label: "Changes", Count: len(s.bundles)},
+		{Label: "Changes that need you", Count: needing, Unit: of},
+		{Label: "Changes with a close-out", Count: closed, Unit: of},
 	}
 	parts := []NavEntry{part("Changes", "changes")}
 	if f.State() != snapshot.Valid || len(f.Findings) > 0 {
@@ -121,25 +139,8 @@ func (s site) familyPage() Page {
 		}
 		parts = append(parts, part("Roadmap", "roadmap"))
 	}
-	frame := Frame{Title: title, Site: title, Home: "/", Crumbs: []Value{text(title)}, Outline: parts, Read: instant(s.snapshot.At, s.snapshot.At)}
+	frame := Frame{Title: title, Site: title, Home: "/", Outline: parts, Read: instant(s.snapshot.At, s.snapshot.At)}
 	return Page{Frame: frame, Head: h, Body: page}
-}
-
-// furthest is the last phase of a change that has started, with its status.
-func furthest(b *bundle) []Value {
-	if b.View == nil {
-		return []Value{text("no valid read")}
-	}
-	var last snapshot.Phase
-	for _, p := range b.View.Phases {
-		if p.Status != snapshot.NotStarted {
-			last = p
-		}
-	}
-	if last.Status == "" {
-		return []Value{text("not started")}
-	}
-	return []Value{b.phaseLink(last.Name), phaseStatus(last.Status)}
 }
 
 func (s site) roadmapFindings(f *snapshot.Family) *RoadmapFindings {

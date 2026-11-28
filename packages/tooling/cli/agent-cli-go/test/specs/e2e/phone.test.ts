@@ -127,7 +127,7 @@ describe.each(["light", "dark"] as const)(
         small.push(
           ...(
             await page.$$eval(
-              ".breadcrumb__link, .work-track__link, .flow-list__action, .phase-list__name a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link",
+              ".breadcrumb__link, .work-track__link, .flow-list__action, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link",
               (links) =>
                 links
                   .filter((a) => a.getBoundingClientRect().height < 24)

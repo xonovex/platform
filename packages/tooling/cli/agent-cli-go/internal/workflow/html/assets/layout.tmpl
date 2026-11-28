@@ -60,7 +60,7 @@
 </nav>
 {{- end}}
 <details class="layout__nav sidebar-nav{{if not .Frame.Wide}} sidebar-nav--narrow{{end}}">
-<summary class="sidebar-nav__summary">{{template "sidebar-nav-name" .Frame}}</summary>
+<summary class="sidebar-nav__summary"><span class="sidebar-nav__label">{{template "sidebar-nav-name" .Frame}}</span>{{with .Frame.Phases}}<span class="sidebar-nav__glance"><span class="visually-hidden">{{$.Frame.Progress}}</span>{{range .}}{{template "status-mark" .Mark}}{{end}}</span>{{end}}</summary>
 <nav class="sidebar-nav__body" aria-label="{{template "sidebar-nav-name" .Frame}}">
 {{- template "sidebar-nav-lists" (navLists "narrow" .Frame)}}
 </nav>
@@ -71,7 +71,7 @@
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 {{- range .}}
-<li class="breadcrumb__item">{{if .URL}}<a class="breadcrumb__link" href="{{.URL}}">{{.Text}}</a>{{else}}<span aria-current="page">{{.Text}}</span>{{end}}</li>
+<li class="breadcrumb__item">{{if .URL}}<a class="breadcrumb__link" href="{{.URL}}">{{.Text}}</a>{{else}}{{template "value" .}}{{end}}</li>
 {{- end}}
 </ol>
 </nav>
@@ -89,14 +89,26 @@
 
 {{define "sidebar-nav-name"}}{{if .Nav}}Pages of this change{{else}}On this page{{end}}{{end}}
 
+{{define "sidebar-nav-current"}}{{if .Current}} aria-current="page"{{else if .Within}} aria-current="true"{{end}}{{end}}
+
+{{define "sidebar-nav-phase"}}<span class="sidebar-nav__mark">{{template "status-mark" .Mark}}</span><span class="sidebar-nav__text">{{.Text}}<span class="visually-hidden">, {{.Status}}</span></span>{{if .Note.Text}}<span class="sidebar-nav__note {{badge .Note.Tone}}">{{.Note.Text}}</span>{{end}}{{with .Count}}<span class="sidebar-nav__count">{{.}}</span>{{end}}{{end}}
+
 {{define "sidebar-nav-lists"}}
 {{- with .Nav}}
 <h2 class="sidebar-nav__heading" id="{{$.Prefix}}-nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="{{$.Prefix}}-nav-change">
 {{- range .}}
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="{{.URL}}"{{if .Current}} aria-current="page"{{else if .Within}} aria-current="true"{{end}}><span class="sidebar-nav__text">{{.Text}}</span>{{with .Count}}<span class="sidebar-nav__count">{{.}}</span>{{end}}{{with .Note}}<span class="sidebar-nav__note">{{.}}</span>{{end}}</a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="{{.URL}}"{{template "sidebar-nav-current" .}}><span class="sidebar-nav__text">{{.Text}}</span>{{with .Count}}<span class="sidebar-nav__count">{{.}}</span>{{end}}</a></li>
 {{- end}}
 </ul>
+{{- end}}
+{{- with .Phases}}
+<h2 class="sidebar-nav__heading" id="{{$.Prefix}}-nav-phases">Phases</h2>
+<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="{{$.Prefix}}-nav-phases">
+{{- range .}}
+<li class="sidebar-nav__item">{{if .URL}}<a class="sidebar-nav__link" href="{{.URL}}"{{template "sidebar-nav-current" .}}>{{template "sidebar-nav-phase" .}}</a>{{else}}<span class="sidebar-nav__link sidebar-nav__link--absent">{{template "sidebar-nav-phase" .}}</span>{{end}}</li>
+{{- end}}
+</ol>
 {{- end}}
 {{- with .Outline}}
 <h2 class="sidebar-nav__heading" id="{{$.Prefix}}-nav-page">On this page</h2>

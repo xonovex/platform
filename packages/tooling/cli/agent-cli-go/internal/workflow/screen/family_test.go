@@ -24,8 +24,23 @@ func TestAFamilyShowsACardForEachChangeAndItsRoadmap(t *testing.T) {
 		cards[c.Name] = c
 	}
 	payments, checkout := cards["payments-api"], cards["checkout-ui"]
-	if payments.Read != word("valid", Positive) || payments.Title != link("Payments API", "/payments-api/") || len(payments.Counts) != 4 {
+	if payments.Read != (Value{}) || payments.Title != link("Payments API", "/payments-api/") || payments.Needs != text("Nothing needs you now.") || payments.CloseOut != (Value{}) {
 		t.Errorf("the payments card is %+v", payments)
+	}
+	if got := payments.Phases.Steps; len(got) != 8 || got[4].Name.Text != "Work" || got[4].Mark != MarkDone || payments.Progress != "Work is done. 3 of 8 phases done." {
+		t.Errorf("the phases of the payments card are %+v with %q", got, payments.Progress)
+	}
+	if got := payments.Work; got.Label != "Work items by state" || len(got.Parts) != 1 || got.Parts[0].Count != 1 || len(got.Segments) != 1 {
+		t.Errorf("the work of the payments card is %+v", got)
+	}
+	if checkout.Needs != word("1 thing needs you", Attention) || checkout.Work.Parts != nil || checkout.Progress != "Plan is done. 1 of 8 phases done." {
+		t.Errorf("the checkout card is %+v", checkout)
+	}
+	if !f.Valid || !reflect.DeepEqual(f.Stats, []Stat{{Label: "Changes", Count: 2}, {Label: "Changes that need you", Count: 1, Unit: "of 2"}, {Label: "Changes with a close-out", Count: 0, Unit: "of 2"}}) {
+		t.Errorf("the family is valid %v with the stats %+v", f.Valid, f.Stats)
+	}
+	if page.Frame.Crumbs != nil {
+		t.Errorf("the family page has the breadcrumb %+v", page.Frame.Crumbs)
 	}
 	if !reflect.DeepEqual(checkout.DependsOn, []Value{link("Payments API", "/payments-api/")}) {
 		t.Errorf("the checkout card depends on %+v", checkout.DependsOn)
@@ -61,22 +76,34 @@ func TestAFamilyWithoutAValidRoadmapShowsItsFindingsAndItsDirectory(t *testing.T
 	}
 }
 
-func TestACardOfAChangeWithoutAValidReadSaysSo(t *testing.T) {
+func TestACardOfAChangeWithoutAValidReadShowsTheStateOfTheReadAndNoStatus(t *testing.T) {
 	f := build(t, neverValid(t), "/").Body.(Family)
+	if f.Valid {
+		t.Error("the family says that every read is valid")
+	}
 	for _, c := range f.Cards {
-		if c.Name == "payments-api" && (c.Read != word("invalid", Risk) || !reflect.DeepEqual(c.Phase, []Value{text("no valid read")}) || c.NeedsYou != "not known" || c.Counts != nil) {
+		if c.Name == "payments-api" && (c.Read != word("invalid", Risk) || c.Needs != (Value{}) || c.Phases.Steps != nil || c.Progress != "" || c.Work.Parts != nil) {
 			t.Errorf("the invalid card is %+v", c)
 		}
 	}
 }
 
-func TestAChangeWhoseEveryPhaseIsNotStartedHasNoFurthestPhase(t *testing.T) {
-	b := &bundle{Bundle: snapshot.Bundle{View: &snapshot.View{Phases: []snapshot.Phase{{Name: snapshot.Research, Status: snapshot.NotStarted}}}}}
-	if got := furthest(b); !reflect.DeepEqual(got, []Value{text("not started")}) {
-		t.Errorf("furthest %+v", got)
+func TestACardOfAnOutOfDateChangeShowsTheStateOfTheReadWithTheLastValidStatus(t *testing.T) {
+	f := build(t, outOfDate(t), "/").Body.(Family)
+	if f.Valid {
+		t.Error("the family says that every read is valid")
 	}
-	if got := progressSentence(b.View.Phases); got != "No phase has started." {
-		t.Errorf("progress %q", got)
+	for _, c := range f.Cards {
+		switch c.Name {
+		case "payments-api":
+			if c.Read != word("out of date", Attention) || len(c.Phases.Steps) != 8 || c.Needs != text("Nothing needs you now.") {
+				t.Errorf("the out-of-date card is %+v", c)
+			}
+		default:
+			if c.Read != (Value{}) {
+				t.Errorf("the card of a valid change shows the read %+v", c.Read)
+			}
+		}
 	}
 }
 
@@ -88,6 +115,9 @@ func TestACardShowsTheResultOfTheCloseOut(t *testing.T) {
 		if c.Name == "payments-api" && c.CloseOut != word("met", Positive) {
 			t.Errorf("the close-out of the card is %+v", c.CloseOut)
 		}
+	}
+	if got := f.Stats[2]; !reflect.DeepEqual(got, Stat{Label: "Changes with a close-out", Count: 1, Unit: "of 2"}) {
+		t.Errorf("the stat of the close-outs is %+v", got)
 	}
 }
 
