@@ -28,6 +28,17 @@ var functions = template.FuncMap{
 	"part":    func(id, title string) part { return part{ID: id, Title: title} },
 	"lines":   func(class string, lines []graph.Line) textLines { return textLines{Class: class, Lines: lines} },
 	"pill":    pillOf,
+	"navLists": func(prefix string, f screen.Frame) navLists {
+		return navLists{Prefix: prefix, Nav: f.Nav, Outline: f.Outline}
+	},
+}
+
+// navLists are the lists of one copy of the side navigation. Prefix keeps
+// the IDs of its headings apart from those of the other copy.
+type navLists struct {
+	Prefix  string
+	Nav     []screen.NavEntry
+	Outline []screen.NavEntry
 }
 
 // textLines are the lines of text of one part of a box with the element

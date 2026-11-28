@@ -30,11 +30,11 @@
 </div>
 </header>
 <div class="layout layout--wide">
-<details class="layout__nav sidebar-nav sidebar-nav--folded">
+<details class="layout__nav sidebar-nav">
 <summary class="sidebar-nav__summary">Pages of this change</summary>
 <nav class="sidebar-nav__body" aria-label="Pages of this change">
-<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-change">
+<h2 class="sidebar-nav__heading" id="narrow-nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/flow/" aria-current="page"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">15</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">1</span><span class="sidebar-nav__note">2 open</span></a></li>

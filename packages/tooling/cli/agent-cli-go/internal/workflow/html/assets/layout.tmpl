@@ -46,25 +46,15 @@
 </div>
 {{- end}}
 {{- if or .Frame.Nav .Frame.Outline}}
-<details class="layout__nav sidebar-nav{{if .Frame.Wide}} sidebar-nav--folded{{end}}">
-<summary class="sidebar-nav__summary">{{if .Frame.Nav}}Pages of this change{{else}}On this page{{end}}</summary>
-<nav class="sidebar-nav__body" aria-label="{{if .Frame.Nav}}Pages of this change{{else}}On this page{{end}}">
-{{- with .Frame.Nav}}
-<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-change">
-{{- range .}}
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="{{.URL}}"{{if .Current}} aria-current="page"{{else if .Within}} aria-current="true"{{end}}><span class="sidebar-nav__text">{{.Text}}</span>{{with .Count}}<span class="sidebar-nav__count">{{.}}</span>{{end}}{{with .Note}}<span class="sidebar-nav__note">{{.}}</span>{{end}}</a></li>
+{{- if not .Frame.Wide}}
+<nav class="layout__nav sidebar-nav sidebar-nav--column" aria-label="{{template "sidebar-nav-name" .Frame}}">
+{{- template "sidebar-nav-lists" (navLists "column" .Frame)}}
+</nav>
 {{- end}}
-</ul>
-{{- end}}
-{{- with .Frame.Outline}}
-<h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
-{{- range .}}
-<li class="sidebar-nav__item"><a class="sidebar-nav__link{{if gt .Level 1}} sidebar-nav__link--nested{{end}}" href="{{.URL}}"><span class="sidebar-nav__text">{{.Text}}</span></a></li>
-{{- end}}
-</ul>
-{{- end}}
+<details class="layout__nav sidebar-nav{{if not .Frame.Wide}} sidebar-nav--narrow{{end}}">
+<summary class="sidebar-nav__summary">{{template "sidebar-nav-name" .Frame}}</summary>
+<nav class="sidebar-nav__body" aria-label="{{template "sidebar-nav-name" .Frame}}">
+{{- template "sidebar-nav-lists" (navLists "narrow" .Frame)}}
 </nav>
 </details>
 {{- end}}
@@ -88,3 +78,24 @@
 </body>
 </html>
 {{end}}
+
+{{define "sidebar-nav-name"}}{{if .Nav}}Pages of this change{{else}}On this page{{end}}{{end}}
+
+{{define "sidebar-nav-lists"}}
+{{- with .Nav}}
+<h2 class="sidebar-nav__heading" id="{{$.Prefix}}-nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="{{$.Prefix}}-nav-change">
+{{- range .}}
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="{{.URL}}"{{if .Current}} aria-current="page"{{else if .Within}} aria-current="true"{{end}}><span class="sidebar-nav__text">{{.Text}}</span>{{with .Count}}<span class="sidebar-nav__count">{{.}}</span>{{end}}{{with .Note}}<span class="sidebar-nav__note">{{.}}</span>{{end}}</a></li>
+{{- end}}
+</ul>
+{{- end}}
+{{- with .Outline}}
+<h2 class="sidebar-nav__heading" id="{{$.Prefix}}-nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="{{$.Prefix}}-nav-page">
+{{- range .}}
+<li class="sidebar-nav__item"><a class="sidebar-nav__link{{if gt .Level 1}} sidebar-nav__link--nested{{end}}" href="{{.URL}}"><span class="sidebar-nav__text">{{.Text}}</span></a></li>
+{{- end}}
+</ul>
+{{- end}}
+{{- end}}

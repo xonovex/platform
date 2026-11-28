@@ -30,11 +30,18 @@
 </div>
 </header>
 <div class="layout">
-<details class="layout__nav sidebar-nav">
+<nav class="layout__nav sidebar-nav sidebar-nav--column" aria-label="On this page">
+<h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#changes"><span class="sidebar-nav__text">Changes</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap-findings"><span class="sidebar-nav__text">Roadmap findings</span></a></li>
+</ul>
+</nav>
+<details class="layout__nav sidebar-nav sidebar-nav--narrow">
 <summary class="sidebar-nav__summary">On this page</summary>
 <nav class="sidebar-nav__body" aria-label="On this page">
-<h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
+<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#changes"><span class="sidebar-nav__text">Changes</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap-findings"><span class="sidebar-nav__text">Roadmap findings</span></a></li>
 </ul>

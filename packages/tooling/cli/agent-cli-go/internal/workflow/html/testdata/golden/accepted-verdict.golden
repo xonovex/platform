@@ -30,11 +30,9 @@
 </div>
 </header>
 <div class="layout">
-<details class="layout__nav sidebar-nav">
-<summary class="sidebar-nav__summary">Pages of this change</summary>
-<nav class="sidebar-nav__body" aria-label="Pages of this change">
-<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-change">
+<nav class="layout__nav sidebar-nav sidebar-nav--column" aria-label="Pages of this change">
+<h2 class="sidebar-nav__heading" id="column-nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="column-nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/flow/"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">4</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">0</span></a></li>
@@ -47,8 +45,36 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">4</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">0</span></a></li>
 </ul>
-<h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
+<h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#status"><span class="sidebar-nav__text">Status</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#results"><span class="sidebar-nav__text">Results</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Report</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-verdict"><span class="sidebar-nav__text">Verdict</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#trace"><span class="sidebar-nav__text">Trace links</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#history"><span class="sidebar-nav__text">History</span></a></li>
+</ul>
+</nav>
+<details class="layout__nav sidebar-nav sidebar-nav--narrow">
+<summary class="sidebar-nav__summary">Pages of this change</summary>
+<nav class="sidebar-nav__body" aria-label="Pages of this change">
+<h2 class="sidebar-nav__heading" id="narrow-nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-change">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/flow/"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">4</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__text">Decisions</span><span class="sidebar-nav__count">2</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__text">Plan</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__text">Critique</span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__text">Work</span><span class="sidebar-nav__count">1</span><span class="sidebar-nav__note">1 failing</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/" aria-current="true"><span class="sidebar-nav__text">Validation</span><span class="sidebar-nav__count">1</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__text">Delivery</span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">4</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">0</span></a></li>
+</ul>
+<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#status"><span class="sidebar-nav__text">Status</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#results"><span class="sidebar-nav__text">Results</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#details"><span class="sidebar-nav__text">Details</span></a></li>

@@ -1,8 +1,8 @@
 /* Below 960px the navigation is a closed disclosure at the top of the main
-   column. From 960px a browser that can style the content of a details
-   element shows the navigation open and sticky without its summary; any
-   other browser keeps the disclosure. The folded navigation stays a
-   disclosure at every width. */
+   column, and from 960px a sticky column with a scroll of its own. The page
+   holds both copies and shows one, because the content of a closed details
+   element is hidden from assistive technology and from the keyboard however
+   it is styled. The wide layout keeps the disclosure at every width. */
 .sidebar-nav {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -98,32 +98,27 @@
   font-weight: var(--fw-medium);
 }
 
-@supports selector(::details-content) {
-  @media (min-width: 960px) {
-    .sidebar-nav:not(.sidebar-nav--folded) {
-      position: sticky;
-      top: var(--sp-20);
-      max-height: calc(100vh - var(--sp-20) - var(--sp-4));
-      overflow-y: auto;
-      border: 0;
-      background: none;
-    }
+.sidebar-nav--column {
+  display: none;
+}
 
-    .sidebar-nav:not(.sidebar-nav--folded)::details-content {
-      content-visibility: visible;
-    }
+@media (min-width: 960px) {
+  .sidebar-nav--narrow {
+    display: none;
+  }
 
-    .sidebar-nav:not(.sidebar-nav--folded) .sidebar-nav__summary {
-      display: none;
-    }
+  .sidebar-nav--column {
+    display: block;
+    position: sticky;
+    top: var(--sp-20);
+    max-height: calc(100vh - var(--sp-20) - var(--sp-4));
+    overflow-y: auto;
+    border: 0;
+    background: none;
+  }
 
-    .sidebar-nav:not(.sidebar-nav--folded) .sidebar-nav__body {
-      padding: 0;
-    }
-
-    .sidebar-nav:not(.sidebar-nav--folded) .sidebar-nav__link {
-      min-height: 0;
-      padding-block: var(--sp-2);
-    }
+  .sidebar-nav--column .sidebar-nav__link {
+    min-height: 0;
+    padding-block: var(--sp-2);
   }
 }

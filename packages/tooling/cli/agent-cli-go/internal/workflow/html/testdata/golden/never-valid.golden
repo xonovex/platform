@@ -30,15 +30,25 @@
 </div>
 </header>
 <div class="layout">
-<details class="layout__nav sidebar-nav">
-<summary class="sidebar-nav__summary">Pages of this change</summary>
-<nav class="sidebar-nav__body" aria-label="Pages of this change">
-<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-change">
+<nav class="layout__nav sidebar-nav sidebar-nav--column" aria-label="Pages of this change">
+<h2 class="sidebar-nav__heading" id="column-nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="column-nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/findings/" aria-current="page"><span class="sidebar-nav__text">Findings</span><span class="sidebar-nav__count">2</span></a></li>
 </ul>
-<h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
+<h2 class="sidebar-nav__heading" id="column-nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="column-nav-page">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#findings"><span class="sidebar-nav__text">Findings</span></a></li>
+</ul>
+</nav>
+<details class="layout__nav sidebar-nav sidebar-nav--narrow">
+<summary class="sidebar-nav__summary">Pages of this change</summary>
+<nav class="sidebar-nav__body" aria-label="Pages of this change">
+<h2 class="sidebar-nav__heading" id="narrow-nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-change">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/findings/" aria-current="page"><span class="sidebar-nav__text">Findings</span><span class="sidebar-nav__count">2</span></a></li>
+</ul>
+<h2 class="sidebar-nav__heading" id="narrow-nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="narrow-nav-page">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#findings"><span class="sidebar-nav__text">Findings</span></a></li>
 </ul>
 </nav>
