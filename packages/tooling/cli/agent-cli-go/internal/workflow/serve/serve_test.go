@@ -67,10 +67,10 @@ type running struct {
 	stop      func() error
 }
 
-func start(t *testing.T) running {
+func start(t *testing.T, answers ...snapshot.Snapshot) running {
 	t.Helper()
 	log, out := newLog()
-	r := running{host: oshosttest.New(), snapshots: &snapshots{answers: []snapshot.Snapshot{lone()}}, detector: newDetector(), log: out}
+	r := running{host: oshosttest.New(), snapshots: &snapshots{answers: answers}, detector: newDetector(), log: out}
 	printed := lines{printed: make(chan string, 1)}
 	server := Server{Host: r.host, Snapshots: r.snapshots, Detector: r.detector, Pages: pages{}, Random: strings.NewReader(randomness), Log: log, Out: printed}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -95,7 +95,7 @@ func start(t *testing.T) running {
 }
 
 func TestRunListensOnTheLoopbackAddressAndPrintsTheURL(t *testing.T) {
-	r := start(t)
+	r := start(t, lone())
 	if r.url != "http://127.0.0.1:"+port+"/?token="+token {
 		t.Errorf("printed %q", r.url)
 	}
@@ -123,7 +123,7 @@ func TestRunListensOnTheLoopbackAddressAndPrintsTheURL(t *testing.T) {
 }
 
 func TestAChangeReachesAnOpenEventStream(t *testing.T) {
-	r := start(t)
+	r := start(t, lone(), lone(), edited(lone(), 1))
 	<-r.detector.roots
 	if _, err := r.client.Get(r.url); err != nil {
 		t.Fatal(err)
@@ -161,7 +161,7 @@ func event(t *testing.T, events *bufio.Reader) string {
 }
 
 func TestAReadThatFailsAfterAChangeKeepsTheLastSnapshot(t *testing.T) {
-	r := start(t)
+	r := start(t, lone())
 	<-r.detector.roots
 	r.snapshots.fail(errors.New("plan.md is gone"))
 	r.detector.changes <- struct{}{}
@@ -175,7 +175,7 @@ func TestAReadThatFailsAfterAChangeKeepsTheLastSnapshot(t *testing.T) {
 }
 
 func TestADetectorThatFailsIsReported(t *testing.T) {
-	r := start(t)
+	r := start(t, lone())
 	<-r.detector.roots
 	r.detector.err = errors.New("watch limit")
 	close(r.detector.changes)

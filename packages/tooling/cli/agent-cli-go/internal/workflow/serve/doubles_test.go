@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
@@ -157,6 +158,15 @@ func bundleOf(at, name string, items ...workflow.ConceptID) snapshot.Bundle {
 // lone is the Snapshot of the bundle /work/plans/refunds with two work items.
 func lone() snapshot.Snapshot {
 	return snapshot.Snapshot{Path: "/work/plans/refunds", Bundles: []snapshot.Bundle{bundleOf("/work/plans/refunds", "", "work/api-k3ne", "work/email-c5rt")}}
+}
+
+// edited is the Snapshot after the n-th edit of its first bundle by a run, so
+// each n gives a Snapshot that shows something new.
+func edited(s snapshot.Snapshot, n int) snapshot.Snapshot {
+	bundles := append([]snapshot.Bundle{}, s.Bundles...)
+	bundles[0].RunChange = time.Date(2026, time.November, 20, 12, n, 0, 0, time.UTC)
+	s.Bundles = bundles
+	return s
 }
 
 // family is the Snapshot of the family /work/plans/shop with the members

@@ -64,7 +64,9 @@ func (l *live) current() (state, <-chan struct{}) {
 }
 
 // refresh reads the bundle again and publishes the Snapshot. A read that
-// fails publishes nothing.
+// fails, or that shows nothing the latest Snapshot does not, publishes
+// nothing, so a page does not reload for the read the detector makes as it
+// begins.
 func (l *live) refresh() error {
 	l.reading.Lock()
 	defer l.reading.Unlock()
@@ -77,6 +79,9 @@ func (l *live) refresh() error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.latest.version > 0 && snapshot.Same(l.latest.snapshot, next) {
+		return nil
+	}
 	l.latest = state{snapshot: next, version: l.latest.version + 1}
 	close(l.published)
 	l.published = make(chan struct{})

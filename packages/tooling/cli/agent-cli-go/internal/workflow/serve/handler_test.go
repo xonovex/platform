@@ -213,7 +213,7 @@ func TestAnAssetThatThePagesDoNotHaveIsNotFound(t *testing.T) {
 
 func TestACheckOfAnItemKeepsItsResultForEveryLaterRead(t *testing.T) {
 	refunds := lone()
-	f := newFixture(t, refunds)
+	f := newFixture(t, refunds, edited(refunds, 1), edited(refunds, 2))
 	api := treecheck.Result{State: treecheck.Hashed, Current: progress.Current{Target: progress.Worktree, Method: workflow.HashGit, Hash: "a1"}}
 	email := treecheck.Result{State: treecheck.Elsewhere, Path: "/elsewhere"}
 	f.checker.results = map[workflow.ConceptID]treecheck.Result{"work/api-k3ne": api, "work/email-c5rt": email}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 )
@@ -66,7 +67,7 @@ func next(w *stream) string {
 }
 
 func TestAStreamWithoutAVersionStartsWithTheLatest(t *testing.T) {
-	f := newFixture(t, lone())
+	f := newFixture(t, lone(), edited(lone(), 1))
 	w := newStream()
 	end := f.open(t, get(route.Events), w)
 	defer end()
@@ -85,7 +86,7 @@ func TestAStreamWithoutAVersionStartsWithTheLatest(t *testing.T) {
 }
 
 func TestAPageGetsAnEventOnlyForAVersionItDoesNotShow(t *testing.T) {
-	f := newFixture(t, lone())
+	f := newFixture(t, lone(), edited(lone(), 1))
 	w := newStream()
 	end := f.open(t, get(route.Events+"?since=1"), w)
 	defer end()
@@ -97,6 +98,31 @@ func TestAPageGetsAnEventOnlyForAVersionItDoesNotShow(t *testing.T) {
 	}
 	if chunk := next(w); chunk != "id: 2\nevent: change\ndata: 2\n\n" {
 		t.Errorf("chunk %q", chunk)
+	}
+}
+
+func TestAReadThatShowsNothingNewKeepsTheVersion(t *testing.T) {
+	read := lone()
+	again := lone()
+	again.At = read.At.Add(time.Minute)
+	f := newFixture(t, read, again, edited(lone(), 1))
+	w := newStream()
+	end := f.open(t, get(route.Events+"?since=1"), w)
+	defer end()
+	if chunk := next(w); chunk != "" {
+		t.Errorf("the stream of a page at the latest version began with %q", chunk)
+	}
+	if err := f.handler.live.refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if latest, _ := f.handler.live.current(); latest.version != 1 || !latest.snapshot.At.Equal(read.At) {
+		t.Errorf("a read with nothing new gave version %d of %v", latest.version, latest.snapshot.At)
+	}
+	if err := f.handler.live.refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if chunk := next(w); chunk != "id: 2\nevent: change\ndata: 2\n\n" {
+		t.Errorf("the first event after the reads is %q", chunk)
 	}
 }
 

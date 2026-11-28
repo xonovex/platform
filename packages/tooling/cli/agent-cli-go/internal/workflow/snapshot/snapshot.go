@@ -8,6 +8,7 @@ package snapshot
 
 import (
 	"maps"
+	"reflect"
 	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
@@ -182,6 +183,28 @@ func since(previous, now time.Time) time.Time {
 		return now
 	}
 	return previous
+}
+
+// Same reports whether two Snapshots show the same facts: they differ in
+// nothing but the instants of their reads.
+func Same(a, b Snapshot) bool {
+	return reflect.DeepEqual(untimed(a), untimed(b))
+}
+
+// untimed is the Snapshot without the instants of its read.
+func untimed(s Snapshot) Snapshot {
+	s.At = time.Time{}
+	bundles := make([]Bundle, len(s.Bundles))
+	for i, b := range s.Bundles {
+		if b.View != nil {
+			view := *b.View
+			view.At = time.Time{}
+			b.View = &view
+		}
+		bundles[i] = b
+	}
+	s.Bundles = bundles
+	return s
 }
 
 func (s Snapshot) bundle(path string) (Bundle, bool) {

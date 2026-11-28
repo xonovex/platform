@@ -290,3 +290,23 @@ func TestSnapshotOfTheFixtureFamily(t *testing.T) {
 	}
 	checkGolden(t, "shop", out)
 }
+
+func TestTheSameReadAtALaterInstantShowsTheSame(t *testing.T) {
+	later := at.Add(time.Hour)
+	first := OfBundle(Snapshot{}, refunds(t), at)
+	if again := OfBundle(first, refunds(t), later); !Same(first, again) {
+		t.Error("the same files read again do not show the same")
+	}
+	shop := OfFamily(Snapshot{}, familyOf(t, "plans/shop", fixture(t, "shop")), at)
+	if again := OfFamily(shop, familyOf(t, "plans/shop", fixture(t, "shop")), later); !Same(shop, again) {
+		t.Error("the same family read again does not show the same")
+	}
+	files := fixture(t, "order-refunds")
+	files["plan.md"] = strings.Replace(files["plan.md"], "title: ", "title: Edited ", 1)
+	if edited := OfBundle(first, readOf(t, "plans/order-refunds", files), later); Same(first, edited) {
+		t.Error("an edited plan shows the same")
+	}
+	if Same(first, shop) {
+		t.Error("two bundles show the same")
+	}
+}
