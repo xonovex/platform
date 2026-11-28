@@ -88,21 +88,25 @@
 <li class="work-row" id="item-work-points-api-r2xk" data-state="to deliver">
 <div class="work-row__state"><span class="badge badge--blue">to deliver</span><span class="work-row__age"><time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC">2 days ago</time></span></div>
 <div class="work-row__main"><a class="work-row__title" href="/work/points-api-r2xk">Points API</a><code class="work-row__code">work/points-api-r2xk</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><ol class="work-track">
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/points-api-r2xk/notes">Implementation notes</a></li>
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Validate</span> <span class="work-track__word">accepted</span> <a class="work-track__link" href="/verdicts/points-api-r2xk">Verdict, independent</a></li>
-<li class="work-track__step" data-phase="current" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span><span class="visually-hidden"> (the next step)</span></li>
-</ol></div>
+<div class="work-row__track"><div class="work-track">
+<ol class="work-track__steps">
+<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/points-api-r2xk/notes">Implementation notes</a></span></li>
+<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">accepted</span> <a class="work-track__link" href="/verdicts/points-api-r2xk">Verdict, independent</a></span></li>
+<li class="work-track__step" data-phase="current" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span><span class="visually-hidden"> (the next step)</span></span></li>
+</ol>
+</div></div>
 <p class="work-row__next">Prepare the delivery (<code>preparing-delivery</code>). <a href="/decisions/points-latency-kept-q3fa">The slow points API ships as it is</a> accepts c2.</p>
 </li>
 <li class="work-row" id="item-work-points-email-t6jw" data-state="to implement">
 <div class="work-row__state"><span class="badge badge--blue">to implement</span><span class="work-row__age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC">3 days ago</time></span></div>
 <div class="work-row__main"><a class="work-row__title" href="/work/points-email-t6jw">Points email</a><code class="work-row__code">work/points-email-t6jw</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><ol class="work-track">
-<li class="work-track__step" data-phase="current" data-tone="neutral"><span class="work-track__label">Implement</span> <span class="work-track__word">not started</span><span class="visually-hidden"> (the next step)</span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Validate</span> <span class="work-track__word">not validated</span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span></li>
-</ol></div>
+<div class="work-row__track"><div class="work-track">
+<ol class="work-track__steps">
+<li class="work-track__step" data-phase="current" data-tone="neutral"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">not started</span><span class="visually-hidden"> (the next step)</span></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">not validated</span></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
+</ol>
+</div></div>
 <p class="work-row__next">Implement the item (<code>implementing-work-item</code>).</p>
 <p class="work-row__deps">Depends on: <span class="work-row__dep" data-done="true"><a href="/work/points-api-r2xk">Points API</a>: done (accepted)</span></p>
 </li>

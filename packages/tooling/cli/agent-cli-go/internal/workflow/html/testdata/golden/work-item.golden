@@ -81,11 +81,13 @@
 <h2 class="visually-hidden" id="status">Status</h2>
 <div class="status-panel__head"><span class="status-panel__state badge badge--blue">to validate</span><span class="status-panel__age">changed <time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></span><a class="status-panel__flow button button--secondary button--sm" href="/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne">Show in the flow</a></div>
 <p class="status-panel__next">Validate the item (<code>validating-work-item</code>): the implementer wrote the verdict.</p>
-<div class="status-panel__track"><ol class="work-track">
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-api-k3ne/notes">Implementation notes</a></li>
-<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-api-k3ne">Verdict, self check</a></li>
-<li class="work-track__step" data-phase="pending" data-tone="positive"><span class="work-track__label">Deliver</span> <span class="work-track__word">prepared</span> <a class="work-track__link" href="/deliveries/refund-api-k3ne/pull-request">Pull request description</a></li>
-</ol></div>
+<div class="status-panel__track"><div class="work-track">
+<ol class="work-track__steps">
+<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-api-k3ne/notes">Implementation notes</a></span></li>
+<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-api-k3ne">Verdict, self check</a></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="positive"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">prepared</span> <a class="work-track__link" href="/deliveries/refund-api-k3ne/pull-request">Pull request description</a></span></li>
+</ol>
+</div></div>
 <div class="status-panel__check">
 <p class="status-panel__check-line">Tree check <span class="badge badge--green">matches</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
 <dl class="facts">

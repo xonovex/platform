@@ -1,9 +1,17 @@
-/* The word of a step carries its state; the tone only colors it, in the
+/* The track takes the width of its own container: three columns from 30rem,
+   where the longest link text still fits on one line, and one row for each
+   step below it, with the label in a column of its own. A word or a link
+   never breaks inside; a link that does not fit beside the word goes below
+   it. The word of a step carries its state; the tone only colors it, in the
    strong token of the tone. */
 .work-track {
+  container-type: inline-size;
+}
+
+.work-track__steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-1);
   margin: 0;
   padding: 0;
   font-size: var(--fs-sm);
@@ -12,8 +20,10 @@
 }
 
 .work-track__step {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-content: start;
+  column-gap: var(--sp-2);
   min-width: 0;
 }
 
@@ -25,8 +35,16 @@
   font-weight: var(--fw-semibold);
 }
 
+.work-track__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-2);
+  min-width: 0;
+}
+
 .work-track__word {
   font-weight: var(--fw-medium);
+  white-space: nowrap;
 }
 .work-track__step[data-tone="neutral"] .work-track__word {
   color: var(--muted);
@@ -42,21 +60,21 @@
 }
 
 .work-track__link {
-  overflow-wrap: break-word;
+  white-space: nowrap;
 }
 
-@container (max-width: 35.98rem) {
-  .work-track {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-1);
+@container (min-width: 30rem) {
+  .work-track__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-3);
   }
 
   .work-track__step {
-    flex-flow: row wrap;
-    gap: 0 var(--sp-2);
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .work-track__label::after {
-    content: ":";
+  .work-track__state {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

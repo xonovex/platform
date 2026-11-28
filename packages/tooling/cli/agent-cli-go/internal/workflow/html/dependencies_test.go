@@ -16,7 +16,7 @@ var (
 	edgePath  = regexp.MustCompile(`<path class="dependency-graph__edge" data-done="(true|false)" d="M[0-9 C]+"/>`)
 	arrowHead = regexp.MustCompile(`<polygon class="dependency-graph__head" data-done="(true|false)" points="[0-9, ]+"/>`)
 	nodeTitle = regexp.MustCompile(`<title>([^<]*)</title>`)
-	itemList  = regexp.MustCompile(`(?s)<ol class="work-package__items" id="([a-z0-9-]+)".*?</li>\n</ol>\n`)
+	itemList  = regexp.MustCompile(`(?s)<ol class="work-package__items" id="([a-z0-9-]+)".*?\n</li>\n</ol>\n`)
 	rowTitle  = regexp.MustCompile(`<a class="work-row__title" href="[^"]*">([^<]*)</a>`)
 	rowDeps   = regexp.MustCompile(`<p class="work-row__deps">Depends on: (.*)</p>`)
 )

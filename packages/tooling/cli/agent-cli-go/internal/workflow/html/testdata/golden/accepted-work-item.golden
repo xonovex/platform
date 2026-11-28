@@ -79,11 +79,13 @@
 <h2 class="visually-hidden" id="status">Status</h2>
 <div class="status-panel__head"><span class="status-panel__state badge badge--red">failing</span><span class="status-panel__age">changed <time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC">2 days ago</time></span><a class="status-panel__flow button button--secondary button--sm" href="/flow/?focus=work/credit-api-c5rt#flow-work/credit-api-c5rt">Show in the flow</a></div>
 <p class="status-panel__next">Fix the item (<code>implementing-work-item</code>): c3 fails.</p>
-<div class="status-panel__track"><ol class="work-track">
-<li class="work-track__step" data-phase="current" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span><span class="visually-hidden"> (the next step)</span></li>
-<li class="work-track__step" data-phase="pending" data-tone="risk"><span class="work-track__label">Validate</span> <span class="work-track__word">failing</span> <a class="work-track__link" href="/verdicts/credit-api-c5rt">Verdict, independent</a></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span></li>
-</ol></div>
+<div class="status-panel__track"><div class="work-track">
+<ol class="work-track__steps">
+<li class="work-track__step" data-phase="current" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span><span class="visually-hidden"> (the next step)</span></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="risk"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">failing</span> <a class="work-track__link" href="/verdicts/credit-api-c5rt">Verdict, independent</a></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
+</ol>
+</div></div>
 <div class="status-panel__check">
 <p class="status-panel__check-line">Tree check <span class="badge">not checked</span> never checked <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Fcredit-api-c5rt&amp;return=%2Fwork%2Fcredit-api-c5rt">Check now</a></p>
 </div>

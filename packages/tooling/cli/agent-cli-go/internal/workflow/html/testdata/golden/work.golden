@@ -113,41 +113,49 @@
 <li class="work-row" id="item-work-refund-api-k3ne" data-state="to validate">
 <div class="work-row__state"><span class="badge badge--blue">to validate</span><span class="work-row__age"><time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></span></div>
 <div class="work-row__main"><a class="work-row__title" href="/work/refund-api-k3ne">Refund API</a><code class="work-row__code">work/refund-api-k3ne</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><ol class="work-track">
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-api-k3ne/notes">Implementation notes</a></li>
-<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-api-k3ne">Verdict, self check</a></li>
-<li class="work-track__step" data-phase="pending" data-tone="positive"><span class="work-track__label">Deliver</span> <span class="work-track__word">prepared</span> <a class="work-track__link" href="/deliveries/refund-api-k3ne/pull-request">Pull request description</a></li>
-</ol></div>
+<div class="work-row__track"><div class="work-track">
+<ol class="work-track__steps">
+<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-api-k3ne/notes">Implementation notes</a></span></li>
+<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">self-checked</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-api-k3ne">Verdict, self check</a></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="positive"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">prepared</span> <a class="work-track__link" href="/deliveries/refund-api-k3ne/pull-request">Pull request description</a></span></li>
+</ol>
+</div></div>
 <p class="work-row__next">Validate the item (<code>validating-work-item</code>): the implementer wrote the verdict.</p>
 </li>
 <li class="work-row" id="item-work-refund-email-c5rt" data-state="to validate">
 <div class="work-row__state"><span class="badge badge--blue">to validate</span><span class="work-row__age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></div>
 <div class="work-row__main"><a class="work-row__title" href="/work/refund-email-c5rt">Refund email</a><code class="work-row__code">work/refund-email-c5rt</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><ol class="work-track">
-<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-email-c5rt/notes">Implementation notes</a></li>
-<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__word">changed</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-email-c5rt">Verdict, independent</a></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span></li>
-</ol></div>
+<div class="work-row__track"><div class="work-track">
+<ol class="work-track__steps">
+<li class="work-track__step" data-phase="done" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span> <a class="work-track__link" href="/implementation/refund-email-c5rt/notes">Implementation notes</a></span></li>
+<li class="work-track__step" data-phase="current" data-tone="attention"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">changed</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/verdicts/refund-email-c5rt">Verdict, independent</a></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
+</ol>
+</div></div>
 <p class="work-row__next">Validate the item (<code>validating-work-item</code>): the work changed after the verdict.</p>
 </li>
 <li class="work-row" id="item-work-refund-ledger-q7wd" data-state="failing">
 <div class="work-row__state"><span class="badge badge--red">failing</span><span class="work-row__age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC">5 days ago</time></span></div>
 <div class="work-row__main"><a class="work-row__title" href="/work/refund-ledger-q7wd">Refund ledger entry</a><code class="work-row__code">work/refund-ledger-q7wd</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><ol class="work-track">
-<li class="work-track__step" data-phase="current" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__word">done</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/implementation/refund-ledger-q7wd/notes">Implementation notes</a></li>
-<li class="work-track__step" data-phase="pending" data-tone="risk"><span class="work-track__label">Validate</span> <span class="work-track__word">failing</span> <a class="work-track__link" href="/verdicts/refund-ledger-q7wd">Verdict, independent</a></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span></li>
-</ol></div>
+<div class="work-row__track"><div class="work-track">
+<ol class="work-track__steps">
+<li class="work-track__step" data-phase="current" data-tone="positive"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">done</span><span class="visually-hidden"> (the next step)</span> <a class="work-track__link" href="/implementation/refund-ledger-q7wd/notes">Implementation notes</a></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="risk"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">failing</span> <a class="work-track__link" href="/verdicts/refund-ledger-q7wd">Verdict, independent</a></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
+</ol>
+</div></div>
 <p class="work-row__next">Fix the item (<code>implementing-work-item</code>): c2 fails.</p>
 </li>
 <li class="work-row" id="item-work-refund-report-x4dn" data-state="waiting">
 <div class="work-row__state"><span class="badge">waiting</span><span class="work-row__age"><time datetime="2026-11-12T10:00:00Z" title="2026-11-12 10:00 UTC">8 days ago</time></span></div>
 <div class="work-row__main"><a class="work-row__title" href="/work/refund-report-x4dn">Refund report</a><code class="work-row__code">work/refund-report-x4dn</code><span class="work-row__meta">payments<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</span></div>
-<div class="work-row__track"><ol class="work-track">
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Implement</span> <span class="work-track__word">not started</span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Validate</span> <span class="work-track__word">not validated</span></li>
-<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__word">not prepared</span></li>
-</ol></div>
+<div class="work-row__track"><div class="work-track">
+<ol class="work-track__steps">
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Implement</span> <span class="work-track__state"><span class="work-track__word">not started</span></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Validate</span> <span class="work-track__state"><span class="work-track__word">not validated</span></span></li>
+<li class="work-track__step" data-phase="pending" data-tone="neutral"><span class="work-track__label">Deliver</span> <span class="work-track__state"><span class="work-track__word">not prepared</span></span></li>
+</ol>
+</div></div>
 <p class="work-row__next">Settle the decisions it waits on (<code>settling-questions</code>): <a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a>.</p>
 <p class="work-row__deps">Depends on: <span class="work-row__dep" data-done="false"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a>: not done (failing)</span></p>
 </li>

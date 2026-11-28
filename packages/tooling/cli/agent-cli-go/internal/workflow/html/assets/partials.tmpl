@@ -228,11 +228,13 @@
 {{- end}}
 
 {{define "track" -}}
-<ol class="work-track">
+<div class="work-track">
+<ol class="work-track__steps">
 {{- range .}}
-<li class="work-track__step" data-phase="{{.Phase}}" data-tone="{{.Word.Tone}}"><span class="work-track__label">{{.Label}}</span> <span class="work-track__word">{{.Word.Text}}</span>{{if eq .Phase "current"}}<span class="visually-hidden"> (the next step)</span>{{end}}{{if .Link.URL}} <a class="work-track__link" href="{{.Link.URL}}">{{.Link.Text}}</a>{{end}}</li>
+<li class="work-track__step" data-phase="{{.Phase}}" data-tone="{{.Word.Tone}}"><span class="work-track__label">{{.Label}}</span> <span class="work-track__state"><span class="work-track__word">{{.Word.Text}}</span>{{if eq .Phase "current"}}<span class="visually-hidden"> (the next step)</span>{{end}}{{if .Link.URL}} <a class="work-track__link" href="{{.Link.URL}}">{{.Link.Text}}</a>{{end}}</span></li>
 {{- end}}
 </ol>
+</div>
 {{- end}}
 
 {{define "deps" -}}
