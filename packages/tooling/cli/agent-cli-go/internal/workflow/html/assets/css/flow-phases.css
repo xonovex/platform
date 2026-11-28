@@ -1,0 +1,75 @@
+/* The phases of the drawing as one row of steps. Each step scrolls the
+   drawing to its column, so the row shows where the drawing is wider than
+   the window: below 1280px, and above it for a drawing that does not fit. */
+.flow-phases {
+  margin: 0 0 var(--sp-3);
+}
+
+.flow-phases__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-phases__step {
+  display: inline-flex;
+  align-items: center;
+}
+/* A chevron joins a step to the next one. */
+.flow-phases__step + .flow-phases__step::before {
+  flex: none;
+  width: 0.4em;
+  height: 0.4em;
+  margin-inline: var(--sp-1) var(--sp-2);
+  border-top: 1.5px solid var(--border-strong);
+  border-right: 1.5px solid var(--border-strong);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.flow-phases__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.flow-phases__link:hover {
+  border-color: var(--border-strong);
+  text-decoration: underline;
+}
+.flow-phases__link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.flow-phases__count {
+  color: var(--secondary);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  .flow-phases__link {
+    min-height: var(--touch-min);
+  }
+}
+
+@media (min-width: 1280px) {
+  .flow-phases[data-fits="true"] {
+    display: none;
+  }
+}

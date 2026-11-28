@@ -72,252 +72,318 @@
 <div class="page-head__heading">
 <h1 class="page-head__title">Flow</h1>
 </div>
-<p class="page-head__lead">95 current documents and 4 follow-up seeds in 9 phases, with 279 links. Groups with more than 8 documents are folded.</p>
+<p class="page-head__lead">95 current documents and 4 follow-up seeds in 9 phases, with 279 links.</p>
 </header>
 
-<section class="flow-controls" id="flow-controls" aria-labelledby="flow-controls-title">
-<h2 class="visually-hidden" id="flow-controls-title">Change the view</h2>
+<nav class="flow-phases" data-fits="true" aria-label="Phases of the drawing">
+<ol class="flow-phases__list">
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aresearch">Research <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3adecisions">Decisions <span class="flow-phases__count">39</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aplan">Plan <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3acritiques">Critiques <span class="flow-phases__count">2</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3awork">Work <span class="flow-phases__count">17</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aimplementation">Implementation notes <span class="flow-phases__count">17</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3averdicts">Verdicts <span class="flow-phases__count">17</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aclose-out">Close-out <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aseeds">Follow-up seeds <span class="flow-phases__count">4</span></a></li>
+</ol>
+</nav>
+<figure class="flow-graph" aria-labelledby="flow-graph-caption">
+<div class="flow-graph__head">
+<details class="flow-graph__view disclosure">
+<summary class="disclosure__summary flow-graph__view-summary"><h2 class="flow-graph__view-title">Change the view</h2> <span class="flow-graph__changes">Phases, links, documents and folding</span></summary>
+<div class="flow-graph__controls flow-controls" id="flow-controls">
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">Phases</span>
 <ul class="flow-controls__list" aria-label="Phases">
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Research: shown. Hide Research." aria-current="true">Research: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Decisions: shown. Hide Decisions." aria-current="true">Decisions: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Plan: shown. Hide Plan." aria-current="true">Plan: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Critiques: shown. Hide Critiques." aria-current="true">Critiques: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts#flow-controls" aria-label="Work: shown. Hide Work." aria-current="true">Work: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Implementation notes: shown. Hide Implementation notes." aria-current="true">Implementation notes: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=work#flow-controls" aria-label="Verdicts: shown. Hide Verdicts." aria-current="true">Verdicts: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Close-out: shown. Hide Close-out." aria-current="true">Close-out: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Follow-up seeds: shown. Hide Follow-up seeds." aria-current="true">Follow-up seeds: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Research: shown. Hide Research." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Research</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Decisions: shown. Hide Decisions." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Decisions</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Plan: shown. Hide Plan." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Plan</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Critiques: shown. Hide Critiques." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Critiques</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts#flow-controls" aria-label="Work: shown. Hide Work." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Work</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Implementation notes: shown. Hide Implementation notes." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Implementation notes</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=work#flow-controls" aria-label="Verdicts: shown. Hide Verdicts." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Verdicts</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Close-out: shown. Hide Close-out." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Close-out</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Follow-up seeds: shown. Hide Follow-up seeds." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Follow-up seeds</a></li>
 </ul>
 </div>
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">Links</span>
 <ul class="flow-controls__list" aria-label="Links">
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=order#flow-controls" aria-label="Feeds: shown. Hide Feeds." aria-current="true">Feeds: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=chain&amp;links=feeds&amp;links=order#flow-controls" aria-label="Applies: shown. Hide Applies." aria-current="true">Applies: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=feeds&amp;links=order#flow-controls" aria-label="Work chain: shown. Hide Work chain." aria-current="true">Work chain: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=feeds#flow-controls" aria-label="Order and replacement: shown. Hide Order and replacement." aria-current="true">Order and replacement: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=feeds&amp;links=order&amp;links=revisions#flow-controls" aria-label="Revisions: hidden. Show Revisions.">Revisions: hidden</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=order#flow-controls" aria-label="Feeds: shown. Hide Feeds." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="feeds" x1="1" y1="6" x2="23" y2="6"/></svg>Feeds</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=chain&amp;links=feeds&amp;links=order#flow-controls" aria-label="Applies: shown. Hide Applies." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="applies" x1="1" y1="6" x2="23" y2="6"/></svg>Applies</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=feeds&amp;links=order#flow-controls" aria-label="Work chain: shown. Hide Work chain." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="chain" x1="1" y1="6" x2="23" y2="6"/></svg>Work chain</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=feeds#flow-controls" aria-label="Order and replacement: shown. Hide Order and replacement." aria-current="true"><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="order" x1="1" y1="6" x2="23" y2="6"/></svg>Order and replacement</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=feeds&amp;links=order&amp;links=revisions#flow-controls" aria-label="Revisions: hidden. Show Revisions."><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="revisions" x1="1" y1="6" x2="23" y2="6"/></svg>Revisions</a></li>
 </ul>
 </div>
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">Show</span>
 <ul class="flow-controls__list" aria-label="Show">
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?old=show#flow-controls" aria-label="Deprecated and corrected (21): hidden. Show 21 deprecated and corrected documents.">Deprecated and corrected (21): hidden</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?inner=draw#flow-controls" aria-label="Links inside a phase: counted. Draw them.">Links inside a phase: counted</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?old=show#flow-controls" aria-label="Deprecated and corrected documents (21): hidden. Show 21 deprecated and corrected documents."><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Deprecated and corrected documents (21)</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?inner=draw#flow-controls" aria-label="Links inside a phase: counted. Draw them."><svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>Links inside a phase</a></li>
 </ul>
 </div>
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">Folding</span>
-<ul class="flow-controls__list" aria-label="Folding">
+<ul class="flow-controls__list" data-choice="true" aria-label="Folding">
 <li class="flow-controls__item"><a class="flow-controls__link" href="/flow/#flow-controls" aria-label="Fold by the default rule" aria-current="true">Default</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=none#flow-controls" aria-label="Unfold all: 99 boxes, 204 lines. Unfold every group.">Unfold all: 99 boxes, 204 lines</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=none#flow-controls" aria-label="Unfold all: 99 boxes, 204 lines. Unfold every group.">Unfold all</a></li>
 <li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=all#flow-controls" aria-label="Fold all groups">Fold all</a></li>
 </ul>
+<p class="flow-controls__note">Unfold all draws 99 boxes, 204 lines.</p>
 </div>
-<p class="flow-controls__reset"><a class="button button--secondary button--sm" href="/flow/">Reset the view</a></p>
-</section>
-<figure class="flow-graph" aria-labelledby="flow-graph-caption">
+</div>
+</details>
+</div>
 <a class="flow-graph__skip" href="#flow-list">Skip the drawing to the list of links</a>
 <figcaption class="flow-graph__caption visually-hidden" id="flow-graph-caption">Flow of the documents</figcaption>
-<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="Flow of the documents. It scrolls sideways. The list below gives every link in words.">
-<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="2344" height="600" viewBox="0 0 2344 600" font-size="14">
+<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="Flow of the documents. The list below gives every link in words.">
+<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="1206" height="436" viewBox="0 0 1206 436" font-size="12">
 <g aria-hidden="true">
-<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="248" height="600"/>
-<rect class="flow-graph__band" data-alternate="true" x="248" y="0" width="264" height="600"/>
-<rect class="flow-graph__band" data-alternate="false" x="512" y="0" width="264" height="600"/>
-<rect class="flow-graph__band" data-alternate="true" x="776" y="0" width="264" height="600"/>
-<rect class="flow-graph__band" data-alternate="false" x="1040" y="0" width="264" height="600"/>
-<rect class="flow-graph__band" data-alternate="true" x="1304" y="0" width="264" height="600"/>
-<rect class="flow-graph__band" data-alternate="false" x="1568" y="0" width="264" height="600"/>
-<rect class="flow-graph__band" data-alternate="true" x="1832" y="0" width="264" height="600"/>
-<rect class="flow-graph__band" data-alternate="false" x="2096" y="0" width="248" height="600"/>
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="134" height="436"/>
+<rect class="flow-graph__band" data-alternate="true" x="134" y="0" width="134" height="436"/>
+<rect class="flow-graph__band" data-alternate="false" x="268" y="0" width="134" height="436"/>
+<rect class="flow-graph__band" data-alternate="true" x="402" y="0" width="134" height="436"/>
+<rect class="flow-graph__band" data-alternate="false" x="536" y="0" width="134" height="436"/>
+<rect class="flow-graph__band" data-alternate="true" x="670" y="0" width="134" height="436"/>
+<rect class="flow-graph__band" data-alternate="false" x="804" y="0" width="134" height="436"/>
+<rect class="flow-graph__band" data-alternate="true" x="938" y="0" width="134" height="436"/>
+<rect class="flow-graph__band" data-alternate="false" x="1072" y="0" width="134" height="436"/>
 </g>
-<text class="flow-graph__column-title" x="12" y="20">Research <tspan class="flow-graph__column-count">1</tspan></text>
-<text class="flow-graph__column-title" x="260" y="20">Decisions <tspan class="flow-graph__column-count">39</tspan></text>
-<a class="flow-graph__column-link" href="/flow/?open=decisions:settled#flow-decisions/d01-dkdk" aria-label="Unfold Decisions"><rect class="flow-graph__target" x="248" y="24" width="264" height="24"/><text x="260" y="38">Unfold</text></a>
-<text class="flow-graph__column-title" x="524" y="20">Plan <tspan class="flow-graph__column-count">1</tspan></text>
-<text class="flow-graph__column-title" x="788" y="20">Critiques <tspan class="flow-graph__column-count">2</tspan></text>
-<a class="flow-graph__column-link" href="/flow/?closed=critiques:settled#flow-critiques:settled" aria-label="Fold Critiques"><rect class="flow-graph__target" x="776" y="24" width="264" height="24"/><text x="788" y="38">Fold</text></a>
-<text class="flow-graph__column-title" x="1052" y="20">Work <tspan class="flow-graph__column-count">17</tspan></text>
-<a class="flow-graph__column-link" href="/flow/?open=work:none#flow-work/w01-wkwk" aria-label="Unfold Work"><rect class="flow-graph__target" x="1040" y="24" width="264" height="24"/><text x="1052" y="38">Unfold</text></a>
-<text class="flow-graph__column-title" x="1316" y="20">Implementation notes <tspan class="flow-graph__column-count">17</tspan></text>
-<text class="flow-graph__column-title" x="1580" y="20">Verdicts <tspan class="flow-graph__column-count">17</tspan></text>
-<text class="flow-graph__column-title" x="1844" y="20">Close-out <tspan class="flow-graph__column-count">1</tspan></text>
-<text class="flow-graph__column-title" x="2108" y="20">Follow-up seeds <tspan class="flow-graph__column-count">4</tspan></text>
-<g transform="translate(0 48)">
+<g class="flow-graph__column" id="flow-column:research">
+<rect class="flow-graph__column-area" x="0" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="10" y="18">Research <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow-column:decisions">
+<rect class="flow-graph__column-area" x="134" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="144" y="18">Decisions <tspan class="flow-graph__column-count">39</tspan></tspan></text>
+<a class="flow-graph__column-link" href="/flow/?open=decisions:settled#flow-decisions/d01-dkdk" aria-label="Unfold Decisions">
+<title>Unfold Decisions</title>
+<rect class="flow-graph__target" x="240" y="4" width="24" height="24" rx="4"/>
+<path class="flow-graph__mark" transform="translate(252 16)" d="M-4 0H4M0 -4V4"/>
+</a>
+</g>
+<g class="flow-graph__column" id="flow-column:plan">
+<rect class="flow-graph__column-area" x="268" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="278" y="18">Plan <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow-column:critiques">
+<rect class="flow-graph__column-area" x="402" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="412" y="18">Critiques <tspan class="flow-graph__column-count">2</tspan></tspan></text>
+<a class="flow-graph__column-link" href="/flow/?closed=critiques:settled#flow-critiques:settled" aria-label="Fold Critiques">
+<title>Fold Critiques</title>
+<rect class="flow-graph__target" x="508" y="4" width="24" height="24" rx="4"/>
+<path class="flow-graph__mark" transform="translate(520 16)" d="M-4 0H4"/>
+</a>
+</g>
+<g class="flow-graph__column" id="flow-column:work">
+<rect class="flow-graph__column-area" x="536" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="546" y="18">Work <tspan class="flow-graph__column-count">17</tspan></tspan></text>
+<a class="flow-graph__column-link" href="/flow/?open=work:none#flow-work/w01-wkwk" aria-label="Unfold Work">
+<title>Unfold Work</title>
+<rect class="flow-graph__target" x="642" y="4" width="24" height="24" rx="4"/>
+<path class="flow-graph__mark" transform="translate(654 16)" d="M-4 0H4M0 -4V4"/>
+</a>
+</g>
+<g class="flow-graph__column" id="flow-column:implementation">
+<rect class="flow-graph__column-area" x="670" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="680" y="18">Implementation</tspan><tspan x="680" y="33">notes <tspan class="flow-graph__column-count">17</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow-column:verdicts">
+<rect class="flow-graph__column-area" x="804" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="814" y="18">Verdicts <tspan class="flow-graph__column-count">17</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow-column:close-out">
+<rect class="flow-graph__column-area" x="938" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="948" y="18">Close-out <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow-column:seeds">
+<rect class="flow-graph__column-area" x="1072" y="0" width="134" height="44"/>
+<text class="flow-graph__column-title"><tspan x="1082" y="18">Follow-up seeds <tspan class="flow-graph__column-count">4</tspan></tspan></text>
+</g>
+<g transform="translate(0 44)">
 <g aria-hidden="true">
-<path class="flow-graph__edge" data-family="feeds" d="M216 220 C248 220 248 196 280 196"><title>Whole bundle view leads to Settled decisions: 10 answers</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="271,201 280,196 271,191"/>
-<path class="flow-graph__edge" data-family="feeds" d="M216 246 C248 246 248 269 280 269 C380 269 380 269 480 269 C512 269 512 273 544 273"><title>Whole bundle view leads to Large bundle: cites</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="535,278 544,273 535,268"/>
-<path class="flow-graph__edge" data-family="applies" d="M480 161 C512 161 512 170 544 170 C644 170 644 170 744 170 C776 170 776 118 808 118 C908 118 908 118 1008 118 C1040 118 1040 85 1072 85"><title>Settled decisions leads to Work items without a package: 84 applies</title></path>
-<polygon class="flow-graph__arrow" data-family="applies" points="1063,90 1072,85 1063,80"/>
-<path class="flow-graph__edge" data-family="applies" d="M480 184 C512 184 512 186 544 186 C644 186 644 186 744 186 C776 186 776 134 808 134 C908 134 908 134 1008 134 C1040 134 1040 167 1072 167 C1172 167 1172 167 1272 167 C1304 167 1304 153 1336 153"><title>Settled decisions leads to Notes of 17 work items: 42 used in code</title></path>
-<polygon class="flow-graph__arrow" data-family="applies" points="1327,158 1336,153 1327,148"/>
-<path class="flow-graph__edge" data-family="feeds" d="M744 253 C776 253 776 214 808 214"><title>Large bundle leads to Round 1: reviews</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="799,219 808,214 799,209"/>
-<path class="flow-graph__edge" data-family="feeds" d="M744 273 C776 273 776 314 808 314"><title>Large bundle leads to Round 2: reviews</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="799,319 808,314 799,309"/>
-<path class="flow-graph__edge" data-family="feeds" d="M744 292 C776 292 776 356 808 356 C908 356 908 356 1008 356 C1040 356 1040 356 1072 356 C1172 356 1172 356 1272 356 C1304 356 1304 356 1336 356 C1436 356 1436 356 1536 356 C1568 356 1568 356 1600 356 C1700 356 1700 356 1800 356 C1832 356 1832 356 1864 356"><title>Large bundle leads to Close-out: closes out</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="1855,361 1864,356 1855,351"/>
-<path class="flow-graph__edge" data-family="feeds" d="M808 182 C776 182 776 202 744 202 C644 202 644 202 544 202 C512 202 512 207 480 207"><title>Round 1 leads to Settled decisions: 13 cites</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="489,202 480,207 489,212"/>
-<path class="flow-graph__edge" data-family="feeds" d="M808 288 C776 288 776 218 744 218 C644 218 644 218 544 218 C512 218 512 230 480 230"><title>Round 2 leads to Settled decisions: 13 cites</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="489,225 480,230 489,235"/>
-<path class="flow-graph__edge" data-family="chain" d="M1272 107 C1304 107 1304 121 1336 121"><title>Work items without a package leads to Notes of 17 work items: 17 implements</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="1327,126 1336,121 1327,116"/>
-<path class="flow-graph__edge" data-family="chain" d="M1272 63 C1304 63 1304 73 1336 73 C1436 73 1436 73 1536 73 C1568 73 1568 73 1600 73"><title>Work items without a package leads to Verdicts of 17 work items: 17 validates</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="1591,78 1600,73 1591,68"/>
-<path class="flow-graph__edge" data-family="feeds" d="M2064 332 C2096 332 2096 215 2128 215"><title>Close-out leads to Follow-up 1: seeds</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="2119,220 2128,215 2119,210"/>
-<path class="flow-graph__edge" data-family="feeds" d="M2064 348 C2096 348 2096 309 2128 309"><title>Close-out leads to Follow-up 2: seeds</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="2119,314 2128,309 2119,304"/>
-<path class="flow-graph__edge" data-family="feeds" d="M2064 363 C2096 363 2096 403 2128 403"><title>Close-out leads to Follow-up 3: seeds</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="2119,408 2128,403 2119,398"/>
-<path class="flow-graph__edge" data-family="feeds" d="M2064 379 C2096 379 2096 497 2128 497"><title>Close-out leads to Follow-up 4: seeds</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="2119,502 2128,497 2119,492"/>
-<rect class="flow-graph__pill" x="235" y="199" width="26" height="18" rx="9"/>
-<text class="flow-graph__label" x="248" y="212" text-anchor="middle">10</text>
-<rect class="flow-graph__pill" x="895" y="109" width="26" height="18" rx="9"/>
-<text class="flow-graph__label" x="908" y="122" text-anchor="middle">84</text>
-<rect class="flow-graph__pill" x="895" y="125" width="26" height="18" rx="9"/>
-<text class="flow-graph__label" x="908" y="138" text-anchor="middle">42</text>
-<rect class="flow-graph__pill" x="631" y="193" width="26" height="18" rx="9"/>
-<text class="flow-graph__label" x="644" y="206" text-anchor="middle">13</text>
-<rect class="flow-graph__pill" x="631" y="209" width="26" height="18" rx="9"/>
-<text class="flow-graph__label" x="644" y="222" text-anchor="middle">13</text>
-<rect class="flow-graph__pill" x="1291" y="105" width="26" height="18" rx="9"/>
-<text class="flow-graph__label" x="1304" y="118" text-anchor="middle">17</text>
-<rect class="flow-graph__pill" x="1423" y="64" width="26" height="18" rx="9"/>
-<text class="flow-graph__label" x="1436" y="77" text-anchor="middle">17</text>
+<path class="flow-graph__edge" data-family="feeds" d="M118 172 C134 172 134 152 150 152"><title>Whole bundle view leads to Settled decisions: 10 answers</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="141,157 150,152 141,147"/>
+<path class="flow-graph__edge" data-family="feeds" d="M118 192 C134 192 134 211 150 211 C201 211 201 211 252 211 C268 211 268 214 284 214"><title>Whole bundle view leads to Large bundle: cites</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="275,219 284,214 275,209"/>
+<path class="flow-graph__edge" data-family="applies" d="M252 126 C268 126 268 127 284 127 C335 127 335 127 386 127 C402 127 402 104 418 104 C469 104 469 104 520 104 C536 104 536 79 552 79"><title>Settled decisions leads to Work items without a package: 84 applies</title></path>
+<polygon class="flow-graph__arrow" data-family="applies" points="543,84 552,79 543,74"/>
+<path class="flow-graph__edge" data-family="applies" d="M252 143 C268 143 268 143 284 143 C335 143 335 143 386 143 C402 143 402 120 418 120 C469 120 469 120 520 120 C536 120 536 145 552 145 C603 145 603 145 654 145 C670 145 670 139 686 139"><title>Settled decisions leads to Notes of 17 work items: 42 used in code</title></path>
+<polygon class="flow-graph__arrow" data-family="applies" points="677,144 686,139 677,134"/>
+<path class="flow-graph__edge" data-family="feeds" d="M386 202 C402 202 402 166 418 166"><title>Large bundle leads to Round 1: reviews</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="409,171 418,166 409,161"/>
+<path class="flow-graph__edge" data-family="feeds" d="M386 214 C402 214 402 228 418 228"><title>Large bundle leads to Round 2: reviews</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="409,233 418,228 409,223"/>
+<path class="flow-graph__edge" data-family="feeds" d="M386 225 C402 225 402 260 418 260 C469 260 469 260 520 260 C536 260 536 260 552 260 C603 260 603 260 654 260 C670 260 670 260 686 260 C737 260 737 260 788 260 C804 260 804 260 820 260 C871 260 871 260 922 260 C938 260 938 260 954 260"><title>Large bundle leads to Close-out: closes out</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="945,265 954,260 945,255"/>
+<path class="flow-graph__edge" data-family="feeds" d="M418 151 C402 151 402 159 386 159 C335 159 335 159 284 159 C268 159 268 160 252 160"><title>Round 1 leads to Settled decisions: 13 cites</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="261,155 252,160 261,165"/>
+<path class="flow-graph__edge" data-family="feeds" d="M418 213 C402 213 402 175 386 175 C335 175 335 175 284 175 C268 175 268 177 252 177"><title>Round 2 leads to Settled decisions: 13 cites</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="261,172 252,177 261,182"/>
+<path class="flow-graph__edge" data-family="chain" d="M654 96 C670 96 670 110 686 110"><title>Work items without a package leads to Notes of 17 work items: 17 implements</title></path>
+<polygon class="flow-graph__arrow" data-family="chain" points="677,115 686,110 677,105"/>
+<path class="flow-graph__edge" data-family="chain" d="M654 62 C670 62 670 66 686 66 C737 66 737 66 788 66 C804 66 804 66 820 66"><title>Work items without a package leads to Verdicts of 17 work items: 17 validates</title></path>
+<polygon class="flow-graph__arrow" data-family="chain" points="811,71 820,66 811,61"/>
+<path class="flow-graph__edge" data-family="feeds" d="M1056 246 C1072 246 1072 167 1088 167"><title>Close-out leads to Follow-up 1: seeds</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="1079,172 1088,167 1079,162"/>
+<path class="flow-graph__edge" data-family="feeds" d="M1056 255 C1072 255 1072 229 1088 229"><title>Close-out leads to Follow-up 2: seeds</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="1079,234 1088,229 1079,224"/>
+<path class="flow-graph__edge" data-family="feeds" d="M1056 264 C1072 264 1072 291 1088 291"><title>Close-out leads to Follow-up 3: seeds</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="1079,296 1088,291 1079,286"/>
+<path class="flow-graph__edge" data-family="feeds" d="M1056 273 C1072 273 1072 353 1088 353"><title>Close-out leads to Follow-up 4: seeds</title></path>
+<polygon class="flow-graph__arrow" data-family="feeds" points="1079,358 1088,353 1079,348"/>
+<rect class="flow-graph__pill" x="123" y="154" width="22" height="16" rx="8"/>
+<text class="flow-graph__label" x="134" y="166" text-anchor="middle">10</text>
+<rect class="flow-graph__pill" x="458" y="96" width="22" height="16" rx="8"/>
+<text class="flow-graph__label" x="469" y="108" text-anchor="middle">84</text>
+<rect class="flow-graph__pill" x="458" y="112" width="22" height="16" rx="8"/>
+<text class="flow-graph__label" x="469" y="124" text-anchor="middle">42</text>
+<rect class="flow-graph__pill" x="324" y="151" width="22" height="16" rx="8"/>
+<text class="flow-graph__label" x="335" y="163" text-anchor="middle">13</text>
+<rect class="flow-graph__pill" x="324" y="167" width="22" height="16" rx="8"/>
+<text class="flow-graph__label" x="335" y="179" text-anchor="middle">13</text>
+<rect class="flow-graph__pill" x="659" y="95" width="22" height="16" rx="8"/>
+<text class="flow-graph__label" x="670" y="107" text-anchor="middle">17</text>
+<rect class="flow-graph__pill" x="726" y="58" width="22" height="16" rx="8"/>
+<text class="flow-graph__label" x="737" y="70" text-anchor="middle">17</text>
 </g>
-<a class="flow-graph__node" id="flow-research/whole-bundle-view-rkrk" href="/research/whole-bundle-view-rkrk" data-box="document" data-tone="positive">
-<title>Research: Whole bundle view. answered.</title>
-<rect class="flow-graph__box" x="16" y="194" width="200" height="78" rx="6"/>
-<text class="flow-graph__eyebrow" x="30" y="217">Research</text>
-<text class="flow-graph__title" x="30" y="235">Whole bundle view</text>
-<text class="flow-graph__state" x="30" y="257">answered</text>
+<a class="flow-graph__node" id="flow-research/whole-bundle-view-rkrk" href="/flow/?focus=research/whole-bundle-view-rkrk#flow-research/whole-bundle-view-rkrk" data-box="document" data-tone="positive">
+<title>Research: Whole bundle view. answered. Focus on the document.</title>
+<rect class="flow-graph__box" x="16" y="152" width="102" height="61" rx="6"/>
+<text class="flow-graph__title" x="24" y="170">Whole bundle</text>
+<text class="flow-graph__title" x="24" y="185">view</text>
+<text class="flow-graph__state" x="24" y="202">answered</text>
 </a>
 <a class="flow-graph__node" id="flow-decisions:settled" href="/flow/?open=decisions:settled#flow-decisions/d01-dkdk" data-box="group" data-tone="positive">
 <title>Group of 39 decisions: Settled decisions. 39 settled. 48 links in this phase. Unfold the group.</title>
-<rect class="flow-graph__box" x="280" y="139" width="200" height="114" rx="6"/>
-<text class="flow-graph__eyebrow" x="294" y="162">Group of 39 decisions</text>
-<text class="flow-graph__title" x="294" y="180">Settled decisions</text>
-<text class="flow-graph__state" x="294" y="202">39 settled</text>
-<text class="flow-graph__inner" x="294" y="220">48 links in this phase</text>
-<text class="flow-graph__inner" x="294" y="238">Unfold</text>
+<rect class="flow-graph__box" x="154" y="105" width="94" height="86" rx="6"/>
+<rect class="flow-graph__box" x="150" y="109" width="102" height="86" rx="6"/>
+<text class="flow-graph__eyebrow" x="158" y="127">39 decisions</text>
+<text class="flow-graph__title" x="158" y="142">Settled</text>
+<text class="flow-graph__title" x="158" y="157">decisions</text>
+<rect class="flow-graph__share" data-tone="positive" x="158" y="166" width="86" height="4" rx="1"/>
+<text class="flow-graph__state" x="158" y="184">39 settled</text>
+<g class="flow-graph__unfold" transform="translate(240 107)"><circle class="flow-graph__box" r="8"/><path class="flow-graph__mark" d="M-3.5 0H3.5M0 -3.5V3.5"/></g>
 </a>
-<a class="flow-graph__node" id="flow-plan" href="/plan" data-box="document" data-tone="attention">
-<title>Plan: Large bundle. not verified.</title>
-<rect class="flow-graph__box" x="544" y="234" width="200" height="78" rx="6"/>
-<text class="flow-graph__eyebrow" x="558" y="257">Plan</text>
-<text class="flow-graph__title" x="558" y="275">Large bundle</text>
-<text class="flow-graph__state" x="558" y="297">not verified</text>
+<a class="flow-graph__node" id="flow-plan" href="/flow/?focus=plan#flow-plan" data-box="document" data-tone="attention">
+<title>Plan: Large bundle. not verified. Focus on the document.</title>
+<rect class="flow-graph__box" x="284" y="191" width="102" height="46" rx="6"/>
+<text class="flow-graph__title" x="292" y="209">Large bundle</text>
+<text class="flow-graph__state" x="292" y="226">not verified</text>
 </a>
-<a class="flow-graph__node" id="flow-critiques/round-1-ckck" href="/critiques/round-1-ckck" data-box="document" data-tone="positive">
-<title>Critique: Round 1. settled. 1 link in this phase.</title>
-<rect class="flow-graph__box" x="808" y="150" width="200" height="96" rx="6"/>
-<text class="flow-graph__eyebrow" x="822" y="173">Critique</text>
-<text class="flow-graph__title" x="822" y="191">Round 1</text>
-<text class="flow-graph__state" x="822" y="213">settled</text>
-<text class="flow-graph__inner" x="822" y="231">1 link in this phase</text>
+<a class="flow-graph__node" id="flow-critiques/round-1-ckck" href="/flow/?focus=critiques/round-1-ckck#flow-critiques/round-1-ckck" data-box="document" data-tone="positive">
+<title>Critique: Round 1. settled. 1 link in this phase. Focus on the document.</title>
+<rect class="flow-graph__box" x="418" y="136" width="102" height="46" rx="6"/>
+<text class="flow-graph__title" x="426" y="154">Round 1</text>
+<text class="flow-graph__state" x="426" y="171">settled</text>
 </a>
-<a class="flow-graph__node" id="flow-critiques/round-2-ckck" href="/critiques/round-2-ckck" data-box="document" data-tone="positive">
-<title>Critique: Round 2. settled.</title>
-<rect class="flow-graph__box" x="808" y="262" width="200" height="78" rx="6"/>
-<text class="flow-graph__eyebrow" x="822" y="285">Critique</text>
-<text class="flow-graph__title" x="822" y="303">Round 2</text>
-<text class="flow-graph__state" x="822" y="325">settled</text>
+<a class="flow-graph__node" id="flow-critiques/round-2-ckck" href="/flow/?focus=critiques/round-2-ckck#flow-critiques/round-2-ckck" data-box="document" data-tone="positive">
+<title>Critique: Round 2. settled. Focus on the document.</title>
+<rect class="flow-graph__box" x="418" y="198" width="102" height="46" rx="6"/>
+<text class="flow-graph__title" x="426" y="216">Round 2</text>
+<text class="flow-graph__state" x="426" y="233">settled</text>
 </a>
 <a class="flow-graph__node" id="flow-work:none" href="/flow/?open=work:none#flow-work/w01-wkwk" data-box="group" data-tone="attention">
 <title>Group of 17 work items: Work items without a package. 17 to validate. 26 links in this phase. Unfold the group.</title>
-<rect class="flow-graph__box" x="1072" y="19" width="200" height="132" rx="6"/>
-<text class="flow-graph__eyebrow" x="1086" y="42">Group of 17 work items</text>
-<text class="flow-graph__title" x="1086" y="60">Work items without a</text>
-<text class="flow-graph__title" x="1086" y="78">package</text>
-<text class="flow-graph__state" x="1086" y="100">17 to validate</text>
-<text class="flow-graph__inner" x="1086" y="118">26 links in this phase</text>
-<text class="flow-graph__inner" x="1086" y="136">Unfold</text>
+<rect class="flow-graph__box" x="556" y="25" width="94" height="101" rx="6"/>
+<rect class="flow-graph__box" x="552" y="29" width="102" height="101" rx="6"/>
+<text class="flow-graph__eyebrow" x="560" y="47">17 work items</text>
+<text class="flow-graph__title" x="560" y="62">Work items</text>
+<text class="flow-graph__title" x="560" y="77">without a</text>
+<text class="flow-graph__title" x="560" y="92">package</text>
+<rect class="flow-graph__share" data-tone="attention" x="560" y="101" width="86" height="4" rx="1"/>
+<text class="flow-graph__state" x="560" y="119">17 to validate</text>
+<g class="flow-graph__unfold" transform="translate(642 27)"><circle class="flow-graph__box" r="8"/><path class="flow-graph__mark" d="M-3.5 0H3.5M0 -3.5V3.5"/></g>
 </a>
 <a class="flow-graph__node" id="flow-implementation:none" href="/flow/?open=work:none#flow-implementation/w01-wkwk/notes" data-box="group" data-tone="positive">
 <title>Group of 17 documents: Notes of 17 work items. 17 done. Unfold the group.</title>
-<rect class="flow-graph__box" x="1336" y="89" width="200" height="96" rx="6"/>
-<text class="flow-graph__eyebrow" x="1350" y="112">Group of 17 documents</text>
-<text class="flow-graph__title" x="1350" y="130">Notes of 17 work items</text>
-<text class="flow-graph__state" x="1350" y="152">17 done</text>
-<text class="flow-graph__inner" x="1350" y="170">Unfold</text>
+<rect class="flow-graph__box" x="690" y="78" width="94" height="86" rx="6"/>
+<rect class="flow-graph__box" x="686" y="82" width="102" height="86" rx="6"/>
+<text class="flow-graph__eyebrow" x="694" y="100">17 documents</text>
+<text class="flow-graph__title" x="694" y="115">Notes of 17</text>
+<text class="flow-graph__title" x="694" y="130">work items</text>
+<rect class="flow-graph__share" data-tone="positive" x="694" y="139" width="86" height="4" rx="1"/>
+<text class="flow-graph__state" x="694" y="157">17 done</text>
+<g class="flow-graph__unfold" transform="translate(776 80)"><circle class="flow-graph__box" r="8"/><path class="flow-graph__mark" d="M-3.5 0H3.5M0 -3.5V3.5"/></g>
 </a>
 <a class="flow-graph__node" id="flow-verdicts:none" href="/flow/?open=work:none#flow-verdicts/w01-wkwk" data-box="group" data-tone="attention">
 <title>Group of 17 documents: Verdicts of 17 work items. 17 self-checked. Unfold the group.</title>
-<rect class="flow-graph__box" x="1600" y="16" width="200" height="114" rx="6"/>
-<text class="flow-graph__eyebrow" x="1614" y="39">Group of 17 documents</text>
-<text class="flow-graph__title" x="1614" y="57">Verdicts of 17 work</text>
-<text class="flow-graph__title" x="1614" y="75">items</text>
-<text class="flow-graph__state" x="1614" y="97">17 self-checked</text>
-<text class="flow-graph__inner" x="1614" y="115">Unfold</text>
+<rect class="flow-graph__box" x="824" y="12" width="94" height="101" rx="6"/>
+<rect class="flow-graph__box" x="820" y="16" width="102" height="101" rx="6"/>
+<text class="flow-graph__eyebrow" x="828" y="34">17 documents</text>
+<text class="flow-graph__title" x="828" y="49">Verdicts of 17</text>
+<text class="flow-graph__title" x="828" y="64">work items</text>
+<rect class="flow-graph__share" data-tone="attention" x="828" y="73" width="86" height="4" rx="1"/>
+<text class="flow-graph__state" x="828" y="91">17</text>
+<text class="flow-graph__state" x="828" y="106">self-checked</text>
+<g class="flow-graph__unfold" transform="translate(910 14)"><circle class="flow-graph__box" r="8"/><path class="flow-graph__mark" d="M-3.5 0H3.5M0 -3.5V3.5"/></g>
 </a>
-<a class="flow-graph__node" id="flow-close-out" href="/close-out" data-box="document" data-tone="attention">
-<title>Close-out record: Close-out. partly met.</title>
-<rect class="flow-graph__box" x="1864" y="317" width="200" height="78" rx="6"/>
-<text class="flow-graph__eyebrow" x="1878" y="340">Close-out record</text>
-<text class="flow-graph__title" x="1878" y="358">Close-out</text>
-<text class="flow-graph__state" x="1878" y="380">partly met</text>
+<a class="flow-graph__node" id="flow-close-out" href="/flow/?focus=close-out#flow-close-out" data-box="document" data-tone="attention">
+<title>Close-out record: Close-out. partly met. Focus on the document.</title>
+<rect class="flow-graph__box" x="954" y="237" width="102" height="46" rx="6"/>
+<text class="flow-graph__title" x="962" y="255">Close-out</text>
+<text class="flow-graph__state" x="962" y="272">partly met</text>
 </a>
 <a class="flow-graph__node" id="flow-seeds:1" href="/close-out" data-box="seed" data-tone="neutral">
-<title>Follow-up seed: Follow-up 1. follow-up.</title>
-<rect class="flow-graph__box" x="2128" y="176" width="200" height="78" rx="6"/>
-<text class="flow-graph__eyebrow" x="2142" y="199">Follow-up seed</text>
-<text class="flow-graph__title" x="2142" y="217">Follow-up 1</text>
-<text class="flow-graph__state" x="2142" y="239">follow-up</text>
+<title>Follow-up seed: Follow-up 1. follow-up. Open the close-out record.</title>
+<rect class="flow-graph__box" x="1088" y="144" width="102" height="46" rx="6"/>
+<text class="flow-graph__title" x="1096" y="162">Follow-up 1</text>
+<text class="flow-graph__state" x="1096" y="179">follow-up</text>
 </a>
 <a class="flow-graph__node" id="flow-seeds:2" href="/close-out" data-box="seed" data-tone="neutral">
-<title>Follow-up seed: Follow-up 2. follow-up.</title>
-<rect class="flow-graph__box" x="2128" y="270" width="200" height="78" rx="6"/>
-<text class="flow-graph__eyebrow" x="2142" y="293">Follow-up seed</text>
-<text class="flow-graph__title" x="2142" y="311">Follow-up 2</text>
-<text class="flow-graph__state" x="2142" y="333">follow-up</text>
+<title>Follow-up seed: Follow-up 2. follow-up. Open the close-out record.</title>
+<rect class="flow-graph__box" x="1088" y="206" width="102" height="46" rx="6"/>
+<text class="flow-graph__title" x="1096" y="224">Follow-up 2</text>
+<text class="flow-graph__state" x="1096" y="241">follow-up</text>
 </a>
 <a class="flow-graph__node" id="flow-seeds:3" href="/close-out" data-box="seed" data-tone="neutral">
-<title>Follow-up seed: Follow-up 3. follow-up.</title>
-<rect class="flow-graph__box" x="2128" y="364" width="200" height="78" rx="6"/>
-<text class="flow-graph__eyebrow" x="2142" y="387">Follow-up seed</text>
-<text class="flow-graph__title" x="2142" y="405">Follow-up 3</text>
-<text class="flow-graph__state" x="2142" y="427">follow-up</text>
+<title>Follow-up seed: Follow-up 3. follow-up. Open the close-out record.</title>
+<rect class="flow-graph__box" x="1088" y="268" width="102" height="46" rx="6"/>
+<text class="flow-graph__title" x="1096" y="286">Follow-up 3</text>
+<text class="flow-graph__state" x="1096" y="303">follow-up</text>
 </a>
 <a class="flow-graph__node" id="flow-seeds:4" href="/close-out" data-box="seed" data-tone="neutral">
-<title>Follow-up seed: Follow-up 4. follow-up.</title>
-<rect class="flow-graph__box" x="2128" y="458" width="200" height="78" rx="6"/>
-<text class="flow-graph__eyebrow" x="2142" y="481">Follow-up seed</text>
-<text class="flow-graph__title" x="2142" y="499">Follow-up 4</text>
-<text class="flow-graph__state" x="2142" y="521">follow-up</text>
+<title>Follow-up seed: Follow-up 4. follow-up. Open the close-out record.</title>
+<rect class="flow-graph__box" x="1088" y="330" width="102" height="46" rx="6"/>
+<text class="flow-graph__title" x="1096" y="348">Follow-up 4</text>
+<text class="flow-graph__state" x="1096" y="365">follow-up</text>
 </a>
 </g>
 </svg>
 </div>
-</figure>
-<section class="flow-legend" aria-labelledby="flow-legend-title">
-<h2 class="flow-legend__title" id="flow-legend-title">Legend</h2>
-<dl class="flow-legend__list">
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><line class="flow-legend__line" data-family="feeds" x1="1" y1="6" x2="31" y2="6"/></svg>Solid line</dt><dd class="flow-legend__meaning">Feeds (cites, corrects, answers, reviews, closes out, seeds).</dd></div>
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><line class="flow-legend__line" data-family="applies" x1="1" y1="6" x2="31" y2="6"/></svg>Dashed line</dt><dd class="flow-legend__meaning">Applies (applies, waits on, accepts, used in code, explains).</dd></div>
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><line class="flow-legend__line" data-family="chain" x1="1" y1="6" x2="31" y2="6"/></svg>Thin line</dt><dd class="flow-legend__meaning">Work chain (implements, validates, delivers, cites the verdict).</dd></div>
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><line class="flow-legend__line" data-family="order" x1="1" y1="6" x2="31" y2="6"/></svg>Dotted line</dt><dd class="flow-legend__meaning">Order and replacement (depends on, supersedes).</dd></div>
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="attention" x="1" y="1" width="30" height="18" rx="4"/></svg>Blue box</dt><dd class="flow-legend__meaning">An action is due.</dd></div>
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="risk" x="1" y="1" width="30" height="18" rx="4"/></svg>Red box with a dashed border</dt><dd class="flow-legend__meaning">Failing.</dd></div>
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="positive" x="1" y="1" width="30" height="18" rx="4"/></svg>Green box</dt><dd class="flow-legend__meaning">Done, or in force.</dd></div>
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="neutral" x="1" y="1" width="30" height="18" rx="4"/></svg>Plain box</dt><dd class="flow-legend__meaning">Waiting, or nothing to do.</dd></div>
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="neutral" data-old="true" x="1" y="1" width="30" height="18" rx="4"/></svg>Grey box</dt><dd class="flow-legend__meaning">Deprecated, corrected, or not in the bundle.</dd></div>
-</dl>
+<div class="flow-legend">
+<ul class="flow-legend__list" aria-label="Key of the drawing">
+<li class="flow-legend__key"><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="feeds" x1="1" y1="6" x2="23" y2="6"/></svg>Feeds</li>
+<li class="flow-legend__key"><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="applies" x1="1" y1="6" x2="23" y2="6"/></svg>Applies</li>
+<li class="flow-legend__key"><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="chain" x1="1" y1="6" x2="23" y2="6"/></svg>Work chain</li>
+<li class="flow-legend__key"><svg class="flow-legend__sample" width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="attention" x="1" y="1" width="16" height="12" rx="3"/></svg>An action is due.</li>
+<li class="flow-legend__key"><svg class="flow-legend__sample" width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="positive" x="1" y="1" width="16" height="12" rx="3"/></svg>Done, or in force.</li>
+<li class="flow-legend__key"><svg class="flow-legend__sample" width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="neutral" x="1" y="1" width="16" height="12" rx="3"/></svg>Waiting, or nothing to do.</li>
+</ul>
+<details class="flow-legend__help disclosure">
+<summary class="disclosure__summary flow-legend__summary">How to read the drawing</summary>
 <ul class="flow-legend__notes">
+<li class="flow-legend__note">Solid line: Feeds (cites, corrects, answers, reviews, closes out, seeds).</li>
+<li class="flow-legend__note">Dashed line: Applies (applies, waits on, accepts, used in code, explains).</li>
+<li class="flow-legend__note">Thin line: Work chain (implements, validates, delivers, cites the verdict).</li>
+<li class="flow-legend__note">Blue box: An action is due.</li>
+<li class="flow-legend__note">Green box: Done, or in force.</li>
+<li class="flow-legend__note">Plain box: Waiting, or nothing to do.</li>
+<li class="flow-legend__note">Select a document to focus on it: the drawing then shows the path of that document.</li>
+<li class="flow-legend__note">A box with a second edge and a plus mark is a folded group: select it to unfold it. Its bar shows the share of each state, and it has the tone of its most urgent document.</li>
+<li class="flow-legend__note">Groups with more than 8 documents are folded.</li>
+<li class="flow-legend__note">A box names its kind only when the title of its phase does not give it.</li>
 <li class="flow-legend__note">A number on a line: the line stands for that many links.</li>
-<li class="flow-legend__note">A group has the tone of its most urgent document.</li>
 <li class="flow-legend__note">An arrowhead marks the downstream document, also on a line that leads back to an earlier phase.</li>
 </ul>
-</section>
-<section class="flow-list" id="flow-list" tabindex="-1" aria-labelledby="flow-list-title">
-<h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2>
+</details>
+</div>
+</figure>
+<p class="flow-graph__hidden">21 deprecated and corrected documents are hidden. <a href="/flow/?old=show#flow-controls">Show the deprecated and corrected documents.</a></p>
+<details class="flow-list disclosure" aria-labelledby="flow-list-title">
+<summary class="disclosure__summary flow-list__summary" id="flow-list"><h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2> <span class="flow-list__size">13 boxes, 15 lines</span></summary>
 <section class="flow-list__column" aria-labelledby="flow-list-0">
 <h3 class="flow-list__heading" id="flow-list-0">Research</h3>
 <ul class="flow-list__entries">
@@ -435,8 +501,7 @@
 </li>
 </ul>
 </section>
-<p class="flow-list__hidden"><span class="flow-list__hidden-label">Hidden in this view:</span> 21 deprecated and corrected documents are hidden. <a href="/flow/?old=show#flow-controls">Show the deprecated and corrected documents.</a></p>
-</section>
+</details>
 </main>
 </div>
 <footer class="page-footer">

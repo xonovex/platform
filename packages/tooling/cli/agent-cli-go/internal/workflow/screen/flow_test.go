@@ -117,6 +117,9 @@ func keys(f Flow) []string {
 	return out
 }
 
+// frame is the place and the size of a box.
+func frame(b graph.Box) [4]int { return [4]int{b.X, b.Y, b.Width, b.Height} }
+
 func entryOf(f Flow, key string) (FlowEntry, bool) {
 	for _, c := range f.List {
 		for _, e := range c.Entries {
@@ -139,21 +142,72 @@ func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 	if got := page.Head.Lead[0].Text; got != "8 current documents in 5 phases, with 4 links." {
 		t.Errorf("the lead is %q", got)
 	}
-	if f.Reset != link("Reset the view", "/flow/") || f.Focus != nil || f.Notices != nil || f.Hidden != nil {
+	if f.Reset != nil || f.Changes != "Phases, links, documents and folding" || f.Focus != nil || f.Notices != nil || f.Hidden != nil {
 		t.Errorf("the default view has %+v", f)
 	}
-	if f.Graph.Caption != "Flow of the documents" || f.Graph.Head != flowHead || f.Graph.Height <= f.Graph.Head || f.Graph.Width == 0 {
+	if f.Size != "8 boxes, 3 lines" {
+		t.Errorf("the size of the view is %q", f.Size)
+	}
+	if f.Graph.Caption != "Flow of the documents" || f.Graph.Head != flowHead || f.Graph.Height <= f.Graph.Head || f.Graph.Width == 0 || f.Graph.FontSize != 12 || !f.Graph.Fits || f.Graph.MarkRadius != flowMark {
 		t.Errorf("the drawing is %+v", f.Graph)
 	}
 	if !page.Frame.Wide || page.Frame.Nav[1] != (NavEntry{Text: "Flow", URL: "/flow/", Count: "8", Current: true}) || page.Frame.Nav[0].Current {
 		t.Errorf("the frame of the flow page is wide %v with the navigation %+v", page.Frame.Wide, page.Frame.Nav)
 	}
-	if band := f.Graph.Bands[1]; band.TitleAt != (graph.Point{X: band.X + flowTitleInset, Y: flowTitleLine}) || band.FoldAt.Y != flowFoldLine {
-		t.Errorf("the titles of a band sit at %+v and %+v", band.TitleAt, band.FoldAt)
+}
+
+func TestTheHeadOfAColumnHoldsItsTitleItsCountAndItsFoldButton(t *testing.T) {
+	_, f := flowAt(t, loyalty(t), "")
+	plan, work := f.Graph.Bands[1], f.Graph.Bands[2]
+	if plan.Anchor != "flow-column:plan" || plan.Title != "Plan" || plan.Count != 1 || len(plan.Lines) != 1 || plan.Lines[0] != (graph.Line{Text: "Plan", At: graph.Point{X: plan.X + flowTitleInset, Y: flowTitleLine}}) {
+		t.Errorf("the head of the plan column is %+v", plan)
 	}
-	// The fold link takes a tap on the whole foot of the head, below the title.
-	if band := f.Graph.Bands[1]; band.Target.X != band.X || band.Target.Width != band.Width || band.Target.Y+band.Target.Height != flowHead || band.Target.Height < 24 || band.Target.Y <= flowTitleLine {
-		t.Errorf("the fold link of a band takes a tap on %+v", band.Target)
+	if plan.Fold != nil || frame(plan.Target) != frame(graph.Box{}) {
+		t.Errorf("a column without groups folds with %+v at %+v", plan.Fold, plan.Target)
+	}
+	// The button is a square of the least target size in the top right corner
+	// of the band, with its mark in the middle.
+	if want := (graph.Box{X: work.X + work.Width - flowTarget - flowTargetInset, Y: flowTargetInset, Width: flowTarget, Height: flowTarget}); work.Fold == nil || work.Unfolds || frame(work.Target) != frame(want) || flowTarget < 24 || work.Target.Y+work.Target.Height > flowHead {
+		t.Errorf("the fold button of the work column is %+v at %+v, want %+v", work.Fold, work.Target, want)
+	}
+	if work.FoldAt != (graph.Point{X: work.Target.X + flowTarget/2, Y: work.Target.Y + flowTarget/2}) {
+		t.Errorf("the mark of the fold button is at %+v in %+v", work.FoldAt, work.Target)
+	}
+	_, folded := flowAt(t, loyalty(t), "fold=all")
+	if got := folded.Graph.Bands[2]; got.Fold == nil || !got.Unfolds {
+		t.Errorf("the button of a column with a folded group is %+v, unfolds %v", got.Fold, got.Unfolds)
+	}
+}
+
+func TestTheTitleOfAColumnWrapsBesideItsCount(t *testing.T) {
+	for _, tc := range []struct {
+		title, count string
+		room         int
+		want         []string
+	}{
+		{"Work", "17", 100, []string{"Work"}},
+		{"Implementation notes", "17", 100, []string{"Implementation", "notes"}},
+		// The count does not fit after the title: the last word goes down
+		// with it.
+		{"Follow-up seeds", "104", 100, []string{"Follow-up", "seeds"}},
+		// A title of one word is not broken, so its count takes the second
+		// line alone.
+		{"Decisions", "39", 76, []string{"Decisions", ""}},
+	} {
+		if got := bandTitle(tc.title, tc.count, tc.room, 12); !slices.Equal(got, tc.want) {
+			t.Errorf("%q with %s in %dpx wraps to %q, want %q", tc.title, tc.count, tc.room, got, tc.want)
+		}
+	}
+}
+
+func TestADrawingWiderThanItsFitSaysSo(t *testing.T) {
+	_, f := flowAt(t, large(t), "fold=none&inner=draw")
+	if f.Graph.Fits || f.Graph.Width <= flowFit {
+		t.Errorf("the drawing of every box is %dpx wide and fits: %v", f.Graph.Width, f.Graph.Fits)
+	}
+	_, nine := flowAt(t, large(t), "")
+	if !nine.Graph.Fits || nine.Graph.Width > flowFit || len(nine.Graph.Bands) != 9 {
+		t.Errorf("the drawing of %d phases is %dpx wide", len(nine.Graph.Bands), nine.Graph.Width)
 	}
 }
 
@@ -193,12 +247,12 @@ func TestTheFocusedDocumentKeepsItsColumn(t *testing.T) {
 		t.Errorf("a focus in a hidden phase gives the bands %+v", f.Graph.Bands)
 	}
 	hide := f.Controls[0].Options[0]
-	if hide.Text != "Decisions: shown" || hide.Name != "Decisions: shown. Hide Decisions and clear the focus." || hide.Href != "/flow/?phases=plan&phases=work#flow-controls" {
+	if hide.Text != "Decisions" || hide.Name != "Decisions: shown. Hide Decisions and clear the focus." || hide.Href != "/flow/?phases=plan&phases=work#flow-controls" {
 		t.Errorf("the control of the column of the focus is %+v", hide)
 	}
 	self, _ := boxOf(f, "decisions/points-latency-kept-q3fa")
-	if self.FocusAt != "" || self.Focus != FocusSelf {
-		t.Errorf("the focused box links its focus view %q", self.FocusAt)
+	if self.FocusAt != "" || self.Focus != FocusSelf || self.Action != "/decisions/points-latency-kept-q3fa" || self.Label != "Focus" || self.Name != "Focus: Decision: The slow points API ships as it is. settled. Open the document." {
+		t.Errorf("the focused box is %+v", self)
 	}
 }
 
@@ -224,8 +278,12 @@ func TestAFamilyMemberHasAFlowPageOfItsOwn(t *testing.T) {
 	if got := page.Frame.Crumbs; len(got) != 2 || got[1].URL != "/payments-api/" {
 		t.Errorf("the crumbs are %+v", got)
 	}
-	if f := page.Body.(Flow); f.Reset.URL != "/payments-api/flow/" {
-		t.Errorf("the reset leads to %q", f.Reset.URL)
+	if f := page.Body.(Flow); f.Reset != nil {
+		t.Errorf("the default view of a member resets with %+v", f.Reset)
+	}
+	changed, _ := Build(s, route.Page{Kind: route.Flow, Bundle: "payments-api", View: route.FlowView{Old: true}})
+	if f := changed.Body.(Flow); f.Reset == nil || *f.Reset != link("Reset the view", "/payments-api/flow/") {
+		t.Errorf("the reset of a changed view is %+v", f.Reset)
 	}
 }
 
@@ -254,8 +312,12 @@ func TestAColumnShowsUpToEightDocumentsAndFoldsItsGroupsAboveThat(t *testing.T) 
 	if group.Href != "/flow/?open=decisions:settled#flow-decisions/d00-aaaa" || group.Name != "Group of 9 decisions: Settled decisions. 9 settled. Unfold the group." {
 		t.Errorf("the group leads to %q and is named %q", group.Href, group.Name)
 	}
-	if got := page.Head.Lead[0].Text; got != "9 current documents in 1 phase, with 0 links. Groups with more than 8 documents are folded." {
+	if got := page.Head.Lead[0].Text; got != "9 current documents in 1 phase, with 0 links." {
 		t.Errorf("the lead is %q", got)
+	}
+	rule := "Groups with more than 8 documents are folded."
+	if !slices.Contains(nine.Legend.Help, rule) || slices.Contains(eight.Legend.Help, rule) {
+		t.Errorf("the key of nine decisions says %q, the key of eight %q", nine.Legend.Help, eight.Legend.Help)
 	}
 	if fold := nine.Graph.Bands[0].Fold; fold == nil || fold.Text != "Unfold" || fold.Name != "Unfold Decisions" || fold.Href != group.Href {
 		t.Errorf("the fold of the column is %+v", fold)
@@ -271,7 +333,7 @@ func TestTheDefaultViewOfTheLargeBundleFoldsItsLargeColumns(t *testing.T) {
 	if len(f.Graph.Lines) != 15 {
 		t.Errorf("%d lines", len(f.Graph.Lines))
 	}
-	if got := page.Head.Lead[0].Text; got != "95 current documents and 4 follow-up seeds in 9 phases, with 279 links. Groups with more than 8 documents are folded." {
+	if got := page.Head.Lead[0].Text; got != "95 current documents and 4 follow-up seeds in 9 phases, with 279 links." {
 		t.Errorf("the lead is %q", got)
 	}
 	applies, _ := lineOf(f, "decisions:settled", "work:none")
@@ -281,14 +343,20 @@ func TestTheDefaultViewOfTheLargeBundleFoldsItsLargeColumns(t *testing.T) {
 	decisions, _ := boxOf(f, "decisions:settled")
 	work, _ := boxOf(f, "work:none")
 	notes, _ := boxOf(f, "implementation:none")
-	if decisions.Inner != flowtest.DecisionOrder || work.Inner != flowtest.ItemOrder || notes.Title != "Notes of 17 work items" || notes.Eyebrow != "Group of 17 documents" {
+	if !strings.Contains(decisions.Name, fmt.Sprintf(". %d links in this phase. Unfold the group.", flowtest.DecisionOrder)) || !strings.Contains(work.Name, fmt.Sprintf(". %d links in this phase. ", flowtest.ItemOrder)) || notes.Title != "Notes of 17 work items" || notes.Eyebrow != "Group of 17 documents" || notes.Label != "17 documents" {
 		t.Errorf("the groups are %+v, %+v and %+v", decisions, work, notes)
+	}
+	if e, _ := entryOf(f, "decisions:settled"); e.Inner != fmt.Sprintf("%d links in this phase", flowtest.DecisionOrder) {
+		t.Errorf("the list counts %q inside the decisions", e.Inner)
 	}
 	if notes.Href != "/flow/?open=work:none#flow-implementation/w01-wkwk/notes" {
 		t.Errorf("the notes unfold with their work items at %q", notes.Href)
 	}
-	if got := f.Controls[3].Options[1].Text; got != "Unfold all: 99 boxes, 204 lines" {
-		t.Errorf("the unfold control says %q", got)
+	if folding := f.Controls[3]; !folding.Choice || folding.Note != "Unfold all draws 99 boxes, 204 lines." || folding.Options[1].Text != "Unfold all" || folding.Options[1].Name != "Unfold all: 99 boxes, 204 lines. Unfold every group." {
+		t.Errorf("the folding row is %+v", folding)
+	}
+	if f.Size != "13 boxes, 15 lines" {
+		t.Errorf("the size of the view is %q", f.Size)
 	}
 	if got := f.Hidden[0].Text; got != "21 deprecated and corrected documents are hidden." {
 		t.Errorf("the hidden documents are %q", got)
@@ -325,9 +393,8 @@ func TestFoldOpenAndClosedChangeTheFoldingRule(t *testing.T) {
 	if got := all.Graph.Bands[2].Fold; got == nil || got.Href != pack.Href {
 		t.Errorf("the fold of the work column is %+v", got)
 	}
-	page, _ := flowAt(t, s, "fold=all")
-	if !strings.HasSuffix(page.Head.Lead[0].Text, " Every group is folded.") {
-		t.Errorf("the lead is %q", page.Head.Lead[0].Text)
+	if all.Changes != "Every group folded" {
+		t.Errorf("the changes of fold=all are %q", all.Changes)
 	}
 	_, closed := flowAt(t, s, "closed=work:work/points-rollout-h4nb")
 	if _, found := boxOf(closed, "work:work/points-rollout-h4nb"); !found || len(closed.Graph.Clusters) != 0 {
@@ -337,9 +404,8 @@ func TestFoldOpenAndClosedChangeTheFoldingRule(t *testing.T) {
 	if len(l.Graph.Boxes) != 99 || len(l.Graph.Lines) != 204 {
 		t.Errorf("fold=none gives %d boxes and %d lines", len(l.Graph.Boxes), len(l.Graph.Lines))
 	}
-	none, _ := flowAt(t, large(t), "fold=none")
-	if !strings.HasSuffix(none.Head.Lead[0].Text, " Every group is unfolded.") {
-		t.Errorf("the lead is %q", none.Head.Lead[0].Text)
+	if l.Changes != "Every group unfolded" {
+		t.Errorf("the changes of fold=none are %q", l.Changes)
 	}
 	_, reclosed := flowAt(t, large(t), "fold=none&closed=decisions:settled")
 	if _, found := boxOf(reclosed, "decisions:settled"); !found {
@@ -349,8 +415,8 @@ func TestFoldOpenAndClosedChangeTheFoldingRule(t *testing.T) {
 	if _, found := boxOf(opened, "decisions/d01-dkdk"); !found {
 		t.Error("open unfolds a group against the rule")
 	}
-	if got := opened.Controls[3].Options[0]; got.Current {
-		t.Error("a view with an open group is not the default folding")
+	if got := opened.Controls[3].Options[0]; got.Current || opened.Changes != "Folding changed" {
+		t.Errorf("a view with an open group is not the default folding: %q", opened.Changes)
 	}
 }
 
@@ -405,7 +471,7 @@ func TestTheLinksInsideAColumnAreCountedOrDrawn(t *testing.T) {
 	s := loyalty(t)
 	_, counted := flowAt(t, s, "")
 	api, _ := entryOf(counted, "work/points-api-r2xk")
-	if api.Box.Inner != 1 || api.Inner != "1 link in this phase" || api.Box.Name != "Work item: Points API. to deliver, accepted. 1 link in this phase." {
+	if api.Inner != "1 link in this phase" || api.Box.Name != "Work item: Points API. to deliver, accepted. 1 link in this phase. Focus on the document." {
 		t.Errorf("the counted box is %+v", api)
 	}
 	if _, drawn := lineOf(counted, "work/points-api-r2xk", "work/points-email-t6jw"); drawn {
@@ -418,15 +484,15 @@ func TestTheLinksInsideAColumnAreCountedOrDrawn(t *testing.T) {
 	if _, found := lineOf(drawn, "work/points-api-r2xk", "work/points-email-t6jw"); !found {
 		t.Error("a drawn link inside a column has no line")
 	}
-	if got := drawn.Controls[2].Options; len(got) != 1 || got[0].Text != "Links inside a phase: drawn" || !got[0].Current || got[0].Href != "/flow/#flow-controls" {
+	if got := drawn.Controls[2].Options; len(got) != 1 || got[0].Text != "Links inside a phase" || got[0].Name != "Links inside a phase: drawn. Count them." || !got[0].Current || got[0].Href != "/flow/#flow-controls" {
 		t.Errorf("a bundle without old documents has the show controls %+v", got)
 	}
 	_, focused := flowAt(t, s, "inner=count&focus=work/points-api-r2xk")
-	if got := focused.Controls[2].Options[0]; got.Text != "Links inside a phase: counted" || got.Href != "/flow/?focus=work/points-api-r2xk#flow-controls" {
+	if got := focused.Controls[2].Options[0]; got.Name != "Links inside a phase: counted. Draw them." || got.Current || got.Href != "/flow/?focus=work/points-api-r2xk#flow-controls" {
 		t.Errorf("the inner control of a focus view is %+v", got)
 	}
 	_, named := flowAt(t, s, "old=show")
-	if got := named.Controls[2].Options[0]; got.Text != "Deprecated and corrected (0): shown" || !got.Current || got.Href != "/flow/#flow-controls" {
+	if got := named.Controls[2].Options[0]; got.Text != "Deprecated and corrected documents (0)" || !got.Current || got.Href != "/flow/#flow-controls" {
 		t.Errorf("a view that shows the old documents of a bundle without them has the control %+v", got)
 	}
 }
@@ -472,15 +538,18 @@ func TestTheRestOfAFocusIsHiddenOrDimmed(t *testing.T) {
 	if got := keys(hidden); !slices.Equal(got, []string{"decisions/points-latency-kept-q3fa", "work/points-api-r2xk", "work/points-email-t6jw", "implementation/points-api-r2xk/notes", "verdicts/points-api-r2xk"}) {
 		t.Errorf("the path is %v", got)
 	}
-	if got := page.Head.Lead[0].Text; got != "5 documents on the path of Points API, 1 step each way. The other documents are hidden." {
+	if got := page.Head.Lead[0].Text; got != "5 documents on the path of Points API." {
 		t.Errorf("the lead is %q", got)
 	}
 	f := hidden.Focus
-	if f == nil || f.Box.Eyebrow != "Focus: Work item" || f.Counts != "1 upstream, 3 downstream, 3 hidden. The work chain of each work item on the path comes with it." || f.Page != link("Open the page", "/work/points-api-r2xk") {
+	if f == nil || f.Box.Eyebrow != "Focus: Work item" || f.Counts != "1 upstream, 3 downstream, 3 hidden" || f.Page != link("Open the document", "/work/points-api-r2xk") {
 		t.Fatalf("the focus panel is %+v", f)
 	}
 	if f.Clear != link("Clear the focus", "/flow/#flow-work/points-api-r2xk") || f.Options[0].Options[1].Href != "/flow/?focus=work/points-api-r2xk&around=up#flow-work/points-api-r2xk" || !f.Options[0].Options[0].Current {
 		t.Errorf("the focus links are %+v and %+v", f.Clear, f.Options[0])
+	}
+	if got := f.Options[2]; !got.Choice || got.Label != "Rest" || got.Options[0].Text != "Hidden" || got.Options[1].Text != "Dimmed" || got.Options[1].Name != "" {
+		t.Errorf("the choice of the rest is %+v", got)
 	}
 	if len(f.Options) != 3 || f.Options[0].Label != "Around" || f.Options[1].Options[2].Href != "/flow/?focus=work/points-api-r2xk&steps=all#flow-work/points-api-r2xk" || !f.Options[1].Options[0].Current || f.Options[2].Options[1].Href != "/flow/?focus=work/points-api-r2xk&rest=dim#flow-work/points-api-r2xk" || !f.Options[2].Options[0].Current {
 		t.Errorf("the steps %+v and the rest %+v", f.Options[1], f.Options[2])
@@ -493,33 +562,39 @@ func TestTheRestOfAFocusIsHiddenOrDimmed(t *testing.T) {
 			t.Errorf("the line %s to %s is off the path", l.From, l.To)
 		}
 	}
-	if len(hidden.Legend.Boxes) != 6 || hidden.Legend.Notes[0] != "A thick line lies on the path of the focus." {
-		t.Errorf("the legend is %+v", hidden.Legend)
+	self := LegendBox{Tone: Neutral, Focus: FocusSelf, Meaning: "The focused document."}
+	rest := LegendBox{Tone: Neutral, Focus: FocusRest, Meaning: "Off the path of the focus."}
+	chain := "The work chain of each work item on the path comes with it."
+	if got := hidden.Legend; !slices.Contains(got.Boxes, self) || slices.Contains(got.Boxes, rest) || !slices.Contains(got.Help, "Thick border: The focused document.") || !slices.Contains(got.Help, "A thick line lies on the path of the focus.") || !slices.Contains(got.Help, chain) {
+		t.Errorf("the key of a focus view is %+v", got)
+	}
+	if _, unchained := flowAt(t, s, "focus=work/points-api-r2xk&links=applies&links=feeds&links=order"); slices.Contains(unchained.Legend.Help, chain) {
+		t.Errorf("the key of a focus view without the work chain says %q", unchained.Legend.Help)
 	}
 	page, dimmed := flowAt(t, s, "focus=work/points-api-r2xk&rest=dim")
-	if len(dimmed.Graph.Boxes) != 8 || dimmed.Hidden != nil || dimmed.Focus.Counts != "1 upstream, 3 downstream, 3 dimmed. The work chain of each work item on the path comes with it." {
+	if len(dimmed.Graph.Boxes) != 8 || dimmed.Hidden != nil || dimmed.Focus.Counts != "1 upstream, 3 downstream, 3 dimmed" {
 		t.Errorf("the dimmed view has %v and the counts %q", keys(dimmed), dimmed.Focus.Counts)
 	}
-	if !strings.HasSuffix(page.Head.Lead[0].Text, "The other documents are dimmed.") || len(dimmed.Legend.Boxes) != 7 {
-		t.Errorf("the lead is %q", page.Head.Lead[0].Text)
+	if page.Head.Lead[0].Text != "5 documents on the path of Points API." || !slices.Contains(dimmed.Legend.Boxes, rest) || !slices.Contains(dimmed.Legend.Help, "Dimmed box: Off the path of the focus.") {
+		t.Errorf("the lead is %q and the key %+v", page.Head.Lead[0].Text, dimmed.Legend)
 	}
-	rest, _ := boxOf(dimmed, "plan")
-	if rest.Focus != FocusRest {
-		t.Errorf("the plan is %+v", rest)
+	plan, _ := boxOf(dimmed, "plan")
+	if plan.Focus != FocusRest {
+		t.Errorf("the plan is %+v", plan)
 	}
 }
 
-func TestTheLeadOfAFocusNamesItsReach(t *testing.T) {
+func TestTheCountsOfAFocusNameTheSidesOfItsPath(t *testing.T) {
 	s := large(t)
-	for query, want := range map[string]string{
-		"focus=work/w05-wkwk&around=up&steps=all": "on the path of Work item 05, every step upstream.",
-		"focus=work/w05-wkwk&around=down&steps=2": "on the path of Work item 05, 2 steps downstream.",
+	for query, absent := range map[string]string{
+		"focus=work/w05-wkwk&around=up&steps=all": "downstream",
+		"focus=work/w05-wkwk&around=down&steps=2": "upstream",
 	} {
 		page, f := flowAt(t, s, query)
-		if got := page.Head.Lead[0].Text; !strings.Contains(got, want) {
+		if got := page.Head.Lead[0].Text; !strings.HasSuffix(got, " on the path of Work item 05.") {
 			t.Errorf("the lead of %q is %q", query, got)
 		}
-		if strings.Contains(query, "around=up") && strings.Contains(f.Focus.Counts, "downstream") || strings.Contains(query, "around=down") && strings.Contains(f.Focus.Counts, "upstream") {
+		if strings.Contains(f.Focus.Counts, absent) {
 			t.Errorf("the counts of %q are %q", query, f.Focus.Counts)
 		}
 	}
@@ -528,6 +603,9 @@ func TestTheLeadOfAFocusNamesItsReach(t *testing.T) {
 		if strings.HasPrefix(v.Text, "Show ") && strings.HasSuffix(v.Text, " steps.") {
 			t.Errorf("a view of every step offers %q", v.Text)
 		}
+	}
+	if got := all.Focus.Options[1].Options[2]; got.Text != "All steps" || !got.Current {
+		t.Errorf("the choice of every step is %+v", got)
 	}
 }
 
@@ -572,7 +650,7 @@ func TestTheWordsOfEachKindOfDocument(t *testing.T) {
 		}
 	}
 	seed, _ := boxOf(f, "seeds:1")
-	if seed.Kind != SeedBox || seed.Eyebrow != "Follow-up seed" || seed.Href != "/close-out" || seed.FocusAt != "" {
+	if seed.Kind != SeedBox || seed.Eyebrow != "Follow-up seed" || seed.Href != "/close-out" || seed.FocusAt != "" || seed.Action != seed.Href || !strings.HasSuffix(seed.Name, ". follow-up. Open the close-out record.") {
 		t.Errorf("the seed is %+v", seed)
 	}
 	_, l := flowAt(t, large(t), "")
@@ -608,7 +686,7 @@ func TestTheOdditiesOfABundleShowInTheFlow(t *testing.T) {
 		}
 	}
 	missing, _ := boxOf(f, "decisions/missing-zzzz")
-	if missing.Kind != MissingBox || !missing.Old || missing.Href != "" || missing.Tone != Attention || missing.Eyebrow != "Not in the bundle" {
+	if missing.Kind != MissingBox || !missing.Old || missing.Href != "" || missing.Action != "" || missing.Tone != Attention || missing.Eyebrow != "Not in the bundle" || missing.Label != "Not in the bundle" || !strings.HasSuffix(missing.Name, ". not in the bundle.") {
 		t.Errorf("the missing decision is %+v", missing)
 	}
 	feeds, _ := lineOf(f, "research/second-bbbb", "decisions/answer-aaaa")
@@ -637,13 +715,13 @@ func TestTheOdditiesOfABundleShowInTheFlow(t *testing.T) {
 func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 	_, f := flowAt(t, refunds(t), "")
 	phases, links, show, folding := f.Controls[0], f.Controls[1], f.Controls[2], f.Controls[3]
-	if phases.Label != "Phases" || len(phases.Options) != 10 || phases.Options[7] != (Control{Text: "Deliveries: shown", Name: "Deliveries: shown. Hide Deliveries.", Href: "/flow/?phases=close-out&phases=critiques&phases=decisions&phases=implementation&phases=plan&phases=research&phases=seeds&phases=verdicts&phases=work#flow-controls", Current: true}) {
+	if phases.Label != "Phases" || len(phases.Options) != 10 || phases.Choice || phases.Options[7] != (Control{Text: "Deliveries", Name: "Deliveries: shown. Hide Deliveries.", Href: "/flow/?phases=close-out&phases=critiques&phases=decisions&phases=implementation&phases=plan&phases=research&phases=seeds&phases=verdicts&phases=work#flow-controls", Current: true}) {
 		t.Errorf("the phases are %+v", phases)
 	}
-	if links.Options[4] != (Control{Text: "Revisions: hidden", Name: "Revisions: hidden. Show Revisions.", Href: "/flow/?links=applies&links=chain&links=feeds&links=order&links=revisions#flow-controls"}) || !links.Options[0].Current {
+	if links.Options[4] != (Control{Text: "Revisions", Name: "Revisions: hidden. Show Revisions.", Href: "/flow/?links=applies&links=chain&links=feeds&links=order&links=revisions#flow-controls", Family: route.RevisionLinks}) || !links.Options[0].Current {
 		t.Errorf("the links are %+v", links)
 	}
-	if show.Options[0] != (Control{Text: "Deprecated and corrected (3): hidden", Name: "Deprecated and corrected (3): hidden. Show 3 deprecated and corrected documents.", Href: "/flow/?old=show#flow-controls"}) {
+	if show.Options[0] != (Control{Text: "Deprecated and corrected documents (3)", Name: "Deprecated and corrected documents (3): hidden. Show 3 deprecated and corrected documents.", Href: "/flow/?old=show#flow-controls"}) {
 		t.Errorf("the old control is %+v", show.Options[0])
 	}
 	if folding.Options[0] != (Control{Text: "Default", Name: "Fold by the default rule", Href: "/flow/#flow-controls", Current: true}) || folding.Options[2].Href != "/flow/?fold=all#flow-controls" {
@@ -669,7 +747,7 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 		t.Errorf("the hidden sentence is %q", got)
 	}
 	_, old := flowAt(t, credit(t), "old=show")
-	if got := old.Controls[2].Options[0]; got.Name != "Deprecated and corrected (1): shown. Hide 1 deprecated or corrected document." || !got.Current {
+	if got := old.Controls[2].Options[0]; got.Name != "Deprecated and corrected documents (1): shown. Hide 1 deprecated or corrected document." || !got.Current {
 		t.Errorf("the old control is %+v", got)
 	}
 	_, noLinks := flowAt(t, credit(t), "links=")
@@ -678,13 +756,196 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 	}
 }
 
-func TestTheLegendExplainsTheShownFamiliesAndTheRoles(t *testing.T) {
-	_, f := flowAt(t, refunds(t), "")
-	if len(f.Legend.Lines) != 4 || f.Legend.Lines[0] != (LegendLine{Family: route.FeedLinks, Name: "Solid line", Meaning: "Feeds (cites, corrects, answers, reviews, closes out, seeds)."}) {
-		t.Errorf("the legend lines are %+v", f.Legend.Lines)
+func TestTheSummaryOfTheControlsNamesWhatDiffersFromTheDefaultView(t *testing.T) {
+	s := refunds(t)
+	for query, want := range map[string]string{
+		"": "Phases, links, documents and folding",
+		"phases=close-out&phases=critiques&phases=decisions&phases=implementation&phases=plan&phases=research&phases=seeds&phases=verdicts&phases=work": "1 phase hidden",
+		"phases=plan&phases=work": "8 phases hidden",
+		"links=applies&links=chain&links=feeds&links=order&links=revisions": "Revisions shown",
+		"links=feeds":                            "Applies hidden, Work chain hidden, Order and replacement hidden",
+		"old=show":                               "Deprecated and corrected documents shown",
+		"inner=draw":                             "Links inside a phase drawn",
+		"inner=count&focus=work/refund-api-k3ne": "Links inside a phase counted",
+		"fold=all":                               "Every group folded",
+		"fold=none":                              "Every group unfolded",
+		"closed=work:work/refund-bundle-p4kg":    "Folding changed",
+		"phases=plan&phases=work&old=show&fold=all": "8 phases hidden, deprecated and corrected documents shown, every group folded",
+	} {
+		_, f := flowAt(t, s, query)
+		if f.Changes != want {
+			t.Errorf("the changes of %q are %q, want %q", query, f.Changes, want)
+		}
+		if (f.Reset == nil) != (query == "") {
+			t.Errorf("the view %q resets with %+v", query, f.Reset)
+		}
 	}
-	if len(f.Legend.Boxes) != 5 || !f.Legend.Boxes[4].Old || len(f.Legend.Notes) != 3 {
-		t.Errorf("the legend is %+v", f.Legend)
+	_, focus := flowAt(t, s, "focus=work/refund-api-k3ne")
+	if focus.Changes != "Phases, links, documents and folding" || focus.Reset != nil {
+		t.Errorf("a focus is no change of the controls: %q, %+v", focus.Changes, focus.Reset)
+	}
+	// A phase that the default view leaves out, because it holds no document,
+	// counts as added.
+	_, added := flowAt(t, loyalty(t), "phases=decisions&phases=implementation&phases=plan&phases=research&phases=verdicts&phases=work")
+	if added.Changes != "1 phase added" || *added.Reset != link("Reset the view", "/flow/") {
+		t.Errorf("the changes of a view with an added phase are %q, %+v", added.Changes, added.Reset)
+	}
+}
+
+func TestTheKeyShowsTheLineStylesAndTheRolesThatTheViewHolds(t *testing.T) {
+	_, f := flowAt(t, refunds(t), "")
+	order := LegendLine{Family: route.OrderLinks, Name: "Order and replacement"}
+	if got := f.Legend.Lines; len(got) != 3 || got[0] != (LegendLine{Family: route.FeedLinks, Name: "Feeds"}) || slices.Contains(got, order) {
+		t.Errorf("the lines of the key are %+v", got)
+	}
+	// The links of the order lie inside a phase, so the drawing has their
+	// line style only when it draws them.
+	if _, drawn := flowAt(t, refunds(t), "inner=draw"); !slices.Contains(drawn.Legend.Lines, order) || !slices.Contains(drawn.Legend.Help, "Dotted line: Order and replacement (depends on, supersedes).") {
+		t.Errorf("the key of a view that draws the order is %+v", drawn.Legend)
+	}
+	if got := f.Legend.Help[0]; got != "Solid line: Feeds (cites, corrects, answers, reviews, closes out, seeds)." {
+		t.Errorf("the key reads its first line style as %q", got)
+	}
+	want := []LegendBox{
+		{Tone: Attention, Meaning: "An action is due."},
+		{Tone: Risk, Meaning: "Failing."},
+		{Tone: Positive, Meaning: "Done, or in force."},
+		{Tone: Neutral, Meaning: "Waiting, or nothing to do."},
+	}
+	if !slices.Equal(f.Legend.Boxes, want) {
+		t.Errorf("the roles of the key are %+v", f.Legend.Boxes)
+	}
+	for _, sentence := range []string{
+		"Red box with a dashed border: Failing.",
+		"Select a document to focus on it: the drawing then shows the path of that document.",
+		"A box names its kind only when the title of its phase does not give it.",
+		"A number on a line: the line stands for that many links.",
+		"An arrowhead marks the downstream document, also on a line that leads back to an earlier phase.",
+	} {
+		if !slices.Contains(f.Legend.Help, sentence) {
+			t.Errorf("the key does not say %q: %q", sentence, f.Legend.Help)
+		}
+	}
+	for _, absent := range []string{"A thick line lies on the path of the focus.", "A dotted frame holds the work items of one package.", "Grey box: Deprecated, corrected, or not in the bundle."} {
+		if slices.Contains(f.Legend.Help, absent) {
+			t.Errorf("the key of a view without it says %q", absent)
+		}
+	}
+	_, old := flowAt(t, refunds(t), "old=show")
+	if grey := (LegendBox{Tone: Neutral, Old: true, Meaning: "Deprecated, corrected, or not in the bundle."}); !slices.Contains(old.Legend.Boxes, grey) || !slices.Contains(old.Legend.Help, "Grey box: Deprecated, corrected, or not in the bundle.") {
+		t.Errorf("the key of a view with old documents is %+v", old.Legend)
+	}
+	_, pack := flowAt(t, loyalty(t), "")
+	if !slices.Contains(pack.Legend.Help, "A dotted frame holds the work items of one package.") || slices.ContainsFunc(pack.Legend.Boxes, func(b LegendBox) bool { return b.Tone == Risk }) {
+		t.Errorf("the key of a view with a package and no failing document is %+v", pack.Legend)
+	}
+	_, folded := flowAt(t, loyalty(t), "fold=all")
+	group := "A box with a second edge and a plus mark is a folded group: select it to unfold it. Its bar shows the share of each state, and it has the tone of its most urgent document."
+	if !slices.Contains(folded.Legend.Help, group) || slices.Contains(pack.Legend.Help, group) {
+		t.Errorf("the key of a view with a group says %q, the key without one %q", folded.Legend.Help, pack.Legend.Help)
+	}
+}
+
+func TestABoxShowsItsKindOnlyWhenItsColumnDoesNotGiveIt(t *testing.T) {
+	_, f := flowAt(t, refunds(t), "")
+	for key, want := range map[string]struct{ eyebrow, label string }{
+		"research/refund-sources-4hki":            {"Research", ""},
+		"plan":                                    {"Plan", ""},
+		"work/refund-api-k3ne":                    {"Work item", ""},
+		"implementation/refund-api-k3ne/notes":    {"Implementation notes", ""},
+		"verdicts/refund-email-c5rt":              {"Verdict", ""},
+		"close-out":                               {"Close-out record", ""},
+		"seeds:1":                                 {"Follow-up seed", ""},
+		"deliveries/refund-api-k3ne/pull-request": {"Pull request description", "Pull request description"},
+	} {
+		b, found := boxOf(f, key)
+		if !found || b.Eyebrow != want.eyebrow || b.Label != want.label {
+			t.Errorf("%s has the eyebrow %q and shows %q, want %+v", key, b.Eyebrow, b.Label, want)
+		}
+		if len(b.Layout.Eyebrow) != 0 != (want.label != "") {
+			t.Errorf("%s draws the eyebrow %+v", key, b.Layout.Eyebrow)
+		}
+	}
+	_, pack := flowAt(t, loyalty(t), "")
+	if b, _ := boxOf(pack, "work/points-rollout-h4nb"); b.Eyebrow != "Work package" || b.Label != "Work package" {
+		t.Errorf("the file of a package in the work column is %+v", b)
+	}
+}
+
+func TestAGroupBoxHasASecondEdgeAnUnfoldMarkAndTheBarOfItsStates(t *testing.T) {
+	_, f := flowAt(t, loyalty(t), "fold=all")
+	work, _ := boxOf(f, "work:work/points-rollout-h4nb")
+	l := work.Layout
+	if work.Label != "Work package" || work.Action != work.Href || l.BarWidth == 0 {
+		t.Fatalf("the group of the package is %+v", work)
+	}
+	if frame(work.Stack) != frame(graph.Box{X: l.X + flowStack, Y: l.Y - flowStack, Width: l.Width - 2*flowStack, Height: l.Height}) || work.Mark != (graph.Point{X: l.X + l.Width - flowStack - flowMark, Y: l.Y - flowStack/2}) {
+		t.Errorf("the second edge is %+v and the mark at %+v of the box %+v", work.Stack, work.Mark, l)
+	}
+	if len(work.Shares) != len(work.State) || len(work.Shares) < 2 {
+		t.Fatalf("the bar has %+v for the words %+v", work.Shares, work.State)
+	}
+	documents, end := 0, l.Bar.X-flowShareGap
+	for i, s := range work.Shares {
+		documents += s.Count
+		if s.Tone != work.State[i].Tone || !strings.HasPrefix(work.State[i].Text, itoa(s.Count)+" ") || s.X != end+flowShareGap || s.Y != l.Bar.Y || s.Height != graph.BarHeight || s.Width < flowShareMin {
+			t.Errorf("the share %d is %+v for %+v, after %d", i, s, work.State[i], end)
+		}
+		end = s.X + s.Width
+	}
+	if documents != 2 || end != l.Bar.X+l.BarWidth {
+		t.Errorf("the bar counts %d documents and ends at %d of %d", documents, end, l.Bar.X+l.BarWidth)
+	}
+	if plan, _ := boxOf(f, "plan"); plan.Shares != nil || frame(plan.Stack) != frame(graph.Box{}) || plan.Layout.BarWidth != 0 {
+		t.Errorf("a document box has the shares %+v", plan.Shares)
+	}
+}
+
+func TestTheSharesOfABarFillItsWidth(t *testing.T) {
+	at := graph.Point{X: 8, Y: 40}
+	for _, tc := range []struct {
+		counts []int
+		width  int
+		want   []int
+	}{
+		{[]int{9}, 160, []int{160}},
+		{[]int{1, 1}, 160, []int{79, 79}},
+		// The division leaves 1px over, which the largest share takes.
+		{[]int{1, 2}, 160, []int{52, 106}},
+		// One document of a hundred keeps the least width, which the largest
+		// share gives up.
+		{[]int{1, 99, 1}, 160, []int{flowShareMin, 150, flowShareMin}},
+	} {
+		in := make([]FlowShare, len(tc.counts))
+		for i, n := range tc.counts {
+			in[i] = FlowShare{Tone: Neutral, Count: n}
+		}
+		got := spread(in, at, tc.width)
+		x := at.X
+		for i, s := range got {
+			if s.Width != tc.want[i] || s.X != x || s.Y != at.Y || s.Height != graph.BarHeight || s.Count != tc.counts[i] {
+				t.Errorf("the share %d of %v in %dpx is %+v, want %dpx at %d", i, tc.counts, tc.width, s, tc.want[i], x)
+			}
+			x += s.Width + flowShareGap
+		}
+		if x-flowShareGap != at.X+tc.width {
+			t.Errorf("the shares of %v end at %d of %d", tc.counts, x-flowShareGap, at.X+tc.width)
+		}
+		if in[0].Width != 0 {
+			t.Errorf("spread changed its input %+v", in)
+		}
+	}
+}
+
+func TestABoxOfTheDrawingLeadsToItsFocusViewItsPageOrItsUnfoldedGroup(t *testing.T) {
+	_, f := flowAt(t, loyalty(t), "fold=all")
+	plan, _ := boxOf(f, "plan")
+	if plan.Action != plan.FocusAt || plan.Action != "/flow/?fold=all&focus=plan#flow-plan" || plan.Href != "/plan" || plan.Name != "Plan: Loyalty points. verified. Focus on the document." {
+		t.Errorf("a document box is %+v", plan)
+	}
+	group, _ := boxOf(f, "work:work/points-rollout-h4nb")
+	if group.Action != group.Href || group.FocusAt != "" || !strings.HasPrefix(group.Name, "Work package: Points rollout. ") || !strings.HasSuffix(group.Name, ". Unfold the group.") {
+		t.Errorf("a group box is %+v", group)
 	}
 }
 

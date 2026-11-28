@@ -22,7 +22,7 @@ func toggle(title string, shown bool, href string) Control {
 	if shown {
 		action = "Hide "
 	}
-	return Control{Text: title + ": " + shownWord(shown), Name: title + ": " + shownWord(shown) + ". " + action + title + ".", Href: href, Current: shown}
+	return Control{Text: title, Name: title + ": " + shownWord(shown) + ". " + action + title + ".", Href: href, Current: shown}
 }
 
 // controls are the rows of links that change the view: the phases, the link
@@ -67,7 +67,9 @@ func (f flowBuilder) controls() []ControlRow {
 		if !shown {
 			v.Links = append(v.Links, family)
 		}
-		families.Options = append(families.Options, toggle(familyNames[family].name, shown, f.b.controlURL(v)))
+		ctl := toggle(familyNames[family].name, shown, f.b.controlURL(v))
+		ctl.Family = family
+		families.Options = append(families.Options, ctl)
 	}
 	old := 0
 	for _, it := range s.items {
@@ -87,22 +89,73 @@ func (f flowBuilder) controls() []ControlRow {
 	// A bundle without old documents has nothing for the toggle to show,
 	// unless the view names it.
 	if old > 0 || s.view.Old {
-		oldText := "Deprecated and corrected (" + itoa(old) + "): " + shownWord(s.view.Old)
-		show.Options = append(show.Options, Control{Text: oldText, Name: oldText + ". " + map[bool]string{true: "Hide", false: "Show"}[s.view.Old] + " " + count(old, "deprecated or corrected document", "deprecated and corrected documents") + ".", Href: f.b.controlURL(withOld), Current: s.view.Old})
+		oldText := "Deprecated and corrected documents (" + itoa(old) + ")"
+		show.Options = append(show.Options, Control{Text: oldText, Name: oldText + ": " + shownWord(s.view.Old) + ". " + map[bool]string{true: "Hide", false: "Show"}[s.view.Old] + " " + count(old, "deprecated or corrected document", "deprecated and corrected documents") + ".", Href: f.b.controlURL(withOld), Current: s.view.Old})
 	}
-	show.Options = append(show.Options, Control{Text: "Links inside a phase: " + innerWord, Name: "Links inside a phase: " + innerWord + ". " + innerAction, Href: f.b.controlURL(inner), Current: s.view.DrawsInner()})
+	show.Options = append(show.Options, Control{Text: "Links inside a phase", Name: "Links inside a phase: " + innerWord + ". " + innerAction, Href: f.b.controlURL(inner), Current: s.view.DrawsInner()})
 	byRule, unfolded, folded := s.view, s.view, s.view
 	byRule.Fold, byRule.Open, byRule.Closed = route.FoldByRule, nil, nil
 	unfolded.Fold, unfolded.Open, unfolded.Closed = route.FoldNone, nil, nil
 	folded.Fold, folded.Open, folded.Closed = route.FoldAll, nil, nil
 	all, _ := selectView(f.b, unfolded)
 	sizes := count(len(all.boxes), "box", "boxes") + ", " + count(len(all.drawnLines()), "line", "lines")
-	folding := ControlRow{Label: "Folding", Options: []Control{
+	folding := ControlRow{Label: "Folding", Choice: true, Note: "Unfold all draws " + sizes + ".", Options: []Control{
 		{Text: "Default", Name: "Fold by the default rule", Href: f.b.controlURL(byRule), Current: s.view.Fold == route.FoldByRule && s.view.Open == nil && s.view.Closed == nil},
-		{Text: "Unfold all: " + sizes, Name: "Unfold all: " + sizes + ". Unfold every group.", Href: f.b.controlURL(unfolded), Current: s.view.Fold == route.FoldNone && s.view.Closed == nil},
+		{Text: "Unfold all", Name: "Unfold all: " + sizes + ". Unfold every group.", Href: f.b.controlURL(unfolded), Current: s.view.Fold == route.FoldNone && s.view.Closed == nil},
 		{Text: "Fold all", Name: "Fold all groups", Href: f.b.controlURL(folded), Current: s.view.Fold == route.FoldAll && s.view.Open == nil},
 	}}
 	return []ControlRow{phases, families, show, folding}
+}
+
+// changes says how the view differs from the default view, one phrase for
+// each thing that the controls changed, with the link back to the default
+// view. For the default view it names what the controls change and has no
+// link.
+func (f flowBuilder) changes() (string, *Value) {
+	s := f.sel
+	var out []string
+	defaults := f.defaultColumns()
+	hidden, added := 0, 0
+	for _, c := range snapshot.Columns {
+		switch shown, usual := slices.Contains(s.columns, c), slices.Contains(defaults, c); {
+		case usual && !shown:
+			hidden++
+		case shown && !usual:
+			added++
+		}
+	}
+	if hidden > 0 {
+		out = append(out, count(hidden, "phase hidden", "phases hidden"))
+	}
+	if added > 0 {
+		out = append(out, count(added, "phase added", "phases added"))
+	}
+	for _, family := range route.LinkFamilies {
+		shown := slices.Contains(s.view.Families(), family)
+		if shown != slices.Contains(route.DefaultLinks, family) {
+			out = append(out, familyNames[family].name+" "+shownWord(shown))
+		}
+	}
+	if s.view.Old {
+		out = append(out, "deprecated and corrected documents shown")
+	}
+	if s.view.Inner != route.InnerByFocus {
+		out = append(out, "links inside a phase "+map[bool]string{true: "drawn", false: "counted"}[s.view.DrawsInner()])
+	}
+	switch {
+	case s.view.Fold == route.FoldAll:
+		out = append(out, "every group folded")
+	case s.view.Fold == route.FoldNone:
+		out = append(out, "every group unfolded")
+	case len(s.view.Open) > 0 || len(s.view.Closed) > 0:
+		out = append(out, "folding changed")
+	}
+	if len(out) == 0 {
+		return "Phases, links, documents and folding", nil
+	}
+	sentence := strings.Join(out, ", ")
+	reset := link("Reset the view", f.b.flowURL(route.FlowView{}, ""))
+	return strings.ToUpper(sentence[:1]) + sentence[1:], &reset
 }
 
 // defaultColumns are the columns that the view shows without its phases.
@@ -140,16 +193,12 @@ func (f flowBuilder) focus() *FlowFocus {
 	} else {
 		parts = append(parts, itoa(off)+" hidden")
 	}
-	counts := strings.Join(parts, ", ") + "."
-	if slices.Contains(s.view.Families(), route.ChainLinks) {
-		counts += " The work chain of each work item on the path comes with it."
-	}
-	out := &FlowFocus{Box: box, Page: link("Open the page", box.Href), Counts: counts}
-	around, steps, rest := ControlRow{Label: "Around"}, ControlRow{Label: "Steps"}, ControlRow{Label: "Rest"}
+	out := &FlowFocus{Box: box, Page: link("Open the document", box.Href), Counts: strings.Join(parts, ", ")}
+	around, steps, rest := ControlRow{Label: "Around", Choice: true}, ControlRow{Label: "Steps", Choice: true}, ControlRow{Label: "Rest", Choice: true}
 	for _, a := range []struct {
 		around route.Around
 		text   string
-	}{{route.AroundBoth, "Upstream and downstream"}, {route.AroundUp, "Upstream only"}, {route.AroundDown, "Downstream only"}} {
+	}{{route.AroundBoth, "Both ways"}, {route.AroundUp, "Upstream"}, {route.AroundDown, "Downstream"}} {
 		v := s.view
 		v.Around = a.around
 		around.Options = append(around.Options, Control{Text: a.text, Href: f.b.flowURL(v, key), Current: s.view.Around == a.around})
@@ -165,7 +214,7 @@ func (f flowBuilder) focus() *FlowFocus {
 	for _, r := range []struct {
 		dim  bool
 		text string
-	}{{false, "Hide the rest"}, {true, "Show the rest dimmed"}} {
+	}{{false, "Hidden"}, {true, "Dimmed"}} {
 		v := s.view
 		v.DimRest = r.dim
 		rest.Options = append(rest.Options, Control{Text: r.text, Href: f.b.flowURL(v, key), Current: s.view.DimRest == r.dim})

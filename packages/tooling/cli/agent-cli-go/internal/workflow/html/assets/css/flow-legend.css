@@ -1,50 +1,36 @@
-/* The legend says in words what each line pattern and each role of a box
-   means, with a sample of each that repeats the drawing. */
+/* The key is one line at the foot of the card: a sample of each line pattern
+   and of each role of a box that the view holds, with its name. The
+   sentences that say how to read the drawing sit in a disclosure at its
+   end. */
 .flow-legend {
-  margin: var(--sp-6) 0 0;
-}
-
-.flow-legend__title {
-  margin: 0 0 var(--sp-3);
-  font-size: var(--fs-h3);
-  line-height: var(--lh-tight);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-6);
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--border);
+  color: var(--secondary);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-ui);
 }
 
 .flow-legend__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-6);
+  gap: var(--sp-1) var(--sp-4);
   margin: 0;
-  color: var(--secondary);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-ui);
+  padding: 0;
+  list-style: none;
 }
 
 .flow-legend__key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--sp-1);
-}
-
-.flow-legend__term {
   display: inline-flex;
   align-items: center;
-  color: var(--text);
-  font-weight: var(--fw-semibold);
-  white-space: nowrap;
-}
-.flow-legend__term::after {
-  content: ":";
-}
-
-.flow-legend__meaning {
-  margin: 0;
+  gap: var(--sp-2);
 }
 
 .flow-legend__sample {
   flex: none;
-  margin-inline-end: var(--sp-2);
 }
 
 .flow-legend__line {
@@ -94,11 +80,34 @@
   stroke-width: 2;
 }
 
-.flow-legend__notes {
-  margin: var(--sp-3) 0 0;
+/* The disclosure of the sentences is a part of the key, not a box of its
+   own. Open, it takes a line of its own below the samples. */
+.flow-legend__help {
+  margin: 0 0 0 auto;
+  border: 0;
+}
+.flow-legend__help[open] {
+  flex-basis: 100%;
+}
+
+.flow-legend__summary {
+  display: inline-flex;
+  gap: var(--sp-2);
+  min-height: var(--sp-6);
   padding: 0;
-  color: var(--secondary);
+  color: var(--text);
+}
+
+.flow-legend__notes {
+  max-width: var(--content);
+  margin: var(--sp-2) 0 var(--sp-1);
+  padding: 0;
   font-size: var(--fs-sm);
-  line-height: var(--lh-ui);
   list-style: none;
+}
+
+@media (pointer: coarse) {
+  .flow-legend__summary {
+    min-height: var(--touch-min);
+  }
 }

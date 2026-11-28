@@ -1,40 +1,37 @@
-/* Each control is a link to a view, so the page needs no script: the label
-   of a row sits beside its links from 960px and above them below it. The
-   option in force has the fill of the current page of the navigation. */
-/* A control link returns to the controls below the sticky header. */
+/* Each control is a link to a view, so the page needs no script. An option
+   that switches on and off shows its state in a check box; the options of a
+   choice touch, and the one in force is filled. The label of a row sits
+   beside its options from 960px and above them below it. */
 .flow-controls {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  margin: 0 0 var(--sp-6);
-  scroll-margin-top: var(--sp-20);
+  gap: var(--sp-2);
 }
 
 .flow-controls__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-1);
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
 }
 
 @media (min-width: 960px) {
   .flow-controls__row {
-    grid-template-columns: 6rem minmax(0, 1fr);
-    align-items: center;
-    column-gap: var(--sp-3);
+    grid-template-columns: 5rem auto minmax(0, 1fr);
   }
 }
 
 .flow-controls__label {
-  color: var(--text);
+  color: var(--secondary);
   font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   line-height: var(--lh-ui);
 }
 
 .flow-controls__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-2);
+  gap: var(--sp-1) var(--sp-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -43,11 +40,12 @@
 .flow-controls__link {
   display: inline-flex;
   align-items: center;
-  min-height: var(--touch-min);
-  padding: 0 var(--sp-3);
+  gap: var(--sp-2);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-3) 0 var(--sp-2);
   border: 1px solid var(--border);
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--canvas);
   color: var(--text);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
@@ -62,29 +60,121 @@
   outline-offset: 2px;
 }
 .flow-controls__link[aria-current="true"] {
-  border-color: var(--blue-strong);
-  background: var(--blue-soft);
-  color: var(--blue-strong);
+  border-color: var(--border-strong);
+  font-weight: var(--fw-medium);
+}
+
+.flow-controls__check {
+  flex: none;
+}
+.flow-controls__check-box {
+  fill: var(--canvas);
+  stroke: var(--border-strong);
+}
+.flow-controls__check-mark {
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.flow-controls__link[aria-current="true"] .flow-controls__check-box {
+  fill: var(--blue-strong);
+  stroke: var(--blue-strong);
+}
+.flow-controls__link[aria-current="true"] .flow-controls__check-mark {
+  stroke: var(--canvas);
+}
+
+/* A choice: the options stay on one line and touch. The option in force
+   lies over the border of the next one. */
+.flow-controls__list[data-choice="true"] {
+  flex-wrap: nowrap;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+.flow-controls__list[data-choice="true"] .flow-controls__link {
+  padding: 0 var(--sp-3);
+  border-radius: 0;
+  white-space: nowrap;
+}
+.flow-controls__list[data-choice="true"]
+  .flow-controls__item
+  + .flow-controls__item
+  .flow-controls__link {
+  margin-inline-start: -1px;
+}
+.flow-controls__list[data-choice="true"]
+  .flow-controls__item:first-child
+  .flow-controls__link {
+  border-radius: var(--r-md) 0 0 var(--r-md);
+}
+.flow-controls__list[data-choice="true"]
+  .flow-controls__item:last-child
+  .flow-controls__link {
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+}
+.flow-controls__list[data-choice="true"]
+  .flow-controls__link[aria-current="true"] {
+  position: relative;
+  border-color: var(--strong);
+  background: var(--strong);
+  color: var(--canvas);
   font-weight: var(--fw-semibold);
 }
 
-.flow-controls__reset {
+.flow-controls__note {
   margin: 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
 }
 
-/* Below 640px each row of options stays one line that scrolls sideways, so
-   the controls take a few lines of a phone before the drawing; the padding
-   keeps the focus ring of an option inside the scroll. */
-@media (max-width: 639.98px) {
-  .flow-controls__list {
-    flex-wrap: nowrap;
-    margin: calc(-1 * var(--sp-1));
-    padding: var(--sp-1);
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
+/* The rows of the focus bar stand side by side, each label beside its
+   choice. */
+.flow-controls--inline {
+  flex-flow: row wrap;
+  gap: var(--sp-2) var(--sp-6);
+}
+.flow-controls--inline .flow-controls__row {
+  grid-template-columns: auto auto;
+  gap: var(--sp-2);
+}
 
+@media (pointer: coarse) {
   .flow-controls__link {
-    white-space: nowrap;
+    min-height: var(--touch-min);
+  }
+}
+
+/* Below 640px the rows of the focus bar stack. Each choice fills the width
+   beside its label, or the line below it where the two do not fit side by
+   side. */
+@media (max-width: 639.98px) {
+  .flow-controls--inline {
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .flow-controls--inline .flow-controls__row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .flow-controls--inline .flow-controls__label {
+    flex: none;
+    width: 3.5rem;
+  }
+  .flow-controls--inline .flow-controls__list[data-choice="true"] {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .flow-controls--inline .flow-controls__item {
+    flex: 1 1 auto;
+  }
+  .flow-controls--inline
+    .flow-controls__list[data-choice="true"]
+    .flow-controls__link {
+    justify-content: center;
+    width: 100%;
+    padding: 0 var(--sp-1);
   }
 }

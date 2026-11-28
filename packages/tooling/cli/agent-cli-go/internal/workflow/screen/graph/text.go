@@ -31,18 +31,19 @@ func advance(r rune) int {
 	return 100
 }
 
-// width is the width of a text in pixels at FontSize, rounded up.
-func width(s string) int {
+// width is the width of a text in pixels at a font size, rounded up.
+func width(s string, size int) int {
 	sum := 0
 	for _, r := range s {
 		sum += advance(r)
 	}
-	return (sum*FontSize + 99) / 100
+	return (sum*size + 99) / 100
 }
 
-// wrap breaks a text into lines no wider than room: at spaces, and inside a
-// word that is wider than a line on its own.
-func wrap(s string, room int) []string {
+// wrap breaks a text set in a font size into lines no wider than room: at
+// spaces, and in a word that is wider than a line on its own after a hyphen,
+// or inside a part that is still wider than a line.
+func wrap(s string, room, size int) []string {
 	var lines []string
 	line := ""
 	for _, word := range strings.Fields(s) {
@@ -50,7 +51,7 @@ func wrap(s string, room int) []string {
 		if line != "" {
 			joined = line + " " + word
 		}
-		if width(joined) <= room {
+		if width(joined, size) <= room {
 			line = joined
 			continue
 		}
@@ -58,12 +59,22 @@ func wrap(s string, room int) []string {
 			lines = append(lines, line)
 		}
 		line = ""
-		for _, r := range word {
-			if line != "" && width(line+string(r)) > room {
-				lines = append(lines, line)
-				line = ""
+		for _, part := range strings.SplitAfter(word, "-") {
+			if width(line+part, size) <= room {
+				line += part
+				continue
 			}
-			line += string(r)
+			if line != "" {
+				lines = append(lines, line)
+			}
+			line = ""
+			for _, r := range part {
+				if line != "" && width(line+string(r), size) > room {
+					lines = append(lines, line)
+					line = ""
+				}
+				line += string(r)
+			}
 		}
 	}
 	if line != "" {
@@ -78,15 +89,21 @@ const ellipsis = "..."
 // clip keeps the first max lines and ends the last one kept with an
 // ellipsis when it cuts lines, shortening that line until the ellipsis fits
 // the room.
-func clip(lines []string, max, room int) []string {
+func clip(lines []string, max, room, size int) []string {
 	if len(lines) <= max {
 		return lines
 	}
 	out := append([]string{}, lines[:max]...)
 	last := []rune(out[max-1])
-	for len(last) > 0 && width(string(last)+ellipsis) > room {
+	for len(last) > 0 && width(string(last)+ellipsis, size) > room {
 		last = last[:len(last)-1]
 	}
 	out[max-1] = strings.TrimRight(string(last), " ") + ellipsis
 	return out
+}
+
+// Wrap breaks a text set in a font size into at most max lines no wider than
+// room, for a text that the caller places beside the drawing of the layout.
+func Wrap(s string, room, max, size int) []string {
+	return clip(wrap(s, room, size), max, room, size)
 }

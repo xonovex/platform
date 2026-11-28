@@ -18,7 +18,7 @@ const (
 func place(nodes []Node, edges []Edge, up []bool, v vertices, rows [][]int, c config, group, starts []int) Layout {
 	boxes := make([]Box, len(nodes))
 	for i, n := range nodes {
-		boxes[i] = boxOf(n, c.width)
+		boxes[i] = boxOf(n, c.width, c.typeface)
 	}
 	breadth := func(x int) int {
 		switch {
@@ -56,7 +56,7 @@ func place(nodes []Node, edges []Edge, up []bool, v vertices, rows [][]int, c co
 		}
 		at += thick[l] + c.layerGap
 	}
-	out := Layout{Boxes: boxes, Routes: make([]Route, len(edges))}
+	out := Layout{FontSize: c.size, Boxes: boxes, Routes: make([]Route, len(edges))}
 	out.Width, out.Height = far+margin, at-c.layerGap+margin
 	if c.lr {
 		out.Width, out.Height = out.Height, out.Width
@@ -87,7 +87,7 @@ func place(nodes []Node, edges []Edge, up []bool, v vertices, rows [][]int, c co
 		out.Routes[i] = curve(points, c.lr)
 		out.Routes[i].Label = label
 	}
-	dx, dy := framed(&out, c.clusters)
+	dx, dy := framed(&out, c.clusters, c.size)
 	if starts != nil {
 		delta, end := dy, out.Height
 		if c.lr {
@@ -158,9 +158,9 @@ func (c config) point(along, across int) Point {
 }
 
 // framed adds the frame of each cluster around its members, with its title
-// clipped to one line, and moves the drawing by dx and dy so that every frame
-// keeps the margin.
-func framed(l *Layout, clusters []Cluster) (dx, dy int) {
+// in a font size clipped to one line, and moves the drawing by dx and dy so
+// that every frame keeps the margin.
+func framed(l *Layout, clusters []Cluster, size int) (dx, dy int) {
 	if len(clusters) == 0 {
 		return 0, 0
 	}
@@ -178,7 +178,7 @@ func framed(l *Layout, clusters []Cluster) (dx, dy int) {
 		}
 		f := Box{X: left - clusterPad, Y: top - clusterPad - clusterHead, Width: right - left + 2*clusterPad, Height: bottom - top + 2*clusterPad + clusterHead}
 		room := f.Width - 2*clusterPad
-		for _, s := range clip(wrap(c.Title, room), 1, room) {
+		for _, s := range Wrap(c.Title, room, 1, size) {
 			f.Title = append(f.Title, Line{Text: s, At: Point{f.X + clusterPad, f.Y + clusterPad + baseline}})
 		}
 		l.Clusters = append(l.Clusters, f)
@@ -341,28 +341,29 @@ func floorDiv(a, b int) int {
 	return q
 }
 
-// boxOf sizes the box of a node at the origin: its eyebrow, its title, its
-// status, then its notes.
-func boxOf(n Node, boxWidth int) Box {
-	room := boxWidth - padX - padRight
+// boxOf sizes the box of a node at the origin: its eyebrow, its title, the
+// strip of its bar, then its status.
+func boxOf(n Node, boxWidth int, f typeface) Box {
+	room := boxWidth - f.padLeft - f.padRight
 	b := Box{Width: boxWidth}
-	y := padY
+	y := f.padY
 	lines := func(wrapped []string) []Line {
 		var out []Line
 		for _, s := range wrapped {
-			out = append(out, Line{Text: s, At: Point{padX, y + baseline}})
-			y += lineHeight
+			out = append(out, Line{Text: s, At: Point{f.padLeft, y + f.baseline}})
+			y += f.line
 		}
 		return out
 	}
-	b.Eyebrow = lines(clip(wrap(n.Eyebrow, room), 1, room))
-	b.Title = lines(clip(wrap(n.Title, room), titleLines, room))
-	y += statusGap
-	b.Status = lines(wrap(n.Status, room))
-	for _, note := range n.Notes {
-		b.Notes = append(b.Notes, lines(wrap(note, room))...)
+	b.Eyebrow = lines(Wrap(n.Eyebrow, room, f.eyebrowLines, f.eyebrow))
+	b.Title = lines(Wrap(n.Title, room, f.titleLines, f.size))
+	y += f.statusGap
+	if n.Bar {
+		b.Bar, b.BarWidth = Point{f.padLeft, y + barGap}, room
+		y += BarHeight + 2*barGap
 	}
-	b.Height = y + padY
+	b.Status = lines(wrap(n.Status, room, f.size))
+	b.Height = y + f.padY
 	return b
 }
 
@@ -379,7 +380,10 @@ func moved(b Box, x, y int) Box {
 		return out
 	}
 	b.X, b.Y = b.X+x, b.Y+y
-	b.Eyebrow, b.Title, b.Status, b.Notes = shift(b.Eyebrow), shift(b.Title), shift(b.Status), shift(b.Notes)
+	if b.BarWidth > 0 {
+		b.Bar = Point{b.Bar.X + x, b.Bar.Y + y}
+	}
+	b.Eyebrow, b.Title, b.Status = shift(b.Eyebrow), shift(b.Title), shift(b.Status)
 	return b
 }
 

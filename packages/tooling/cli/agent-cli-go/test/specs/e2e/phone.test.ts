@@ -106,17 +106,27 @@ describe.each(["light", "dark"] as const)(
       expect(right).toBeLessThanOrEqual(width);
     });
 
-    it("keeps each row of the flow controls on one line that scrolls", async () => {
+    it("wraps the opened controls, key and list of the flow in the width of the screen", async () => {
       const {page, viewer} = session;
       await visit(page, viewer.base + "/flow/", "flow");
-      const phases = page.getByRole("list", {name: "Phases"}).first();
+      const phases = page.getByRole("list", {name: "Phases"});
+      expect(await phases.isVisible()).toBe(false);
+      await page.$$eval("main details", (all) => {
+        for (const details of all) (details as HTMLDetailsElement).open = true;
+      });
       const size = await phases.evaluate((l) => ({
-        height: l.getBoundingClientRect().height,
+        lines: new Set(
+          [...l.children].map((item) => item.getBoundingClientRect().top),
+        ).size,
         scroll: l.scrollWidth,
         client: l.clientWidth,
       }));
-      expect(size.height).toBeLessThan(56);
-      expect(size.scroll).toBeGreaterThan(size.client);
+      expect(size.lines).toBeGreaterThan(1);
+      expect(size.scroll).toBeLessThanOrEqual(size.client);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await audit(page, `the opened flow at ${String(width)}px`);
     });
 
     it("gives every link of a list or a track a target of 24px at least", async () => {
@@ -124,10 +134,15 @@ describe.each(["light", "dark"] as const)(
       const small: string[] = [];
       for (const path of ["/", "/work/", "/flow/", "/log/"]) {
         await visit(page, viewer.base + path, path);
+        // The controls and the list of the flow are in closed disclosures.
+        await page.$$eval(".flow-graph__view, .flow-list", (all) => {
+          for (const details of all)
+            (details as HTMLDetailsElement).open = true;
+        });
         small.push(
           ...(
             await page.$$eval(
-              ".breadcrumb__link, .work-track__link, .flow-list__action, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link",
+              ".breadcrumb__link, .work-track__link, .flow-list__action, .flow-controls__link, .flow-phases__link, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link",
               (links) =>
                 links
                   .filter((a) => a.getBoundingClientRect().height < 24)

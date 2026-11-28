@@ -60,6 +60,7 @@ var blocks = []string{
 	"work-track",
 	"status-panel",
 	"dependency-graph",
+	"flow-phases",
 	"flow-focus",
 	"flow-controls",
 	"flow-graph",

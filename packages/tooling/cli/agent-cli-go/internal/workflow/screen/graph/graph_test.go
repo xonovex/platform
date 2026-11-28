@@ -34,7 +34,7 @@ func holds(t *testing.T, nodes []Node, edges []Edge, l Layout) {
 			}
 		}
 		for _, line := range append(append([]Line{}, b.Title...), b.Status...) {
-			if line.At.X != b.X+padX || line.At.Y <= b.Y || line.At.Y >= b.Y+b.Height || width(line.Text) > room {
+			if line.At.X != b.X+padX || line.At.Y <= b.Y || line.At.Y >= b.Y+b.Height || width(line.Text, FontSize) > room {
 				t.Errorf("box %d: line %+v does not fit", i, line)
 			}
 		}
@@ -207,25 +207,57 @@ func TestALongTitleWrapsToTwoLinesAndEndsWithAnEllipsis(t *testing.T) {
 }
 
 func TestAClippedLineDropsCharactersUntilTheEllipsisFits(t *testing.T) {
-	if got := clip([]string{"a", "b"}, 2, 100); !reflect.DeepEqual(got, []string{"a", "b"}) {
+	if got := clip([]string{"a", "b"}, 2, 100, FontSize); !reflect.DeepEqual(got, []string{"a", "b"}) {
 		t.Errorf("clip of lines that fit: %q", got)
 	}
-	if got := clip([]string{"one", "mmmmm ", "three"}, 2, width("mmmm"+ellipsis)); !reflect.DeepEqual(got, []string{"one", "mmmm" + ellipsis}) {
+	if got := clip([]string{"one", "mmmmm ", "three"}, 2, width("mmmm"+ellipsis, FontSize), FontSize); !reflect.DeepEqual(got, []string{"one", "mmmm" + ellipsis}) {
 		t.Errorf("clip of a full line: %q", got)
 	}
-	if got := clip([]string{"one", "mmm", "three"}, 2, width("mm "+ellipsis)); !reflect.DeepEqual(got, []string{"one", "mm" + ellipsis}) {
+	if got := clip([]string{"one", "mmm", "three"}, 2, width("mm "+ellipsis, FontSize), FontSize); !reflect.DeepEqual(got, []string{"one", "mm" + ellipsis}) {
 		t.Errorf("clip that cuts at a space: %q", got)
 	}
-	if got := clip([]string{"m", "m"}, 1, 1); !reflect.DeepEqual(got, []string{ellipsis}) {
+	if got := clip([]string{"m", "m"}, 1, 1, FontSize); !reflect.DeepEqual(got, []string{ellipsis}) {
 		t.Errorf("clip into no room: %q", got)
 	}
 }
 
 func TestTheWidthOfATextCountsEachKindOfCharacter(t *testing.T) {
 	for text, hundredths := range map[string]int{"": 0, "i": 30, "f": 40, "m": 88, "M": 96, "I": 32, "a": 60, "A": 74, "1": 64, "é": 100} {
-		if got := width(text); got != (hundredths*FontSize+99)/100 {
-			t.Errorf("width(%q) = %d", text, got)
+		for _, size := range []int{FontSize, 12} {
+			if got := width(text, size); got != (hundredths*size+99)/100 {
+				t.Errorf("width(%q) at %d = %d", text, size, got)
+			}
 		}
+	}
+}
+
+func TestAWordWiderThanALineBreaksAfterAHyphenBeforeItBreaksInsideAPart(t *testing.T) {
+	for _, c := range []struct {
+		text string
+		room int
+		want []string
+	}{
+		// A word that fits a line of its own stays whole.
+		{"Notes of refund-api-k3ne", width("Notes of refund-", 12), []string{"Notes of", "refund-api-k3ne"}},
+		{"Plain-directory records", width("Plain-directory", 12) - 1, []string{"Plain-", "directory", "records"}},
+		{"Notes of refund-api-k3ne", width("refund-api-", 12), []string{"Notes of", "refund-api-", "k3ne"}},
+		{"well- known", 200, []string{"well- known"}},
+		{"a-mmmmmm", width("mmm", 12), []string{"a-", "mmm", "mmm"}},
+		{"", 200, nil},
+	} {
+		if got := wrap(c.text, c.room, 12); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("wrap(%q, %d) = %q, want %q", c.text, c.room, got, c.want)
+		}
+	}
+}
+
+func TestWrapKeepsTheMostLinesAndCutsTheLastOne(t *testing.T) {
+	room := width("Implementation", 12)
+	if got := Wrap("Implementation notes 17", room, 2, 12); !reflect.DeepEqual(got, []string{"Implementation", "notes 17"}) {
+		t.Errorf("a title of two lines: %q", got)
+	}
+	if got := Wrap("Implementation notes of the work items", room, 2, 12); len(got) != 2 || !strings.HasSuffix(got[1], ellipsis) || width(got[1], 12) > room {
+		t.Errorf("a title of more than two lines: %q", got)
 	}
 }
 

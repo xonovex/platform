@@ -1,37 +1,64 @@
 /* The list says in words what the drawing shows: each box of the view under
-   its column, with every line that leaves it. */
+   its column, with every line that leaves it. It is a disclosure that is
+   closed at first, and its summary gives the size of the view. */
 .flow-list {
-  margin: var(--sp-10) 0 0;
+  margin: var(--sp-4) 0 0;
+}
+
+/* The skip link of the drawing brings the summary into view below the sticky
+   header. */
+.flow-list__summary {
+  flex-wrap: wrap;
+  gap: 0 var(--sp-3);
   scroll-margin-top: var(--sp-20);
 }
 
 .flow-list__title {
-  margin: 0 0 var(--sp-4);
-  font-size: var(--fs-h2);
-  line-height: var(--lh-tight);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+
+.flow-list__size {
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+/* Below 640px the size takes the line below the title, in line with it. */
+@media (max-width: 639.98px) {
+  .flow-list__summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .flow-list__size {
+    grid-column: 2;
+  }
 }
 
 .flow-list__column {
-  margin: var(--sp-6) 0 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  border-top: 1px solid var(--border);
 }
 
 .flow-list__heading {
-  margin: 0 0 var(--sp-2);
-  font-size: var(--fs-h3);
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-body);
   line-height: var(--lh-tight);
 }
 
 .flow-list__entries {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .flow-list__entry {
-  padding-block: var(--sp-3) 0;
+  padding-block: var(--sp-2);
+}
+.flow-list__entry + .flow-list__entry {
   border-top: 1px solid var(--border);
 }
 
@@ -62,7 +89,7 @@
 }
 
 .flow-list__links {
-  margin: var(--sp-2) 0 0;
+  margin: var(--sp-1) 0 0;
   padding: 0 0 0 var(--sp-4);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
@@ -78,19 +105,6 @@
   color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
-}
-
-.flow-list__hidden {
-  margin: var(--sp-8) 0 0;
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  line-height: var(--lh-ui);
-}
-
-.flow-list__hidden-label {
-  font-weight: var(--fw-semibold);
 }
 
 /* On a touch screen the link takes a tap a line above and below its text;

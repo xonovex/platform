@@ -38,48 +38,70 @@ var chainTitles = map[snapshot.Column]string{
 	snapshot.DeliveriesColumn:     "Deliveries",
 }
 
+// columnKinds are the kinds of documents that the title of a column gives,
+// so a box of that column shows no eyebrow for them.
+var columnKinds = map[snapshot.Column]string{
+	snapshot.ResearchColumn:       "Research",
+	snapshot.DecisionsColumn:      "Decision",
+	snapshot.PlanColumn:           "Plan",
+	snapshot.CritiquesColumn:      "Critique",
+	snapshot.WorkColumn:           "Work item",
+	snapshot.ImplementationColumn: "Implementation notes",
+	snapshot.VerdictsColumn:       "Verdict",
+	snapshot.CloseOutColumn:       "Close-out record",
+	snapshot.SeedsColumn:          "Follow-up seed",
+}
+
 // box builds the box at an index of the selection.
 func (f flowBuilder) box(i int) FlowBox {
 	sb := f.sel.boxes[i]
-	out := FlowBox{Key: sb.key, Anchor: route.FlowAnchor(sb.key), Kind: GroupBox, Inner: sb.inner, Focus: sb.role}
+	out := FlowBox{Key: sb.key, Anchor: route.FlowAnchor(sb.key), Kind: GroupBox, Focus: sb.role}
+	action := ""
 	if sb.group == "" {
 		it := f.item(sb.key)
 		out.Eyebrow, out.Title, out.Href, out.State = f.content(it)
+		if out.Eyebrow != columnKinds[sb.column] {
+			out.Label = out.Eyebrow
+		}
 		out.Old = it.doc.Old || it.missing
 		switch {
 		case it.missing:
 			out.Kind = MissingBox
 		case it.seed > 0:
 			out.Kind = SeedBox
+			out.Action, action = out.Href, " Open the close-out record."
 		case sb.role == FocusSelf:
 			out.Kind = DocumentBox
+			out.Action, action = out.Href, " Open the document."
 		default:
 			out.Kind = DocumentBox
 			at := f.sel.view
 			at.Focus = workflow.ConceptID(sb.key)
 			out.FocusAt = f.b.flowURL(at, sb.key)
+			out.Action, action = out.FocusAt, " Focus on the document."
 		}
 		if sb.role == FocusSelf {
 			out.Eyebrow = "Focus: " + out.Eyebrow
+			out.Label = "Focus"
 		}
 	} else {
-		out.Eyebrow, out.Title, out.State, out.Old = f.group(sb)
+		out.Eyebrow, out.Label, out.Title, out.State, out.Shares, out.Old = f.group(sb)
 		out.Href = f.b.flowURL(f.sel.toggled(f.sel.view, sb.column, sb.group, true), sb.items[0])
+		out.Action, action = out.Href, " Unfold the group."
 	}
 	out.Tone = urgent(out.State)
 	out.Name = out.Eyebrow + ": " + out.Title + ". " + stateText(out.State) + "."
-	if note := innerWords(out.Inner); note != "" {
+	if note := innerWords(sb.inner); note != "" {
 		out.Name += " " + note + "."
 	}
-	if out.Kind == GroupBox {
-		out.Name += " Unfold the group."
-	}
+	out.Name += action
 	return out
 }
 
-// group is the eyebrow, the title, the counts by word and the old flag of a
-// folded group: old when every document of it is.
-func (f flowBuilder) group(sb selBox) (eyebrow, title string, state []Value, old bool) {
+// group is the eyebrow, the label that the drawing shows for it, the title,
+// the counts by word, the shares of the bar and the old flag of a folded
+// group: old when every document of it is.
+func (f flowBuilder) group(sb selBox) (eyebrow, label, title string, state []Value, shares []FlowShare, old bool) {
 	tally := map[string]int{}
 	var words []Value
 	work := map[workflow.ConceptID]bool{}
@@ -107,14 +129,16 @@ func (f flowBuilder) group(sb selBox) (eyebrow, title string, state []Value, old
 	slices.SortStableFunc(words, func(a, b Value) int { return toneRank[a.Tone] - toneRank[b.Tone] })
 	for _, w := range words {
 		state = append(state, word(itoa(tally[w.Text])+" "+w.Text, w.Tone))
+		shares = append(shares, FlowShare{Tone: w.Tone, Count: tally[w.Text]})
 	}
 	noun, found := groupNouns[sb.column]
 	if !found {
 		noun = [2]string{"document", "documents"}
 	}
-	eyebrow = "Group of " + count(members, noun[0], noun[1])
+	label = count(members, noun[0], noun[1])
+	eyebrow = "Group of " + label
 	if pack {
-		eyebrow = "Work package"
+		eyebrow, label = "Work package", "Work package"
 	}
 	title, fixed := groupTitles[groupKey(sb.column, sb.group)]
 	switch {
@@ -123,7 +147,7 @@ func (f flowBuilder) group(sb selBox) (eyebrow, title string, state []Value, old
 	case !fixed:
 		title = f.b.documents[workflow.ConceptID(sb.group)].meta.Header.Title
 	}
-	return eyebrow, title, state, old
+	return eyebrow, label, title, state, shares, old
 }
 
 // urgent is the most urgent tone of the words, neutral for none.
@@ -170,21 +194,15 @@ func (f flowBuilder) bands() []snapshot.Column {
 }
 
 // graph lays out the boxes and the drawn lines of the view in bands, one for
-// each column, with the unfolded work packages as clusters.
+// each column, with the unfolded work packages as clusters. The drawing is
+// compact and fitted to the width of the page.
 func (f flowBuilder) graph() FlowGraph {
 	s := f.sel
 	columns := f.bands()
 	nodes := make([]graph.Node, len(f.boxes))
 	band := make([]int, len(f.boxes))
 	for i, b := range f.boxes {
-		var notes []string
-		if n := innerWords(b.Inner); n != "" {
-			notes = append(notes, n)
-		}
-		if b.Kind == GroupBox {
-			notes = append(notes, "Unfold")
-		}
-		nodes[i] = graph.Node{Eyebrow: b.Eyebrow, Title: b.Title, Status: stateText(b.State), Notes: notes}
+		nodes[i] = graph.Node{Eyebrow: b.Label, Title: b.Title, Status: stateText(b.State), Bar: len(b.Shares) > 0}
 		band[i] = slices.Index(columns, s.boxes[i].column)
 	}
 	drawn := s.drawnLines()
@@ -193,8 +211,8 @@ func (f flowBuilder) graph() FlowGraph {
 		edges[i] = graph.Edge{From: s.lines[at].from, To: s.lines[at].to}
 	}
 	clusters, folds := f.clusters()
-	lay := graph.Lay(nodes, edges, graph.Options{Direction: graph.LeftToRight, Band: band, Clusters: clusters, BoxWidth: flowBoxWidth, LayerGap: flowLayerGap, NodeGap: flowNodeGap})
-	out := FlowGraph{Caption: "Flow of the documents", Width: lay.Width, Height: lay.Height + flowHead, Head: flowHead}
+	lay := graph.Lay(nodes, edges, graph.Options{Direction: graph.LeftToRight, Band: band, Clusters: clusters, Compact: true, Fit: flowFit, BoxWidth: flowBoxWidth, MinBoxWidth: flowMinBoxWidth, LayerGap: flowLayerGap, MinLayerGap: flowMinLayerGap, NodeGap: flowNodeGap})
+	out := FlowGraph{Caption: "Flow of the documents", FontSize: lay.FontSize, Fits: lay.Width <= flowFit, Width: lay.Width, Height: lay.Height + flowHead, Head: flowHead, MarkRadius: flowMark}
 	for i, c := range columns {
 		n := 0
 		for _, b := range s.boxes {
@@ -202,7 +220,7 @@ func (f flowBuilder) graph() FlowGraph {
 				n += len(b.items)
 			}
 		}
-		out.Bands = append(out.Bands, FlowBand{Column: c, Title: columnTitles[c], Count: n, Fold: f.columnFold(c), X: lay.Bands[i].Start, Width: lay.Bands[i].Size, TitleAt: graph.Point{X: lay.Bands[i].Start + flowTitleInset, Y: flowTitleLine}, FoldAt: graph.Point{X: lay.Bands[i].Start + flowTitleInset, Y: flowFoldLine}, Target: graph.Box{X: lay.Bands[i].Start, Y: flowHead - flowTarget, Width: lay.Bands[i].Size, Height: flowTarget}, Alternate: i%2 == 1})
+		out.Bands = append(out.Bands, f.band(c, n, lay.Bands[i], lay.FontSize, i%2 == 1))
 	}
 	for i, c := range clusters {
 		frame := lay.Clusters[i]
@@ -210,12 +228,86 @@ func (f flowBuilder) graph() FlowGraph {
 	}
 	for i := range f.boxes {
 		f.boxes[i].Layout = lay.Boxes[i]
+		if f.boxes[i].Kind == GroupBox {
+			f.boxes[i] = stacked(f.boxes[i])
+		}
 	}
 	out.Boxes = f.boxes
 	for i, at := range drawn {
 		line := f.line(s.lines[at])
 		line.Route = lay.Routes[i]
 		out.Lines = append(out.Lines, line)
+	}
+	return out
+}
+
+// band is one column of the drawing over the span of its band, with the
+// number of its documents: the title wraps beside the fold link, in the font
+// size of the drawing.
+func (f flowBuilder) band(c snapshot.Column, documents int, span graph.Span, size int, alternate bool) FlowBand {
+	out := FlowBand{Column: c, Anchor: route.FlowAnchor("column:" + string(c)), Title: columnTitles[c], Count: documents, X: span.Start, Width: span.Size, Alternate: alternate}
+	room := span.Size - 2*flowTitleInset
+	if out.Fold, out.Unfolds = f.columnFold(c); out.Fold != nil {
+		room -= flowTarget
+		out.Target = graph.Box{X: span.Start + span.Size - flowTarget - flowTargetInset, Y: flowTargetInset, Width: flowTarget, Height: flowTarget}
+		out.FoldAt = graph.Point{X: out.Target.X + flowTarget/2, Y: out.Target.Y + flowTarget/2}
+	}
+	for i, line := range bandTitle(out.Title, itoa(documents), room, size) {
+		out.Lines = append(out.Lines, graph.Line{Text: line, At: graph.Point{X: span.Start + flowTitleInset, Y: flowTitleLine + i*flowTitleStep}})
+	}
+	return out
+}
+
+// bandTitle is the lines of the title of a column, two at most, without the
+// count that follows the last one. A count that does not fit after a title
+// of two words or more takes the last word down with it, so that it does not
+// stand alone on its line.
+func bandTitle(title, count string, room, size int) []string {
+	lines := graph.Wrap(title+" "+count, room, 2, size)
+	last := len(lines) - 1
+	if at := strings.LastIndex(title, " "); at >= 0 && lines[last] == count {
+		return []string{title[:at], title[at+1:]}
+	}
+	lines[last] = strings.TrimSuffix(strings.TrimSuffix(lines[last], count), " ")
+	return lines
+}
+
+// stacked gives a group box the places of what marks it as a group, from its
+// layout: the second edge behind it, the unfold mark on its top right corner
+// and the shares of its bar.
+func stacked(b FlowBox) FlowBox {
+	l := b.Layout
+	b.Stack = graph.Box{X: l.X + flowStack, Y: l.Y - flowStack, Width: l.Width - 2*flowStack, Height: l.Height}
+	b.Mark = graph.Point{X: l.X + l.Width - flowStack - flowMark, Y: l.Y - flowStack/2}
+	b.Shares = spread(b.Shares, l.Bar, l.BarWidth)
+	return b
+}
+
+// spread places the shares of a bar in a strip from at that is width wide,
+// with a gap between two of them. Each share is as wide as its part of the
+// documents and no narrower than the least width; the largest share takes
+// what the rounding leaves over or gives up what the least widths add.
+func spread(shares []FlowShare, at graph.Point, width int) []FlowShare {
+	out := slices.Clone(shares)
+	room := width - flowShareGap*(len(out)-1)
+	total, largest := 0, 0
+	for i, s := range out {
+		total += s.Count
+		if s.Count > out[largest].Count {
+			largest = i
+		}
+	}
+	spare := room
+	for i := range out {
+		out[i].Width = max(room*out[i].Count/total, flowShareMin)
+		spare -= out[i].Width
+	}
+	for i := range out {
+		if i == largest {
+			out[i].Width += spare
+		}
+		out[i].X, out[i].Y, out[i].Height = at.X, at.Y, graph.BarHeight
+		at.X += out[i].Width + flowShareGap
 	}
 	return out
 }
@@ -256,10 +348,11 @@ func (f flowBuilder) clusters() ([]graph.Cluster, []Control) {
 
 // columnFold is the link that unfolds every folded group of a column with
 // groups, or folds every group of it with two documents or more off the path
-// of the focus; nil for a column without such a group.
-func (f flowBuilder) columnFold(c snapshot.Column) *Control {
+// of the focus, and whether it unfolds; nil for a column without such a
+// group.
+func (f flowBuilder) columnFold(c snapshot.Column) (fold *Control, unfolds bool) {
 	if !groupedColumns[c] {
-		return nil
+		return nil, false
 	}
 	s := f.sel
 	var folded, open []string
@@ -286,15 +379,15 @@ func (f flowBuilder) columnFold(c snapshot.Column) *Control {
 		for _, g := range folded {
 			v = s.toggled(v, c, g, true)
 		}
-		return &Control{Text: "Unfold", Name: "Unfold " + title, Href: f.b.flowURL(v, s.boxes[s.boxOf[groupKey(c, folded[0])]].items[0])}
+		return &Control{Text: "Unfold", Name: "Unfold " + title, Href: f.b.flowURL(v, s.boxes[s.boxOf[groupKey(c, folded[0])]].items[0])}, true
 	case len(open) > 0:
 		v := s.view
 		for _, g := range open {
 			v = s.toggled(v, c, g, false)
 		}
-		return &Control{Text: "Fold", Name: "Fold " + title, Href: f.b.flowURL(v, groupKey(c, open[0]))}
+		return &Control{Text: "Fold", Name: "Fold " + title, Href: f.b.flowURL(v, groupKey(c, open[0]))}, false
 	}
-	return nil
+	return nil, false
 }
 
 // line is one line of the view in the words of the drawing.
@@ -394,33 +487,55 @@ func (f flowBuilder) leads(l selLine) FlowLeads {
 	return FlowLeads{To: to.Key, Target: Value{Text: name, URL: to.Href}, Kinds: kinds, Detail: details, Count: len(l.links), Words: words, Inside: l.inside}
 }
 
-// legend explains the line styles of the families of the view, the roles of
-// the boxes and the frame of a package when the drawing has one.
+// legend is the key of the drawing: a sample of each line style that the
+// drawing draws and of each role that a box of the view has, and the
+// sentences that say how to read them, the groups, the frame of a package
+// when the drawing has one, and the path of a focus.
 func (f flowBuilder) legend(clusters bool) FlowLegend {
 	var out FlowLegend
+	s := f.sel
+	drawn := map[route.LinkFamily]bool{}
+	for _, at := range s.drawnLines() {
+		drawn[s.lines[at].family] = true
+	}
 	for _, family := range route.LinkFamilies {
-		if slices.Contains(f.sel.view.Families(), family) {
+		if drawn[family] {
 			n := familyNames[family]
-			out.Lines = append(out.Lines, LegendLine{Family: family, Name: n.style, Meaning: n.name + " (" + n.meaning + ")."})
+			out.Lines = append(out.Lines, LegendLine{Family: family, Name: n.name})
+			out.Help = append(out.Help, n.style+": "+n.name+" ("+n.meaning+").")
 		}
 	}
-	out.Boxes = []LegendBox{
-		{Tone: Attention, Name: "Blue box", Meaning: "An action is due."},
-		{Tone: Risk, Name: "Red box with a dashed border", Meaning: "Failing."},
-		{Tone: Positive, Name: "Green box", Meaning: "Done, or in force."},
-		{Tone: Neutral, Name: "Plain box", Meaning: "Waiting, or nothing to do."},
-		{Tone: Neutral, Old: true, Name: "Grey box", Meaning: "Deprecated, corrected, or not in the bundle."},
-	}
-	if f.sel.view.Focus != "" {
-		out.Boxes = append(out.Boxes, LegendBox{Tone: Neutral, Focus: FocusSelf, Name: "Thick border", Meaning: "The focused document."})
-		if f.sel.view.DimRest {
-			out.Boxes = append(out.Boxes, LegendBox{Tone: Neutral, Focus: FocusRest, Name: "Dimmed box", Meaning: "Off the path of the focus."})
+	has := func(match func(FlowBox) bool) bool { return slices.ContainsFunc(f.boxes, match) }
+	role := func(name string, b LegendBox, match func(FlowBox) bool) {
+		if has(match) {
+			out.Boxes = append(out.Boxes, b)
+			out.Help = append(out.Help, name+": "+b.Meaning)
 		}
-		out.Notes = append(out.Notes, "A thick line lies on the path of the focus.")
 	}
-	if clusters {
-		out.Notes = append(out.Notes, "A dotted frame holds the work items of one package.")
+	toned := func(t Tone) func(FlowBox) bool {
+		return func(b FlowBox) bool { return b.Tone == t && !b.Old && b.Focus != FocusRest }
 	}
-	out.Notes = append(out.Notes, "A number on a line: the line stands for that many links.", "A group has the tone of its most urgent document.", "An arrowhead marks the downstream document, also on a line that leads back to an earlier phase.")
+	role("Blue box", LegendBox{Tone: Attention, Meaning: "An action is due."}, toned(Attention))
+	role("Red box with a dashed border", LegendBox{Tone: Risk, Meaning: "Failing."}, toned(Risk))
+	role("Green box", LegendBox{Tone: Positive, Meaning: "Done, or in force."}, toned(Positive))
+	role("Plain box", LegendBox{Tone: Neutral, Meaning: "Waiting, or nothing to do."}, toned(Neutral))
+	role("Grey box", LegendBox{Tone: Neutral, Old: true, Meaning: "Deprecated, corrected, or not in the bundle."}, func(b FlowBox) bool { return b.Old && b.Focus != FocusRest })
+	role("Thick border", LegendBox{Tone: Neutral, Focus: FocusSelf, Meaning: "The focused document."}, func(b FlowBox) bool { return b.Focus == FocusSelf })
+	role("Dimmed box", LegendBox{Tone: Neutral, Focus: FocusRest, Meaning: "Off the path of the focus."}, func(b FlowBox) bool { return b.Focus == FocusRest })
+	note := func(sentence string, applies bool) {
+		if applies {
+			out.Help = append(out.Help, sentence)
+		}
+	}
+	focused := has(func(b FlowBox) bool { return b.Focus == FocusSelf })
+	note("A thick line lies on the path of the focus.", focused)
+	note("The work chain of each work item on the path comes with it.", focused && slices.Contains(s.view.Families(), route.ChainLinks))
+	note("Select a document to focus on it: the drawing then shows the path of that document.", has(func(b FlowBox) bool { return b.FocusAt != "" }))
+	note("A box with a second edge and a plus mark is a folded group: select it to unfold it. Its bar shows the share of each state, and it has the tone of its most urgent document.", has(func(b FlowBox) bool { return b.Kind == GroupBox }))
+	note("Groups with more than "+itoa(foldAbove)+" documents are folded.", s.byRule)
+	note("A dotted frame holds the work items of one package.", clusters)
+	note("A box names its kind only when the title of its phase does not give it.", true)
+	note("A number on a line: the line stands for that many links.", true)
+	note("An arrowhead marks the downstream document, also on a line that leads back to an earlier phase.", true)
 	return out
 }

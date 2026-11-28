@@ -14,32 +14,42 @@ import (
 // Flow is the flow page of a bundle: one view of its documents as boxes in
 // the columns of their phases with the links between them, the focus panel
 // of a focus view, the notices, the controls that change the view, the
-// legend, the list that says what the drawing shows in words and what the
-// view hides.
+// legend, what the view hides, and the list that says what the drawing shows
+// in words, with the size of the drawing. Changes says how the view differs
+// from the default view, or names what the controls change when it does not
+// differ; Reset leads back to the default view and is nil for it.
 type Flow struct {
 	Focus    *FlowFocus
 	Notices  []Notice
 	Controls []ControlRow
-	Reset    Value
+	Changes  string
+	Reset    *Value
 	Graph    FlowGraph
 	Legend   FlowLegend
-	List     []FlowColumnList
 	Hidden   []Value
+	List     []FlowColumnList
+	Size     string
 }
 
-// ControlRow is one row of the controls: its label and its options.
+// ControlRow is one row of the controls: its label and its options. The
+// options of a Choice exclude each other; the options of every other row
+// switch on and off one by one. Note says what an option of the row gives.
 type ControlRow struct {
 	Label   string
 	Options []Control
+	Choice  bool
+	Note    string
 }
 
 // Control is one link that changes the view. Name is the accessible name,
-// which says what the link does; Current marks the option in force.
+// which says what the link does; Current marks the option in force. Family
+// is the link family whose line style the option shows.
 type Control struct {
 	Text    string
 	Name    string
 	Href    string
 	Current bool
+	Family  route.LinkFamily
 }
 
 // FlowFocus is the panel of a focus view: the focused document, its page,
@@ -54,33 +64,42 @@ type FlowFocus struct {
 	Clear   Value
 }
 
-// FlowGraph is the drawing of a view: its caption, its size, the height of
-// the column titles above the boxes, the bands of the columns, the clusters
-// of the work packages, the boxes and the lines. The layout of the boxes,
-// clusters and lines starts below the column titles.
+// FlowGraph is the drawing of a view: its caption, the size of its text, its
+// size, the height of the column titles above the boxes, the bands of the
+// columns, the clusters of the work packages, the boxes and the lines. The
+// layout of the boxes, clusters and lines starts below the column titles.
+// Fits reports that the drawing is no wider than the width it is fitted to.
+// MarkRadius is the radius of the unfold mark of a group box.
 type FlowGraph struct {
-	Caption  string
-	Width    int
-	Height   int
-	Head     int
-	Bands    []FlowBand
-	Clusters []FlowCluster
-	Boxes    []FlowBox
-	Lines    []FlowLine
+	Caption    string
+	FontSize   int
+	Fits       bool
+	Width      int
+	Height     int
+	Head       int
+	MarkRadius int
+	Bands      []FlowBand
+	Clusters   []FlowCluster
+	Boxes      []FlowBox
+	Lines      []FlowLine
 }
 
-// FlowBand is one column of the drawing: its title, the number of documents
-// it shows, the link that folds or unfolds its groups, its place, the
-// baselines of its title and its fold link above the boxes, the area that
-// takes a tap on the fold link, and whether it takes the second fill.
+// FlowBand is one column of the drawing: the element ID of its head, its
+// title, the lines of the title above the boxes, the number of documents it
+// shows, which follows the last line, the link that folds or unfolds its
+// groups and whether it unfolds, its place, the middle of the mark of the
+// fold link and the area that takes a tap on it, and whether it takes the
+// second fill.
 type FlowBand struct {
 	Column    snapshot.Column
+	Anchor    string
 	Title     string
+	Lines     []graph.Line
 	Count     int
 	Fold      *Control
+	Unfolds   bool
 	X         int
 	Width     int
-	TitleAt   graph.Point
 	FoldAt    graph.Point
 	Target    graph.Box
 	Alternate bool
@@ -113,26 +132,47 @@ const (
 
 // FlowBox is one box of the drawing. Key names it in the view, Anchor is its
 // element ID. Href leads to the page of the document, or to the view with the
-// group unfolded. State holds the words of a document, or the counts by word
-// of a group, and Tone the most urgent tone of them. Inner counts the links
-// inside its column that the box stands for. FocusAt is the view focused on
-// the document, Old marks deprecated and corrected documents and the
-// documents outside the bundle, and Name is the accessible name of its link.
+// group unfolded, and FocusAt to the view focused on the document. Action is
+// where the box leads in the drawing: the focus view of a document, the page
+// of the focused document or of the close-out of a seed, or the view with the
+// group unfolded. Name is the accessible name of that link. Label is the
+// eyebrow that the drawing shows: none for a document whose kind the title of
+// its column gives. State holds the words of a document, or the counts by
+// word of a group, and Tone the most urgent tone of them. Old marks
+// deprecated and corrected documents and the documents outside the bundle.
+// A group box has the shares of its bar, the second edge behind it and the
+// middle of its unfold mark.
 type FlowBox struct {
 	Key     string
 	Anchor  string
 	Kind    BoxKind
 	Eyebrow string
+	Label   string
 	Title   string
 	Name    string
 	Href    string
+	FocusAt string
+	Action  string
 	State   []Value
 	Tone    Tone
-	Inner   int
 	Focus   FocusRole
-	FocusAt string
 	Old     bool
 	Layout  graph.Box
+	Shares  []FlowShare
+	Stack   graph.Box
+	Mark    graph.Point
+}
+
+// FlowShare is one part of the bar of a group box: the tone of one state
+// word, the number of documents with that word and the place and size of
+// the part, which is as wide as their share of the group.
+type FlowShare struct {
+	Tone   Tone
+	Count  int
+	X      int
+	Y      int
+	Width  int
+	Height int
 }
 
 // FlowLine is one line of the drawing: the keys of its boxes, the family of
@@ -152,29 +192,27 @@ type FlowLine struct {
 	Route  graph.Route
 }
 
-// FlowLegend explains the drawing in words: each line style of the families
-// that the view shows, each role of a box, and the notes on counts and tones.
+// FlowLegend is the key of the drawing: a sample of each line style and of
+// each role of a box that the view holds, and the sentences that say how to
+// read the drawing.
 type FlowLegend struct {
 	Lines []LegendLine
 	Boxes []LegendBox
-	Notes []string
+	Help  []string
 }
 
-// LegendLine is the line style of one family and what the family holds.
+// LegendLine is the line style of one family with the name of the family.
 type LegendLine struct {
-	Family  route.LinkFamily
-	Name    string
-	Meaning string
+	Family route.LinkFamily
+	Name   string
 }
 
 // LegendBox is one role of a box: its tone, whether it is the panel of old
-// and outside documents, the focus or the dimmed rest, its name in words and
-// what it means.
+// and outside documents, the focus or the dimmed rest, and what it means.
 type LegendBox struct {
 	Tone    Tone
 	Old     bool
 	Focus   FocusRole
-	Name    string
 	Meaning string
 }
 
@@ -208,19 +246,37 @@ type FlowLeads struct {
 
 // The sizes of the drawing of the flow, in pixels.
 const (
-	flowBoxWidth = 200
-	flowLayerGap = 64
-	flowNodeGap  = 16
-	// flowHead is the room of the column titles: the title and the line of
-	// the fold link, each on its baseline, from the inset of the band.
-	flowHead       = 48
-	flowTitleLine  = 20
-	flowFoldLine   = 38
-	flowTitleInset = 12
-	// flowTarget is the height of the area that takes a tap on the fold link
-	// of a column, at the foot of the head: the least size of a target in
-	// WCAG 2.5.8, as a line of text is shorter.
-	flowTarget = 24
+	// flowFit is the width the drawing aims to stay within: the content of
+	// the page in a window of 1280px with a scroll bar, less the border of
+	// the card. The boxes and the gaps shrink from their most to their least
+	// size until the layers fit.
+	flowFit         = 1212
+	flowBoxWidth    = 176
+	flowMinBoxWidth = 96
+	flowLayerGap    = 56
+	flowMinLayerGap = 24
+	flowNodeGap     = 16
+	// flowHead is the room of the column titles: a title of two lines at
+	// most from the inset of the band, with the fold link at its right.
+	flowHead       = 44
+	flowTitleLine  = 18
+	flowTitleStep  = 15
+	flowTitleInset = 10
+	// flowTarget is the side of the square that takes a tap on the fold link
+	// of a column: the least size of a target in WCAG 2.5.8. flowTargetInset
+	// is its distance from the top and the right side of the band.
+	flowTarget      = 24
+	flowTargetInset = 4
+	// flowStack is how far the second edge of a group box stands out above
+	// the box and in from its sides, and flowMark the radius of its unfold
+	// mark, which sits on the top edge that far in from the right corner.
+	flowStack = 4
+	flowMark  = 8
+	// flowShareGap parts two shares of the bar of a group, and
+	// flowShareMin is the least width of a share, so one document of many
+	// still shows.
+	flowShareGap = 2
+	flowShareMin = 3
 )
 
 // columnTitles are the titles of the columns.
@@ -265,15 +321,17 @@ func (s site) flowPage(b *bundle, view route.FlowView) (content, bool) {
 		return content{}, false
 	}
 	f := flowBuilder{b: b, sel: &sel}
-	page := Flow{Notices: f.notices(), Controls: f.controls(), Reset: link("Reset the view", b.flowURL(route.FlowView{}, ""))}
+	page := Flow{Notices: f.notices(), Controls: f.controls()}
+	page.Changes, page.Reset = f.changes()
 	f.boxes = make([]FlowBox, len(sel.boxes))
 	for i := range sel.boxes {
 		f.boxes[i] = f.box(i)
 	}
 	page.Graph = f.graph()
-	page.List = f.list()
 	page.Legend = f.legend(len(page.Graph.Clusters) > 0)
 	page.Hidden = f.hidden()
+	page.List = f.list()
+	page.Size = count(len(page.Graph.Boxes), "box", "boxes") + ", " + count(len(page.Graph.Lines), "line", "lines")
 	if sel.view.Focus != "" {
 		page.Focus = f.focus()
 	}
@@ -330,19 +388,7 @@ func (f flowBuilder) lead() string {
 		}
 	}
 	if s.view.Focus != "" {
-		reach := "1 step"
-		switch n := s.view.StepCount(); {
-		case n == route.AllSteps:
-			reach = "every step"
-		case n > 1:
-			reach = itoa(n) + " steps"
-		}
-		side := map[route.Around]string{route.AroundBoth: " each way", route.AroundUp: " upstream", route.AroundDown: " downstream"}[s.view.Around]
-		rest := " The other documents are hidden."
-		if s.view.DimRest {
-			rest = " The other documents are dimmed."
-		}
-		return count(len(s.path), "document", "documents") + " on the path of " + f.title(string(s.view.Focus)) + ", " + reach + side + "." + rest
+		return count(len(s.path), "document", "documents") + " on the path of " + f.title(string(s.view.Focus)) + "."
 	}
 	noun := "current document"
 	if s.view.Old {
@@ -353,14 +399,6 @@ func (f flowBuilder) lead() string {
 		out += " and " + count(seeds, "follow-up seed", "follow-up seeds")
 	}
 	out += " in " + count(len(f.bands()), "phase", "phases") + ", with " + count(f.links(), "link", "links") + "."
-	switch {
-	case s.view.Fold == route.FoldAll:
-		out += " Every group is folded."
-	case s.view.Fold == route.FoldNone:
-		out += " Every group is unfolded."
-	case s.byRule:
-		out += " Groups with more than " + itoa(foldAbove) + " documents are folded."
-	}
 	return out
 }
 

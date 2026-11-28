@@ -21,6 +21,7 @@ var functions = template.FuncMap{
 	"points":  points,
 	"cell":    cell,
 	"percent": percent,
+	"inc":     func(i int) int { return i + 1 },
 	"spaced":  spaced,
 	"facts":   func(a, b []screen.Fact) []screen.Fact { return append(append([]screen.Fact{}, a...), b...) },
 	"join":    func(list []string) string { return strings.Join(list, ", ") },
@@ -52,9 +53,9 @@ type textLines struct {
 // The size of the pill of a count on a line, for the digits of the extra
 // small font size.
 const (
-	pillHeight = 18
+	pillHeight = 16
 	pillDigit  = 7
-	pillPad    = 6
+	pillPad    = 4
 	// pillDrop is the distance from the middle of the pill down to the
 	// baseline of its digits.
 	pillDrop = 4

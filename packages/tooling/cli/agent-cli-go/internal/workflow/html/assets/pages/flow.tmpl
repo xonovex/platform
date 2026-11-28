@@ -1,12 +1,19 @@
 {{define "flow-rows" -}}
 {{range .}}
+{{- $row := .}}
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">{{.Label}}</span>
-<ul class="flow-controls__list" aria-label="{{.Label}}">
+<ul class="flow-controls__list"{{if .Choice}} data-choice="true"{{end}} aria-label="{{.Label}}">
 {{- range .Options}}
-<li class="flow-controls__item"><a class="flow-controls__link" href="{{.Href}}"{{with .Name}} aria-label="{{.}}"{{end}}{{if .Current}} aria-current="true"{{end}}>{{.Text}}</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="{{.Href}}"{{with .Name}} aria-label="{{.}}"{{end}}{{if .Current}} aria-current="true"{{end}}>
+{{- if not $row.Choice}}<svg class="flow-controls__check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect class="flow-controls__check-box" x="0.5" y="0.5" width="13" height="13" rx="3"/><path class="flow-controls__check-mark" d="M3.5 7.5l2.5 2.5 4.5-5.5"/></svg>{{end}}
+{{- with .Family}}<svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="{{.}}" x1="1" y1="6" x2="23" y2="6"/></svg>{{end}}
+{{- .Text}}</a></li>
 {{- end}}
 </ul>
+{{- with .Note}}
+<p class="flow-controls__note">{{.}}</p>
+{{- end}}
 </div>
 {{- end}}
 {{- end}}
@@ -22,31 +29,51 @@
 {{- with .Focus}}
 <section class="flow-focus" aria-labelledby="flow-focus-title">
 <div class="flow-focus__head">
+<div class="flow-focus__name">
 <p class="flow-focus__eyebrow eyebrow">{{.Box.Eyebrow}}</p>
 <h2 class="flow-focus__title" id="flow-focus-title">{{.Box.Title}}</h2>
 <p class="flow-focus__state">{{template "values" .Box.State}}</p>
-<a class="flow-focus__page button button--secondary button--sm" href="{{.Page.URL}}">{{.Page.Text}}</a>
 </div>
 <p class="flow-focus__counts">{{.Counts}}</p>
-<div class="flow-focus__options flow-controls">
+<p class="flow-focus__actions"><a class="button button--secondary button--sm" href="{{.Page.URL}}">{{.Page.Text}}</a> <a class="button button--secondary button--sm" href="{{.Clear.URL}}">{{.Clear.Text}}</a></p>
+</div>
+<div class="flow-controls flow-controls--inline">
 {{- template "flow-rows" .Options}}
 </div>
-<p class="flow-focus__clear"><a class="button button--secondary button--sm" href="{{.Clear.URL}}">{{.Clear.Text}}</a></p>
 </section>
 {{- end}}
-<section class="flow-controls" id="flow-controls" aria-labelledby="flow-controls-title">
-<h2 class="visually-hidden" id="flow-controls-title">Change the view</h2>
-{{- template "flow-rows" .Controls}}
-<p class="flow-controls__reset"><a class="button button--secondary button--sm" href="{{.Reset.URL}}">{{.Reset.Text}}</a></p>
-</section>
+{{- $changes := .Changes}}
+{{- $controls := .Controls}}
+{{- $reset := .Reset}}
+{{- $legend := .Legend}}
 {{- with .Graph}}
 {{- $graph := .}}
+{{- if .Boxes}}
+<nav class="flow-phases"{{if .Fits}} data-fits="true"{{end}} aria-label="Phases of the drawing">
+<ol class="flow-phases__list">
+{{- range .Bands}}
+<li class="flow-phases__step"><a class="flow-phases__link" href="#{{.Anchor}}">{{.Title}} <span class="flow-phases__count">{{.Count}}</span></a></li>
+{{- end}}
+</ol>
+</nav>
+{{- end}}
 <figure class="flow-graph" aria-labelledby="flow-graph-caption">
+<div class="flow-graph__head">
+<details class="flow-graph__view disclosure">
+<summary class="disclosure__summary flow-graph__view-summary"><h2 class="flow-graph__view-title">Change the view</h2> <span class="flow-graph__changes">{{$changes}}</span></summary>
+<div class="flow-graph__controls flow-controls" id="flow-controls">
+{{- template "flow-rows" $controls}}
+</div>
+</details>
+{{- with $reset}}
+<a class="flow-graph__reset button button--secondary button--sm" href="{{.URL}}">{{.Text}}</a>
+{{- end}}
+</div>
 <a class="flow-graph__skip" href="#flow-list">Skip the drawing to the list of links</a>
 <figcaption class="flow-graph__caption visually-hidden" id="flow-graph-caption">{{.Caption}}</figcaption>
 {{- if .Boxes}}
-<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="{{.Caption}}. It scrolls sideways. The list below gives every link in words.">
-<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" font-size="{{font}}">
+<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="{{.Caption}}.{{if not .Fits}} It scrolls sideways.{{end}} The list below gives every link in words.">
+<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" font-size="{{.FontSize}}">
 <g aria-hidden="true">
 {{- range .Bands}}
 <rect class="flow-graph__band" data-alternate="{{.Alternate}}" x="{{.X}}" y="0" width="{{.Width}}" height="{{$graph.Height}}"/>
@@ -54,10 +81,19 @@
 </g>
 {{- range .Bands}}
 {{- $band := .}}
-<text class="flow-graph__column-title" x="{{.TitleAt.X}}" y="{{.TitleAt.Y}}">{{.Title}} <tspan class="flow-graph__column-count">{{.Count}}</tspan></text>
+<g class="flow-graph__column" id="{{.Anchor}}">
+<rect class="flow-graph__column-area" x="{{.X}}" y="0" width="{{.Width}}" height="{{$graph.Head}}"/>
+<text class="flow-graph__column-title">
+{{- range $i, $line := .Lines}}<tspan x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}{{if eq (inc $i) (len $band.Lines)}}{{if .Text}} {{end}}<tspan class="flow-graph__column-count">{{$band.Count}}</tspan>{{end}}</tspan>{{end -}}
+</text>
 {{- with .Fold}}
-<a class="flow-graph__column-link" href="{{.Href}}" aria-label="{{.Name}}"><rect class="flow-graph__target" x="{{$band.Target.X}}" y="{{$band.Target.Y}}" width="{{$band.Target.Width}}" height="{{$band.Target.Height}}"/><text x="{{$band.FoldAt.X}}" y="{{$band.FoldAt.Y}}">{{.Text}}</text></a>
+<a class="flow-graph__column-link" href="{{.Href}}" aria-label="{{.Name}}">
+<title>{{.Name}}</title>
+<rect class="flow-graph__target" x="{{$band.Target.X}}" y="{{$band.Target.Y}}" width="{{$band.Target.Width}}" height="{{$band.Target.Height}}" rx="4"/>
+<path class="flow-graph__mark" transform="translate({{$band.FoldAt.X}} {{$band.FoldAt.Y}})" d="{{if $band.Unfolds}}M-4 0H4M0 -4V4{{else}}M-4 0H4{{end}}"/>
+</a>
 {{- end}}
+</g>
 {{- end}}
 <g transform="translate(0 {{.Head}})">
 {{- range .Clusters}}
@@ -85,18 +121,26 @@
 {{- end}}
 </g>
 {{- range .Boxes}}
-{{- if .Href}}
-<a class="flow-graph__node" id="{{.Anchor}}" href="{{.Href}}" data-box="{{.Kind}}" data-tone="{{.Tone}}"{{with .Focus}} data-focus="{{.}}"{{end}}{{if .Old}} data-old="true"{{end}}>
+{{- if .Action}}
+<a class="flow-graph__node" id="{{.Anchor}}" href="{{.Action}}" data-box="{{.Kind}}" data-tone="{{.Tone}}"{{with .Focus}} data-focus="{{.}}"{{end}}{{if .Old}} data-old="true"{{end}}>
 {{- else}}
 <g class="flow-graph__node" id="{{.Anchor}}" data-box="{{.Kind}}" data-tone="{{.Tone}}"{{with .Focus}} data-focus="{{.}}"{{end}}{{if .Old}} data-old="true"{{end}}>
 {{- end}}
 <title>{{.Name}}</title>
+{{- if eq .Kind "group"}}
+<rect class="flow-graph__box" x="{{.Stack.X}}" y="{{.Stack.Y}}" width="{{.Stack.Width}}" height="{{.Stack.Height}}" rx="6"/>
+{{- end}}
 <rect class="flow-graph__box" x="{{.Layout.X}}" y="{{.Layout.Y}}" width="{{.Layout.Width}}" height="{{.Layout.Height}}" rx="6"/>
 {{- template "flow-text" (lines "eyebrow" .Layout.Eyebrow)}}
 {{- template "flow-text" (lines "title" .Layout.Title)}}
+{{- range .Shares}}
+<rect class="flow-graph__share" data-tone="{{.Tone}}" x="{{.X}}" y="{{.Y}}" width="{{.Width}}" height="{{.Height}}" rx="1"/>
+{{- end}}
 {{- template "flow-text" (lines "state" .Layout.Status)}}
-{{- template "flow-text" (lines "inner" .Layout.Notes)}}
-{{- if .Href}}
+{{- if eq .Kind "group"}}
+<g class="flow-graph__unfold" transform="translate({{.Mark.X}} {{.Mark.Y}})"><circle class="flow-graph__box" r="{{$graph.MarkRadius}}"/><path class="flow-graph__mark" d="M-3.5 0H3.5M0 -3.5V3.5"/></g>
+{{- end}}
+{{- if .Action}}
 </a>
 {{- else}}
 </g>
@@ -108,28 +152,33 @@
 {{- else}}
 <div class="empty-state"><p class="empty-state__title">The view shows no documents.</p></div>
 {{- end}}
-</figure>
-{{- end}}
-{{- with .Legend}}
-<section class="flow-legend" aria-labelledby="flow-legend-title">
-<h2 class="flow-legend__title" id="flow-legend-title">Legend</h2>
-<dl class="flow-legend__list">
+{{- with $legend}}
+<div class="flow-legend">
+<ul class="flow-legend__list" aria-label="Key of the drawing">
 {{- range .Lines}}
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><line class="flow-legend__line" data-family="{{.Family}}" x1="1" y1="6" x2="31" y2="6"/></svg>{{.Name}}</dt><dd class="flow-legend__meaning">{{.Meaning}}</dd></div>
+<li class="flow-legend__key"><svg class="flow-legend__sample" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line class="flow-legend__line" data-family="{{.Family}}" x1="1" y1="6" x2="23" y2="6"/></svg>{{.Name}}</li>
 {{- end}}
 {{- range .Boxes}}
-<div class="flow-legend__key"><dt class="flow-legend__term"><svg class="flow-legend__sample" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="{{.Tone}}"{{if .Old}} data-old="true"{{end}}{{with .Focus}} data-focus="{{.}}"{{end}} x="1" y="1" width="30" height="18" rx="4"/></svg>{{.Name}}</dt><dd class="flow-legend__meaning">{{.Meaning}}</dd></div>
+<li class="flow-legend__key"><svg class="flow-legend__sample" width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="{{.Tone}}"{{if .Old}} data-old="true"{{end}}{{with .Focus}} data-focus="{{.}}"{{end}} x="1" y="1" width="16" height="12" rx="3"/></svg>{{.Meaning}}</li>
 {{- end}}
-</dl>
+</ul>
+<details class="flow-legend__help disclosure">
+<summary class="disclosure__summary flow-legend__summary">How to read the drawing</summary>
 <ul class="flow-legend__notes">
-{{- range .Notes}}
+{{- range .Help}}
 <li class="flow-legend__note">{{.}}</li>
 {{- end}}
 </ul>
-</section>
+</details>
+</div>
 {{- end}}
-<section class="flow-list" id="flow-list" tabindex="-1" aria-labelledby="flow-list-title">
-<h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2>
+</figure>
+{{- end}}
+{{- with .Hidden}}
+<p class="flow-graph__hidden">{{template "sentence" .}}</p>
+{{- end}}
+<details class="flow-list disclosure" aria-labelledby="flow-list-title">
+<summary class="disclosure__summary flow-list__summary" id="flow-list"><h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2> <span class="flow-list__size">{{.Size}}</span></summary>
 {{- range $i, $column := .List}}
 <section class="flow-list__column" aria-labelledby="flow-list-{{$i}}">
 <h3 class="flow-list__heading" id="flow-list-{{$i}}">{{.Title}}</h3>
@@ -155,8 +204,5 @@
 </ul>
 </section>
 {{- end}}
-{{- with .Hidden}}
-<p class="flow-list__hidden"><span class="flow-list__hidden-label">Hidden in this view:</span> {{template "sentence" .}}</p>
-{{- end}}
-</section>
+</details>
 {{- end}}

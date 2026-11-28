@@ -8,14 +8,15 @@ package graph
 
 import "cmp"
 
-// Node is one node to draw: an eyebrow of one line above the title, a title,
-// a status and notes below it, each wrapped to the width of a box. A node
-// without an eyebrow or notes has no line for them.
+// Node is one node to draw: an eyebrow above the title, a title and a status
+// below it, each wrapped to the width of a box. A node without an eyebrow has
+// no line for it. Bar keeps a strip between the title and the status for a
+// bar that the caller draws.
 type Node struct {
 	Eyebrow string
 	Title   string
 	Status  string
-	Notes   []string
+	Bar     bool
 }
 
 // Edge leads from the node at index From to the node at index To of the list
@@ -40,16 +41,18 @@ type Line struct {
 }
 
 // Box is the box of one node with its lines of text, or of one cluster with
-// its title.
+// its title. Bar is the top left corner of the strip of a node with a bar,
+// BarWidth wide and BarHeight high.
 type Box struct {
-	X       int
-	Y       int
-	Width   int
-	Height  int
-	Eyebrow []Line
-	Title   []Line
-	Status  []Line
-	Notes   []Line
+	X        int
+	Y        int
+	Width    int
+	Height   int
+	Eyebrow  []Line
+	Title    []Line
+	Status   []Line
+	Bar      Point
+	BarWidth int
 }
 
 // Cubic is one cubic Bézier segment of a route, from the end of the segment
@@ -104,22 +107,32 @@ type Span struct {
 // band, and an edge to an earlier band is laid out reversed. Without bands the
 // layer of a node is the longest path over every edge. BoxWidth, LayerGap and
 // NodeGap override the width of a box, the gap between two layers and the gap
-// between two neighbors in a layer. The zero Options lay out top to bottom
-// with the default sizes.
+// between two neighbors in a layer. Compact sets the text of the boxes in the
+// small size, with less padding and one more line for the eyebrow and for the
+// title. Fit is the width that a left to right drawing aims to stay within:
+// the boxes take a width from MinBoxWidth to BoxWidth and the layers a gap
+// from MinLayerGap to LayerGap, the largest that fit the number of layers.
+// The zero Options lay out top to bottom with the default sizes.
 type Options struct {
-	Direction Direction
-	Band      []int
-	Clusters  []Cluster
-	BoxWidth  int
-	LayerGap  int
-	NodeGap   int
+	Direction   Direction
+	Band        []int
+	Clusters    []Cluster
+	BoxWidth    int
+	LayerGap    int
+	NodeGap     int
+	Compact     bool
+	Fit         int
+	MinBoxWidth int
+	MinLayerGap int
 }
 
-// Layout is the drawing of a graph: its size, one box for each node in the
-// order of the nodes, one route for each edge in the order of the edges, one
-// span for each band, which together cover the drawing, and one box for each
-// cluster in the order of the clusters.
+// Layout is the drawing of a graph: the size of the text that its lines
+// assume, its size, one box for each node in the order of the nodes, one
+// route for each edge in the order of the edges, one span for each band,
+// which together cover the drawing, and one box for each cluster in the order
+// of the clusters.
 type Layout struct {
+	FontSize int
 	Width    int
 	Height   int
 	Boxes    []Box
@@ -130,7 +143,8 @@ type Layout struct {
 
 // The sizes of the drawing in pixels.
 const (
-	// FontSize is the size of the text that Line positions assume.
+	// FontSize is the size of the text that Line positions assume in a
+	// drawing that is not compact.
 	FontSize   = 14
 	lineHeight = 18
 	// titleLines is the most lines of a title that a box shows; the node
@@ -154,10 +168,57 @@ const (
 	// ClusterTop is the height of the strip of a cluster frame above its
 	// members, which holds the title.
 	ClusterTop = clusterPad + clusterHead
+	// BarHeight is the height of the strip of a node with a bar, and barGap
+	// the room above and below it.
+	BarHeight = 4
+	barGap    = 3
 )
+
+// typeface is the sizes of the text of a box: the font size of the title and the
+// status, that of the eyebrow, the most lines of the eyebrow and of the
+// title, the height of a line, the distance from its top to its baseline, and
+// the padding of the box around the text.
+type typeface struct {
+	size         int
+	eyebrow      int
+	eyebrowLines int
+	titleLines   int
+	line         int
+	baseline     int
+	padLeft      int
+	padRight     int
+	padY         int
+	statusGap    int
+}
+
+// faceOf is the text of the default size, or of the compact size.
+func faceOf(compact bool) typeface {
+	if compact {
+		return typeface{size: 12, eyebrow: 11, eyebrowLines: 2, titleLines: 3, line: 15, baseline: 11, padLeft: 8, padRight: 8, padY: 7, statusGap: 2}
+	}
+	return typeface{size: FontSize, eyebrow: FontSize, eyebrowLines: 1, titleLines: titleLines, line: lineHeight, baseline: baseline, padLeft: padX, padRight: padRight, padY: padY, statusGap: statusGap}
+}
+
+// fitted is the width of a box and the gap between two layers that keep a
+// left to right drawing of that many layers within the width of Fit. The gap
+// is a quarter of the room of one layer and the box takes the rest; when the
+// box would be narrower than MinBoxWidth, the gap gives way first, down to
+// MinLayerGap, and then the drawing is wider than Fit.
+func fitted(layers int, o Options, width, gap int) (int, int) {
+	if o.Fit == 0 || o.Direction != LeftToRight || layers < 2 {
+		return width, gap
+	}
+	room := o.Fit - 2*margin
+	gap = min(max(room/layers/4, o.MinLayerGap), gap)
+	if (room-(layers-1)*gap)/layers < o.MinBoxWidth {
+		gap = max((room-layers*o.MinBoxWidth)/(layers-1), o.MinLayerGap)
+	}
+	return min(max((room-(layers-1)*gap)/layers, o.MinBoxWidth), width), gap
+}
 
 // config is what the options resolve to.
 type config struct {
+	typeface
 	lr       bool
 	width    int
 	layerGap int
@@ -174,6 +235,7 @@ func Lay(nodes []Node, edges []Edge, o Options) Layout {
 		return Layout{}
 	}
 	c := config{
+		typeface: faceOf(o.Compact),
 		lr:       o.Direction == LeftToRight,
 		width:    cmp.Or(o.BoxWidth, boxWidth),
 		layerGap: cmp.Or(o.LayerGap, rowGap),
@@ -185,6 +247,7 @@ func Lay(nodes []Node, edges []Edge, o Options) Layout {
 	v := verticesOf(layer, edges, up)
 	group := groups(v, o.Clusters)
 	rows := order(v, group)
+	c.width, c.layerGap = fitted(len(rows), o, c.width, c.layerGap)
 	return place(nodes, edges, up, v, rows, c, group, starts)
 }
 

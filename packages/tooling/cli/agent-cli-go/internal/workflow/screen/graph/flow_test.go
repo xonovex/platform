@@ -7,7 +7,7 @@ import (
 )
 
 // flow are the options of the flow page.
-var flow = Options{Direction: LeftToRight, BoxWidth: 200, LayerGap: 64, NodeGap: 16}
+var flow = Options{Direction: LeftToRight, Compact: true, Fit: 1212, BoxWidth: 176, MinBoxWidth: 96, LayerGap: 56, MinLayerGap: 24, NodeGap: 16}
 
 func with(o Options, band []int, clusters ...Cluster) Options {
 	o.Band, o.Clusters = band, clusters
@@ -15,7 +15,8 @@ func with(o Options, band []int, clusters ...Cluster) Options {
 }
 
 // sideways checks what every left to right layout keeps: each box is inside
-// the drawing and apart from every other, each line fits its box, each edge
+// the drawing and apart from every other, the boxes have one width within
+// the least and the most of the options, each line fits its box, each edge
 // leaves the right side of the box in the earlier layer and enters the left
 // side of the box in the later layer with its arrowhead at its target, and
 // the bands cover the drawing in order.
@@ -28,21 +29,31 @@ func sideways(t *testing.T, nodes []Node, edges []Edge, o Options) Layout {
 	if len(l.Boxes) != len(nodes) || len(l.Routes) != len(edges) {
 		t.Fatalf("%d boxes for %d nodes and %d routes for %d edges", len(l.Boxes), len(nodes), len(l.Routes), len(edges))
 	}
-	room := o.BoxWidth - padX - padRight
+	face := faceOf(o.Compact)
+	if l.FontSize != face.size {
+		t.Errorf("the drawing assumes the font size %d, want %d", l.FontSize, face.size)
+	}
 	for i, b := range l.Boxes {
-		if b.X < margin || b.Y < margin || b.X+b.Width > l.Width-margin || b.Y+b.Height > l.Height-margin || b.Width != o.BoxWidth {
+		if b.X < margin || b.Y < margin || b.X+b.Width > l.Width-margin || b.Y+b.Height > l.Height-margin {
 			t.Errorf("box %d %+v leaves the drawing %dx%d", i, b, l.Width, l.Height)
 		}
+		if b.Width != l.Boxes[0].Width || b.Width > o.BoxWidth || b.Width < o.MinBoxWidth {
+			t.Errorf("box %d is %d wide beside a box of %d, for %d to %d", i, b.Width, l.Boxes[0].Width, o.MinBoxWidth, o.BoxWidth)
+		}
+		room := b.Width - face.padLeft - face.padRight
 		for j := i + 1; j < len(l.Boxes); j++ {
 			q := l.Boxes[j]
 			if b.X < q.X+q.Width && q.X < b.X+b.Width && b.Y < q.Y+q.Height && q.Y < b.Y+b.Height {
 				t.Errorf("box %d overlaps box %d", i, j)
 			}
 		}
-		for _, line := range slices.Concat(b.Eyebrow, b.Title, b.Status, b.Notes) {
-			if line.At.X != b.X+padX || line.At.Y <= b.Y || line.At.Y >= b.Y+b.Height || width(line.Text) > room {
+		for _, line := range slices.Concat(b.Eyebrow, b.Title, b.Status) {
+			if line.At.X != b.X+face.padLeft || line.At.Y <= b.Y || line.At.Y >= b.Y+b.Height || width(line.Text, face.size) > room {
 				t.Errorf("box %d: line %+v does not fit", i, line)
 			}
+		}
+		if nodes[i].Bar != (b.BarWidth == room) || nodes[i].Bar && (b.Bar.X != b.X+face.padLeft || b.Bar.Y <= b.Title[len(b.Title)-1].At.Y || b.Bar.Y+BarHeight >= b.Status[0].At.Y-face.baseline+1) {
+			t.Errorf("box %d: the strip of the bar is %+v, %d wide, in %+v", i, b.Bar, b.BarWidth, b)
 		}
 	}
 	for i, r := range l.Routes {
@@ -92,13 +103,13 @@ func TestEachBandIsAColumnLeftToRight(t *testing.T) {
 	if len(l.Bands) != 3 || l.Boxes[1].X != l.Boxes[2].X || l.Boxes[1].Y >= l.Boxes[2].Y {
 		t.Errorf("bands %+v, decisions %+v and %+v", l.Bands, l.Boxes[1], l.Boxes[2])
 	}
-	if got := l.Boxes[1].X - (l.Boxes[0].X + l.Boxes[0].Width); got != 64 {
+	if got := l.Boxes[1].X - (l.Boxes[0].X + l.Boxes[0].Width); got != flow.LayerGap {
 		t.Errorf("the gap between two columns is %d", got)
 	}
 	if got := l.Boxes[2].Y - (l.Boxes[1].Y + l.Boxes[1].Height); got != 16 {
 		t.Errorf("the gap between two boxes of a column is %d", got)
 	}
-	if start := l.Routes[0].Start; start.X != l.Boxes[0].X+200 {
+	if start := l.Routes[0].Start; start.X != l.Boxes[0].X+flow.BoxWidth {
 		t.Errorf("a route leaves the right side of its box at %v", start)
 	}
 	if c := l.Routes[0].Curves[0]; c.C1.Y != l.Routes[0].Start.Y || c.C2.Y != c.End.Y {
@@ -136,7 +147,7 @@ func TestAnEdgeToAnEarlierBandIsReversedWithItsHeadAtItsTarget(t *testing.T) {
 func TestAnEmptyBandKeepsItsPlace(t *testing.T) {
 	for _, edges := range [][]Edge{{{0, 1}}, nil} {
 		l := sideways(t, named("Plan", "Close-out"), edges, with(flow, []int{0, 2}))
-		if len(l.Bands) != 3 || l.Bands[1].Size != 64 {
+		if len(l.Bands) != 3 || l.Bands[1].Size != flow.LayerGap {
 			t.Errorf("bands %+v with the edges %v", l.Bands, edges)
 		}
 	}
@@ -157,7 +168,7 @@ func TestTheMembersOfAClusterStayTogetherInsideTheirFrame(t *testing.T) {
 	if alone.Y < frame.Y+frame.Height && alone.Y+alone.Height > frame.Y {
 		t.Errorf("the item alone %+v overlaps the frame %+v", alone, frame)
 	}
-	if len(frame.Title) != 1 || frame.Title[0].At != (Point{frame.X + clusterPad, frame.Y + clusterPad + baseline}) || width(frame.Title[0].Text) > frame.Width-2*clusterPad {
+	if len(frame.Title) != 1 || frame.Title[0].At != (Point{frame.X + clusterPad, frame.Y + clusterPad + baseline}) || width(frame.Title[0].Text, l.FontSize) > frame.Width-2*clusterPad {
 		t.Errorf("the title of the frame is %+v", frame.Title)
 	}
 	if !reflect.DeepEqual(l.Clusters[1], Box{}) {
@@ -211,13 +222,68 @@ func TestTheLabelOfARouteLiesOnItsCurve(t *testing.T) {
 	}
 }
 
-func TestAnEyebrowAndNotesAddTheirLines(t *testing.T) {
-	b := boxOf(Node{Eyebrow: "Decision with a very long eyebrow that is clipped to one line", Title: "Refund window", Status: "settled", Notes: []string{"3 links in this phase", "Unfold"}}, 200)
-	if len(b.Eyebrow) != 1 || len(b.Title) != 1 || len(b.Status) != 1 || len(b.Notes) != 2 || b.Height != padY+5*lineHeight+statusGap+padY {
+func TestAnEyebrowAndABarAddTheirRoomToABox(t *testing.T) {
+	node := Node{Eyebrow: "Pull request description of a work item with a long title", Title: "Refunds", Status: "settled"}
+	plain := boxOf(Node{Title: node.Title, Status: node.Status}, 200, faceOf(false))
+	b := boxOf(node, 200, faceOf(false))
+	if len(b.Eyebrow) != 1 || len(b.Title) != 1 || len(b.Status) != 1 || b.Height != plain.Height+lineHeight || b.BarWidth != 0 {
 		t.Errorf("box %+v", b)
 	}
-	if b.Eyebrow[0].At.Y >= b.Title[0].At.Y || b.Status[0].At.Y >= b.Notes[0].At.Y {
+	if b.Eyebrow[0].At.Y >= b.Title[0].At.Y || b.Title[0].At.Y >= b.Status[0].At.Y {
 		t.Errorf("the lines are out of order: %+v", b)
+	}
+	face := faceOf(true)
+	node.Bar = true
+	small := boxOf(node, 96, face)
+	if len(small.Eyebrow) != face.eyebrowLines || len(small.Title) != 1 || small.Height != 2*face.padY+4*face.line+face.statusGap+BarHeight+2*barGap {
+		t.Errorf("compact box %+v", small)
+	}
+	if want := (Point{face.padLeft, face.padY + 3*face.line + face.statusGap + barGap}); small.Bar != want || small.BarWidth != 96-face.padLeft-face.padRight {
+		t.Errorf("the strip of the bar is at %+v, %d wide, want %+v", small.Bar, small.BarWidth, want)
+	}
+	if at := moved(small, 10, 20); at.Bar != (Point{small.Bar.X + 10, small.Bar.Y + 20}) || moved(plain, 10, 20).Bar != (Point{}) {
+		t.Errorf("the strip did not move with its box: %+v", at.Bar)
+	}
+}
+
+func TestTheBoxesAndTheGapsShrinkToFitTheLayers(t *testing.T) {
+	for _, c := range []struct {
+		layers, width, gap int
+	}{{1, 176, 56}, {4, 176, 56}, {7, 132, 42}, {9, 102, 32}, {10, 96, 24}, {24, 96, 24}} {
+		if width, gap := fitted(c.layers, flow, flow.BoxWidth, flow.LayerGap); width != c.width || gap != c.gap {
+			t.Errorf("%d layers get boxes of %d and gaps of %d, want %d and %d", c.layers, width, gap, c.width, c.gap)
+		}
+	}
+	free := flow
+	free.Fit = 0
+	down := flow
+	down.Direction = TopToBottom
+	for _, o := range []Options{free, down} {
+		if width, gap := fitted(12, o, 200, 64); width != 200 || gap != 64 {
+			t.Errorf("without a fit the boxes are %d and the gaps %d", width, gap)
+		}
+	}
+}
+
+func TestADrawingOfNinePhasesStaysWithinItsFit(t *testing.T) {
+	nodes := named("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine")
+	nodes[4].Bar = true
+	var edges []Edge
+	band := make([]int, len(nodes))
+	for i := range nodes {
+		band[i] = i
+		if i > 0 {
+			edges = append(edges, Edge{i - 1, i})
+		}
+	}
+	l := sideways(t, nodes, edges, with(flow, band))
+	if l.Width > flow.Fit || l.Boxes[0].Width != 102 || l.Boxes[1].X-l.Boxes[0].X-l.Boxes[0].Width != 32 {
+		t.Errorf("a drawing %d wide with boxes of %d", l.Width, l.Boxes[0].Width)
+	}
+	wide := with(flow, band)
+	wide.Compact, wide.Fit = false, 0
+	if l := sideways(t, nodes, edges, wide); l.Width <= flow.Fit || l.Boxes[0].Width != flow.BoxWidth {
+		t.Errorf("without a fit the drawing is %d wide with boxes of %d", l.Width, l.Boxes[0].Width)
 	}
 }
 
@@ -233,7 +299,7 @@ func large() ([]Node, []Edge, []int) {
 	for b, n := range sizes {
 		first[b] = len(nodes)
 		for range n {
-			nodes = append(nodes, Node{Eyebrow: "Document", Title: "A document of the flow with a title", Status: "settled", Notes: []string{"2 links in this phase"}})
+			nodes = append(nodes, Node{Eyebrow: "Document", Title: "A document of the flow with a title", Status: "settled", Bar: n > 8})
 			band = append(band, b)
 		}
 	}
@@ -292,7 +358,7 @@ func TestTheFlowOfTheLargestBundleKeepsEveryBoxInItsColumn(t *testing.T) {
 	}
 	o := with(flow, band, Cluster{Title: "Work items without a package", Members: []int{44, 45, 46}})
 	l := sideways(t, nodes, edges, o)
-	if l.Width < 9*200 || len(l.Bands) != 9 {
+	if l.Width <= flow.Fit || l.Boxes[0].Width != flow.MinBoxWidth || len(l.Bands) != 9 {
 		t.Errorf("a drawing of %dx%d with %d bands", l.Width, l.Height, len(l.Bands))
 	}
 	_, starts := layers(len(nodes), edges, orient(len(nodes), edges, band), band)

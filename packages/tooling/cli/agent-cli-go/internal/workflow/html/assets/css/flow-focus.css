@@ -1,11 +1,12 @@
-/* The panel of a focus view names the focused document with its words and
-   holds the options of its path as rows of controls. */
+/* The bar of a focus view: the focused document with its words, the counts
+   of its path and the actions on one row, and the choices of the path
+   below. */
 .flow-focus {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  margin: 0 0 var(--sp-6);
-  padding: var(--sp-4);
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--surface);
@@ -15,7 +16,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2) var(--sp-3);
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.flow-focus__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sp-3);
+  min-width: 0;
 }
 
 .flow-focus__eyebrow {
@@ -24,9 +33,7 @@
 }
 
 .flow-focus__title {
-  margin: 0;
-  font-size: var(--fs-h3);
-  line-height: var(--lh-tight);
+  font-size: var(--fs-body);
   overflow-wrap: break-word;
 }
 
@@ -35,17 +42,26 @@
   font-size: var(--fs-sm);
 }
 
-.flow-focus__page {
-  margin-inline-start: auto;
-}
-
 .flow-focus__counts {
-  max-width: var(--content);
   margin: 0;
+  color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
 }
 
-.flow-focus__clear {
-  margin: 0;
+.flow-focus__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0 0 0 auto;
+}
+
+@media (max-width: 639.98px) {
+  .flow-focus {
+    padding: var(--sp-3);
+  }
+
+  .flow-focus__actions {
+    margin: 0;
+  }
 }

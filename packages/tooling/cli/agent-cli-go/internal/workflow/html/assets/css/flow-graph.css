@@ -1,26 +1,120 @@
-/* The drawing keeps the size its text is laid out for and scrolls both ways
-   in its own focusable region. The columns alternate between the canvas and
-   the surface, the only fills under muted text. A box takes the fill and the
-   uniform border of the role of its tone; the family of a line shows in its
-   pattern alone, so the colors of the lines stay neutral. */
+/* One card holds the head with the controls of the view, the drawing and the
+   key. The drawing keeps the size its text is laid out for and scrolls
+   sideways in its own focusable region. The columns alternate between the
+   canvas and the surface, the only fills under muted text. A box takes the
+   fill and the uniform border of the role of its tone; the family of a line
+   shows in its pattern alone, so the colors of the lines stay neutral. */
 .flow-graph {
   margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
 }
 
+.flow-graph__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface);
+}
+
+/* The disclosure of the controls is a part of the head, not a box of its
+   own. */
+.flow-graph__view {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+
+.flow-graph__view-summary {
+  flex-wrap: wrap;
+  gap: 0 var(--sp-3);
+  border-radius: var(--r-lg);
+}
+.flow-graph__view-summary:focus-visible {
+  outline-offset: -2px;
+}
+
+.flow-graph__view-title {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+
+.flow-graph__changes {
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+/* Below 640px the changes take the line below the title, in line with it. */
+@media (max-width: 639.98px) {
+  .flow-graph__view-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .flow-graph__changes {
+    grid-column: 2;
+  }
+}
+
+/* A control link returns to the controls below the sticky header, with the
+   summary of the disclosure in view above them. */
+.flow-graph__controls {
+  padding: var(--sp-1) var(--sp-4) var(--sp-4);
+  scroll-margin-top: var(--sp-28);
+}
+
+.flow-graph__reset {
+  align-self: start;
+  margin-inline-end: var(--sp-2);
+}
+
+/* Below 640px the reset link takes its own line below the disclosure, so that
+   the summary keeps the width of the card. */
+@media (max-width: 639.98px) {
+  .flow-graph__head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .flow-graph__reset {
+    justify-self: start;
+    margin: 0 var(--sp-4) var(--sp-3);
+  }
+}
+
+/* The skip link shows only with the keyboard focus, in its place. */
 .flow-graph__skip {
-  display: inline-block;
-  margin: 0 0 var(--sp-2);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.flow-graph__skip:focus-visible {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+  overflow: visible;
+  clip-path: none;
   font-size: var(--fs-sm);
 }
 
 .flow-graph__canvas {
-  width: fit-content;
   max-width: 100%;
-  max-height: 80vh;
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--canvas);
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .flow-graph__canvas:focus-visible {
   outline: 2px solid var(--focus);
@@ -29,6 +123,7 @@
 
 .flow-graph__drawing {
   display: block;
+  margin-inline: auto;
   font-family: var(--font-body);
 }
 
@@ -39,9 +134,21 @@
   fill: var(--surface);
 }
 
+/* The head of a column is the target of a step of the phases: the step
+   brings the whole width of the column into view below the sticky header. */
+.flow-graph__column {
+  scroll-margin: var(--sp-20) var(--sp-4);
+}
+.flow-graph__column-area {
+  fill: none;
+}
+
 .flow-graph__column-title {
   fill: var(--text);
   font-weight: var(--fw-semibold);
+}
+.flow-graph__column:target .flow-graph__column-title {
+  text-decoration: underline;
 }
 
 .flow-graph__column-count {
@@ -49,20 +156,37 @@
   font-weight: var(--fw-regular);
 }
 
-.flow-graph__column-link,
 .flow-graph__cluster-link {
   fill: var(--blue-strong);
   text-decoration: underline;
 }
-/* The area of a fold link is larger than its text, for a finger. */
+/* The area of the fold link of a package is larger than its text, for a
+   finger. */
 .flow-graph__target {
   fill: transparent;
+}
+/* The fold link of a column is a small button: a plus unfolds, a minus
+   folds. */
+.flow-graph__column-link .flow-graph__target {
+  fill: var(--canvas);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.flow-graph__column-link:hover .flow-graph__target {
+  stroke: var(--blue-strong);
 }
 
 .flow-graph__column-link:focus-visible,
 .flow-graph__cluster-link:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+.flow-graph__mark {
+  fill: none;
+  stroke: var(--blue-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
 .flow-graph__cluster-frame {
@@ -181,9 +305,18 @@
   stroke-width: 3;
 }
 
+/* The unfold mark of a group box: a plus in a circle with the fill of the
+   box. A dashed border has no room on a circle of this size. */
+.flow-graph__node .flow-graph__unfold .flow-graph__box {
+  stroke-dasharray: none;
+}
+.flow-graph__unfold .flow-graph__mark {
+  stroke: var(--text);
+}
+
 .flow-graph__eyebrow {
   fill: var(--secondary);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-eyebrow);
   font-weight: var(--fw-semibold);
 }
 
@@ -194,16 +327,32 @@
 
 .flow-graph__state {
   fill: var(--text);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
 }
 
-.flow-graph__inner {
-  fill: var(--secondary);
-  font-size: var(--fs-xs);
+/* The bar of a group box: one share for each state word, in the strong color
+   of its tone. The state line below it gives the same counts in words. */
+.flow-graph__share {
+  fill: var(--border-strong);
+}
+.flow-graph__share[data-tone="positive"] {
+  fill: var(--green-strong);
+}
+.flow-graph__share[data-tone="attention"] {
+  fill: var(--blue-strong);
+}
+.flow-graph__share[data-tone="risk"] {
+  fill: var(--red-strong);
 }
 
 .flow-graph__node[data-focus="rest"] .flow-graph__title,
 .flow-graph__node[data-focus="rest"] .flow-graph__state {
   fill: var(--secondary);
+}
+
+/* What the view hides, in one sentence under the card. */
+.flow-graph__hidden {
+  margin: var(--sp-3) 0 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
 }
