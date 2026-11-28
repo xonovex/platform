@@ -2,6 +2,7 @@ package screen
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -151,7 +152,7 @@ func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 	if f.Graph.Caption != "Flow of the documents" || f.Graph.Head != flowHead || f.Graph.Height <= f.Graph.Head || f.Graph.Width == 0 || f.Graph.FontSize != 12 || !f.Graph.Fits || f.Graph.MarkRadius != flowMark {
 		t.Errorf("the drawing is %+v", f.Graph)
 	}
-	if !page.Frame.Wide || page.Frame.Nav[1] != (NavEntry{Text: "Flow", URL: "/flow/", Count: "8", Current: true}) || page.Frame.Nav[0].Current {
+	if !page.Frame.Wide || !reflect.DeepEqual(page.Frame.Nav[1], NavEntry{Text: "Flow", URL: "/flow/", Count: "8", Current: true}) || page.Frame.Nav[0].Current {
 		t.Errorf("the frame of the flow page is wide %v with the navigation %+v", page.Frame.Wide, page.Frame.Nav)
 	}
 }
@@ -227,10 +228,10 @@ func TestEveryDocumentOfTheFlowLinksItsFocusView(t *testing.T) {
 		t.Errorf("a commit message shows the flow at %q", got)
 	}
 	item := build(t, s, "/work/refund-api-k3ne")
-	if item.Head.Flow.URL != "" || item.Body.(WorkItem).Status.Flow != link("Show in the flow", "/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne") {
-		t.Errorf("a work item shows the flow with %+v and %+v", item.Head.Flow, item.Body.(WorkItem).Status.Flow)
+	if item.Head.Flow != link("Show in the flow", "/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne") {
+		t.Errorf("a work item shows the flow with %+v", item.Head.Flow)
 	}
-	if got := build(t, s, "/work/refund-bundle-p4kg").Body.(PackageFile).Status.Flow.URL; got != "/flow/?focus=work/refund-bundle-p4kg#flow-work/refund-bundle-p4kg" {
+	if got := build(t, s, "/work/refund-bundle-p4kg").Head.Flow.URL; got != "/flow/?focus=work/refund-bundle-p4kg#flow-work/refund-bundle-p4kg" {
 		t.Errorf("a package file shows the flow at %q", got)
 	}
 	for _, p := range []string{"/log/2026-11-15-validating-work-item-66cz", "/notes/idea"} {

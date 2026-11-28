@@ -29,9 +29,9 @@ type Page struct {
 }
 
 // Head is the head of a page: the eyebrow that names the kind of page, the
-// title, the state of the document, the lead sentence, the meta line, the
-// link that ends the meta line and shows the document in the flow, and the
-// action that the lead offers.
+// title, the lead sentence, the meta line, which starts with the state of
+// the document and ends with the link that shows the document in the flow,
+// and the action that the lead offers.
 type Head struct {
 	Eyebrow []Value
 	Title   string

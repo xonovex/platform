@@ -491,6 +491,220 @@ describe.each(["light", "dark"] as const)(
       });
     });
 
+    describe("the navigation of a window that widens", () => {
+      const toggle = (page: Page): Locator =>
+        page.getByRole("button", {name: "Navigation"});
+      const navigation = (page: Page): Locator => page.locator("[data-nav]");
+      const open = (page: Page): Promise<boolean> =>
+        navigation(page).evaluate((node) => node.matches(":popover-open"));
+
+      it("closes the open popover when the navigation becomes the column", async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(phone);
+        await visit(page, viewer.base + "/work/", "work");
+        await toggle(page).click();
+        expect(await open(page)).toBe(true);
+        await page.setViewportSize(wide);
+        await expect.poll(() => open(page)).toBe(false);
+        // The navigation is the column again, beside the page and in view.
+        expect(await navigation(page).isVisible()).toBe(true);
+        const column = await navigation(page).boundingBox();
+        const main = await page.getByRole("main").boundingBox();
+        expect((column?.x ?? 0) + (column?.width ?? 0)).toBeLessThanOrEqual(
+          main?.x ?? 0,
+        );
+        // A window that narrows again starts with the navigation closed.
+        await page.setViewportSize(phone);
+        expect(await navigation(page).isVisible()).toBe(false);
+      });
+
+      it("keeps the open popover on the page of the flow, which has no column", async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(phone);
+        await visit(page, viewer.base + "/flow/", "flow");
+        await toggle(page).click();
+        expect(await open(page)).toBe(true);
+        await page.setViewportSize(wide);
+        await page.evaluate(
+          () =>
+            new Promise((resolve) => {
+              requestAnimationFrame(resolve);
+            }),
+        );
+        expect(await open(page)).toBe(true);
+        await page.keyboard.press("Escape");
+        expect(await open(page)).toBe(false);
+      });
+    });
+
+    describe("the outline of a page", () => {
+      const item = "/work/refund-api-k3ne";
+      const outline = (page: Page): Locator => page.locator("[data-outline]");
+      /** The links of the outline that mark the part in view. */
+      const located = (page: Page): Promise<string[]> =>
+        outline(page)
+          .locator('a[aria-current="location"]')
+          .evaluateAll((links) => links.map((link) => link.textContent.trim()));
+
+      it("marks the part that the reader has in view", async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(wide);
+        await visit(page, viewer.base + item, "item");
+        // Above the first part the outline marks none.
+        expect(await located(page)).toEqual([]);
+        const criteria = outline(page).getByRole("link", {
+          name: "Acceptance criteria",
+        });
+        const plain = await criteria.evaluate(
+          (node) => getComputedStyle(node).color,
+        );
+        await criteria.click();
+        await expect.poll(() => located(page)).toEqual(["Acceptance criteria"]);
+        // The mark shows without a border on one side of the link.
+        expect(
+          await criteria.evaluate((node) => {
+            const style = getComputedStyle(node);
+            return [style.color, style.borderLeftWidth, style.boxShadow];
+          }),
+        ).toEqual([expect.not.stringMatching(plain), "0px", "none"]);
+        await audit(page, `the outline with its mark, ${scheme}`);
+
+        // At the end of the page the last part of the window is in view,
+        // and a link to a part that the window shows there marks that part.
+        await page.evaluate(() => {
+          scrollTo(0, document.documentElement.scrollHeight);
+        });
+        await expect.poll(() => located(page)).toEqual(["About this document"]);
+        await outline(page).getByRole("link", {name: "Description"}).click();
+        await expect.poll(() => located(page)).toEqual(["Description"]);
+        await page.evaluate(() => {
+          scrollTo(0, 0);
+        });
+        await expect.poll(() => located(page)).toEqual([]);
+      });
+
+      it("marks the part in the navigation behind the button of a narrow screen", async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(phone);
+        // The reader comes to the part from another page.
+        await visit(page, viewer.base + "/", "overview");
+        await visit(page, `${viewer.base}${item}#criteria`, "item");
+        await expect.poll(() => located(page)).toEqual(["Acceptance criteria"]);
+        await page.getByRole("button", {name: "Navigation"}).click();
+        const link = outline(page).locator('a[aria-current="location"]');
+        expect(await link.isVisible()).toBe(true);
+        await page.keyboard.press("Escape");
+      });
+
+      it("is a list of links without a script", async () => {
+        const {page, viewer} = still;
+        await page.setViewportSize(wide);
+        await page.goto(`${viewer.base}${item}#criteria`);
+        expect(await located(page)).toEqual([]);
+        await outline(page).getByRole("link", {name: "Description"}).click();
+        expect(new URL(page.url()).hash).toBe("#description");
+      });
+
+      it("lists the findings of a critique by group, and each finding leads to its entry and back to its row", async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(wide);
+        await visit(
+          page,
+          viewer.base + "/critiques/refund-plan-phue",
+          "critique",
+        );
+        const groups = outline(page).locator("details");
+        expect(
+          await groups.evaluateAll((all) =>
+            all.map((group) =>
+              (group.querySelector("summary")?.textContent ?? "")
+                .replaceAll(/\s+/g, " ")
+                .trim(),
+            ),
+          ),
+        ).toEqual(["high1", "medium1"]);
+        const finding = outline(page).getByRole("link", {
+          name: "f2 A double refund is possible",
+        });
+        expect(await finding.isVisible()).toBe(true);
+        await finding.click();
+        expect(new URL(page.url()).hash).toBe("#finding-text-f2");
+        const entry = page.locator('[id="finding-text-f2"]');
+        expect(await entry.innerText()).toMatch(
+          /^A double refund is possible\.\s+f2 in the list of findings$/,
+        );
+        await expect
+          .poll(() => located(page))
+          .toEqual(["f2 A double refund is possible"]);
+
+        // The entry leads back to the row of its finding, which leads to
+        // the entry.
+        await entry
+          .getByRole("link", {name: "f2 in the list of findings"})
+          .click();
+        expect(new URL(page.url()).hash).toBe("#finding-f2");
+        const row = page.locator('[id="finding-f2"]');
+        await expect
+          .poll(async () => (await top(row)) - (await headerEnd(page)))
+          .toBeGreaterThanOrEqual(0);
+        expect(await top(row)).toBeLessThan(wide.height);
+        expect(
+          await row
+            .getByRole("link", {name: "A double refund is possible"})
+            .getAttribute("href"),
+        ).toBe("#finding-text-f2");
+        const back = await entry.getByRole("link").boundingBox();
+        expect(back?.height).toBeGreaterThanOrEqual(24);
+      });
+    });
+
+    describe("the page of a decision", () => {
+      it("gives the reason after the decision, before what the decision applies to and answers", async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(wide);
+        await visit(
+          page,
+          viewer.base + "/decisions/refund-window-7k2f",
+          "decision",
+        );
+        const links = page.locator("[data-outline] a");
+        expect(
+          await links.evaluateAll((all) =>
+            all.map((link) => link.textContent.trim()),
+          ),
+        ).toEqual([
+          "Decision",
+          "Reason",
+          "Applies to",
+          "Answers",
+          "About this document",
+        ]);
+        // The parts stand on the page in the order of the outline.
+        const tops = await links.evaluateAll((all) =>
+          all.map(
+            (link) =>
+              document
+                .querySelector(
+                  `[id="${link.getAttribute("href")?.slice(1) ?? ""}"]`,
+                )
+                ?.getBoundingClientRect().top ?? Number.NaN,
+          ),
+        );
+        expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+        expect(tops).not.toContain(Number.NaN);
+        // The reader has the reason on the first screen.
+        const reason = page.getByRole("heading", {name: "Reason"});
+        expect(await top(reason)).toBeLessThan(wide.height);
+        // The state of the document starts the line below the lead, where
+        // the link to the flow stands.
+        const meta = page.locator(".page-head__meta");
+        expect(await meta.innerText()).toMatch(/^State:\s+settled/);
+        expect(
+          await meta.getByRole("link", {name: "Show in the flow"}).count(),
+        ).toBe(1);
+      });
+    });
+
     describe("the first screen of a phone", () => {
       it(
         "starts the rows of each list page above the fold",
@@ -538,6 +752,31 @@ describe.each(["light", "dark"] as const)(
         // The summary holds no control, so the focus keeps the order of
         // the page.
         expect(await summary.locator("a, button, summary").count()).toBe(0);
+        await page.setViewportSize(wide);
+        expect(await top(summary)).toBeLessThan(await top(row));
+      });
+
+      it("puts the rows of the validation list before the summary, with the tree check above the rows", async () => {
+        const {page, viewer} = session;
+        const row = page.locator(".work-list__row").first();
+        const summary = page.getByRole("region", {name: "Summary"});
+        const check = page.getByRole("link", {
+          name: "Check every work item now",
+        });
+        await page.setViewportSize(phone);
+        await visit(page, viewer.base + "/verdicts/", "verdicts");
+        expect(await top(row)).toBeLessThan(await top(summary));
+        expect(await top(check)).toBeLessThan(await top(row));
+        expect(await summary.locator("a, button, summary").count()).toBe(0);
+        // No tree check ran: the page says so one time, offers the check
+        // one time and shows no column of tree checks.
+        expect(await page.getByRole("main").innerText()).toContain(
+          "No tree check ran for any of the 4 work items.",
+        );
+        expect(await page.locator('a[href*="/_/check"]').count()).toBe(1);
+        expect(
+          await page.getByRole("columnheader", {name: "Tree check"}).count(),
+        ).toBe(0);
         await page.setViewportSize(wide);
         expect(await top(summary)).toBeLessThan(await top(row));
       });

@@ -2,15 +2,21 @@ package screen
 
 import (
 	"cmp"
+	"path"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/trace"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/markdown"
 )
 
 // CritiqueFile is the page of a critique: its findings by severity and by
-// disposition, and each finding below its severity.
+// disposition, and each finding below its severity. A finding that the text
+// of the critique holds as a numbered entry links to that entry, and the
+// entry links back to the row of the finding.
 type CritiqueFile struct {
 	Record
 	Summary  Summary
@@ -199,22 +205,63 @@ func (s site) critiqueFile(b *bundle, d document, c workflow.Critique) content {
 		if shared {
 			disposition.Kind = Note
 		}
+		entries := map[int]markdown.Entry{}
+		for _, f := range findings {
+			if n, numbered := findingNumber(f.Finding.ID); numbered {
+				entries[n] = markdown.Entry{ID: anchor("finding-text", f.Finding.ID), Back: "#" + anchor("finding", f.Finding.ID), Text: f.Finding.ID + " in the list of findings"}
+			}
+		}
+		r := resolver{site: s, at: b, dir: path.Dir(d.meta.Path), entries: entries}
+		page.Body.Resolver = r
+		inText := map[string]bool{}
+		for _, e := range markdown.Entries(page.Body.Markdown, r) {
+			inText[e.ID] = true
+		}
 		list := List{Caption: "The findings by severity", Columns: []Column{{"ID", Key}, {"Finding", Title}, {"Confidence", Note}, {"Section of the plan", Plain}, disposition}}
+		parts = append(parts, part("Findings", findingsID))
 		for _, sv := range []workflow.Severity{workflow.SeverityHigh, workflow.SeverityMedium, workflow.SeverityLow} {
 			var rows []ListRow
+			group := NavEntry{Text: string(sv), Level: 2, FoldID: "outline-findings-" + string(sv), Open: len(findings) <= scannable}
 			for _, f := range findings {
-				if x := f.Finding; x.Severity == sv {
-					rows = append(rows, ListRow{ID: anchor("finding", x.ID), Cells: cells(one(code(x.ID)), one(text(x.Title)), one(text(string(x.Confidence))), one(text(x.Section)), findingDisposition(b, f, shared))})
+				x := f.Finding
+				if x.Severity != sv {
+					continue
 				}
+				row, title := anchor("finding", x.ID), text(x.Title)
+				at := "#" + row
+				if inText[anchor("finding-text", x.ID)] {
+					at = "#" + anchor("finding-text", x.ID)
+					title = link(x.Title, at)
+				}
+				rows = append(rows, ListRow{ID: row, Cells: cells(one(code(x.ID)), one(title), one(text(string(x.Confidence))), one(text(x.Section)), findingDisposition(b, f, shared))})
+				group.Folded = append(group.Folded, NavEntry{Text: x.Title, URL: at, Key: x.ID, Level: 3})
 			}
 			if len(rows) > 0 {
 				list.Groups = append(list.Groups, ListGroup{Title: one(text(string(sv))), Level: severityLevel(sv), Count: count(len(rows), "finding", "findings"), Rows: rows})
+				group.Count = itoa(len(rows))
+				parts = append(parts, group)
 			}
 		}
-		page.Findings = Listing{Section: Section{ID: "findings-of-critique", Title: "Findings", Count: itoa(len(findings))}, List: list}
-		parts = append(parts, page.Findings.Section.entry())
+		page.Findings = Listing{Section: Section{ID: findingsID, Title: "Findings", Count: itoa(len(findings))}, List: list}
 	}
 	return content{head: s.head(b, d), body: page, outline: outline(parts, page.Record)}
+}
+
+// findingsID is the id of the part of the page of a critique that lists its
+// findings.
+const findingsID = "findings-of-critique"
+
+// scannable is the number of findings up to which the outline of a critique
+// shows each finding at once; a critique with more shows the groups, and the
+// findings of a group when the reader opens it.
+const scannable = 9
+
+// findingNumber is the number of the entry of a finding in the text of its
+// critique: the ID of a finding is the letter f and that number.
+func findingNumber(id string) (int, bool) {
+	digits, found := strings.CutPrefix(id, "f")
+	n, err := strconv.Atoi(digits)
+	return n, found && err == nil && n > 0
 }
 
 // sharedRun is the run that gave every disposition of the findings, and

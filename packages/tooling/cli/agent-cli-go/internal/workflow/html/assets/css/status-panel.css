@@ -10,18 +10,6 @@
   container-type: inline-size;
 }
 
-.status-panel__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-3);
-}
-
-.status-panel__age {
-  color: var(--secondary);
-  font-size: var(--fs-sm);
-}
-
 .status-panel__next {
   max-width: var(--content);
   margin: 0;
@@ -41,8 +29,12 @@
   font-size: var(--fs-sm);
 }
 
-.status-panel__flow {
-  margin-inline-start: auto;
+/* What a tree check is and when to run it. */
+.status-panel__check-about {
+  margin: var(--sp-2) 0 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
 }
 
 /* The pips stand before the sentence that gives the same count. */

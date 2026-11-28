@@ -1,6 +1,5 @@
 /* The sentence that a decision states, set apart from its reasons. */
 .statement {
-  max-width: 46rem;
   margin: 0 0 var(--sp-8);
   padding: var(--sp-5) var(--sp-6);
   border: 1px solid var(--border);

@@ -147,10 +147,12 @@ type Listing struct {
 	List    List
 }
 
-// Folded is a group that folds and holds one List.
+// Folded is a group that folds and holds one List. Shared is the sentence
+// that says one time what every row of the list has the same.
 type Folded struct {
-	Fold Fold
-	List List
+	Fold   Fold
+	List   List
+	Shared string
 }
 
 // Empty is what a page shows in place of its lists when it has no record.

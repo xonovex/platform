@@ -8,11 +8,12 @@
 </div>
 </section>
 {{- end}}
-{{template "listing" .Accepts}}
+{{template "document-text" .Record}}
 {{template "listing" .Applies}}
+{{template "listing" .Accepts}}
 {{template "listing" .Answers}}
 {{- with .Without}}
 <p class="page-section__empty">{{.}}</p>
 {{- end}}
-{{template "record" .Record}}
+{{template "record-foot" .Record}}
 {{- end}}

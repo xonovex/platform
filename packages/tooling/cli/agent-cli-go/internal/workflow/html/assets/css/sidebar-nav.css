@@ -79,8 +79,51 @@
   font-weight: var(--fw-semibold);
 }
 
+/* The part of the page that the reader has in view: the color of a link
+   and, as a second sign, the weight of the text. The fill stays the sign of
+   the page shown. */
+.sidebar-nav__link[aria-current="location"] {
+  color: var(--blue-strong);
+  font-weight: var(--fw-semibold);
+}
+
 .sidebar-nav__link--nested {
   padding-inline-start: var(--sp-6);
+}
+
+/* A group of records in the outline: its name and its count open the list
+   of its records. A grid summary loses the marker of a list item, so it
+   draws a chevron that points down when the group is open. A closed group
+   that holds the part in view takes the weight of that part. */
+.sidebar-nav__summary {
+  grid-template-columns: auto minmax(0, 1fr) minmax(1.5em, auto);
+  cursor: pointer;
+}
+.sidebar-nav__summary::before {
+  width: 0.4em;
+  height: 0.4em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+.sidebar-nav__fold[open] > .sidebar-nav__summary::before {
+  transform: rotate(45deg);
+}
+.sidebar-nav__fold:not([open]):has([aria-current="location"])
+  > .sidebar-nav__summary {
+  color: var(--blue-strong);
+  font-weight: var(--fw-semibold);
+}
+
+.sidebar-nav__link--folded {
+  padding-inline-start: var(--sp-10);
+  color: var(--secondary);
+}
+
+.sidebar-nav__key {
+  color: var(--muted);
+  font-size: var(--fs-xs);
 }
 
 /* A phase without a page: its name and its mark, and nothing to follow. */
@@ -139,8 +182,9 @@
 
 /* The column shows without the popover: the rule of the browser that
    hides a closed popover does not apply to it. An open popover keeps the
-   look of a popover at every width, so a reader who widens the window
-   closes it as on a narrow screen. The text of the links stands below the
+   look of a popover at every width: a page without the behavior that closes
+   it when the window widens leaves that to the reader, as on a narrow
+   screen. The text of the links stands below the
    name of the change in the header, and the fill of the current page
    reaches into the page margin. */
 @media (min-width: 960px) {

@@ -48,7 +48,7 @@
 </div>
 </div>
 </header>
-<div class="layout{{if .Frame.Wide}} layout--wide{{end}}">
+<div class="layout{{if .Frame.Wide}} layout--wide{{end}}{{if .Frame.Reading}} layout--reading{{end}}">
 {{- if or .Frame.OutOfDate .Frame.Running}}
 <div class="layout__banners">
 {{- with .Frame.OutOfDate}}
@@ -64,7 +64,7 @@
 </div>
 {{- end}}
 {{- if or .Frame.Nav .Frame.Outline}}
-<nav class="layout__nav sidebar-nav{{if not .Frame.Wide}} sidebar-nav--column{{end}}" id="site-nav" popover aria-label="{{if .Frame.Nav}}Pages of this change{{else}}On this page{{end}}" data-nav>
+<nav class="layout__nav sidebar-nav{{if not .Frame.Wide}} sidebar-nav--column{{end}}" id="site-nav" popover aria-label="{{if .Frame.Nav}}Pages of this change{{else}}On this page{{end}}" data-nav="{{if .Frame.Wide}}popover{{else}}column{{end}}">
 {{- template "sidebar-nav-lists" .Frame}}
 </nav>
 {{- end}}
@@ -118,9 +118,20 @@
 {{- end}}
 {{- with .Outline}}
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
+<ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
 {{- range .}}
-<li class="sidebar-nav__item"><a class="sidebar-nav__link{{if gt .Level 1}} sidebar-nav__link--nested{{end}}" href="{{.URL}}"><span class="sidebar-nav__text">{{.Text}}</span></a></li>
+{{- if .Folded}}
+<li class="sidebar-nav__item"><details class="sidebar-nav__fold" id="{{.FoldID}}"{{if .Open}} open{{end}}>
+<summary class="sidebar-nav__link sidebar-nav__link--nested sidebar-nav__summary"><span class="sidebar-nav__text">{{.Text}}</span><span class="sidebar-nav__count">{{.Count}}</span></summary>
+<ul class="sidebar-nav__list">
+{{- range .Folded}}
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--folded" href="{{.URL}}" data-script-owns="aria-current"><span class="sidebar-nav__text"><code class="sidebar-nav__key">{{.Key}}</code> {{.Text}}</span></a></li>
+{{- end}}
+</ul>
+</details></li>
+{{- else}}
+<li class="sidebar-nav__item"><a class="sidebar-nav__link{{if gt .Level 1}} sidebar-nav__link--nested{{end}}" href="{{.URL}}" data-script-owns="aria-current"><span class="sidebar-nav__text">{{.Text}}</span></a></li>
+{{- end}}
 {{- end}}
 </ul>
 {{- end}}

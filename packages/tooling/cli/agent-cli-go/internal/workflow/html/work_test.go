@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen"
 )
@@ -55,13 +54,13 @@ func TestATrackShowsEachStepWithItsMarkItsWordAndItsLinkAndNamesTheNextStep(t *t
 func TestACriterionFoldsItsFactsOnlyInAFoldedListAndOnlyWhenItHasFacts(t *testing.T) {
 	fact := []screen.Fact{{Label: "Evidence", Values: []screen.Value{{Text: "The test "}, {Text: "passes", URL: "/log/a"}, {Text: "."}}}}
 	list := screen.Criteria{Folded: true, Rows: []screen.Criterion{
-		{ID: "criterion-c1", Code: "c1", Result: status("pass", screen.Positive), Text: "It works.", Facts: fact},
-		{ID: "criterion-c2", Code: "c2", Result: status("fail", screen.Risk), Text: "It is fast.", Facts: fact, Open: true},
-		{ID: "criterion-c3", Code: "c3", Result: status("no result", screen.Neutral), Text: "It is small."},
+		{ID: "criterion-c1", Code: "c1", Result: status("pass", screen.Positive), Text: []screen.Value{{Text: "It works as "}, {Text: "refund-window-7k2f", URL: "/decisions/refund-window-7k2f"}, {Text: " says."}}, Facts: fact},
+		{ID: "criterion-c2", Code: "c2", Result: status("fail", screen.Risk), Text: []screen.Value{{Text: "It is fast."}}, Facts: fact, Open: true},
+		{ID: "criterion-c3", Code: "c3", Result: status("no result", screen.Neutral), Text: []screen.Value{{Text: "It is small."}}},
 	}}
 	folded := partial(t, "criteria", list)
 	wants(t, "the folded list", folded,
-		"<li class=\"criteria__item\" id=\"criterion-c1\" data-result=\"pass\">\n<details class=\"criteria__fold\" id=\"criterion-c1-facts\">\n<summary class=\"criteria__row\"><span class=\"criteria__result\"><span class=\"badge badge--green\">pass</span></span><code class=\"criteria__id\">c1</code><span class=\"criteria__text\">It works.</span></summary>",
+		"<li class=\"criteria__item\" id=\"criterion-c1\" data-result=\"pass\">\n<details class=\"criteria__fold\" id=\"criterion-c1-facts\">\n<summary class=\"criteria__row\"><span class=\"criteria__result\"><span class=\"badge badge--green\">pass</span></span><code class=\"criteria__id\">c1</code><span class=\"criteria__text\">It works as <a href=\"/decisions/refund-window-7k2f\">refund-window-7k2f</a> says.</span></summary>",
 		"<li class=\"criteria__item\" id=\"criterion-c2\" data-result=\"fail\">\n<details class=\"criteria__fold\" id=\"criterion-c2-facts\" open>",
 		`<dt class="criteria__term">Evidence</dt><dd class="criteria__value">The test <a href="/log/a">passes</a>.</dd>`,
 		"<li class=\"criteria__item\" id=\"criterion-c3\" data-result=\"no result\">\n<div class=\"criteria__row\">",
@@ -81,25 +80,24 @@ func TestACriterionFoldsItsFactsOnlyInAFoldedListAndOnlyWhenItHasFacts(t *testin
 
 func TestTheStatusPanelShowsThePipsBeforeItsSentenceAndItsFactsOnOneLine(t *testing.T) {
 	panel := screen.StatusPanel{
-		State: status("failing", screen.Risk),
 		Pips:  []screen.Value{status("pass", screen.Positive), status("fail", screen.Risk)},
 		Next:  []screen.Value{{Text: "1 of 2 criteria pass."}},
 		Facts: []screen.Fact{{Label: "Source", Values: []screen.Value{{Text: "independent"}}}},
 	}
 	got := partial(t, "status-panel", panel)
 	wants(t, "the panel", got,
-		`<section class="status-panel" aria-labelledby="status" data-tone="risk">`,
+		`<section class="status-panel" aria-labelledby="status">`,
 		`<p class="status-panel__next"><span class="status-panel__pips result-pips"><span class="result-pips__row" aria-hidden="true">`,
 		`</span></span> 1 of 2 criteria pass.</p>`,
 		`<dl class="status-panel__facts">`,
 		`<div class="status-panel__fact"><dt class="status-panel__term">Source</dt><dd class="status-panel__value">independent</dd></div>`,
 	)
-	if strings.Contains(got, "status-panel__track") || strings.Contains(got, "status-panel__check") || strings.Contains(got, "status-panel__age") {
-		t.Errorf("a panel without a track, a check and an age shows one:\n%s", got)
+	if strings.Contains(got, "status-panel__track") || strings.Contains(got, "status-panel__check") {
+		t.Errorf("a panel without a track and a check shows one:\n%s", got)
 	}
-	panel = screen.StatusPanel{State: status("to validate", screen.Attention), Track: steps, Age: screen.Value{At: time.Date(2026, time.November, 20, 11, 0, 0, 0, time.UTC), Age: "1 hour ago"}}
+	panel = screen.StatusPanel{Track: steps, Check: &screen.Check{About: "What a tree check is.", State: status("not checked", screen.Neutral), At: screen.Value{Text: "never"}, Action: "/check"}}
 	got = partial(t, "status-panel", panel)
-	wants(t, "the panel of an item", got, `<div class="status-panel__track"><div class="step-track">`, `<span class="status-panel__age">changed <time `)
+	wants(t, "the panel of an item", got, `<div class="status-panel__track"><div class="step-track">`, `never checked <a class="button button--secondary button--sm" href="/check">Check now</a></p>`+"\n"+`<p class="status-panel__check-about">What a tree check is.</p>`)
 	if strings.Contains(got, "status-panel__next") || strings.Contains(got, "status-panel__facts") {
 		t.Errorf("a panel without a sentence and facts shows one:\n%s", got)
 	}
@@ -149,16 +147,16 @@ func TestTheWorkPageShowsTheSummaryAndARowForEachItemWithItsNote(t *testing.T) {
 	}
 }
 
-func TestTheValidationPageWithoutATreeCheckShowsOnlyTheLinkThatChecks(t *testing.T) {
+func TestTheValidationPageWithoutATreeCheckSaysSoOneTimeAndOffersTheCheckOneTime(t *testing.T) {
 	page := rendered(t, loyalty(t), "/verdicts/")
 	wants(t, "the validation page", page,
-		`<p class="work-summary__text">No tree check ran for any of the 3 work items.</p>`,
-		`<td class="work-list__cell work-list__cell--tree"><a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Fpoints-api-r2xk&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Points API</span></a></td>`,
+		`<p class="tree-check__about">Run a tree check before you rely on a verdict: it tells whether the work is still as the verdict checked it.</p>`+"\n"+`<p class="tree-check__state"><span>No tree check ran for any of the 3 work items.</span> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;return=%2Fverdicts%2F">Check every work item now</a></p>`,
+		`<caption class="visually-hidden">The proof of each current work item and its verdict</caption>`,
 		`<a class="work-list__title" href="/work/points-api-r2xk">Points API</a><p class="work-list__note"><a href="/decisions/points-latency-kept-q3fa">The slow points API ships as it is</a> accepts c2.</p></th>`,
 		`<span class="work-list__quiet">no verdict</span>`,
 		`<span class="work-list__quiet">no result</span>`,
 	)
-	if strings.Contains(page, `data-label="Tree check"`) || strings.Contains(page, "earlier-verdicts") {
+	if strings.Contains(page, "work-list__cell--tree") || strings.Count(page, "/_/check?") != 1 || strings.Contains(page, "earlier-verdicts") {
 		t.Error("the page shows a tree check that did not run, or earlier verdicts that it does not have")
 	}
 	checked := rendered(t, refunds(t), "/verdicts/")

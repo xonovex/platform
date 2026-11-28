@@ -65,7 +65,7 @@ func TestAVerdictThatIsNotTheLatestOfACurrentItemStandsWithTheEarlierVerdicts(t 
 	if v.Shared != "The same for all 2 verdicts: independent, written by agent." || v.Rows[1].Meta != nil {
 		t.Errorf("the page shares %q and the row keeps %+v", v.Shared, v.Rows[1].Meta)
 	}
-	if got := page.Frame.Outline[len(page.Frame.Outline)-1]; got != part("Earlier verdicts", "earlier-verdicts") {
+	if got := page.Frame.Outline[len(page.Frame.Outline)-1]; !reflect.DeepEqual(got, part("Earlier verdicts", "earlier-verdicts")) {
 		t.Errorf("the outline ends with %+v", got)
 	}
 }
@@ -151,8 +151,25 @@ func TestTheCriteriaOfAListCountTheirResultsInWords(t *testing.T) {
 	}
 }
 
+func TestTheIDOfADecisionInASentenceIsALinkOnlyWhenItNamesADecision(t *testing.T) {
+	s, b := refundsBundle(t)
+	window := "/decisions/refund-window-7k2f"
+	for sentence, want := range map[string][]Value{
+		"":                               nil,
+		"The refund arrives in one day.": {text("The refund arrives in one day.")},
+		"refund-window-7k2f":             {link("refund-window-7k2f", window)},
+		"It holds decisions/refund-window-7k2f and ledger-owner-m3ab, not follow-up-zzzz or work/refund-api-k3ne.": {
+			text("It holds "), link("decisions/refund-window-7k2f", window), text(" and "), link("ledger-owner-m3ab", "/decisions/ledger-owner-m3ab"), text(", not follow-up-zzzz or work/refund-api-k3ne."),
+		},
+	} {
+		if got := s.cited(b, sentence); !reflect.DeepEqual(got, want) {
+			t.Errorf("%q is %+v, want %+v", sentence, got, want)
+		}
+	}
+}
+
 func TestTheRowOfACriterionIsOpenWhenItFailsOrItsAcceptanceIsInQuestion(t *testing.T) {
-	_, b := refundsBundle(t)
+	s, b := refundsBundle(t)
 	window := link("Refund within one day", "/decisions/refund-window-7k2f")
 	for name, c := range map[string]struct {
 		outcome workflow.Outcome
@@ -167,17 +184,20 @@ func TestTheRowOfACriterionIsOpenWhenItFailsOrItsAcceptanceIsInQuestion(t *testi
 		"an accepted failure":    {workflow.Fail, progress.Criterion{Outcome: workflow.Fail, AcceptedBy: "decisions/refund-window-7k2f"}, word("accepted", Positive), true, 1},
 		"a withdrawn acceptance": {workflow.Fail, progress.Criterion{Outcome: workflow.Fail, Withdrawn: []progress.Withdrawal{{Decision: "decisions/refund-window-7k2f"}}}, word("fail", Risk), true, 1},
 	} {
-		got := b.criterionRow("c 1", "The sentence.", c.outcome, c.c)
-		if got.ID != "criterion-c-1" || got.Code != "c 1" || got.Text != "The sentence." || got.Result != c.result || got.Open != c.open || len(got.Facts) != c.facts {
+		got := s.criterionRow(b, "c 1", "The sentence.", c.outcome, c.c)
+		if got.ID != "criterion-c-1" || got.Code != "c 1" || !reflect.DeepEqual(got.Text, []Value{text("The sentence.")}) || got.Result != c.result || got.Open != c.open || len(got.Facts) != c.facts {
 			t.Errorf("%s: %+v", name, got)
 		}
 		if c.facts == 1 && (got.Facts[0].Label != "Acceptance" || !reflect.DeepEqual(got.Facts[0].Values[1], window)) {
 			t.Errorf("%s: the acceptance is %+v", name, got.Facts[0])
 		}
 	}
-	both := b.criterionRow("c1", "", workflow.Fail, progress.Criterion{Outcome: workflow.Fail, AcceptedBy: "decisions/refund-window-7k2f", Withdrawn: []progress.Withdrawal{{Decision: "decisions/ledger-owner-9xq3"}}})
+	both := s.criterionRow(b, "c1", "", workflow.Fail, progress.Criterion{Outcome: workflow.Fail, AcceptedBy: "decisions/refund-window-7k2f", Withdrawn: []progress.Withdrawal{{Decision: "decisions/ledger-owner-9xq3"}}})
 	if got := both.Facts[0].Values; len(got) != 7 || got[3] != text(" ") || got[4] != text("The acceptance by ") {
 		t.Errorf("an acceptance beside a withdrawn one is %+v", got)
+	}
+	if both.Text != nil {
+		t.Errorf("a criterion without a sentence has the text %+v", both.Text)
 	}
 	if got := proseFacts("Verification", "Run the test.", "Evidence", ""); !reflect.DeepEqual(got, []Fact{{Label: "Verification", Values: []Value{text("Run the test.")}}}) {
 		t.Errorf("the facts with a text are %+v", got)

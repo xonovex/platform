@@ -47,17 +47,6 @@
   font-size: var(--fs-body);
   overflow-wrap: break-word;
 }
-.record-list__cell--title a {
-  color: var(--text);
-  text-decoration-color: var(--border-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-.record-list__cell--title a:hover {
-  color: var(--blue-strong);
-  text-decoration-color: currentColor;
-}
-
 .record-list__cell--measure {
   width: 11rem;
   white-space: nowrap;
@@ -225,4 +214,12 @@
 .record-list__cell--wide a,
 .record-list__group-title a {
   padding-block: var(--sp-1);
+}
+
+/* What every row of the list has the same, said one time below the rows. */
+.record-list__shared {
+  margin: var(--sp-3) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
 }

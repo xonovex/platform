@@ -10,6 +10,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
@@ -20,6 +21,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
@@ -58,8 +60,8 @@
 </div>
 </div>
 </header>
-<div class="layout">
-<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav>
+<div class="layout layout--reading">
+<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav="column">
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
@@ -79,13 +81,14 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#status"><span class="sidebar-nav__text">Status</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#criteria"><span class="sidebar-nav__text">Acceptance criteria</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#delivery"><span class="sidebar-nav__text">Delivery</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Description</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-objective"><span class="sidebar-nav__text">Objective</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#status" data-script-owns="aria-current"><span class="sidebar-nav__text">Status</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#criteria" data-script-owns="aria-current"><span class="sidebar-nav__text">Acceptance criteria</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#applied" data-script-owns="aria-current"><span class="sidebar-nav__text">Decisions applied</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#delivery" data-script-owns="aria-current"><span class="sidebar-nav__text">Delivery</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description" data-script-owns="aria-current"><span class="sidebar-nav__text">Description</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-objective" data-script-owns="aria-current"><span class="sidebar-nav__text">Objective</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record" data-script-owns="aria-current"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
@@ -97,19 +100,17 @@
 </nav>
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Work item</p>
-<div class="page-head__heading">
 <h1 class="page-head__title">Refund API</h1>
-</div>
 <p class="page-head__lead">Refund API.</p>
+<p class="page-head__meta"><span class="page-head__fact"><span class="visually-hidden">State: </span><span class="badge badge--blue">to validate</span></span><span class="visually-hidden">, </span><span class="page-head__fact">changed <time datetime="2026-11-16T10:00:00Z" data-time="clock" data-script-owns="title">2026-11-16 10:00 UTC</time> (<time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC" data-time="age" data-script-owns="title children">4 days ago</time>)</span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne">Show in the flow</a></p>
 </header>
 <nav class="sequence" aria-label="Work: previous and next">
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Previous</span>
 <a class="sequence__link" href="/work/refund-email-c5rt" rel="next">Next<span class="visually-hidden">: Refund email</span></a>
 <p class="sequence__place">1 of 5</p>
 </nav>
-<section class="status-panel" aria-labelledby="status" data-tone="attention">
+<section class="status-panel" aria-labelledby="status">
 <h2 class="visually-hidden" id="status">Status</h2>
-<div class="status-panel__head"><span class="status-panel__state badge badge--blue">to validate</span><span class="status-panel__age">changed <time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC" data-time="age" data-script-owns="title children">4 days ago</time></span><a class="status-panel__flow button button--secondary button--sm" href="/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne">Show in the flow</a></div>
 <p class="status-panel__next">Validate the item (<code>validating-work-item</code>): the implementer wrote the verdict.</p>
 <div class="status-panel__track"><div class="step-track">
 <ol class="step-track__steps">
@@ -120,6 +121,7 @@
 </div></div>
 <div class="status-panel__check">
 <p class="status-panel__check-line">Tree check <span class="badge badge--green">matches</span> checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fwork%2Frefund-api-k3ne">Check now</a></p>
+<p class="status-panel__check-about">Run a tree check before you rely on a verdict: it tells whether the work is still as the verdict checked it.</p>
 <dl class="facts">
 <div class="facts__item"><dt class="facts__term">Hash</dt><dd class="facts__value"><code>a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1</code></dd></div>
 </dl>
@@ -151,6 +153,13 @@
 </ol>
 </div>
 </section>
+
+<section class="page-section" aria-labelledby="applied">
+<h2 class="page-section__title" id="applied">Decisions applied</h2>
+<ul class="item-list">
+<li class="item-list__item"><a href="/decisions/refund-window-7k2f">Refund within one day</a></li>
+</ul>
+</section>
 <section class="page-section" aria-labelledby="delivery">
 <h2 class="page-section__title" id="delivery">Delivery</h2>
 <ul class="item-list">
@@ -180,7 +189,6 @@
 <div class="facts__item"><dt class="facts__term">Team</dt><dd class="facts__value">payments</dd></div>
 <div class="facts__item"><dt class="facts__term">Repository</dt><dd class="facts__value">shop-app</dd></div>
 <div class="facts__item"><dt class="facts__term">Readiness</dt><dd class="facts__value"><span class="badge badge--green">ready</span></dd></div>
-<div class="facts__item"><dt class="facts__term">Decisions applied</dt><dd class="facts__value"><a href="/decisions/refund-window-7k2f">Refund within one day</a></dd></div>
 <div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>work/refund-api-k3ne.md</code></dd></div>
 <div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent defining-work-items 7.0.0, <time datetime="2026-11-12T10:00:00Z" data-time="clock" data-script-owns="title">2026-11-12 10:00 UTC</time> (<time datetime="2026-11-12T10:00:00Z" title="2026-11-12 10:00 UTC" data-time="age" data-script-owns="title children">8 days ago</time>)</dd></div>
 <div class="facts__item"><dt class="facts__term">Verified</dt><dd class="facts__value"><span class="badge badge--green">verified by dana</span></dd></div>

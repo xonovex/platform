@@ -38,7 +38,7 @@ func TestTheWorkPageGroupsTheItemsByPackageInDependencyOrder(t *testing.T) {
 	if got := page.Head.Lead[0].Text; got != "4 work items: 3 need an action and 1 waits. 1 is failing." {
 		t.Errorf("the lead is %q", got)
 	}
-	if page.Frame.Outline[0] != part("Summary", "summary") {
+	if !reflect.DeepEqual(page.Frame.Outline[0], part("Summary", "summary")) {
 		t.Errorf("the outline starts with %+v", page.Frame.Outline[0])
 	}
 	g := without.Graph
@@ -148,6 +148,45 @@ func TestTheNoteOfARowSaysHowTheItemDiffersFromItsState(t *testing.T) {
 	} {
 		if got := b.rowNote(c.w, snapshot.Item{Next: c.n, Progress: c.p}); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: %+v, want %+v", name, got, c.want)
+		}
+	}
+}
+
+func TestAValueThatMostRowsOfAListRepeatIsUsualAndAFailingValueNever(t *testing.T) {
+	row := func(state Value, words ...Value) WorkRow {
+		r := WorkRow{State: state}
+		for _, w := range words {
+			r.Track = append(r.Track, Step{Word: w})
+		}
+		return r
+	}
+	done, failing, waiting := word("delivered", Positive), word("failing", Risk), word("to validate", Attention)
+	rows := []WorkRow{
+		row(done, word("done", Positive), word("passed", Positive)),
+		row(done, word("done", Positive), word("failed", Risk)),
+		row(waiting, word("done", Positive), word("not validated", Neutral)),
+		row(done, word("not started", Neutral), word("passed", Positive)),
+	}
+	markUsual(rows)
+	var got [][]bool
+	for _, r := range rows {
+		got = append(got, []bool{r.Usual, r.Track[0].Usual, r.Track[1].Usual})
+	}
+	// Two of four rows are not most rows.
+	if want := [][]bool{{true, true, false}, {true, true, false}, {false, true, false}, {true, false, false}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("the usual values are %v, want %v", got, want)
+	}
+	risk := []WorkRow{row(failing), row(failing), row(failing)}
+	markUsual(risk)
+	short := []WorkRow{row(done), row(done)}
+	markUsual(short)
+	if risk[0].Usual || short[0].Usual {
+		t.Errorf("a failing state is usual: %v, or the state of a short list: %v", risk[0].Usual, short[0].Usual)
+	}
+	p := build(t, refunds(t), "/work/").Body.(Work).Packages[1]
+	for _, r := range p.Rows {
+		if r.Usual || !r.Track[0].Usual != (r.Track[0].Word.Text != "done") {
+			t.Errorf("the row of %s is %v with %+v", r.Title.Text, r.Usual, r.Track[0])
 		}
 	}
 }

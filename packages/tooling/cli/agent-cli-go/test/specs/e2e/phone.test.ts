@@ -88,16 +88,56 @@ describe.each(["light", "dark"] as const)(
           right: c.getBoundingClientRect().right,
         })),
       );
-      const [proof, item, criteria, verdict, tree] = cells;
+      // No tree check ran, so a row has no cell for one.
+      expect(cells).toHaveLength(4);
+      const [proof, item, criteria, verdict] = cells;
       // The criteria stand beside the proof and say what they are. The
       // other cells stand under each other.
       expect(criteria?.label).toBe('"Criteria"');
       expect(criteria?.top).toBeLessThan(item?.top ?? 0);
       expect(item?.top).toBeGreaterThanOrEqual(proof?.bottom ?? Infinity);
       expect(verdict?.top).toBeGreaterThanOrEqual(item?.bottom ?? Infinity);
-      expect(tree?.top).toBeGreaterThanOrEqual(verdict?.bottom ?? Infinity);
       for (const cell of cells) {
         expect(cell.right).toBeLessThanOrEqual(width);
+      }
+    });
+
+    it("names the three steps in each row of the work items, with room between their words", async () => {
+      const {page, viewer} = session;
+      await visit(page, viewer.base + "/work/", "work");
+      const rows = page.locator(".work-list__row");
+      expect(await rows.count()).toBeGreaterThan(0);
+      for (const row of await rows.all()) {
+        const steps = await row.getByRole("listitem").evaluateAll((all) =>
+          all.map((step) => {
+            const name = step.querySelector("[aria-hidden='true']");
+            const words = [...step.querySelectorAll("span")].filter(
+              (span) =>
+                span.getClientRects().length > 0 &&
+                span.getBoundingClientRect().width > 1,
+            );
+            return {
+              name: name?.textContent ?? "",
+              shown: (name?.getClientRects().length ?? 0) > 0,
+              left: step.getBoundingClientRect().left,
+              right: Math.max(
+                ...words.map((word) => word.getBoundingClientRect().right),
+              ),
+            };
+          }),
+        );
+        expect(steps.map((step) => step.name)).toEqual([
+          "Implement",
+          "Validate",
+          "Deliver",
+        ]);
+        expect(steps.every((step) => step.shown)).toBe(true);
+        for (const [at, step] of steps.slice(0, -1).entries()) {
+          expect(
+            (steps[at + 1]?.left ?? 0) - step.right,
+          ).toBeGreaterThanOrEqual(8);
+        }
+        expect(steps.at(-1)?.right).toBeLessThanOrEqual(width);
       }
     });
 

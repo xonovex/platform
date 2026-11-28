@@ -10,6 +10,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
@@ -20,6 +21,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
@@ -59,7 +61,7 @@
 </div>
 </header>
 <div class="layout layout--wide">
-<nav class="layout__nav sidebar-nav" id="site-nav" popover aria-label="Pages of this change" data-nav>
+<nav class="layout__nav sidebar-nav" id="site-nav" popover aria-label="Pages of this change" data-nav="popover">
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
@@ -86,9 +88,7 @@
 </ol>
 </nav>
 <header class="page-head">
-<div class="page-head__heading">
 <h1 class="page-head__title">Flow</h1>
-</div>
 <p class="page-head__lead">15 current documents in 7 phases, with 11 links.</p>
 </header>
 

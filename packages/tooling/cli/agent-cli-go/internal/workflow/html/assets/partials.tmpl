@@ -35,15 +35,12 @@
 {{- with .Eyebrow}}
 <p class="page-head__eyebrow eyebrow">{{template "words" .}}</p>
 {{- end}}
-<div class="page-head__heading">
 <h1 class="page-head__title">{{.Title}}</h1>
-{{- with .State.Text}} <span class="page-head__state {{badge $.State.Tone}}">{{.}}</span>{{end}}
-</div>
 {{- with .Lead}}
 <p class="page-head__lead">{{template "sentence" .}}</p>
 {{- end}}
-{{- if or .Meta .Flow.URL}}
-<p class="page-head__meta">{{range $i, $v := .Meta}}{{if $i}}<span class="visually-hidden">, </span>{{end}}<span class="page-head__fact">{{if $v.At.IsZero}}{{template "value" $v}}{{else}}{{template "age" $v}}{{end}}</span>{{end}}{{with .Flow.URL}}{{if $.Meta}}<span class="visually-hidden">, </span>{{end}}<a class="page-head__flow" href="{{.}}">{{$.Flow.Text}}</a>{{end}}</p>
+{{- if or .State.Text .Meta .Flow.URL}}
+<p class="page-head__meta">{{with .State.Text}}<span class="page-head__fact"><span class="visually-hidden">State: </span><span class="{{badge $.State.Tone}}">{{.}}</span></span>{{end}}{{range $i, $v := .Meta}}{{if or $i $.State.Text}}<span class="visually-hidden">, </span>{{end}}<span class="page-head__fact">{{template "value" $v}}</span>{{end}}{{with .Flow.URL}}{{if or $.Meta $.State.Text}}<span class="visually-hidden">, </span>{{end}}<a class="page-head__flow" href="{{.}}">{{$.Flow.Text}}</a>{{end}}</p>
 {{- end}}
 {{- with .Action.URL}}
 <p class="page-head__action"><a class="button button--secondary button--sm" href="{{.}}">{{$.Action.Text}}</a></p>
@@ -139,6 +136,7 @@
 </section>
 {{- end}}
 {{- if or .Body.Markdown .Body.Verbatim}}
+{{- if .Body.Heading}}
 <section class="page-section document-text" aria-labelledby="{{.Body.ID}}">
 <h2 class="page-section__title" id="{{.Body.ID}}">{{.Body.Heading}}</h2>
 {{- with .Body.Verbatim}}
@@ -149,6 +147,13 @@
 </div>
 {{- end}}
 </section>
+{{- else}}
+<div class="document-text document-text--parts">
+<div class="prose">
+{{render .Body}}
+</div>
+</div>
+{{- end}}
 {{- end}}
 {{- end}}
 
@@ -175,8 +180,9 @@
 {{- end}}
 </div>
 </details>
-{{- else}}
-<p class="record-foot__empty">No document links to or from this document.</p>
+{{- end}}
+{{- with .Unlinked}}
+<p class="record-foot__empty">{{.}}</p>
 {{- end}}
 {{- if .History}}
 <details class="disclosure" id="history">
@@ -312,6 +318,9 @@
 {{- if .Fold.ID}}
 {{template "record-group" .Fold}}
 {{template "record-list" .List}}
+{{- with .Shared}}
+<p class="record-list__shared">{{.}}</p>
+{{- end}}
 </div>
 </details>
 {{- end}}
@@ -324,7 +333,7 @@
 {{template "record-group" .Fold}}
 <ol class="criteria-list">
 {{- range .Rows}}
-<li class="criteria-list__item" id="{{.Anchor}}"><code class="criteria-list__id">{{.ID}}</code><div class="criteria-list__main"><p class="criteria-list__text">{{.Text}}</p>
+<li class="criteria-list__item" id="{{.Anchor}}"><code class="criteria-list__id">{{.ID}}</code><div><p class="criteria-list__text">{{.Text}}</p>
 {{- if or .Gate .Owner}}<p class="criteria-list__gate">{{with .Gate}}<span class="criteria-list__fact"><span class="criteria-list__label">Gate</span> {{.}}</span>{{end}}{{if and .Gate .Owner}}<span class="visually-hidden">, </span>{{end}}{{with .Owner}}<span class="criteria-list__fact"><span class="criteria-list__label">Owner</span> {{.}}</span>{{end}}</p>{{end}}
 {{- with .Evidence}}<p class="criteria-list__evidence"><span class="criteria-list__label">Evidence</span> {{.}}</p>{{end}}</div></li>
 {{- end}}
@@ -438,7 +447,7 @@
 <div class="step-track step-track--compact">
 <ol class="step-track__steps">
 {{- range .}}
-<li class="step-track__step" data-mark="{{.Mark}}">{{template "status-mark" .Mark}}<span class="visually-hidden">{{.Label}}: </span><span class="step-track__word">{{.Word.Text}}</span>{{if .Current}}<span class="visually-hidden"> (the next step)</span>{{end}}</li>
+<li class="step-track__step" data-mark="{{.Mark}}"{{if .Usual}} data-usual="true"{{end}}><span class="step-track__name" aria-hidden="true">{{.Label}}</span>{{template "status-mark" .Mark}}<span class="visually-hidden">{{.Label}}: </span><span class="step-track__word">{{.Word.Text}}</span>{{if .Current}}<span class="visually-hidden"> (the next step)</span>{{end}}</li>
 {{- end}}
 </ol>
 </div>
@@ -459,11 +468,11 @@
 <li class="criteria__item" id="{{.ID}}" data-result="{{.Result.Text}}">
 {{- if and $.Folded .Facts}}
 <details class="criteria__fold" id="{{.ID}}-facts"{{if .Open}} open{{end}}>
-<summary class="criteria__row"><span class="criteria__result">{{template "value" .Result}}</span><code class="criteria__id">{{.Code}}</code><span class="criteria__text">{{.Text}}</span></summary>
+<summary class="criteria__row"><span class="criteria__result">{{template "value" .Result}}</span><code class="criteria__id">{{.Code}}</code><span class="criteria__text">{{template "sentence" .Text}}</span></summary>
 {{template "criterion-facts" .Facts}}
 </details>
 {{- else}}
-<div class="criteria__row"><span class="criteria__result">{{template "value" .Result}}</span><code class="criteria__id">{{.Code}}</code><span class="criteria__text">{{.Text}}</span></div>
+<div class="criteria__row"><span class="criteria__result">{{template "value" .Result}}</span><code class="criteria__id">{{.Code}}</code><span class="criteria__text">{{template "sentence" .Text}}</span></div>
 {{- with .Facts}}
 {{template "criterion-facts" .}}
 {{- end}}
@@ -484,6 +493,18 @@
 
 {{define "deps" -}}
 {{range $i, $d := .}}{{if $i}}; {{end}}<span class="dependency" data-done="{{$d.Done}}">{{template "value" $d.Name}}: {{$d.Word}}</span>{{end}}
+{{- end}}
+
+{{define "applied" -}}
+{{- with .}}
+{{template "section" (part "applied" "Decisions applied")}}
+<ul class="item-list">
+{{- range .}}
+<li class="item-list__item">{{template "value" .}}</li>
+{{- end}}
+</ul>
+</section>
+{{- end}}
 {{- end}}
 
 {{define "work-summary" -}}
@@ -521,7 +542,7 @@
 <tbody>
 {{- range .Rows}}
 <tr class="work-list__row" id="{{.ID}}" data-state="{{.State.Text}}"{{if eq .State.Tone "risk"}} data-tone="risk"{{end}}>
-<td class="work-list__cell work-list__cell--state"><span class="{{badge .State.Tone}}">{{.State.Text}}</span></td>
+<td class="work-list__cell work-list__cell--state"{{if .Usual}} data-usual="true"{{end}}><span class="{{badge .State.Tone}}">{{.State.Text}}</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="{{.Title.URL}}">{{.Title.Text}}</a>{{with .Note}}<p class="work-list__note">{{template "sentence" .}}</p>{{end}}{{with .Meta}}<p class="work-list__meta">{{template "meta" .}}</p>{{end}}</th>
 <td class="work-list__cell work-list__cell--track">{{template "step-track-compact" .Track}}</td>
 <td class="work-list__cell work-list__cell--age">{{template "age" .Age}}</td>
@@ -605,11 +626,8 @@
 {{- end}}
 
 {{define "status-panel" -}}
-<section class="status-panel" aria-labelledby="status" data-tone="{{.State.Tone}}">
+<section class="status-panel" aria-labelledby="status">
 <h2 class="visually-hidden" id="status">Status</h2>
-<div class="status-panel__head"><span class="status-panel__state {{badge .State.Tone}}">{{.State.Text}}</span>
-{{- if not .Age.At.IsZero}}<span class="status-panel__age">changed {{template "age" .Age}}</span>{{end}}
-{{- with .Flow.URL}}<a class="status-panel__flow button button--secondary button--sm" href="{{.}}">{{$.Flow.Text}}</a>{{end}}</div>
 {{- if or .Pips .Next}}
 <p class="status-panel__next">{{with .Pips}}<span class="status-panel__pips result-pips">{{template "result-pips" .}}</span> {{end}}{{template "sentence" .Next}}</p>
 {{- end}}
@@ -626,6 +644,7 @@
 {{- with .Check}}
 <div class="status-panel__check">
 <p class="status-panel__check-line">Tree check {{template "value" .State}} {{if .At.At.IsZero}}never checked{{else}}checked {{template "age" .At}}{{end}} <a class="button button--secondary button--sm" href="{{.Action}}">Check now</a></p>
+<p class="status-panel__check-about">{{.About}}</p>
 {{- template "facts" .Facts}}
 </div>
 {{- end}}

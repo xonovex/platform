@@ -1,7 +1,9 @@
 package screen
 
 import (
+	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
@@ -12,37 +14,42 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 )
 
-// StatusPanel says where a work item, a verdict or a work package stands: the
-// state and its age, the results of a verdict as pips, the next action, the
-// track, facts of the state, the last tree check and, for a work item, the
-// link that shows it in the flow.
+// StatusPanel says what follows from the state of a work item, a verdict or
+// a work package, which the head of the page names: the results of a verdict
+// as pips, the next action, the track, facts of the state and the last tree
+// check.
 type StatusPanel struct {
-	State Value
-	Age   Value
 	Pips  []Value
 	Next  []Value
 	Track []Step
 	Facts []Fact
 	Check *Check
-	Flow  Value
 }
 
-// Check is the last tree check of a work item: what it found, when, the
-// facts behind it, and the URL that checks the item again.
+// Check is the last tree check of a work item: the sentence that says what
+// a tree check is, what the check found, when, the facts behind it, and the
+// URL that checks the item again.
 type Check struct {
+	About  string
 	State  Value
 	At     Value
 	Facts  []Fact
 	Action string
 }
 
-// WorkItem is the page of a work item.
+// treeCheck says in one sentence what a tree check is and when to run it. A
+// page says it one time, where it first shows a tree check.
+const treeCheck = "Run a tree check before you rely on a verdict: it tells whether the work is still as the verdict checked it."
+
+// WorkItem is the page of a work item. Applied are the decisions that the
+// item applies.
 type WorkItem struct {
 	Record
 	Status    StatusPanel
 	Criteria  Criteria
 	DependsOn []Dep
 	NeededBy  []Dep
+	Applied   []Value
 	Delivery  []Value
 }
 
@@ -58,40 +65,49 @@ type Criteria struct {
 }
 
 // Criterion is one criterion with its result: the id of its row, its ID, its
-// result word, its sentence, and the facts behind the result, as how it is
-// verified and the evidence. Open is whether a folded row shows its facts at
-// once.
+// result word, its sentence with each decision it names as a link, and the
+// facts behind the result, as how it is verified and the evidence. Open is
+// whether a folded row shows its facts at once.
 type Criterion struct {
 	ID     string
 	Code   string
 	Result Value
-	Text   string
+	Text   []Value
 	Facts  []Fact
 	Open   bool
 }
 
 // PackageFile is the page of the file of a work package: its state and next
-// step, its items in dependency order with their graph, and its close-out.
+// step, its items in dependency order with their graph, the decisions that
+// the package applies, and its close-out.
 type PackageFile struct {
 	Record
 	Status   StatusPanel
 	Package  WorkPackage
+	Applied  []Value
 	CloseOut Value
 }
 
 func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
 	var page WorkItem
+	h := s.head(b, d)
+	h.Eyebrow[0] = text("Work item")
 	item, current := b.item(w.ID)
 	if current {
-		page.Status = StatusPanel{State: itemState(item.State), Age: s.itemAge(b, item), Next: b.nextAction(item), Track: track(b, item)}
+		h.State = itemState(item.State)
+		changed := s.itemAge(b, item)
+		changed.Text = "changed"
+		h.Meta = append(h.Meta, changed)
+		page.Status = StatusPanel{Next: b.nextAction(item), Track: track(b, item)}
 		check := s.check(b, item, b.documentURL(w.ID))
 		page.Status.Check = &check
 	} else {
-		page.Status = StatusPanel{State: itemState(snapshot.ItemDeprecated), Next: []Value{text("Nothing to do. The item is deprecated.")}}
+		h.State = itemState(snapshot.ItemDeprecated)
+		page.Status = StatusPanel{Next: []Value{text("Nothing to do. The item is deprecated.")}}
 	}
-	page.Status.Flow = b.flowLink(w.ID)
 	page.Record = s.record(b, d, nil, workFacts(b, w)...)
-	page.Criteria = b.criteria(w, item.Progress)
+	page.Criteria = s.criteria(b, w, item.Progress)
+	page.Applied = b.links(w.Decisions)
 	for _, id := range w.DependsOn {
 		page.DependsOn = append(page.DependsOn, b.dependency(id))
 	}
@@ -118,11 +134,10 @@ func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
 	if len(page.DependsOn)+len(page.NeededBy) > 0 {
 		parts = append(parts, part("Dependencies", "dependencies"))
 	}
+	parts = append(parts, appliedPart(page.Applied)...)
 	if len(page.Delivery) > 0 {
 		parts = append(parts, part("Delivery", "delivery"))
 	}
-	h := s.head(b, d)
-	h.Eyebrow[0] = text("Work item")
 	return content{head: h, body: page, outline: outline(parts, page.Record)}
 }
 
@@ -140,9 +155,6 @@ func workFacts(b *bundle, w workflow.WorkItem) []Fact {
 		out = append(out, Fact{Label: "Work package", Values: []Value{b.link(w.Parent)}})
 	}
 	out = append(out, Fact{Label: "Readiness", Values: []Value{readiness(w.Readiness)}})
-	if len(w.Decisions) > 0 {
-		out = append(out, Fact{Label: "Decisions applied", Values: b.links(w.Decisions)})
-	}
 	if len(w.SkillsToConsult) > 0 {
 		out = append(out, Fact{Label: "Skills to consult", Values: codes(w.SkillsToConsult)})
 	}
@@ -155,7 +167,7 @@ func workFacts(b *bundle, w workflow.WorkItem) []Fact {
 // criteria are the acceptance criteria of a work item with the result of
 // each in its latest verdict, how it is verified and the evidence. The rows
 // are folded.
-func (b *bundle) criteria(w workflow.WorkItem, p progress.Item) Criteria {
+func (s site) criteria(b *bundle, w workflow.WorkItem, p progress.Item) Criteria {
 	results := map[string]progress.Criterion{}
 	for _, c := range p.Criteria {
 		results[c.Criterion.ID] = c
@@ -163,7 +175,7 @@ func (b *bundle) criteria(w workflow.WorkItem, p progress.Item) Criteria {
 	var rows []Criterion
 	for _, c := range w.Criteria {
 		r := results[c.ID]
-		row := b.criterionRow(c.ID, c.Text, r.Outcome, r)
+		row := s.criterionRow(b, c.ID, c.Text, r.Outcome, r)
 		row.Facts = append(row.Facts, proseFacts("Verification", c.Verification, "Evidence", r.Evidence)...)
 		rows = append(rows, row)
 	}
@@ -174,8 +186,8 @@ func (b *bundle) criteria(w workflow.WorkItem, p progress.Item) Criteria {
 // it. An accepted failure is accepted, never a failure, and its first fact
 // names the decision; a withdrawn acceptance says why it does not hold. A
 // row whose criterion fails, or whose acceptance is in question, is open.
-func (b *bundle) criterionRow(id, sentence string, o workflow.Outcome, c progress.Criterion) Criterion {
-	row := Criterion{ID: anchor("criterion", id), Code: id, Result: resultWord(o, c), Text: sentence}
+func (s site) criterionRow(b *bundle, id, sentence string, o workflow.Outcome, c progress.Criterion) Criterion {
+	row := Criterion{ID: anchor("criterion", id), Code: id, Result: resultWord(o, c), Text: s.cited(b, sentence)}
 	var acceptance []Value
 	if c.Accepted() {
 		acceptance = []Value{text("The verdict gives " + string(c.Outcome) + ". "), b.link(c.AcceptedBy), text(" accepts this result, so the item does not count as failing.")}
@@ -191,6 +203,48 @@ func (b *bundle) criterionRow(id, sentence string, o workflow.Outcome, c progres
 	}
 	row.Open = row.Result.Tone == Risk || len(acceptance) > 0
 	return row
+}
+
+// decisionsDirectory is the directory of the decisions of a bundle, which
+// starts the concept ID of each.
+const decisionsDirectory = "decisions/"
+
+// decisionID is the shape of the ID of a decision in a sentence: the name of
+// its file, with or without the directory of the decisions.
+var decisionID = regexp.MustCompile(`(?:` + decisionsDirectory + `)?[a-z0-9]+(?:-[a-z0-9]+)+`)
+
+// cited is a sentence with each ID of a decision in it as a link to the
+// decision. The resolver of a body at the root of the bundle resolves the
+// ID, so a word of that shape that names no document stays text.
+func (s site) cited(b *bundle, sentence string) []Value {
+	r := resolver{site: s, at: b}
+	var out []Value
+	rest := 0
+	for _, at := range decisionID.FindAllStringIndex(sentence, -1) {
+		id := sentence[at[0]:at[1]]
+		target := r.Link(decisionsDirectory + strings.TrimPrefix(id, decisionsDirectory))
+		if target.Href == "" {
+			continue
+		}
+		if at[0] > rest {
+			out = append(out, text(sentence[rest:at[0]]))
+		}
+		out = append(out, link(id, target.Href))
+		rest = at[1]
+	}
+	if rest < len(sentence) {
+		out = append(out, text(sentence[rest:]))
+	}
+	return out
+}
+
+// appliedPart is the outline entry of the decisions that a work item or a
+// work package applies, when it applies one.
+func appliedPart(applied []Value) []NavEntry {
+	if len(applied) == 0 {
+		return nil
+	}
+	return []NavEntry{part("Decisions applied", "applied")}
 }
 
 // resultWord is the word of the result of a criterion: the outcome that the
@@ -276,7 +330,7 @@ func standingReason(st progress.Standing) string {
 // decides; every other state names what the check found instead of a hash.
 func (s site) check(b *bundle, item snapshot.Item, back string) Check {
 	c := item.Check
-	view := Check{At: text("never"), Action: route.CheckURL(b.Name, item.Work, back)}
+	view := Check{About: treeCheck, At: text("never"), Action: route.CheckURL(b.Name, item.Work, back)}
 	if !c.At.IsZero() {
 		view.At = instant(c.At, s.snapshot.At)
 	}
@@ -310,13 +364,17 @@ func (s site) check(b *bundle, item snapshot.Item, back string) Check {
 
 func (s site) packageFile(b *bundle, d document, w workflow.WorkItem) content {
 	page := PackageFile{Record: s.record(b, d, nil, workFacts(b, w)...)}
-	page.Status = StatusPanel{State: packageState(snapshot.PackageDeprecated), Next: []Value{text("Nothing to do. The package is deprecated.")}}
+	h := s.head(b, d)
+	h.Eyebrow[0] = text("Work package")
+	h.State = packageState(snapshot.PackageDeprecated)
+	page.Status = StatusPanel{Next: []Value{text("Nothing to do. The package is deprecated.")}}
 	for _, p := range b.View.Packages {
 		if p.ID == w.ID {
-			page.Status = StatusPanel{State: packageState(p.State), Next: b.packageNext(p.Next, len(packageOf(b, w.ID).Order()))}
+			h.State = packageState(p.State)
+			page.Status = StatusPanel{Next: b.packageNext(p.Next, len(packageOf(b, w.ID).Order()))}
 		}
 	}
-	page.Status.Flow = b.flowLink(w.ID)
+	page.Applied = b.links(w.Decisions)
 	for _, p := range s.packages(b) {
 		if p.ID == "package-"+slugOf(string(w.ID)) {
 			page.Package = p
@@ -325,12 +383,10 @@ func (s site) packageFile(b *bundle, d document, w workflow.WorkItem) content {
 	if c := packageOf(b, w.ID).CloseOut(b.View.Model); c != nil {
 		page.CloseOut = b.link(c.ID)
 	}
-	parts := []NavEntry{part("Status", "status"), part("Work items", "items")}
+	parts := append([]NavEntry{part("Status", "status"), part("Work items", "items")}, appliedPart(page.Applied)...)
 	if page.CloseOut.Text != "" {
 		parts = append(parts, part("Close-out", "close-out"))
 	}
-	h := s.head(b, d)
-	h.Eyebrow[0] = text("Work package")
 	return content{head: h, body: page, outline: outline(parts, page.Record)}
 }
 

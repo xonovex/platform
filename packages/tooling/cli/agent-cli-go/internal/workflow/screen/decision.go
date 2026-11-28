@@ -14,14 +14,16 @@ import (
 )
 
 // Decision is the page of a decision: the opening section of its body, which
-// states the decision, what it accepts, the work items that apply it and the
-// questions it answers. Without says in one sentence which of these it has
-// none of. The body of the Record is the rest.
+// states the decision, then the rest of the body, whose top headings are
+// parts of the page as the statement is, then the work items that apply the
+// decision, what it accepts and the questions it answers. Without says in
+// one sentence which of these it has none of. The body of the Record is the
+// rest; a body without an opening section is whole under its heading.
 type Decision struct {
 	Record
 	Text    Body
-	Accepts Listing
 	Applies Listing
+	Accepts Listing
 	Answers Listing
 	Without string
 }
@@ -200,17 +202,23 @@ func (s site) decision(b *bundle, d document, x workflow.Decision) content {
 		notices = append(notices, Notice{Tone: Attention, Text: notice})
 	}
 	page := Decision{Record: s.record(b, d, notices, Fact{Label: "Owner", Values: []Value{text(x.Owner)}})}
-	var parts []NavEntry
+	text := textParts(page.Body)
 	if opening, found := markdown.OpeningOf(page.Body.Markdown, page.Body.Resolver); found {
 		page.Text = page.Body
 		page.Text.Heading, page.Text.ID, page.Text.Part = opening.Heading.Text, opening.Heading.ID, markdown.Opening
 		page.Text.Outline = markdown.Outline(page.Body.Markdown, page.Body.Resolver, markdown.Opening)
-		page.Body.Part, page.Body.Outline = markdown.Rest, markdown.Outline(page.Body.Markdown, page.Body.Resolver, markdown.Rest)
+		page.Body.Heading, page.Body.Part, page.Body.Outline = "", markdown.Rest, markdown.Outline(page.Body.Markdown, page.Body.Resolver, markdown.Rest)
+		text = []NavEntry{part(opening.Heading.Text, opening.Heading.ID)}
+		for _, h := range page.Body.Outline {
+			if h.Level <= opening.Heading.Level {
+				text = append(text, part(h.Text, h.ID))
+			}
+		}
 		if !opening.More {
 			page.Body = Body{}
 		}
-		parts = append(parts, part(opening.Heading.Text, opening.Heading.ID))
 	}
+	var parts []NavEntry
 	standing := progress.StandingOf(x)
 	var accepts, applies, answers []ListRow
 	for _, a := range x.Accepts {
@@ -236,15 +244,6 @@ func (s site) decision(b *bundle, d document, x workflow.Decision) content {
 		answers = append(answers, ListRow{Cells: cells(one(b.answered(a)), one(b.link(a.Research)))})
 	}
 	var without []string
-	if len(accepts) > 0 {
-		page.Accepts = Listing{
-			Section: Section{ID: "accepts", Title: "Accepts", Count: itoa(len(accepts))},
-			List:    List{Caption: "The criteria this decision accepts and the result of the latest verdict", Columns: []Column{{"Work item", Title}, {"Criterion", Key}, {"Result now", Note}, {"Acceptance", Wide}}, Groups: ungrouped(accepts)},
-		}
-		parts = append(parts, page.Accepts.Section.entry())
-	} else {
-		without = append(without, "accepts no criterion")
-	}
 	if len(applies) > 0 {
 		page.Applies = Listing{
 			Section: Section{ID: "applies", Title: "Applies to", Count: itoa(len(applies))},
@@ -253,6 +252,15 @@ func (s site) decision(b *bundle, d document, x workflow.Decision) content {
 		parts = append(parts, page.Applies.Section.entry())
 	} else {
 		without = append(without, "applies to no work item")
+	}
+	if len(accepts) > 0 {
+		page.Accepts = Listing{
+			Section: Section{ID: "accepts", Title: "Accepts", Count: itoa(len(accepts))},
+			List:    List{Caption: "The criteria this decision accepts and the result of the latest verdict", Columns: []Column{{"Work item", Title}, {"Criterion", Key}, {"Result now", Note}, {"Acceptance", Wide}}, Groups: ungrouped(accepts)},
+		}
+		parts = append(parts, page.Accepts.Section.entry())
+	} else {
+		without = append(without, "accepts no criterion")
 	}
 	if len(answers) > 0 {
 		page.Answers = Listing{
@@ -268,7 +276,7 @@ func (s site) decision(b *bundle, d document, x workflow.Decision) content {
 	}
 	h := s.head(b, d)
 	h.State = decisionState(x)
-	return content{head: h, body: page, outline: outline(parts, page.Record)}
+	return content{head: h, body: page, outline: append(append(text, parts...), about())}
 }
 
 // workState is the state of a work item, which is deprecated when the

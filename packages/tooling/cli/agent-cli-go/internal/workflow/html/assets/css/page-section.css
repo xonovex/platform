@@ -58,6 +58,11 @@
   color: var(--secondary);
 }
 
+/* The sentence stands below what it is about. */
+.page-section__note--below {
+  margin-top: var(--sp-4);
+}
+
 .page-section__note a {
   padding-block: var(--sp-1);
 }

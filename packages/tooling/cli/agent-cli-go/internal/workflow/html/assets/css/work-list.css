@@ -58,8 +58,15 @@
   padding-inline-end: var(--sp-3);
 }
 
+/* The soft red of the dark scheme is a saturated block behind a whole row,
+   so the row takes a part of it over the canvas there. A browser without
+   light-dark() keeps the soft red. */
 .work-list__row[data-tone="risk"] {
   background: var(--red-soft);
+  background: light-dark(
+    var(--red-soft),
+    color-mix(in srgb, var(--red-soft) 45%, var(--canvas))
+  );
 }
 
 /* --muted on --red-soft is 4.4 to 1 in the light scheme, below 4.5. */
@@ -67,6 +74,10 @@
 .work-list__row[data-tone="risk"] .work-list__meta,
 .work-list__row[data-tone="risk"] .work-list__cell--age,
 .work-list__row[data-tone="risk"] .work-list__cell[data-label]::before,
+.work-list__row[data-tone="risk"] .step-track__name,
+.work-list__row[data-tone="risk"]
+  .step-track__step[data-usual]
+  .step-track__word,
 .work-list__row[data-tone="risk"]
   .step-track__step[data-mark="pending"]
   .step-track__word {
@@ -77,6 +88,14 @@
 .work-list__cell--proof {
   width: 1%;
   white-space: nowrap;
+}
+
+/* A state that most rows of the list repeat is quiet: the badge without the
+   color of its tone, so the eye finds the row that differs. */
+.work-list__cell--state[data-usual] .badge {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--secondary);
 }
 
 .work-list__cell--item {
@@ -133,11 +152,6 @@
   min-height: var(--sp-6);
   margin-inline-start: var(--sp-2);
   white-space: nowrap;
-}
-
-/* A link that stands alone in its cell starts where the cell starts. */
-.work-list__action:first-child {
-  margin-inline-start: 0;
 }
 
 .work-list__docs {
@@ -248,16 +262,28 @@
     grid-row: 2;
   }
 
-  .work-list__cell--track .step-track__steps {
-    gap: 0 var(--sp-2);
+  /* Without the heads of the table each step shows its name above its
+     word, in three columns of one width with room between them. */
+  .work-list__cell--track .step-track--compact .step-track__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--sp-3);
   }
 
-  .work-list__cell--track .step-track__step {
-    gap: var(--sp-1);
+  .work-list__cell--track .step-track--compact .step-track__step {
+    flex-wrap: wrap;
+    gap: 0 var(--sp-1);
   }
 
-  .work-list__cell--track .step-track__word {
+  .work-list__cell--track .step-track--compact .step-track__name {
+    display: block;
+    flex: 0 0 100%;
+  }
+
+  .work-list__cell--track .step-track--compact .step-track__word {
+    flex: 1 1 0;
+    min-width: 0;
     white-space: normal;
+    overflow-wrap: break-word;
   }
 
   /* On a phone a cell without a head says what it holds. */

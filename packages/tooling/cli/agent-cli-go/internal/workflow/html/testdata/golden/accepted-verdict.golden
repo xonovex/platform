@@ -10,6 +10,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
@@ -20,6 +21,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
@@ -58,8 +60,8 @@
 </div>
 </div>
 </header>
-<div class="layout">
-<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav>
+<div class="layout layout--reading">
+<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav="column">
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
@@ -79,12 +81,12 @@
 <li class="sidebar-nav__item"><span class="sidebar-nav__link sidebar-nav__link--absent"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, not started</span></span></span></li>
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#status"><span class="sidebar-nav__text">Status</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#results"><span class="sidebar-nav__text">Results</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Report</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-verdict"><span class="sidebar-nav__text">Verdict</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#status" data-script-owns="aria-current"><span class="sidebar-nav__text">Status</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#results" data-script-owns="aria-current"><span class="sidebar-nav__text">Results</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description" data-script-owns="aria-current"><span class="sidebar-nav__text">Report</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-verdict" data-script-owns="aria-current"><span class="sidebar-nav__text">Verdict</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record" data-script-owns="aria-current"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
@@ -96,20 +98,17 @@
 </nav>
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Verdict</p>
-<div class="page-head__heading">
 <h1 class="page-head__title">Verdict of Store credit API</h1>
-</div>
 <p class="page-head__lead">The check of credit-api-c5rt against its criteria.</p>
-<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC" data-time="age" data-script-owns="title children">2 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=verdicts/credit-api-c5rt#flow-verdicts/credit-api-c5rt">Show in the flow</a></p>
+<p class="page-head__meta"><span class="page-head__fact"><span class="visually-hidden">State: </span><span class="badge badge--red">failing</span></span><span class="visually-hidden">, </span><span class="page-head__fact">changed <time datetime="2026-11-18T10:00:00Z" data-time="clock" data-script-owns="title">2026-11-18 10:00 UTC</time> (<time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC" data-time="age" data-script-owns="title children">2 days ago</time>)</span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=verdicts/credit-api-c5rt#flow-verdicts/credit-api-c5rt">Show in the flow</a></p>
 </header>
 <nav class="sequence" aria-label="Validation: previous and next">
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Previous</span>
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Next</span>
 <p class="sequence__place">1 of 1</p>
 </nav>
-<section class="status-panel" aria-labelledby="status" data-tone="risk">
+<section class="status-panel" aria-labelledby="status">
 <h2 class="visually-hidden" id="status">Status</h2>
-<div class="status-panel__head"><span class="status-panel__state badge badge--red">failing</span><span class="status-panel__age">changed <time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC" data-time="age" data-script-owns="title children">2 days ago</time></span></div>
 <p class="status-panel__next"><span class="status-panel__pips result-pips"><span class="result-pips__row" aria-hidden="true"><span class="result-pips__pip" data-result="pass"></span><span class="result-pips__pip" data-result="accepted"></span><span class="result-pips__pip" data-result="blocked"></span></span></span> 1 of 3 criteria pass. c2 fails, and <a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a> accepts it. c3 is blocked.</p>
 <dl class="status-panel__facts">
 <div class="status-panel__fact"><dt class="status-panel__term">Work item</dt><dd class="status-panel__value"><a href="/work/credit-api-c5rt">Store credit API</a></dd></div>
@@ -117,6 +116,7 @@
 </dl>
 <div class="status-panel__check">
 <p class="status-panel__check-line">Tree check <span class="badge">not checked</span> never checked <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;item=work%2Fcredit-api-c5rt&amp;return=%2Fverdicts%2Fcredit-api-c5rt">Check now</a></p>
+<p class="status-panel__check-about">Run a tree check before you rely on a verdict: it tells whether the work is still as the verdict checked it.</p>
 </div>
 </section>
 

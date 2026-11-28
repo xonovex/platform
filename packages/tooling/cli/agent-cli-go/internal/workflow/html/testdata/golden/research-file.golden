@@ -10,6 +10,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
@@ -20,6 +21,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
@@ -58,8 +60,8 @@
 </div>
 </div>
 </header>
-<div class="layout">
-<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav>
+<div class="layout layout--reading">
+<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav="column">
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
@@ -79,10 +81,10 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description"><span class="sidebar-nav__text">Text</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-findings"><span class="sidebar-nav__text">Findings</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description" data-script-owns="aria-current"><span class="sidebar-nav__text">Text</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-findings" data-script-owns="aria-current"><span class="sidebar-nav__text">Findings</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record" data-script-owns="aria-current"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
@@ -94,11 +96,9 @@
 </nav>
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Research</p>
-<div class="page-head__heading">
 <h1 class="page-head__title">Refund sources again</h1>
-</div>
 <p class="page-head__lead">Corrects the first research.</p>
-<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-10T09:00:00Z" title="2026-11-10 09:00 UTC" data-time="age" data-script-owns="title children">10 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=research/refund-sources-again-r2d2#flow-research/refund-sources-again-r2d2">Show in the flow</a></p>
+<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-10T09:00:00Z" data-time="clock" data-script-owns="title">2026-11-10 09:00 UTC</time> (<time datetime="2026-11-10T09:00:00Z" title="2026-11-10 09:00 UTC" data-time="age" data-script-owns="title children">10 days ago</time>)</span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=research/refund-sources-again-r2d2#flow-research/refund-sources-again-r2d2">Show in the flow</a></p>
 </header>
 <nav class="sequence" aria-label="Research: previous and next">
 <a class="sequence__link" href="/research/refund-sources-4hki" rel="prev">Previous<span class="visually-hidden">: Refund sources</span></a>

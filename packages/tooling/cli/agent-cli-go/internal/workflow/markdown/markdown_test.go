@@ -8,8 +8,16 @@ import (
 
 // resolver sends a destination that starts with https to another site, gone.md
 // nowhere and any other link to /page/, and shows the image a.svg, the pointer
-// p.png and no other image.
+// p.png and no other image. The entries 2 and 3 of a body name a record.
 type resolver struct{}
+
+func (resolver) Entry(number int) Entry {
+	if number == 2 || number == 3 {
+		n := string(rune('0' + number))
+		return Entry{ID: "entry-" + n, Back: "#row-" + n, Text: "row " + n}
+	}
+	return Entry{}
+}
 
 func (resolver) Link(destination string) Link {
 	switch {
@@ -177,7 +185,7 @@ func TestTheOpeningSectionAndTheRestOfABodyShareTheIDsOfTheWholeBody(t *testing.
 		outline   []Heading
 	}{
 		{first, []string{"<p>The text", `<h3 id="section-options">Options</h3>`}, []string{"section-decision", "Reason", "A note."}, []Heading{{Level: 2, Text: "Options", ID: "section-options"}}},
-		{rest, []string{`<h3 id="section-reason">Reason</h3>`, `<h4 id="section-options-2">Options</h4>`, `<h3 id="section-decision-2">Decision</h3>`, "A note."}, []string{"The text"}, []Heading{{Level: 1, Text: "Reason", ID: "section-reason"}, {Level: 2, Text: "Options", ID: "section-options-2"}, {Level: 1, Text: "Decision", ID: "section-decision-2"}}},
+		{rest, []string{`<h2 id="section-reason">Reason</h2>`, `<h3 id="section-options-2">Options</h3>`, `<h2 id="section-decision-2">Decision</h2>`, "A note."}, []string{"The text"}, []Heading{{Level: 1, Text: "Reason", ID: "section-reason"}, {Level: 2, Text: "Options", ID: "section-options-2"}, {Level: 1, Text: "Decision", ID: "section-decision-2"}}},
 	} {
 		html := string(c.part.HTML)
 		for _, want := range c.has {
@@ -200,6 +208,9 @@ func TestTheOpeningSectionAndTheRestOfABodyShareTheIDsOfTheWholeBody(t *testing.
 	if html := string(Render("## Decision\n\n### Deep\n", resolver{}, Opening).HTML); !strings.Contains(html, `<h3 id="section-deep">Deep</h3>`) {
 		t.Errorf("a heading below an opening of level 2 is %s", html)
 	}
+	if html := string(Render("## Decision\n\nThe text.\n\n# Reason\n\n## Options\n", resolver{}, Rest).HTML); !strings.Contains(html, `<h2 id="section-reason">Reason</h2>`) || !strings.Contains(html, `<h2 id="section-options">Options</h2>`) {
+		t.Errorf("the rest after an opening of level 2 is %s", html)
+	}
 	if only, _ := OpeningOf("# Decision\n\nThe text.\n", resolver{}); only.More {
 		t.Error("a body that is its opening section has more")
 	}
@@ -216,5 +227,31 @@ func TestABodyWithoutAnOpeningSectionIsItsRest(t *testing.T) {
 		if got, whole := Render(source, resolver{}, Rest).HTML, Render(source, resolver{}, Whole).HTML; got != whole {
 			t.Errorf("the rest of %q is %s, want %s", source, got, whole)
 		}
+	}
+}
+
+func TestANumberedEntryThatNamesARecordTakesItsIDAndALinkBackToIt(t *testing.T) {
+	source := "1. One\n2. Two\n   - More of two\n\nBetween.\n\n2. Two again\n3. > A quote\n\n- 2. Nested\n\nText.\n\n3. Three again\n"
+	html := string(render(t, source).HTML)
+	for _, want := range []string{
+		"<li>One</li>",
+		`<li id="entry-2">Two <a href="#row-2" class="document-text__back">row 2</a>`,
+		"<li>Two again</li>",
+		`<li id="entry-3"> <a href="#row-3" class="document-text__back">row 3</a>` + "\n<blockquote>",
+		"<li>Three again</li>",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("the body lacks %s:\n%s", want, html)
+		}
+	}
+	if strings.Count(html, backClass) != 2 {
+		t.Errorf("an entry of a nested list or a second entry of a number has a link back:\n%s", html)
+	}
+	want := []Entry{{ID: "entry-2", Back: "#row-2", Text: "row 2"}, {ID: "entry-3", Back: "#row-3", Text: "row 3"}}
+	if got := Entries(source, resolver{}); !reflect.DeepEqual(got, want) {
+		t.Errorf("the entries are %+v, want %+v", got, want)
+	}
+	if got := Entries("5. Five\n\nText.\n", resolver{}); got != nil {
+		t.Errorf("a body without an entry that names a record has %+v", got)
 	}
 }

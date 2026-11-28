@@ -24,7 +24,7 @@ func TestTheNavigationListsTheViewsOfTheChangeApartFromItsEightPhases(t *testing
 	if got := entryTexts(f.Phases); !reflect.DeepEqual(got, []string{"Research", "Decisions", "Plan", "Critique", "Work", "Validation", "Delivery", "Close-out"}) {
 		t.Errorf("the phases are %v", got)
 	}
-	if f.Nav[1].Count != "23" || f.Nav[2] != (NavEntry{Text: "Log", URL: "/log/", Count: "9"}) || !f.Nav[0].Current {
+	if f.Nav[1].Count != "23" || !reflect.DeepEqual(f.Nav[2], NavEntry{Text: "Log", URL: "/log/", Count: "9"}) || !f.Nav[0].Current {
 		t.Errorf("the views are %+v", f.Nav)
 	}
 	if f.Progress != "1 of 8 done" {
@@ -44,7 +44,7 @@ func TestEachPhaseOfTheNavigationHasTheMarkAndTheWordOfItsStatusItsCountAndItsNo
 		{Text: "Delivery", URL: "/deliveries/", Count: "5", Mark: MarkInProgress, Status: "in progress"},
 		{Text: "Close-out", URL: "/close-out", Mark: MarkDone, Status: "done"},
 	} {
-		if phases[i] != want {
+		if !reflect.DeepEqual(phases[i], want) {
 			t.Errorf("the phase is %+v, want %+v", phases[i], want)
 		}
 	}
@@ -68,7 +68,7 @@ func TestAPhaseWithoutAPageKeepsItsEntryWithoutAURL(t *testing.T) {
 	if len(phases) != 8 {
 		t.Fatalf("%d phases", len(phases))
 	}
-	if got := phases[7]; got != (NavEntry{Text: "Close-out", Mark: MarkPending, Status: "not started"}) {
+	if got := phases[7]; !reflect.DeepEqual(got, NavEntry{Text: "Close-out", Mark: MarkPending, Status: "not started"}) {
 		t.Errorf("the close-out is %+v", got)
 	}
 	if got := phases[2]; got.URL != "/checkout-ui/plan" || got.Count != "" {
@@ -140,11 +140,11 @@ func TestABundleWithoutAValidReadHasOnlyItsFindingsAndNoPhases(t *testing.T) {
 
 func TestTheViewsListTheFindingsWhileTheLatestReadHasSomeOrThePageShowsThem(t *testing.T) {
 	late := build(t, outOfDate(t), "/payments-api/").Frame
-	if got := late.Nav[len(late.Nav)-1]; got != (NavEntry{Text: "Findings", URL: "/payments-api/findings/", Count: "1"}) || len(late.Phases) != 8 {
+	if got := late.Nav[len(late.Nav)-1]; !reflect.DeepEqual(got, NavEntry{Text: "Findings", URL: "/payments-api/findings/", Count: "1"}) || len(late.Phases) != 8 {
 		t.Errorf("the views of an out-of-date bundle end with %+v", got)
 	}
 	shown := build(t, refunds(t), "/findings/").Frame
-	if got := shown.Nav[len(shown.Nav)-1]; got != (NavEntry{Text: "Findings", URL: "/findings/", Count: "0", Current: true}) {
+	if got := shown.Nav[len(shown.Nav)-1]; !reflect.DeepEqual(got, NavEntry{Text: "Findings", URL: "/findings/", Count: "0", Current: true}) {
 		t.Errorf("the views of the findings page end with %+v", got)
 	}
 	if got := entryTexts(build(t, refunds(t), "/").Frame.Nav); got[len(got)-1] != "Diagrams" {

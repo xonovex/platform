@@ -1,6 +1,5 @@
 /* What a document page says about the document itself, after its text. */
 .record-foot {
-  max-width: var(--content);
   margin-top: var(--sp-12);
   padding-top: var(--sp-6);
   border-top: 1px solid var(--border);

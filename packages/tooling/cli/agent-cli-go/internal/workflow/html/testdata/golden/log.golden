@@ -10,6 +10,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
@@ -20,6 +21,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
@@ -59,7 +61,7 @@
 </div>
 </header>
 <div class="layout">
-<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav>
+<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav="column">
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
@@ -79,14 +81,14 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-15"><span class="sidebar-nav__text">2026-11-15</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-14"><span class="sidebar-nav__text">2026-11-14</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-12"><span class="sidebar-nav__text">2026-11-12</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-11"><span class="sidebar-nav__text">2026-11-11</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-10"><span class="sidebar-nav__text">2026-11-10</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-09"><span class="sidebar-nav__text">2026-11-09</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-08"><span class="sidebar-nav__text">2026-11-08</span></a></li>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-15" data-script-owns="aria-current"><span class="sidebar-nav__text">2026-11-15</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-14" data-script-owns="aria-current"><span class="sidebar-nav__text">2026-11-14</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-12" data-script-owns="aria-current"><span class="sidebar-nav__text">2026-11-12</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-11" data-script-owns="aria-current"><span class="sidebar-nav__text">2026-11-11</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-10" data-script-owns="aria-current"><span class="sidebar-nav__text">2026-11-10</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-09" data-script-owns="aria-current"><span class="sidebar-nav__text">2026-11-09</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#day-2026-11-08" data-script-owns="aria-current"><span class="sidebar-nav__text">2026-11-08</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
@@ -96,9 +98,7 @@
 </ol>
 </nav>
 <header class="page-head">
-<div class="page-head__heading">
 <h1 class="page-head__title">Log</h1>
-</div>
 </header>
 
 
@@ -145,7 +145,7 @@
 </thead>
 <tbody role="rowgroup">
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-15T10:00:00Z" title="5 days ago" data-time="clock" data-script-owns="title">10:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-15T10:00:00Z" title="5 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-15-validating-work-item-66cz">Validate the work items</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>validating-work-item</code></td>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created by agent</td>
@@ -167,7 +167,7 @@
 </thead>
 <tbody role="rowgroup">
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-14T10:00:00Z" title="6 days ago" data-time="clock" data-script-owns="title">10:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-14T10:00:00Z" title="6 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-14-implementing-work-item-6nh7">Implement the work items</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>implementing-work-item</code></td>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created by agent</td>
@@ -189,7 +189,7 @@
 </thead>
 <tbody role="rowgroup">
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-12T10:00:00Z" title="8 days ago" data-time="clock" data-script-owns="title">10:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-12T10:00:00Z" title="8 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-12-defining-work-items-5icj">Define the work items</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>defining-work-items</code></td>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created by agent</td>
@@ -211,20 +211,21 @@
 </thead>
 <tbody role="rowgroup">
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-11T12:00:00Z" title="9 days ago" data-time="clock" data-script-owns="title">12:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-11T12:00:00Z" title="9 days ago" data-time="clock" data-script-owns="title">12:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>revising-plan</code></td>
-<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>updated by agent</td>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>updated</td>
 </tr>
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-11T10:00:00Z" title="9 days ago" data-time="clock" data-script-owns="title">10:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-11T10:00:00Z" title="9 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-11-critiquing-plan-r2lm">Critique the plan</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>critiquing-plan</code></td>
-<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created by agent</td>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created</td>
 </tr>
 </tbody>
 </table>
 </div>
+<p class="record-list__shared">The same for all 2 runs: by agent.</p>
 </div>
 </details>
 
@@ -239,7 +240,7 @@
 </thead>
 <tbody role="rowgroup">
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-10T10:00:00Z" title="10 days ago" data-time="clock" data-script-owns="title">10:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-10T10:00:00Z" title="10 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-10-writing-plan-3baa">Write the plan</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>writing-plan</code></td>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created by agent</td>
@@ -261,7 +262,7 @@
 </thead>
 <tbody role="rowgroup">
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-09T10:00:00Z" title="11 days ago" data-time="clock" data-script-owns="title">10:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-09T10:00:00Z" title="11 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-09-settling-questions-3g2m">Settle the refund window</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>settling-questions</code></td>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created by agent</td>
@@ -283,22 +284,24 @@
 </thead>
 <tbody role="rowgroup">
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-08T10:00:00Z" title="12 days ago" data-time="clock" data-script-owns="title">10:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-08T10:00:00Z" title="12 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-08-researching-change-eass">Research the refund sources</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>researching-change</code></td>
-<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created by agent</td>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created</td>
 </tr>
 <tr class="record-list__row" role="row">
-<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-08T09:00:00Z" title="12 days ago" data-time="clock" data-script-owns="title">09:00 UTC</time></td>
+<td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-08T09:00:00Z" title="12 days ago" data-time="clock" data-script-owns="title">09:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-08-recording-handoff-a2b3">Start the change</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>recording-handoff</code></td>
-<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>initialized by agent</td>
+<td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>initialized</td>
 </tr>
 </tbody>
 </table>
 </div>
+<p class="record-list__shared">The same for all 2 runs: by agent.</p>
 </div>
 </details>
+<p class="page-section__note page-section__note--below">The times of day are in UTC.</p>
 </main>
 </div>
 <footer class="page-footer">

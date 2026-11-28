@@ -18,19 +18,22 @@ func (s site) verdict(b *bundle, d document, v workflow.Verdict) content {
 	latest := current && item.Progress.Verdict != nil && item.Progress.Verdict.ID == v.ID
 	criteria := map[string]progress.Criterion{}
 	page := Verdict{}
+	h := s.head(b, d)
+	h.Title = "Verdict of " + b.link(v.Work).Text
 	if latest {
 		for _, c := range item.Progress.Criteria {
 			criteria[c.Criterion.ID] = c
 		}
 		check := s.check(b, item, b.documentURL(v.ID))
-		page.Status = StatusPanel{State: proofClass(item.Class), Next: b.findings(v, criteria), Check: &check}
+		h.State = proofClass(item.Class)
+		page.Status = StatusPanel{Next: b.findings(v, criteria), Check: &check}
 	} else {
-		page.Status = StatusPanel{State: word("not the latest verdict", Neutral), Next: []Value{text("The work item is deprecated.")}}
+		h.State = word("not the latest verdict", Neutral)
+		page.Status = StatusPanel{Next: []Value{text("The work item is deprecated.")}}
 		if current && item.Progress.Verdict != nil {
 			page.Status.Next = []Value{text("A later verdict replaces this verdict: "), b.link(item.Progress.Verdict.ID), text(".")}
 		}
 	}
-	page.Status.Age = s.changed(b, v.Meta)
 	page.Status.Facts = []Fact{{Label: "Work item", Values: []Value{b.link(v.Work)}}, {Label: "Source", Values: []Value{text(spoken(v.Source))}}}
 	page.Record = s.record(b, d, nil,
 		Fact{Label: "Work item", Values: []Value{b.link(v.Work)}},
@@ -47,14 +50,12 @@ func (s site) verdict(b *bundle, d document, v workflow.Verdict) content {
 	}
 	var rows []Criterion
 	for _, r := range v.Results {
-		row := b.criterionRow(r.Criterion, sentences[r.Criterion], r.Outcome, criteria[r.Criterion])
+		row := s.criterionRow(b, r.Criterion, sentences[r.Criterion], r.Outcome, criteria[r.Criterion])
 		row.Facts = append(row.Facts, proseFacts("Evidence", r.Evidence)...)
 		rows = append(rows, row)
 	}
 	page.Results = criteriaOf(rows, false)
 	page.Status.Pips = page.Results.Pips
-	h := s.head(b, d)
-	h.Title = "Verdict of " + b.link(v.Work).Text
 	parts := []NavEntry{part("Status", "status"), part("Results", "results")}
 	return content{head: h, body: page, outline: outline(parts, page.Record)}
 }

@@ -10,6 +10,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
@@ -20,6 +21,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
@@ -59,7 +61,7 @@
 </div>
 </header>
 <div class="layout">
-<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav>
+<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav="column">
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
@@ -79,10 +81,10 @@
 <li class="sidebar-nav__item"><span class="sidebar-nav__link sidebar-nav__link--absent"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, not started</span></span></span></li>
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#package-work-points-rollout-h4nb"><span class="sidebar-nav__text">Points rollout</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#without-a-package"><span class="sidebar-nav__text">Work items without a package</span></a></li>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary" data-script-owns="aria-current"><span class="sidebar-nav__text">Summary</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#package-work-points-rollout-h4nb" data-script-owns="aria-current"><span class="sidebar-nav__text">Points rollout</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#without-a-package" data-script-owns="aria-current"><span class="sidebar-nav__text">Work items without a package</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
@@ -92,9 +94,7 @@
 </ol>
 </nav>
 <header class="page-head">
-<div class="page-head__heading">
 <h1 class="page-head__title">Work</h1>
-</div>
 <p class="page-head__lead">3 work items: 3 need an action.</p>
 </header>
 <div class="work-page">
@@ -207,9 +207,9 @@
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-api-r2xk">Points API</a><p class="work-list__note"><a href="/decisions/points-latency-kept-q3fa">The slow points API ships as it is</a> accepts c2.</p></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
 <ol class="step-track__steps">
-<li class="step-track__step" data-mark="done"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">done</span></li>
-<li class="step-track__step" data-mark="accepted"><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">accepted</span></li>
-<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span><span class="visually-hidden"> (the next step)</span></li>
+<li class="step-track__step" data-mark="done"><span class="step-track__name" aria-hidden="true">Implement</span><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">done</span></li>
+<li class="step-track__step" data-mark="accepted"><span class="step-track__name" aria-hidden="true">Validate</span><svg class="status-mark" data-mark="accepted" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-accepted"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">accepted</span></li>
+<li class="step-track__step" data-mark="due"><span class="step-track__name" aria-hidden="true">Deliver</span><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span><span class="visually-hidden"> (the next step)</span></li>
 </ol>
 </div></td>
 <td class="work-list__cell work-list__cell--age"><time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC" data-time="age" data-script-owns="title children">2 days ago</time></td>
@@ -219,9 +219,9 @@
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-email-t6jw">Points email</a></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
 <ol class="step-track__steps">
-<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">not started</span><span class="visually-hidden"> (the next step)</span></li>
-<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">not validated</span></li>
-<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
+<li class="step-track__step" data-mark="due"><span class="step-track__name" aria-hidden="true">Implement</span><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">not started</span><span class="visually-hidden"> (the next step)</span></li>
+<li class="step-track__step" data-mark="pending"><span class="step-track__name" aria-hidden="true">Validate</span><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">not validated</span></li>
+<li class="step-track__step" data-mark="pending"><span class="step-track__name" aria-hidden="true">Deliver</span><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
 </ol>
 </div></td>
 <td class="work-list__cell work-list__cell--age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC" data-time="age" data-script-owns="title children">3 days ago</time></td>
@@ -272,9 +272,9 @@
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-help-w3ms">Points help page</a><p class="work-list__meta">team support<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>repository shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</p></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
 <ol class="step-track__steps">
-<li class="step-track__step" data-mark="due"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">not started</span><span class="visually-hidden"> (the next step)</span></li>
-<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">not validated</span></li>
-<li class="step-track__step" data-mark="pending"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
+<li class="step-track__step" data-mark="due"><span class="step-track__name" aria-hidden="true">Implement</span><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="visually-hidden">Implement: </span><span class="step-track__word">not started</span><span class="visually-hidden"> (the next step)</span></li>
+<li class="step-track__step" data-mark="pending"><span class="step-track__name" aria-hidden="true">Validate</span><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Validate: </span><span class="step-track__word">not validated</span></li>
+<li class="step-track__step" data-mark="pending"><span class="step-track__name" aria-hidden="true">Deliver</span><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">Deliver: </span><span class="step-track__word">not prepared</span></li>
 </ol>
 </div></td>
 <td class="work-list__cell work-list__cell--age"><time datetime="2026-11-17T10:00:00Z" title="2026-11-17 10:00 UTC" data-time="age" data-script-owns="title children">3 days ago</time></td>

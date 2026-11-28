@@ -21,10 +21,6 @@
   justify-self: start;
 }
 
-.criteria-list__main {
-  max-width: 44rem;
-}
-
 .criteria-list__text {
   margin: 0;
   overflow-wrap: break-word;

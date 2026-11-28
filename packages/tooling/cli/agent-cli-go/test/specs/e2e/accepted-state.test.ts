@@ -28,6 +28,11 @@ function criterion(page: Page, id: string): Locator {
     .filter({has: page.getByText(id, {exact: true})});
 }
 
+/** The meta line of the head of a document page, which starts with its state. */
+function state(page: Page): Promise<string> {
+  return page.locator(".page-head__meta").innerText();
+}
+
 describe("an accepted work item of the workflow viewer", () => {
   const viewers = harness();
   let session: Session;
@@ -104,8 +109,8 @@ describe("an accepted work item of the workflow viewer", () => {
       viewer.base + "/work/points-email-t6jw",
       "/work/points-email-t6jw",
     );
+    expect(await state(page)).toMatch(/^State:\s+to implement/);
     const status = page.getByRole("region", {name: "Status"});
-    expect(await status.innerText()).toMatch(/^Status\s+to implement/);
     expect(await status.innerText()).toContain(
       "Implement the item (implementing-work-item).",
     );
@@ -122,8 +127,8 @@ describe("an accepted work item of the workflow viewer", () => {
       viewer.base + "/work/points-api-r2xk",
       "/work/points-api-r2xk",
     );
+    expect(await state(page)).toMatch(/^State:\s+to deliver/);
     const status = page.getByRole("region", {name: "Status"});
-    expect(await status.innerText()).toMatch(/^Status\s+to deliver/);
     expect(await step(status, "Validate").innerText()).toMatch(
       /Validate\s*:\s*accepted\s+Verdict, independent/,
     );
@@ -144,8 +149,8 @@ describe("an accepted work item of the workflow viewer", () => {
       viewer.base + "/verdicts/points-api-r2xk",
       "/verdicts/points-api-r2xk",
     );
+    expect(await state(page)).toMatch(/^State:\s+accepted/);
     const status = page.getByRole("region", {name: "Status"});
-    expect(await status.innerText()).toMatch(/^Status\s+accepted/);
     expect(await status.innerText()).toContain(
       `1 of 2 criteria pass. c2 fails, and ${decision} accepts it.`,
     );

@@ -59,12 +59,14 @@ type CritiqueSection struct {
 }
 
 // ValidationSection is the proof of each current work item: the items by
-// the word of their proof, what the tree checks found, the link that checks
-// every item, one row for each item, what all verdicts share, and the
-// verdicts that are not the latest of a current item. Checked is whether a
-// tree check ran for any item.
+// the word of their proof, what a tree check is, what the tree checks found,
+// the link that checks every item, one row for each item, what all verdicts
+// share, and the verdicts that are not the latest of a current item. Checked
+// is whether a tree check ran for any item; the rows show their tree checks
+// only then.
 type ValidationSection struct {
 	Summary Meter
+	About   string
 	Tree    string
 	Action  Value
 	Checked bool
@@ -119,10 +121,12 @@ type DeliveryRow struct {
 }
 
 // LogSection is the page of the log: the last run, the runs by day and by
-// skill, and the runs of each day, the newest day open.
+// skill, the time zone of the times of day, said one time, and the runs of
+// each day, the newest day open.
 type LogSection struct {
 	Empty   *Empty
 	Summary Summary
+	Zone    string
 	Days    []Folded
 }
 
@@ -186,7 +190,7 @@ func (s site) entry(b *bundle, meta workflow.Meta, main ...Value) Entry {
 
 func (s site) validationSection(b *bundle) content {
 	back := b.sectionURL(validationSection)
-	page := ValidationSection{Action: link("Check every work item now", route.CheckURL(b.Name, "", back))}
+	page := ValidationSection{About: treeCheck, Action: link("Check every work item now", route.CheckURL(b.Name, "", back))}
 	var parts []MeterPart
 	for _, each := range proofWords {
 		if n := b.View.Counts.Classes[each.class]; n > 0 {

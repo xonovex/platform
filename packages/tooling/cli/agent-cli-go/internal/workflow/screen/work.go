@@ -85,10 +85,11 @@ type WorkPackage struct {
 // WorkRow is one work item as a row: its state, its title, the facts that
 // not every row of its package shares, its track, the age of its last
 // change, and the note that says how the item differs from the next action
-// of its state.
+// of its state. Usual is whether most rows of the list have the state.
 type WorkRow struct {
 	ID    string
 	State Value
+	Usual bool
 	Age   Value
 	Title Value
 	Meta  []Value
@@ -98,13 +99,15 @@ type WorkRow struct {
 
 // Step is one step of the track of an item: Implement, Validate or Deliver,
 // with its word, its mark, the document that records it, and whether it is
-// the step of the next action.
+// the step of the next action. Usual is whether most rows of a list have
+// the word in this step.
 type Step struct {
 	Label   string
 	Word    Value
 	Mark    Mark
 	Link    Value
 	Current bool
+	Usual   bool
 }
 
 // Dep is one dependency of an item, or one item that needs it: the item,
@@ -301,12 +304,50 @@ func (s site) packages(b *bundle) []WorkPackage {
 		for i := range p.Rows {
 			p.Rows[i].Meta = texts(rest[i])
 		}
+		markUsual(p.Rows)
 		if len(order) > 0 {
 			p.Graph = b.packageGraph(p.ID, p.Title, order, of)
 		}
 		out = append(out, p)
 	}
 	return out
+}
+
+// fewRows is the number of rows up to which a list has no usual value: each
+// row of so short a list is read.
+const fewRows = 2
+
+// markUsual marks the values that most rows of a list repeat: the state of
+// a row, and the word of each step, that more than half of the rows have. A
+// page shows a usual value quiet, so the row that differs stands out. A
+// failing value is never usual.
+func markUsual(rows []WorkRow) {
+	if len(rows) <= fewRows {
+		return
+	}
+	values := func(r WorkRow) []Value {
+		out := []Value{r.State}
+		for _, step := range r.Track {
+			out = append(out, step.Word)
+		}
+		return out
+	}
+	counts := map[int]map[Value]int{}
+	for _, r := range rows {
+		for at, v := range values(r) {
+			if counts[at] == nil {
+				counts[at] = map[Value]int{}
+			}
+			counts[at][v]++
+		}
+	}
+	usual := func(at int, v Value) bool { return v.Tone != Risk && 2*counts[at][v] > len(rows) }
+	for i := range rows {
+		rows[i].Usual = usual(0, rows[i].State)
+		for j := range rows[i].Track {
+			rows[i].Track[j].Usual = usual(j+1, rows[i].Track[j].Word)
+		}
+	}
 }
 
 // packageTitle is the title of the file of a package, or names the items

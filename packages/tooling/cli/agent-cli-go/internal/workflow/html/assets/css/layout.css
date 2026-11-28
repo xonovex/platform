@@ -40,6 +40,17 @@
   }
 }
 
+/* The measure of a text: a line length that reads well. A document page
+   holds its main column to it, so its head, its text, its lists and its
+   tables end at one edge. */
+:root {
+  --measure: 46rem;
+}
+
+.layout--reading .layout__main {
+  max-width: var(--measure);
+}
+
 .layout__banners {
   display: flex;
   grid-column: 1 / -1;

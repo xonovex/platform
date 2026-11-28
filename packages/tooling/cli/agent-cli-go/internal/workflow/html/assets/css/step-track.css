@@ -137,6 +137,25 @@
   margin: 0.15rem 0 0;
 }
 
+/* The name of a step in a compact track, for a list without the heads of a
+   table. */
+.step-track__name {
+  display: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* A word that most rows of a list repeat is quiet, with its mark, so the
+   eye finds the row that differs. */
+.step-track__step[data-usual] .step-track__word {
+  color: var(--muted);
+  font-weight: var(--fw-regular);
+}
+
+.step-track__step[data-usual] > .status-mark {
+  color: var(--border-strong);
+}
+
 .step-track--compact .step-track__step::after,
 .step-track--marks .step-track__step::after {
   content: none;

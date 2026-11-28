@@ -10,6 +10,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
@@ -20,6 +21,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
@@ -59,7 +61,7 @@
 </div>
 </header>
 <div class="layout">
-<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav>
+<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav="column">
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
@@ -79,9 +81,9 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
-<ul class="sidebar-nav__list" aria-labelledby="nav-page">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary"><span class="sidebar-nav__text">Summary</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#proof"><span class="sidebar-nav__text">Proof</span></a></li>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#summary" data-script-owns="aria-current"><span class="sidebar-nav__text">Summary</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#proof" data-script-owns="aria-current"><span class="sidebar-nav__text">Proof</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
@@ -91,15 +93,12 @@
 </ol>
 </nav>
 <header class="page-head">
-<div class="page-head__heading">
 <h1 class="page-head__title">Validation</h1>
-</div>
 <p class="page-head__lead">4 work items: 1 not validated, 1 failing, 1 self-checked and 1 changed.</p>
 </header>
-
+<div class="work-page">
 <section class="work-summary" aria-labelledby="summary">
 <h2 class="visually-hidden" id="summary">Summary</h2>
-<div class="work-summary__parts">
 <div class="work-summary__part">
 <h3 class="work-summary__title">By proof</h3>
 
@@ -113,15 +112,13 @@
 </ul>
 </div>
 </div>
-<div class="work-summary__part">
-<h3 class="work-summary__title">Tree check</h3>
-<p class="work-summary__text">Tree check: 1 matches, 1 differs, 1 worktree elsewhere and 1 not checked.</p>
-<p class="work-summary__action"><a class="button button--secondary button--sm" href="/_/check?bundle=&amp;return=%2Fverdicts%2F">Check every work item now</a></p>
-</div>
-</div>
 </section>
 <section class="page-section" aria-labelledby="proof">
 <h2 class="page-section__title" id="proof">Proof</h2>
+<div class="tree-check">
+<p class="tree-check__about">Run a tree check before you rely on a verdict: it tells whether the work is still as the verdict checked it.</p>
+<p class="tree-check__state"><span>Tree check: 1 matches, 1 differs, 1 worktree elsewhere and 1 not checked.</span> <a class="button button--secondary button--sm" href="/_/check?bundle=&amp;return=%2Fverdicts%2F">Check every work item now</a></p>
+</div>
 <div class="work-list">
 <div class="work-list__frame">
 <table class="work-list__table">
@@ -164,6 +161,7 @@
 <p class="work-list__shared">The same for all 3 verdicts: written by agent.</p>
 </div>
 </section>
+</div>
 </main>
 </div>
 <footer class="page-footer">

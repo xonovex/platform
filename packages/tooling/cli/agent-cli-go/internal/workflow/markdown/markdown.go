@@ -51,11 +51,22 @@ type Image struct {
 	Source string
 }
 
+// Entry is the record of the page that a numbered entry of a body names:
+// the id that the entry takes, and the link back to the record with its
+// text. An Entry without an ID names no record.
+type Entry struct {
+	ID   string
+	Back string
+	Text string
+}
+
 // Resolver resolves the destinations of the links and images of a body, as
-// the body writes them.
+// the body writes them, and the record that a numbered entry of the body
+// names: an item of an ordered list of the top level, by its number.
 type Resolver interface {
 	Link(destination string) Link
 	Image(destination string) Image
+	Entry(number int) Entry
 }
 
 // Heading is one entry of the outline of a body: its level as the body writes
@@ -96,8 +107,9 @@ const (
 	// without that heading: the page shows the heading as the title of a
 	// part of its own.
 	Opening
-	// Rest is the body after its opening section, under a heading of the
-	// page.
+	// Rest is the body after its opening section. Its headings continue at
+	// the level of the heading of that section, so each of them is a part of
+	// the page as the opening section is.
 	Rest
 )
 
@@ -109,10 +121,10 @@ type Section struct {
 }
 
 // Render renders the part of the Markdown body with the resolver. The
-// headings of the whole body and of its rest move two levels down, below the
-// title of the document and the heading of the page around them; those of
-// the opening section move to below its heading, which the page shows as a
-// part of level 2.
+// headings of the whole body move two levels down, below the title of the
+// document and the heading of the page around them. Those of the opening
+// section and of the rest move so that the heading of the opening section
+// has level 2, a part of the page, and no heading has a level above it.
 func Render(markdown string, r Resolver, part Part) Rendered {
 	source, document, outline := parse(markdown, r, part)
 	var out bytes.Buffer
@@ -127,6 +139,18 @@ func Render(markdown string, r Resolver, part Part) Rendered {
 func Outline(markdown string, r Resolver, part Part) []Heading {
 	_, _, outline := parse(markdown, r, part)
 	return outline
+}
+
+// Entries returns the entries that the body gives an id, in their order: for
+// each number that names a record, the first item with that number.
+func Entries(markdown string, r Resolver) []Entry {
+	source := []byte(markdown)
+	document := engine.Parser().Parse(text.NewReader(source), parser.WithContext(parser.NewContext()))
+	var out []Entry
+	for _, e := range numbered(document, r) {
+		out = append(out, e.entry)
+	}
+	return out
 }
 
 // OpeningOf returns the opening section of a body. A body has one when its
@@ -155,7 +179,7 @@ func parse(markdown string, r Resolver, part Part) ([]byte, ast.Node, []Heading)
 			if lines := h.Lines(); lines.Len() > 0 {
 				kept[bytes.Count(source[:lines.At(0).Start], []byte("\n"))+1] = heading{text: plain(h, source), id: string(id.([]byte))}
 			}
-			h.Level = min(h.Level+levels, 6)
+			h.Level = min(max(h.Level+levels, 2), 6)
 		}
 		return ast.WalkContinue, nil
 	})
@@ -219,12 +243,65 @@ func keep(document ast.Node, source []byte, part Part) int {
 		for n := document.FirstChild(); n != rest; n = document.FirstChild() {
 			document.RemoveChild(document, n)
 		}
+		return 2 - opening.Level
 	}
 	return 2
 }
 
+// backClass is the class of the link from an entry of a body back to the
+// record that it names.
+const backClass = "document-text__back"
+
+// item is an item of a list with the record that it names.
+type item struct {
+	node  ast.Node
+	entry Entry
+}
+
+// numbered returns the items of the ordered lists of the top level that name
+// a record, each record at the first item with its number.
+func numbered(document ast.Node, r Resolver) []item {
+	var out []item
+	taken := map[int]bool{}
+	for block := document.FirstChild(); block != nil; block = block.NextSibling() {
+		list, ok := block.(*ast.List)
+		if !ok || !list.IsOrdered() {
+			continue
+		}
+		number := list.Start
+		for n := list.FirstChild(); n != nil; n = n.NextSibling() {
+			if e := r.Entry(number); e.ID != "" && !taken[number] {
+				taken[number] = true
+				out = append(out, item{node: n, entry: e})
+			}
+			number++
+		}
+	}
+	return out
+}
+
+// mark gives the item the id of its record and ends its first line with the
+// link back to the record.
+func mark(i item) {
+	i.node.SetAttributeString("id", []byte(i.entry.ID))
+	line := i.node.FirstChild()
+	switch line.(type) {
+	case *ast.Paragraph, *ast.TextBlock:
+	default:
+		line = ast.NewTextBlock()
+		i.node.InsertBefore(i.node, i.node.FirstChild(), line)
+	}
+	back := ast.NewLink()
+	back.Destination = []byte(i.entry.Back)
+	back.SetAttributeString("class", []byte(backClass))
+	back.AppendChild(back, ast.NewString([]byte(i.entry.Text)))
+	line.AppendChild(line, ast.NewString([]byte(" ")))
+	line.AppendChild(line, back)
+}
+
 // rewrite resolves the links and images of the document, gives each heading
-// an id and puts each table in a box that scrolls.
+// an id, puts each table in a box that scrolls and marks each entry that
+// names a record.
 func rewrite(document ast.Node, source []byte, r Resolver) {
 	var images []*ast.Image
 	var links []ast.Node
@@ -259,6 +336,9 @@ func rewrite(document ast.Node, source []byte, r Resolver) {
 	used := map[string]bool{}
 	for _, h := range headings {
 		h.SetAttributeString("id", []byte(unique(used, headingPrefix+slug(plain(h, source)))))
+	}
+	for _, i := range numbered(document, r) {
+		mark(i)
 	}
 }
 

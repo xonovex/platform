@@ -491,6 +491,51 @@ func TestACritiqueListWithoutAFindingShowsTheCritiquesOnly(t *testing.T) {
 	}
 }
 
+func TestTheOutlineOfACritiqueListsItsFindingsByGroupAndEachFindingLeadsToItsEntryInTheText(t *testing.T) {
+	page := build(t, refunds(t), "/critiques/refund-plan-phue")
+	high := NavEntry{Text: "high", Level: 2, Count: "1", FoldID: "outline-findings-high", Open: true, Folded: []NavEntry{{Text: "The refund window has no owner", URL: "#finding-text-f1", Key: "f1", Level: 3}}}
+	if got := page.Frame.Outline; !reflect.DeepEqual(got[0], part("Findings", findingsID)) || !reflect.DeepEqual(got[len(got)-1], part("About this document", recordID)) {
+		t.Errorf("the outline opens with %+v and ends with %+v", got[0], got[len(got)-1])
+	}
+	var groups []NavEntry
+	for _, e := range page.Frame.Outline {
+		if e.Folded != nil {
+			groups = append(groups, e)
+		}
+	}
+	if len(groups) != 2 || !reflect.DeepEqual(groups[0], high) || groups[1].Text != "medium" || groups[1].Folded[0].URL != "#finding-text-f2" {
+		t.Errorf("the groups of the outline are %+v", groups)
+	}
+	file := page.Body.(CritiqueFile)
+	if got := file.Findings.List.Groups[0].Rows[0]; got.ID != "finding-f1" || got.Cells[1].Values[0] != link("The refund window has no owner", "#finding-text-f1") {
+		t.Errorf("the row of a finding that the text holds is %+v", got)
+	}
+	want := markdown.Entry{ID: "finding-text-f2", Back: "#finding-f2", Text: "f2 in the list of findings"}
+	if got := file.Body.Resolver.Entry(2); got != want || file.Body.Resolver.Entry(3) != (markdown.Entry{}) {
+		t.Errorf("the entry of the second finding is %+v", got)
+	}
+
+	// A critique with more findings than a reader scans shows its groups
+	// closed, and a finding that the text does not hold leads to its row.
+	v := reviewed()
+	for i := 6; i <= 14; i++ {
+		v.Trace.Findings = append(v.Trace.Findings, trace.Finding{Critique: "critiques/one", Finding: workflow.Finding{ID: "f" + itoa(i), Title: "Finding", Severity: workflow.SeverityLow}})
+	}
+	v.Trace.Findings = append(v.Trace.Findings, trace.Finding{Critique: "critiques/one", Finding: workflow.Finding{ID: "extra", Title: "Finding", Severity: workflow.SeverityLow}})
+	s, b := viewed(v)
+	long := s.critiqueFile(b, b.documents["critiques/one"], v.Model.Critiques[0])
+	for _, e := range long.outline {
+		if e.Folded != nil && (e.Open || e.Folded[0].URL != "#"+anchor("finding", e.Folded[0].Key)) {
+			t.Errorf("the group of a long critique is %+v", e)
+		}
+	}
+	for id, want := range map[string]int{"f1": 1, "f12": 12, "f0": 0, "f-1": 0, "g1": 0, "f": 0, "fx": 0} {
+		if n, numbered := findingNumber(id); numbered != (want > 0) || numbered && n != want {
+			t.Errorf("the number of %q is %d, %v", id, n, numbered)
+		}
+	}
+}
+
 func TestACritiqueSaysARunThatGaveEveryDispositionOneTime(t *testing.T) {
 	v := reviewed()
 	s, b := viewed(v)
@@ -554,6 +599,7 @@ func TestOnlyTheNewestDayOfTheLogIsOpen(t *testing.T) {
 		run("log/1", "alpha", at(9, 7, 0)),
 	}
 	runs[1].By = provenance.ParseActor(dana)
+	runs[6].Log.Action = workflow.Update
 	s, b := viewed(snapshot.View{Activity: runs})
 	c := s.logSection(b)
 	page := c.body.(LogSection)
@@ -571,11 +617,33 @@ func TestOnlyTheNewestDayOfTheLogIsOpen(t *testing.T) {
 	if got := page.Days[1].Fold.Note; len(got) != 2 || got[0] != text("last run") || got[1].Age != "9 days ago" {
 		t.Errorf("the note of a day is %+v", got)
 	}
+	// The day whose runs agree says one time what each did and who ran it.
+	if got := page.Days[1].Shared; got != "The same for all 3 runs: created by agent." {
+		t.Errorf("the runs of a day share %q", got)
+	}
+	if got := page.Days[1].List; !reflect.DeepEqual(got.Columns, []Column{{"Time", Clock}, {"Run", Title}, {"Skill", Plain}}) || len(got.Groups[0].Rows[0].Cells) != 3 {
+		t.Errorf("the list of a day whose runs agree is %+v", got)
+	}
+	// The day whose runs differ only in what they did says one time who ran
+	// them, and the day whose runs differ in who ran them says nothing.
+	if got := page.Days[2]; got.Shared != "The same for all 4 runs: by agent." || got.List.Groups[0].Rows[1].Cells[3].Values[0] != text("updated") || got.List.Groups[0].Rows[0].Cells[3].Values[0] != text("created") {
+		t.Errorf("the day whose runs share who ran them is %+v", got)
+	}
+	if got := page.Days[0].Shared; got != "" {
+		t.Errorf("a day whose runs differ shares %q", got)
+	}
+	// One run shares nothing: its row says what it did and who ran it.
+	if said, actions := sharedAction(runs[:1]); said != "" || !reflect.DeepEqual(actions, []string{"created by agent"}) {
+		t.Errorf("one run says %q with %v", said, actions)
+	}
+	if page.Zone != "The times of day are in UTC." {
+		t.Errorf("the zone of the log is %q", page.Zone)
+	}
 	rows := page.Days[0].List.Groups[0].Rows
-	if got := rows[0].Cells; got[0].Values[0].Text != "23:30 UTC" || !got[0].Values[0].At.Equal(late) || got[1].Values[0] != code("log/9") || got[2].Values[0] != code("alpha") || got[3].Values[0] != text("created by agent") {
+	if got := rows[0].Cells; got[0].Values[0].Text != "23:30" || !got[0].Values[0].At.Equal(late) || got[1].Values[0] != code("log/9") || got[2].Values[0] != code("alpha") || got[3].Values[0] != text("created by agent") {
 		t.Errorf("the row of the newest run is %+v", got)
 	}
-	if got := rows[1].Cells; got[0].Values[0].Text != "08:05 UTC" || got[3].Values[0] != text("created by dana") {
+	if got := rows[1].Cells; got[0].Values[0].Text != "08:05" || got[3].Values[0] != text("created by dana") {
 		t.Errorf("the row of a run of a person is %+v", got)
 	}
 	if got := page.Days[0].List; !got.Headless || !reflect.DeepEqual(got.Columns, []Column{{"Time", Clock}, {"Run", Title}, {"Skill", Plain}, {"Action", Note}}) {

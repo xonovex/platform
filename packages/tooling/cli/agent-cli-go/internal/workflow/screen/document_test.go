@@ -58,21 +58,23 @@ func TestAnAcceptedFailureNeverShowsAsAFailure(t *testing.T) {
 	}
 	by := link("The slow points API ships as it is", "/decisions/points-latency-kept-q3fa")
 	acceptance := Fact{Label: "Acceptance", Values: []Value{text("The verdict gives fail. "), by, text(" accepts this result, so the item does not count as failing.")}}
-	item := build(t, s, "/work/points-api-r2xk").Body.(WorkItem)
+	itemPage := build(t, s, "/work/points-api-r2xk")
+	item := itemPage.Body.(WorkItem)
 	if got := item.Criteria.Rows[1]; got.Result != word("accepted", Positive) || !got.Open || !reflect.DeepEqual(got.Facts[0], acceptance) || got.Facts[1].Label != "Verification" || got.ID != "criterion-c2" {
 		t.Errorf("the criterion of the work item is %+v", got)
 	}
 	if got := item.Criteria; !got.Folded || got.Count != "1 of 2 criteria pass, 1 accepted" || !reflect.DeepEqual(got.Pips, []Value{word("pass", Positive), word("accepted", Positive)}) || got.Rows[0].Open {
 		t.Errorf("the criteria of the work item are %+v", got)
 	}
-	if item.Status.State != word("to deliver", Attention) || item.Status.Track[1].Word != word("accepted", Positive) || item.Status.Track[1].Mark != MarkAccepted || len(item.Notices) != 0 {
-		t.Errorf("the status of the work item is %+v with %+v", item.Status.State, item.Notices)
+	if itemPage.Head.State != word("to deliver", Attention) || item.Status.Track[1].Word != word("accepted", Positive) || item.Status.Track[1].Mark != MarkAccepted || len(item.Notices) != 0 {
+		t.Errorf("the status of the work item is %+v with %+v", itemPage.Head.State, item.Notices)
 	}
-	verdict := build(t, s, "/verdicts/points-api-r2xk").Body.(Verdict)
-	if got := verdict.Results.Rows[1]; got.Result != word("accepted", Positive) || !reflect.DeepEqual(got.Facts[0], acceptance) || got.Text != item.Criteria.Rows[1].Text || verdict.Status.State != word("accepted", Positive) {
-		t.Errorf("the verdict shows %+v and %+v", verdict.Status.State, got)
+	verdictPage := build(t, s, "/verdicts/points-api-r2xk")
+	verdict := verdictPage.Body.(Verdict)
+	if got := verdict.Results.Rows[1]; got.Result != word("accepted", Positive) || !reflect.DeepEqual(got.Facts[0], acceptance) || !reflect.DeepEqual(got.Text, item.Criteria.Rows[1].Text) || verdictPage.Head.State != word("accepted", Positive) {
+		t.Errorf("the verdict shows %+v and %+v", verdictPage.Head.State, got)
 	}
-	if got := verdict.Status; verdict.Results.Folded || !reflect.DeepEqual(got.Pips, item.Criteria.Pips) || got.Facts[0].Values[0] != link("Points API", "/work/points-api-r2xk") || got.Facts[1].Label != "Source" || got.Age.At.IsZero() {
+	if got := verdict.Status; verdict.Results.Folded || !reflect.DeepEqual(got.Pips, item.Criteria.Pips) || got.Facts[0].Values[0] != link("Points API", "/work/points-api-r2xk") || got.Facts[1].Label != "Source" {
 		t.Errorf("the panel of the verdict is %+v", got)
 	}
 	if got := verdict.Status.Next; got[0].Text != "1 of 2 criteria pass." || got[2].Text != "c2 fails, and " || got[3] != by {
@@ -126,8 +128,17 @@ func TestADecisionStatesItsDecisionBeforeWhatItAcceptsAndShowsTheRestOfItsBodyAf
 	if !reflect.DeepEqual(d.Body.Outline, []markdown.Heading{{Level: 1, Text: "Reason", ID: "section-reason"}}) {
 		t.Errorf("the outline of the rest is %+v", d.Body.Outline)
 	}
-	if got := page.Frame.Outline[0]; got != part("Decision", "section-decision") {
+	if got := page.Frame.Outline[0]; !reflect.DeepEqual(got, part("Decision", "section-decision")) {
 		t.Errorf("the outline opens with %+v", got)
+	}
+	// The reason follows the decision, before the lists of what the decision
+	// applies to, accepts and answers.
+	window := build(t, refunds(t), "/decisions/refund-window-7k2f")
+	if want := []NavEntry{part("Decision", "section-decision"), part("Reason", "section-reason"), part("Applies to", "applies"), part("Answers", "answers"), part("About this document", recordID)}; !reflect.DeepEqual(window.Frame.Outline, want) {
+		t.Errorf("the outline of a decision is %+v", window.Frame.Outline)
+	}
+	if got := window.Body.(Decision).Body; got.Heading != "" || got.Part != markdown.Rest {
+		t.Errorf("the rest of a decision stands under %q as %v", got.Heading, got.Part)
 	}
 	short := build(t, refunds(t), "/decisions/old-window-awz4").Body.(Decision)
 	if short.Text.Heading != "Decision" || short.Body.Markdown != "" {
@@ -195,16 +206,51 @@ func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T
 	}
 }
 
+func TestAWorkItemShowsTheDecisionsItAppliesAsItsOwnPartAndItsLastChangeInItsHead(t *testing.T) {
+	s := refunds(t)
+	page := build(t, s, "/work/refund-api-k3ne")
+	item := page.Body.(WorkItem)
+	if want := []Value{link("Refund within one day", "/decisions/refund-window-7k2f")}; !reflect.DeepEqual(item.Applied, want) {
+		t.Errorf("the item applies %+v", item.Applied)
+	}
+	for _, f := range item.Facts {
+		if f.Label == "Decisions applied" {
+			t.Errorf("the facts of the file repeat the decisions: %+v", f)
+		}
+	}
+	if got := page.Head.Meta[len(page.Head.Meta)-1]; got.Text != "changed" || got.At.IsZero() || got.Age == "" {
+		t.Errorf("the head of the item ends with %+v", got)
+	}
+	if got := appliedPart(nil); got != nil {
+		t.Errorf("an item that applies no decision has the part %+v", got)
+	}
+	bundlePage := build(t, s, "/work/refund-bundle-p4kg")
+	if got := bundlePage.Body.(PackageFile).Applied; len(got) != 0 && got[0].URL == "" {
+		t.Errorf("the package applies %+v", got)
+	}
+	// A log entry lists the documents of its run, so it does not say that
+	// no document links to it.
+	entry := build(t, s, "/log/2026-11-15-validating-work-item-66cz").Body.(LogEntry)
+	if entry.Touched.List.Len() == 0 || entry.Unlinked != "" {
+		t.Errorf("the log entry lists %d documents and says %q", entry.Touched.List.Len(), entry.Unlinked)
+	}
+}
+
 func TestADocumentThatIsNotCurrentSaysSo(t *testing.T) {
 	s, b := refundsBundle(t)
 	gone := workflow.WorkItem{Meta: workflow.Meta{ID: "work/gone-zzz2"}, SkillsToConsult: []string{"implementing-work-item"}}
-	item := s.workItem(b, document{meta: gone.Meta, typed: gone}, gone).body.(WorkItem)
-	if item.Status.State != word("deprecated", Neutral) || item.Status.Check != nil || item.Facts[2].Label != "Skills to consult" {
-		t.Errorf("the work item that is not current is %+v with %+v", item.Status, item.Facts)
+	itemPage := s.workItem(b, document{meta: gone.Meta, typed: gone}, gone)
+	item := itemPage.body.(WorkItem)
+	if item.Unlinked != "No document links to or from this document." {
+		t.Errorf("a document without a link says %q", item.Unlinked)
+	}
+	if itemPage.head.State != word("deprecated", Neutral) || item.Status.Check != nil || item.Facts[2].Label != "Skills to consult" {
+		t.Errorf("the work item that is not current is %+v, %+v with %+v", itemPage.head, item.Status, item.Facts)
 	}
 	old := workflow.Verdict{Meta: workflow.Meta{ID: "verdicts/refund-api-old"}, Work: "work/refund-api-k3ne"}
-	if got := s.verdict(b, document{meta: old.Meta, typed: old}, old).body.(Verdict).Status; got.State != word("not the latest verdict", Neutral) || got.Next[1] != link("Verdict of Refund API", "/verdicts/refund-api-k3ne") && got.Next[1].URL != "/verdicts/refund-api-k3ne" {
-		t.Errorf("an older verdict is %+v", got)
+	oldPage := s.verdict(b, document{meta: old.Meta, typed: old}, old)
+	if got := oldPage.body.(Verdict).Status; oldPage.head.State != word("not the latest verdict", Neutral) || got.Next[1] != link("Verdict of Refund API", "/verdicts/refund-api-k3ne") && got.Next[1].URL != "/verdicts/refund-api-k3ne" {
+		t.Errorf("an older verdict is %+v, %+v", oldPage.head, got)
 	}
 	orphan := workflow.Verdict{Meta: workflow.Meta{ID: "verdicts/gone-zzz2"}, Work: "work/gone-zzz2"}
 	if got := s.verdict(b, document{meta: orphan.Meta, typed: orphan}, orphan).body.(Verdict).Status.Next; !reflect.DeepEqual(got, []Value{text("The work item is deprecated.")}) {

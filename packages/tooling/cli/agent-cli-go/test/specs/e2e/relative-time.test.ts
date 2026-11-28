@@ -44,8 +44,12 @@ describe("the instants of the workflow viewer", () => {
   it("name their zone in the text and have the local time as the title", async () => {
     const {page, viewer} = session;
     await visit(page, viewer.base + "/log/", "log");
+    // The log names the zone of its times of day one time, above the days.
     const clock = page.locator(`time[data-time="clock"][datetime="${run}"]`);
-    expect(await clock.innerText()).toBe("10:00 UTC");
+    expect(await clock.innerText()).toBe("10:00");
+    expect(await page.getByRole("main").innerText()).toContain(
+      "The times of day are in UTC.",
+    );
     expect(await clock.getAttribute("title")).toMatch(
       /^2026-11-15 15:30 UTC\+5:30 \(\d+ days ago\)$/,
     );

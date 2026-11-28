@@ -29,28 +29,45 @@ func (s site) logSection(b *bundle) content {
 	if len(runs) == 0 {
 		return content{body: LogSection{Empty: &Empty{Title: "No run", Text: one(text("Each run of a skill writes one entry to the log. The bundle has none yet."))}}}
 	}
-	var page LogSection
+	page := LogSection{Zone: "The times of day are in UTC."}
 	var parts []NavEntry
 	var days []BarRow
-	for _, e := range runs {
-		date := e.At.UTC().Format(time.DateOnly)
-		id := "day-" + date
-		if n := len(page.Days); n == 0 || page.Days[n-1].Fold.ID != id {
-			page.Days = append(page.Days, Folded{
-				// Only the newest day is open.
-				Fold: Fold{ID: id, Title: date, Note: []Value{text("last run"), instant(e.At, s.snapshot.At)}, Open: len(page.Days) == 0},
-				List: List{Caption: "The runs of " + date + ", the newest first", Columns: []Column{{"Time", Clock}, {"Run", Title}, {"Skill", Plain}, {"Action", Note}}, Groups: []ListGroup{{}}, Headless: true},
-			})
-			days = append(days, BarRow{Label: link(date, "#"+id)})
-			parts = append(parts, part(date, id))
+	for start := 0; start < len(runs); {
+		date := runs[start].At.UTC().Format(time.DateOnly)
+		end := start
+		for end < len(runs) && runs[end].At.UTC().Format(time.DateOnly) == date {
+			end++
 		}
-		day := &page.Days[len(page.Days)-1]
-		at := instant(e.At, s.snapshot.At)
-		at.Text = e.At.UTC().Format("15:04 UTC")
-		rows := &day.List.Groups[0].Rows
-		*rows = append(*rows, ListRow{Cells: cells(one(at), one(b.link(e.Log.ID)), one(code(e.Log.Skill)), one(text(runActions[e.Log.Action]+" by "+origin(e.By))))})
-		day.Fold.Count = count(len(*rows), "run", "runs")
-		days[len(days)-1].Count = len(*rows)
+		day := runs[start:end]
+		id := "day-" + date
+		said, actions := sharedAction(day)
+		columns := []Column{{"Time", Clock}, {"Run", Title}, {"Skill", Plain}}
+		if actions != nil {
+			columns = append(columns, Column{"Action", Note})
+		}
+		var rows []ListRow
+		for i, e := range day {
+			at := instant(e.At, s.snapshot.At)
+			at.Text = e.At.UTC().Format("15:04")
+			row := cells(one(at), one(b.link(e.Log.ID)), one(code(e.Log.Skill)))
+			if actions != nil {
+				row = append(row, ListCell{Values: one(text(actions[i]))})
+			}
+			rows = append(rows, ListRow{Cells: row})
+		}
+		shared := ""
+		if said != "" {
+			shared = "The same for all " + itoa(len(day)) + " runs: " + said + "."
+		}
+		page.Days = append(page.Days, Folded{
+			// Only the newest day is open.
+			Fold:   Fold{ID: id, Title: date, Count: count(len(day), "run", "runs"), Note: []Value{text("last run"), instant(day[0].At, s.snapshot.At)}, Open: start == 0},
+			List:   List{Caption: "The runs of " + date + ", the newest first", Columns: columns, Groups: ungrouped(rows), Headless: true},
+			Shared: shared,
+		})
+		days = append(days, BarRow{Label: link(date, "#"+id), Count: len(day)})
+		parts = append(parts, part(date, id))
+		start = end
 	}
 	last := runs[0]
 	page.Summary = Summary{
@@ -61,6 +78,33 @@ func (s site) logSection(b *bundle) content {
 		},
 	}
 	return content{body: page, outline: parts}
+}
+
+// sharedAction says one time what two or more runs of a group share: what
+// each did and who ran it, as "updated by agent", or who ran each, as "by
+// agent", when every run agrees on it. actions are the words that are left
+// for each run, nil when the group says everything.
+func sharedAction(runs []activity.Entry) (said string, actions []string) {
+	sameAction, sameOrigin := len(runs) > 1, len(runs) > 1
+	for _, e := range runs {
+		sameAction = sameAction && e.Log.Action == runs[0].Log.Action
+		sameOrigin = sameOrigin && origin(e.By) == origin(runs[0].By)
+	}
+	first := runActions[runs[0].Log.Action] + " by " + origin(runs[0].By)
+	if sameAction && sameOrigin {
+		return first, nil
+	}
+	for _, e := range runs {
+		words := runActions[e.Log.Action]
+		if !sameOrigin {
+			words += " by " + origin(e.By)
+		}
+		actions = append(actions, words)
+	}
+	if sameOrigin {
+		said = "by " + origin(runs[0].By)
+	}
+	return said, actions
 }
 
 // bars is a list of counts with the bar of each as its share of the largest.
@@ -127,6 +171,8 @@ func (s site) logEntry(b *bundle, d document, l workflow.LogEntry) content {
 			List:    List{Caption: "The documents that the run touched", Columns: []Column{{"Document", Title}, {"Kind", Plain}}, Groups: ungrouped(rows), Headless: true},
 		}
 		parts = append(parts, page.Touched.Section.entry())
+		// The page lists the documents of the run above.
+		page.Unlinked = ""
 	}
 	if len(l.Dispositions) > 0 {
 		var rows []ListRow

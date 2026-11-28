@@ -198,12 +198,16 @@ func (s site) member(name string) (*bundle, bool) {
 // document of the bundle at, in the directory dir of it, or of the roadmap of
 // a family when at is nil. A path that starts with a slash starts at the root
 // of the bundle, or of the family for the roadmap; any other path starts at
-// dir. A link of a member of a family may lead into another member.
+// dir. A link of a member of a family may lead into another member. entries
+// are the records of the page that the numbered entries of the body name.
 type resolver struct {
-	site site
-	at   *bundle
-	dir  string
+	site    site
+	at      *bundle
+	dir     string
+	entries map[int]markdown.Entry
 }
+
+func (r resolver) Entry(number int) markdown.Entry { return r.entries[number] }
 
 // schemes are the schemes of links to other sites that a page keeps; a link
 // of any other scheme shows its text only.

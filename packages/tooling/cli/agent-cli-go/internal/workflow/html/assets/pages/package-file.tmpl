@@ -4,6 +4,7 @@
 {{template "section" (part "items" "Work items")}}
 {{template "package-items" .Package}}
 </section>
+{{template "applied" .Applied}}
 {{- with .CloseOut.Text}}
 {{template "section" (part "close-out" "Close-out")}}
 <p>{{template "value" $.CloseOut}}</p>

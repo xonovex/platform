@@ -359,6 +359,35 @@ describe("an update of a page of the workflow viewer in place", () => {
     expect(await page.title()).toBe(title);
   });
 
+  it("keeps the mark of the outline and marks a part that an update brings", async () => {
+    const {page, viewer} = session;
+    const located = (): Promise<string[]> =>
+      page
+        .locator('[data-outline] a[aria-current="location"]')
+        .evaluateAll((links) => links.map((link) => link.textContent.trim()));
+    await visit(page, viewer.base + "/plan", "plan");
+    await mark(page);
+    await page
+      .locator("[data-outline]")
+      .getByRole("link", {name: "Scope"})
+      .click();
+    await expect.poll(() => located()).toEqual(["Scope"]);
+
+    const file = join(bundle, "plan.md");
+    const plan = await readFile(file, "utf8");
+    await appendFile(file, "\n# Risks of the spec\n\nA risk.\n");
+    const added = page
+      .locator("[data-outline]")
+      .getByRole("link", {name: "Risks of the spec"});
+    await added.waitFor({timeout: 5000});
+    expect(await marked(page)).toBe(true);
+    expect(await located()).toEqual(["Scope"]);
+    await added.click();
+    await expect.poll(() => located()).toEqual(["Risks of the spec"]);
+    await writeFile(file, plan);
+    await added.waitFor({state: "detached", timeout: 5000});
+  });
+
   it("gives the page the title of the response", async () => {
     const {page, viewer} = session;
     await visit(page, viewer.base + "/plan", "plan");

@@ -28,11 +28,6 @@
   line-height: var(--lh-ui);
 }
 
-.work-summary__text,
-.work-summary__action {
-  margin: 0;
-}
-
 .work-summary__parts {
   display: grid;
   gap: var(--sp-5);

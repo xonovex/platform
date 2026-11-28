@@ -16,13 +16,15 @@ import (
 
 // Record is what every document page shows besides its own parts: the
 // notices, the body, and at its end the facts of the file, the links in both
-// directions and the runs that changed it.
+// directions and the runs that changed it. Unlinked is the sentence of a
+// document that the bundle links to and from no other document.
 type Record struct {
-	Notices []Notice
-	Facts   []Fact
-	Body    Body
-	Links   Links
-	History []Run
+	Notices  []Notice
+	Facts    []Fact
+	Body     Body
+	Links    Links
+	Unlinked string
+	History  []Run
 }
 
 // Long reports a document whose body has parts of its own, so its page ends
@@ -72,7 +74,8 @@ func (s site) documentPage(b *bundle, d document) content {
 
 // head is the head of a document page: its kind, its title, its
 // description, and one line with what differs from the usual origin, the
-// last change and the link that shows the document in the flow.
+// last change and the link that shows the document in the flow. The page of
+// a document with a state adds the state.
 func (s site) head(b *bundle, d document) Head {
 	h := Head{Eyebrow: []Value{text(d.kind)}, Title: d.meta.Header.Title, Meta: deviations(d)}
 	if d.meta.Header.Description != "" {
@@ -80,19 +83,19 @@ func (s site) head(b *bundle, d document) Head {
 	}
 	changed := s.changed(b, d.meta)
 	changed.Text = "changed"
-	// The status panel of a work item has its age and the link to the flow, a
-	// log entry says when its run was, and the flow shows no log entry and no
-	// extension document.
+	// A log entry says when its run was, and the flow shows no log entry and
+	// no extension document.
 	switch d.typed.(type) {
-	case workflow.WorkItem, workflow.LogEntry:
+	case workflow.LogEntry:
 		return h
 	case snapshot.Extension:
 	default:
 		h.Flow = b.flowLink(d.meta.ID)
 	}
-	// A document without the instant of its generation and without a run has
-	// no age.
-	if !changed.At.IsZero() {
+	// The age of a work item is the last change of any of its documents,
+	// which its page adds. A document without the instant of its generation
+	// and without a run has no age.
+	if _, isWork := d.typed.(workflow.WorkItem); !isWork && !changed.At.IsZero() {
 		h.Meta = append(h.Meta, changed)
 	}
 	return h
@@ -129,6 +132,9 @@ func deviations(d document) []Value {
 func (s site) record(b *bundle, d document, notices []Notice, facts ...Fact) Record {
 	p := provenance.Of(d.meta)
 	r := Record{Notices: notices, Body: s.body(b, d), Links: b.trace(d), History: s.history(b, d.meta.ID)}
+	if r.Links.Count() == 0 {
+		r.Unlinked = "No document links to or from this document."
+	}
 	// A decision says itself what its deprecation withdraws.
 	if _, isDecision := d.typed.(workflow.Decision); !isDecision && d.meta.Header.Status == workflow.Deprecated {
 		r.Notices = append(r.Notices, Notice{Tone: Neutral, Text: []Value{text("This document is deprecated.")}})
@@ -198,17 +204,26 @@ const recordID = "record"
 // outline is the outline of a document page: its own parts, then the body
 // with its top headings below it, then the part about the document.
 func outline(parts []NavEntry, r Record) []NavEntry {
-	out := append([]NavEntry{}, parts...)
-	if r.Body.Markdown != "" || r.Body.Verbatim != "" {
-		out = append(out, NavEntry{Text: r.Body.Heading, URL: "#" + r.Body.ID, Level: 1})
-		for _, h := range r.Body.Outline {
-			if h.Level == 1 {
-				out = append(out, NavEntry{Text: h.Text, URL: "#" + h.ID, Level: 2})
-			}
+	return append(append(append([]NavEntry{}, parts...), textParts(r.Body)...), about())
+}
+
+// textParts are the outline entries of a body under its heading: the
+// heading, then the top headings of the body one level below it.
+func textParts(b Body) []NavEntry {
+	if b.Markdown == "" && b.Verbatim == "" {
+		return nil
+	}
+	out := []NavEntry{part(b.Heading, b.ID)}
+	for _, h := range b.Outline {
+		if h.Level == 1 {
+			out = append(out, NavEntry{Text: h.Text, URL: "#" + h.ID, Level: 2})
 		}
 	}
-	return append(out, part("About this document", recordID))
+	return out
 }
+
+// about is the outline entry of the part about the document.
+func about() NavEntry { return part("About this document", recordID) }
 
 // part is the outline entry of a part of a page.
 func part(label, id string) NavEntry { return NavEntry{Text: label, URL: "#" + id, Level: 1} }

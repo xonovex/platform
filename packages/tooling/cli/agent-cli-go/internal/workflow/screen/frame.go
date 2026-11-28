@@ -18,7 +18,9 @@ import (
 // phases in the order of the workflow with Progress, the words that count
 // the phases that are done; both are empty while no read of the change has
 // been valid. Wide gives the main column the whole width, so the navigation
-// stays behind its button at every width.
+// stays behind its button at every width. Reading holds the main column of
+// a document page to the measure of a text, so its text, its lists and its
+// tables end at one edge.
 type Frame struct {
 	Title     string
 	Site      string
@@ -33,6 +35,7 @@ type Frame struct {
 	Running   bool
 	Read      Value
 	Wide      bool
+	Reading   bool
 }
 
 // NavEntry is one entry of the side navigation: a page of the change with the
@@ -40,7 +43,9 @@ type Frame struct {
 // phase has the mark and the word of the status of the phase, a note when
 // something on its page needs the reader, and no URL while the change has no
 // page for the phase. Current marks the page shown, and Within the section
-// of the document shown.
+// of the document shown. An entry of the outline with Folded entries is a
+// group of records of the page: it shows them, each with the Key of its
+// record, in a disclosure with the id FoldID, which Open shows at once.
 type NavEntry struct {
 	Text    string
 	URL     string
@@ -51,6 +56,10 @@ type NavEntry struct {
 	Current bool
 	Within  bool
 	Level   int
+	Key     string
+	Folded  []NavEntry
+	FoldID  string
+	Open    bool
 }
 
 // OutOfDate is the banner of a bundle whose latest read failed: since when,
@@ -72,7 +81,7 @@ type place struct {
 
 // within puts the content of a page of the bundle in its frame.
 func (s site) within(b *bundle, at place, c content) Page {
-	f := Frame{Site: b.title(), Home: b.overviewURL(), Read: instant(s.snapshot.At, s.snapshot.At), Running: b.RunInProgress(), Outline: c.outline, Wide: at.flow}
+	f := Frame{Site: b.title(), Home: b.overviewURL(), Read: instant(s.snapshot.At, s.snapshot.At), Running: b.RunInProgress(), Outline: c.outline, Wide: at.flow, Reading: at.document != nil}
 	f.Title = c.head.Title
 	if c.head.Title != f.Site {
 		f.Title += ": " + f.Site

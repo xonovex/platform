@@ -69,7 +69,9 @@ type Notice struct {
 // Body is a body of a document, or a part of it, under its heading with its
 // id: the part of the Markdown that the HTML adapter renders with the
 // resolver, or a text shown as it is, and the frontmatter text of an
-// extension document. Outline is the outline of the part.
+// extension document. Outline is the outline of the part. A Markdown body
+// without a Heading stands under its own headings, which are parts of the
+// page.
 type Body struct {
 	Heading     string
 	ID          string

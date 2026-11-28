@@ -495,13 +495,12 @@ func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T
 
 func TestTheValidationPageChecksEveryItemAndEachItemAndReturnsToIt(t *testing.T) {
 	page := rendered(t, shop(t), "/payments-api/verdicts/")
-	for _, want := range []string{
-		`href="/_/check?bundle=payments-api&amp;return=%2Fpayments-api%2Fverdicts%2F">Check every work item now</a>`,
-		`<a class="work-list__action" href="/_/check?bundle=payments-api&amp;item=work%2Fcharge-k3ne&amp;return=%2Fpayments-api%2Fverdicts%2F">Check now<span class="visually-hidden"> `,
-	} {
-		if !strings.Contains(page, want) {
-			t.Errorf("the validation page lacks %s", want)
-		}
+	if want := `href="/_/check?bundle=payments-api&amp;return=%2Fpayments-api%2Fverdicts%2F">Check every work item now</a>`; !strings.Contains(page, want) {
+		t.Errorf("the validation page lacks %s", want)
+	}
+	checked := rendered(t, refunds(t), "/verdicts/")
+	if want := `<a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Refund API</span></a>`; !strings.Contains(checked, want) {
+		t.Errorf("the checked validation page lacks %s", want)
 	}
 }
 

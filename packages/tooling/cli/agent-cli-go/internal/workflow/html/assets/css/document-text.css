@@ -1,4 +1,4 @@
-/* The body of a document for reading: a measure near 75 characters, a rule
+/* The body of a document for reading: the measure of its page, a rule
    above each part, and tables in a box that scrolls on its own. */
 .document-text {
   margin-top: var(--sp-12);
@@ -8,8 +8,19 @@
   max-width: none;
   line-height: 1.65;
 }
-.document-text .prose > :not(.document-text__table) {
-  max-width: 40rem;
+
+/* A body that stands under its own headings: each of them is a part of the
+   page, set as the title of a part and at its distance. */
+.document-text--parts {
+  margin-top: 0;
+}
+
+.document-text--parts .prose h2:not([class]) {
+  margin: var(--sp-10) 0 var(--sp-4);
+  padding-top: 0;
+  border-top: 0;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-tight);
 }
 
 .document-text .prose h3:not([class]) {
@@ -53,7 +64,6 @@
 }
 
 .document-text__table {
-  max-width: var(--content);
   margin: var(--sp-5) 0;
   overflow-x: auto;
   border: 1px solid var(--border);
@@ -78,8 +88,16 @@
 }
 
 .document-text .footnotes {
-  max-width: 40rem;
   color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
+}
+
+/* The link from a numbered entry of the text back to the record that the
+   entry names: small, and on one line with its last word. */
+.document-text__back {
+  margin-inline-start: var(--sp-1);
+  padding-block: var(--sp-1);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
 }

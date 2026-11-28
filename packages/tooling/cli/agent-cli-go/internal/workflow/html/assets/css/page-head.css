@@ -15,13 +15,6 @@
   text-transform: none;
 }
 
-.page-head__heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-3);
-}
-
 .page-head__title {
   margin: 0;
   font-size: var(--fs-h1);
@@ -30,15 +23,15 @@
 }
 
 .page-head__lead {
-  max-width: 44rem;
+  max-width: var(--measure);
   margin: 0;
   color: var(--secondary);
   font-size: var(--fs-body);
   line-height: var(--lh-ui);
 }
 
-/* One quiet line: what deviates as badges, the age of the last change and
-   the link to the flow. */
+/* One quiet line: the state of the document and what deviates as badges,
+   the time of the last change and the link to the flow. */
 .page-head__meta {
   display: flex;
   flex-wrap: wrap;

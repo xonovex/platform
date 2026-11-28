@@ -10,6 +10,7 @@ import {headerHeight} from "./dom/header-height.js";
 import {keepPlace} from "./dom/keep-place.js";
 import {liveUpdates} from "./dom/live.js";
 import {navPopover} from "./dom/nav-popover.js";
+import {outlineMark} from "./dom/outline.js";
 import {relativeTimes} from "./dom/relative-time.js";
 import {pageUpdates} from "./dom/update.js";
 
@@ -120,7 +121,50 @@ const behaviors = [
       },
     }),
   () => keepPlace({root: document, lifecycle: globalThis, visit, restore}),
-  () => navPopover({root: document}),
+  () =>
+    navPopover({
+      root: document,
+      widened: (tell) => {
+        globalThis
+          .matchMedia("(min-width: 960px)")
+          .addEventListener("change", (event) => {
+            if (event.matches) {
+              tell();
+            }
+          });
+      },
+    }),
+  () =>
+    outlineMark({
+      root: document,
+      watch,
+      moved: (tell) => {
+        globalThis.addEventListener("scroll", tell, {passive: true});
+        globalThis.addEventListener("resize", tell);
+        globalThis.addEventListener("hashchange", tell);
+      },
+      frame: (run) => {
+        globalThis.requestAnimationFrame(run);
+      },
+      place: (element) =>
+        element.getClientRects().length === 0
+          ? null
+          : {
+              top: element.getBoundingClientRect().top,
+              line: Number.parseFloat(
+                globalThis.getComputedStyle(element).scrollMarginTop,
+              ),
+            },
+      scroll: () => {
+        const page = document.documentElement;
+        return {
+          height: page.clientHeight,
+          above: globalThis.scrollY,
+          below: page.scrollHeight - page.clientHeight - globalThis.scrollY,
+        };
+      },
+      hash: () => location.hash,
+    }),
 ];
 
 for (const start of behaviors) {
