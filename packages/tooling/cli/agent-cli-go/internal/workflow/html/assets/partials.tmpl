@@ -200,6 +200,69 @@
 </details>
 {{- end}}
 
+{{define "status-mark" -}}
+{{with .}}<svg class="status-mark" data-mark="{{.}}" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-{{.}}"/></svg>{{end}}
+{{- end}}
+
+{{define "stats" -}}
+{{with .}}
+<dl class="stat-group">
+{{- range .}}
+<div class="stat"><dt class="stat__label">{{.Label}}</dt><dd class="stat__value{{if .Words}} stat__value--words{{end}}">{{if .Words}}{{template "words" .Words}}{{else}}{{.Count}}{{with .Unit}} <span class="stat__unit">{{.}}</span>{{end}}{{end}}{{with .Note}}<span class="stat__note">{{.}}</span>{{end}}</dd></div>
+{{- end}}
+</dl>
+{{- end}}
+{{- end}}
+
+{{define "meter-bar" -}}
+{{with .}}<svg class="meter__bar" aria-hidden="true" focusable="false">{{range .}}<svg class="meter__segment" x="{{percent .Start}}" width="{{percent .Width}}" height="100%"><title>{{.Word}}: {{.Count}}</title><rect class="meter__fill"{{with .Tone}} data-tone="{{.}}"{{end}}{{with .Level}} data-level="{{.}}"{{end}}{{if .Rest}} data-rest="true"{{end}}/></svg>{{end}}</svg>{{end}}
+{{- end}}
+
+{{define "meter" -}}
+{{if .Parts}}
+<div class="meter">
+{{- with .Segments}}
+{{template "meter-bar" .}}
+{{- end}}
+<ul class="meter__legend" aria-label="{{.Label}}">
+{{- range .Parts}}
+<li class="meter__key"{{if le .Count 0}} data-empty="true"{{end}}><span class="meter__word">{{with .Level}}<span class="meter__swatch" data-level="{{.}}" aria-hidden="true"></span>{{end}}{{if .URL}}<a class="meter__link" href="{{.URL}}">{{template "value" .Word}}</a>{{else}}{{template "value" .Word}}{{end}}</span><span class="meter__count">{{.Count}}</span>{{with .Note}}<span class="meter__note">{{.}}</span>{{end}}</li>
+{{- end}}
+</ul>
+</div>
+{{- end}}
+{{- end}}
+
+{{define "meter-list" -}}
+{{with .}}
+<ul class="meter-list">
+{{- range .}}
+<li class="meter meter--row"><span class="meter__label">{{template "value" .Title}}{{if .State.Text}} {{template "value" .State}}{{end}}</span>{{template "meter-bar" .Segments}}<span class="meter__figure">{{.Figure}}</span></li>
+{{- end}}
+</ul>
+{{- end}}
+{{- end}}
+
+{{define "pipeline" -}}
+<div class="pipeline">
+<ol class="pipeline__steps">
+{{- range .Steps}}
+<li class="pipeline__step"{{with .Status.Tone}} data-tone="{{.}}"{{end}}><span class="pipeline__marker">{{template "status-mark" .Mark}}</span><span class="pipeline__name">{{template "value" .Name}}</span><span class="pipeline__status">{{.Status.Text}}</span><span class="pipeline__fact">{{if .Figure}}<span class="pipeline__figure">{{.Figure}}</span> <span class="pipeline__unit">{{.Unit}}</span>{{end}}</span></li>
+{{- end}}
+</ol>
+</div>
+{{- end}}
+
+{{define "pipeline-marks" -}}
+<div class="pipeline pipeline--marks">
+<ol class="pipeline__steps">
+{{- range .Steps}}
+<li class="pipeline__step"><span class="pipeline__marker">{{template "status-mark" .Mark}}</span><span class="visually-hidden">{{.Name.Text}}, {{.Status.Text}}</span></li>
+{{- end}}
+</ol>
+</div>
+{{- end}}
+
 {{define "state-summary" -}}
 {{with .}}
 <ul class="state-summary" aria-label="Work items by state">

@@ -1,0 +1,64 @@
+/* One number with its label. A group sets its stats in one row and wraps
+   them when the row has no room. Each stat takes the two rows of the group,
+   so the labels share one row and the values start on one line when a label
+   takes two lines. */
+.stat-group {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--sp-4) var(--sp-6);
+  margin: 0;
+  padding-block: var(--sp-4);
+  border-block: 1px solid var(--border);
+}
+
+.stat {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  row-gap: var(--sp-1);
+  min-width: 0;
+}
+
+.stat__label {
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.stat__value {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  overflow-wrap: break-word;
+}
+
+/* A value in words, as a link, a status word or an age. */
+.stat__value--words {
+  font-size: var(--fs-lead);
+}
+
+.stat__unit {
+  color: var(--secondary);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+}
+
+.stat__note {
+  display: block;
+  margin-top: var(--sp-1);
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-ui);
+}
+
+/* In a narrow group each unit stands below its number, so the numbers of
+   the row stay on one line. */
+@container (max-width: 30rem) {
+  .stat__unit {
+    display: block;
+  }
+}

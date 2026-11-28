@@ -1,0 +1,191 @@
+/* A segmented bar: the share of each state in a set. The place and the
+   width of a segment are attributes of its svg element, in percent of the
+   bar. The fill of a segment is 2px narrower than the segment, so the
+   surface shows between two fills. The bar has no text: the legend below
+   it, or the figure of a row, says every word and count. */
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.meter__bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+
+.meter__fill {
+  x: 1px;
+  width: calc(100% - 2px);
+  height: 100%;
+  rx: 4px;
+  fill: var(--border-strong);
+}
+
+.meter__segment:first-child .meter__fill {
+  x: 0;
+  width: calc(100% - 1px);
+}
+
+.meter__segment:last-child .meter__fill {
+  width: calc(100% - 1px);
+}
+
+.meter__segment:only-child .meter__fill {
+  width: 100%;
+}
+
+.meter__fill[data-tone="positive"] {
+  fill: var(--green-strong);
+}
+
+.meter__fill[data-tone="attention"] {
+  fill: var(--blue-strong);
+}
+
+.meter__fill[data-tone="risk"] {
+  fill: var(--red-strong);
+}
+
+/* A neutral scale of three steps for a set whose words have no tone: the
+   strongest ink is the highest level. */
+.meter__fill[data-level="1"] {
+  fill: var(--border);
+}
+
+.meter__fill[data-level="2"] {
+  fill: var(--border-strong);
+}
+
+.meter__fill[data-level="3"] {
+  fill: var(--strong);
+}
+
+/* The part of a total that no other segment counts is the track. */
+.meter__fill[data-rest] {
+  fill: var(--border);
+}
+
+.meter__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  margin: 0;
+  padding: 0;
+  line-height: var(--lh-ui);
+  list-style: none;
+}
+
+.meter__key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.meter__word {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.meter__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sp-6);
+  color: inherit;
+}
+
+/* The sample of the fill of a level, beside its word. */
+.meter__swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-sm);
+  background: var(--border-strong);
+}
+
+.meter__swatch[data-level="1"] {
+  background: var(--border);
+}
+
+.meter__swatch[data-level="3"] {
+  background: var(--strong);
+}
+
+.meter__count {
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter__note {
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+}
+
+/* A state that can occur and has no member now stays in the legend, quiet. */
+.meter__key[data-empty] {
+  color: var(--muted);
+}
+
+.meter__key[data-empty] .meter__count {
+  font-weight: var(--fw-regular);
+}
+
+.meter__key[data-empty] .meter__swatch {
+  border: 1px solid var(--border-strong);
+  background: none;
+}
+
+/* A legend with notes is a table of three columns: the word, the count and
+   the sentence of each entry. */
+.meter__legend:has(.meter__note) {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.meter__legend:has(.meter__note) .meter__key {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+}
+
+/* A meter in a row of a list: the label, the bar and the figure. The bar
+   and the figure go below the label where the list is narrow. */
+.meter-list {
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.meter--row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2) var(--sp-6);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+  line-height: var(--lh-ui);
+}
+
+.meter__label {
+  overflow-wrap: break-word;
+}
+
+.meter__figure {
+  grid-column: -2 / -1;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+}
+
+@container (min-width: 40rem) {
+  .meter--row {
+    grid-template-columns: minmax(0, 1fr) 12rem 14rem;
+  }
+}

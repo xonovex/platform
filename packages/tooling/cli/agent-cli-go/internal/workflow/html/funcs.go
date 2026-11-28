@@ -20,6 +20,7 @@ var functions = template.FuncMap{
 	"path":    pathData,
 	"points":  points,
 	"cell":    cell,
+	"percent": percent,
 	"spaced":  spaced,
 	"facts":   func(a, b []screen.Fact) []screen.Fact { return append(append([]screen.Fact{}, a...), b...) },
 	"join":    func(list []string) string { return strings.Join(list, ", ") },
@@ -117,6 +118,12 @@ func notice(t screen.Tone) string {
 		return "error"
 	}
 	return ""
+}
+
+// percent writes a share as an SVG length in percent: 2500 is "25%" and 3334
+// is "33.34%".
+func percent(p screen.Percent) string {
+	return strconv.FormatFloat(float64(p)/100, 'f', -1, 64) + "%"
 }
 
 // cell is the class of a cell of a table by the kind of its column.

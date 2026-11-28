@@ -11,6 +11,14 @@
 <script src="{{.Script}}" defer></script>
 </head>
 <body>
+<svg class="status-mark-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="status-mark-done" viewBox="0 0 16 16"><circle class="status-mark__disc" cx="8" cy="8" r="7"/><path class="status-mark__glyph" d="M4.75 8.4l2.2 2.2 4.3-4.9"/></symbol>
+<symbol id="status-mark-accepted" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><path class="status-mark__glyph status-mark__glyph--ink" d="M4.75 8.4l2.2 2.2 4.3-4.9"/></symbol>
+<symbol id="status-mark-due" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><circle class="status-mark__disc" cx="8" cy="8" r="3"/></symbol>
+<symbol id="status-mark-failing" viewBox="0 0 16 16"><circle class="status-mark__disc" cx="8" cy="8" r="7"/><path class="status-mark__glyph" d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2"/></symbol>
+<symbol id="status-mark-in-progress" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><path class="status-mark__disc" d="M8 3.75a4.25 4.25 0 0 1 0 8.5z"/></symbol>
+<symbol id="status-mark-pending" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/></symbol>
+</svg>
 <a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-header site-header--flat">
 <div class="site-header__inner">

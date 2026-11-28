@@ -1,0 +1,70 @@
+/* One shape for each mark, so the shape says the status without its color:
+   a disc with a check is done, a ring with a check is accepted, a ring with
+   a dot is due, a disc with a cross is failing, a ring with one half filled
+   is in progress and an empty ring is pending. The symbols stand once in
+   the layout as a sprite, and a mark draws one of them. A symbol takes the
+   text color of the mark that draws it. */
+.status-mark-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.status-mark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--border-strong);
+}
+
+.status-mark[data-mark="done"],
+.status-mark[data-mark="accepted"] {
+  color: var(--green-strong);
+}
+
+.status-mark[data-mark="due"] {
+  color: var(--blue-strong);
+}
+
+.status-mark[data-mark="failing"] {
+  color: var(--red-strong);
+}
+
+.status-mark[data-mark="in-progress"] {
+  color: var(--text);
+}
+
+.status-mark__disc {
+  fill: currentColor;
+}
+
+.status-mark__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.status-mark__glyph {
+  fill: none;
+  stroke: var(--canvas);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.status-mark__glyph--ink {
+  stroke: currentColor;
+}
+
+/* A forced palette replaces the canvas token, so the glyph on a disc takes
+   the system color of the page. */
+@media (forced-colors: active) {
+  .status-mark__glyph {
+    stroke: Canvas;
+  }
+
+  .status-mark__glyph--ink {
+    stroke: currentColor;
+  }
+}

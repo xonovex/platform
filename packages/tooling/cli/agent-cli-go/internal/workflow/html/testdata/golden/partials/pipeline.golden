@@ -1,0 +1,14 @@
+<div class="pipeline">
+<ol class="pipeline__steps">
+<li class="pipeline__step" data-tone="positive"><span class="pipeline__marker"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="pipeline__name"><a href="/research/">Research</a></span><span class="pipeline__status">done</span><span class="pipeline__fact"><span class="pipeline__figure">11 of 11</span> <span class="pipeline__unit">questions</span></span></li>
+<li class="pipeline__step" data-tone="attention"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="pipeline__name"><a href="/decisions/">Decisions</a></span><span class="pipeline__status">needs you</span><span class="pipeline__fact"><span class="pipeline__figure">1 of 2</span> <span class="pipeline__unit">decisions</span></span></li>
+<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name">Close-out</span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
+</ol>
+</div>
+<div class="pipeline pipeline--marks">
+<ol class="pipeline__steps">
+<li class="pipeline__step"><span class="pipeline__marker"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="visually-hidden">Research, done</span></li>
+<li class="pipeline__step"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="visually-hidden">Decisions, needs you</span></li>
+<li class="pipeline__step"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="visually-hidden">Close-out, not started</span></li>
+</ol>
+</div>

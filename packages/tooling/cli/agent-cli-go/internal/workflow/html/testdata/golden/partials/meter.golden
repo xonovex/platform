@@ -1,0 +1,18 @@
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>delivered: 2</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="50%" width="25%" height="100%"><title>to deliver: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="75%" width="25%" height="100%"><title>failing: 1</title><rect class="meter__fill" data-tone="risk"/></svg></svg>
+<ul class="meter__legend" aria-label="Work items by state">
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#delivered"><span class="badge badge--green">delivered</span></a></span><span class="meter__count">2</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--blue">to deliver</span></span><span class="meter__count">1</span><span class="meter__note">The verdict passes. Prepare the delivery.</span></li>
+<li class="meter__key"><span class="meter__word"><span class="badge badge--red">failing</span></span><span class="meter__count">1</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="badge">waiting</span></span><span class="meter__count">0</span></li>
+</ul>
+</div>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>high: 1</title><rect class="meter__fill" data-level="3"/></svg></svg>
+<ul class="meter__legend" aria-label="Findings by severity">
+<li class="meter__key"><span class="meter__word"><span class="meter__swatch" data-level="3" aria-hidden="true"></span>high</span><span class="meter__count">1</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="meter__swatch" data-level="1" aria-hidden="true"></span>low</span><span class="meter__count">0</span></li>
+</ul>
+</div>

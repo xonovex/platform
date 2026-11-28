@@ -1,0 +1,6 @@
+
+<ul class="meter-list">
+<li class="meter meter--row"><span class="meter__label"><a href="/work/refund-ledger">Refund ledger</a> <span class="badge badge--blue">to validate</span></span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="60%" height="100%"><title>delivered: 3</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="60%" width="40%" height="100%"><title>to validate: 2</title><rect class="meter__fill" data-tone="attention"/></svg></svg><span class="meter__figure">3 of 5 work items delivered</span></li>
+<li class="meter meter--row"><span class="meter__label">Success criteria</span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="76.48%" height="100%"><title>met: 13</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="76.48%" width="23.52%" height="100%"><title>not met: 4</title><rect class="meter__fill" data-rest="true"/></svg></svg><span class="meter__figure">13 of 17 criteria met</span></li>
+<li class="meter meter--row"><span class="meter__label">Points rollout</span><span class="meter__figure">No work item is defined yet.</span></li>
+</ul>
