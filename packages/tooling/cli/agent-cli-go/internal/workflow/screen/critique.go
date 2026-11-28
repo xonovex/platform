@@ -56,6 +56,40 @@ func dispositionID(kind workflow.DispositionKind) string {
 	return "disposition-" + string(kind)
 }
 
+// dispositionWord is the word of the disposition of a finding now.
+func dispositionWord(kind workflow.DispositionKind) string {
+	if kind == "" {
+		return "no disposition"
+	}
+	return spoken(kind)
+}
+
+// The facets of a finding: its disposition in the order of the groups of a
+// list, and its severity, the highest first.
+var (
+	findingDispositions = facet{label: "Disposition", order: dispositionOrder()}
+	findingSeverities   = facet{label: "Severity", order: []string{string(workflow.SeverityHigh), string(workflow.SeverityMedium), string(workflow.SeverityLow)}}
+)
+
+func dispositionOrder() []string {
+	order := make([]string, len(dispositionGroups))
+	for i, g := range dispositionGroups {
+		order[i] = dispositionWord(g.kind)
+	}
+	return order
+}
+
+// findingTraits are the traits of a finding: its disposition now and its
+// severity.
+func findingTraits(f trace.Finding) []Trait {
+	return []Trait{trait(findingDispositions.label, dispositionWord(disposition(f))), trait(findingSeverities.label, string(f.Finding.Severity))}
+}
+
+// findingFilter is the filter of the findings of the lists.
+func findingFilter(lists ...List) *Filter {
+	return newFilter("finding", "findings", []facet{findingDispositions, findingSeverities}, traits(lists...))
+}
+
 // findingMeters are the meters of findings by severity and by disposition.
 // A disposition of the legend links to its group when grouped is true. The
 // disposition that sends a finding to a question shows only when a finding
@@ -76,9 +110,9 @@ func findingMeters(findings []trace.Finding, grouped bool) []TitledMeter {
 		if n == 0 && g.kind == workflow.DispositionSentToSettlingQuestions {
 			continue
 		}
-		p := MeterPart{Word: text(spoken(g.kind)), Count: n, Level: g.level}
+		p := MeterPart{Word: text(dispositionWord(g.kind)), Count: n, Level: g.level}
 		if g.kind == "" {
-			p.Word = word("no disposition", Attention)
+			p.Word.Tone = Attention
 		}
 		if grouped {
 			p.URL = target(n, dispositionID(g.kind))
@@ -160,7 +194,7 @@ func (s site) critiqueSection(b *bundle) content {
 		var rows []ListRow
 		for _, f := range sorted {
 			if disposition(f) == g.kind {
-				rows = append(rows, ListRow{Cells: []ListCell{{Values: one(link(f.Finding.Title, b.documentURL(f.Critique)+"#"+anchor("finding", f.Finding.ID)))}, severityCell(f.Finding.Severity), {Values: one(text(b.link(f.Critique).Text))}}})
+				rows = append(rows, ListRow{Traits: findingTraits(f), Cells: []ListCell{{Values: one(link(f.Finding.Title, b.documentURL(f.Critique)+"#"+anchor("finding", f.Finding.ID)))}, severityCell(f.Finding.Severity), {Values: one(text(b.link(f.Critique).Text))}}})
 			}
 		}
 		switch {
@@ -176,6 +210,7 @@ func (s site) critiqueSection(b *bundle) content {
 	}
 	page.Findings = Listing{
 		Section: Section{ID: "findings-of-critiques", Title: "Findings", Count: itoa(len(findings)), Note: one(text("By disposition, the most severe first. The page of a critique shows the confidence and the section of each finding."))},
+		Filter:  findingFilter(left, page.Applied.List),
 		List:    left,
 	}
 	return content{body: page, outline: append(parts, page.Findings.Section.entry())}
@@ -233,7 +268,7 @@ func (s site) critiqueFile(b *bundle, d document, c workflow.Critique) content {
 					at = "#" + anchor("finding-text", x.ID)
 					title = link(x.Title, at)
 				}
-				rows = append(rows, ListRow{ID: row, Cells: cells(one(code(x.ID)), one(title), one(text(string(x.Confidence))), one(text(x.Section)), findingDisposition(b, f, shared))})
+				rows = append(rows, ListRow{ID: row, Traits: findingTraits(f), Cells: cells(one(code(x.ID)), one(title), one(text(string(x.Confidence))), one(text(x.Section)), findingDisposition(b, f, shared))})
 				group.Folded = append(group.Folded, NavEntry{Text: x.Title, URL: at, Key: x.ID, Level: 3})
 			}
 			if len(rows) > 0 {
@@ -242,7 +277,7 @@ func (s site) critiqueFile(b *bundle, d document, c workflow.Critique) content {
 				parts = append(parts, group)
 			}
 		}
-		page.Findings = Listing{Section: Section{ID: findingsID, Title: "Findings", Count: itoa(len(findings))}, List: list}
+		page.Findings = Listing{Section: Section{ID: findingsID, Title: "Findings", Count: itoa(len(findings))}, Filter: findingFilter(list), List: list}
 	}
 	return content{head: s.head(b, d), body: page, outline: outline(parts, page.Record)}
 }

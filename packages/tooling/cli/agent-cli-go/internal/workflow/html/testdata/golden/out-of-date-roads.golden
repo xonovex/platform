@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">

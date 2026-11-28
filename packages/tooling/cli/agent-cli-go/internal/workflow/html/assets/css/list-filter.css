@@ -1,0 +1,218 @@
+/* The filter of the lists that follow it: a field for words, the values of
+   each facet as buttons that stay pressed, and the number of records that
+   show. The form stays hidden until the script that works it runs. From
+   640px the facets stand beside the field. Below it the label stands beside
+   the field and the facets fold behind a button, so the control takes two
+   lines and the first record stays on the first screen of a phone. */
+.list-filter__form[hidden],
+.list-filter__empty[hidden] {
+  display: none;
+}
+
+/* What the filter hides takes no room, whatever its own block makes of it
+   at any width. This block comes after the blocks of the lists. */
+:is([data-filter-row], [data-filter-group])[hidden] {
+  display: none;
+}
+
+/* A group that folds starts with a rule of its own, so the first one stands
+   directly below the form when the form shows. */
+.list-filter:has(.list-filter__form:not([hidden])) + .record-group {
+  margin-top: 0;
+}
+
+/* The first group that shows has the rule above the groups, also when the
+   filter hides the groups before it. */
+.record-group:nth-child(1 of .record-group:not([hidden])) {
+  border-top: 1px solid var(--border);
+}
+
+.list-filter__form {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label field field"
+    "more more result"
+    "facets facets facets"
+    "empty empty empty";
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  max-width: var(--content);
+  margin-block: var(--sp-4) var(--sp-2);
+}
+
+.list-filter__label {
+  grid-area: label;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+
+.list-filter__input {
+  grid-area: field;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--canvas);
+  color: var(--text);
+  font: inherit;
+  line-height: var(--lh-ui);
+}
+
+.list-filter__result {
+  grid-area: result;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-ui);
+  text-align: right;
+}
+
+.list-filter__more {
+  display: flex;
+  grid-area: more;
+  align-items: center;
+  justify-self: start;
+  gap: var(--sp-2);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-2) 0 0;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.list-filter__more::before {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: var(--sp-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+.list-filter__more[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+.list-filter__facets {
+  display: flex;
+  grid-area: facets;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  padding-block: var(--sp-1) var(--sp-2);
+}
+
+.list-filter__facet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.list-filter__name {
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+
+.list-filter__values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.list-filter__value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--canvas);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  cursor: pointer;
+}
+.list-filter__value:hover {
+  border-color: var(--text);
+}
+.list-filter__value[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--canvas);
+}
+
+.list-filter__count {
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.list-filter__value[aria-pressed="true"] .list-filter__count {
+  color: inherit;
+}
+
+.list-filter__empty {
+  display: flex;
+  grid-area: empty;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  margin: var(--sp-3) 0 0;
+  color: var(--secondary);
+}
+
+@media (max-width: 639.98px) {
+  .list-filter__more[aria-expanded="false"] ~ .list-filter__facets {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .list-filter__form {
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr) auto;
+    /* The third row takes the height of the values of a facet that do not
+       fit one line, so the label stays on its field. */
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "label facets ."
+      "field facets result"
+      ". facets ."
+      "empty empty empty";
+    align-items: start;
+    column-gap: var(--sp-6);
+    margin-block: var(--sp-6) var(--sp-4);
+  }
+
+  .list-filter__more {
+    display: none;
+  }
+
+  .list-filter__facets {
+    padding-block: 0;
+  }
+
+  /* The buttons of a facet stand on the line of the field, below the name
+     of the facet on the line of the label. */
+  .list-filter__values {
+    min-height: var(--touch-min);
+  }
+
+  .list-filter__result {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+  }
+}

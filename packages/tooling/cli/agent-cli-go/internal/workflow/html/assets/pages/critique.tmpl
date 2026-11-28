@@ -6,6 +6,7 @@
 {{template "listing" .Critiques}}
 {{- if .Findings.Section.ID}}
 {{template "record-section" .Findings.Section}}
+{{- template "list-filter" .Findings.Filter}}
 {{- if .Findings.List.Groups}}
 {{template "record-list" .Findings.List}}
 {{- end}}

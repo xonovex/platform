@@ -13,6 +13,7 @@
 <p class="tree-check__about">{{.About}}</p>
 <p class="tree-check__state"><span>{{.Tree}}</span> <a class="button button--secondary button--sm" href="{{.Action.URL}}">{{.Action.Text}}</a></p>
 </div>
+{{- template "list-filter" .Filter}}
 <div class="work-list">
 <div class="work-list__frame">
 <table class="work-list__table">
@@ -22,7 +23,7 @@
 </thead>
 <tbody>
 {{- range .Rows}}
-<tr class="work-list__row"{{if eq .Proof.Tone "risk"}} data-tone="risk"{{end}}>
+<tr class="work-list__row"{{if eq .Proof.Tone "risk"}} data-tone="risk"{{end}} data-filter-row="{{template "traits" .Traits}}">
 <td class="work-list__cell work-list__cell--proof">{{template "value" .Proof}}</td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="{{.Item.URL}}">{{.Item.Text}}</a>{{with .Note}}<p class="work-list__note">{{template "sentence" .}}</p>{{end}}</th>
 <td class="work-list__cell work-list__cell--criteria" data-label="Criteria">{{if .Pips}}<span class="result-pips">{{template "result-pips" .Pips}}<span class="result-pips__text">{{.Count}}<span class="visually-hidden"> {{.Unit}}</span></span></span>{{else}}<span class="work-list__quiet">no result</span>{{end}}</td>

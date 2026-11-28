@@ -23,10 +23,12 @@ type ResearchSection struct {
 
 // DecisionsSection is the page of the decisions: the decisions by state, a
 // card for each that needs the reader, the settled ones by the day of
-// settling, and the deprecated ones.
+// settling, and the deprecated ones. The filter of a long page finds a
+// decision in all three.
 type DecisionsSection struct {
 	Empty      *Empty
 	Summary    Summary
+	Filter     *Filter
 	Open       OpenDecisions
 	Settled    Listing
 	Deprecated Folded
@@ -39,12 +41,14 @@ type OpenDecisions struct {
 }
 
 // OpenDecision is a decision that is not settled: its question, and who
-// owns it, what waits on it and its last change as facts.
+// owns it, what waits on it and its last change as facts, with the traits
+// that a filter matches.
 type OpenDecision struct {
-	Title Value
-	State Value
-	Text  string
-	Facts []Fact
+	Title  Value
+	State  Value
+	Text   string
+	Facts  []Fact
+	Traits []Trait
 }
 
 // CritiqueSection is the page of the critiques: the findings by severity and
@@ -63,13 +67,14 @@ type CritiqueSection struct {
 // the link that checks every item, one row for each item, what all verdicts
 // share, and the verdicts that are not the latest of a current item. Checked
 // is whether a tree check ran for any item; the rows show their tree checks
-// only then.
+// only then. The filter of a long list finds an item in the rows.
 type ValidationSection struct {
 	Summary Meter
 	About   string
 	Tree    string
 	Action  Value
 	Checked bool
+	Filter  *Filter
 	Rows    []ProofRow
 	Shared  string
 	Earlier []Entry
@@ -79,8 +84,9 @@ type ValidationSection struct {
 // an accepted failure, the result of each criterion as a pip, how many of
 // them pass with the words that complete the count, its latest verdict with
 // its age and the facts that not every verdict shares, and its last tree
-// check.
+// check, with the traits that a filter matches.
 type ProofRow struct {
+	Traits  []Trait
 	Proof   Value
 	Item    Value
 	Note    []Value
@@ -122,10 +128,12 @@ type DeliveryRow struct {
 
 // LogSection is the page of the log: the last run, the runs by day and by
 // skill, the time zone of the times of day, said one time, and the runs of
-// each day, the newest day open.
+// each day, the newest day open. The filter of a long log finds a run in
+// every day.
 type LogSection struct {
 	Empty   *Empty
 	Summary Summary
+	Filter  *Filter
 	Zone    string
 	Days    []Folded
 }
@@ -201,9 +209,12 @@ func (s site) validationSection(b *bundle) content {
 	latest := map[workflow.ConceptID]bool{}
 	var facts [][]string
 	var with []int
-	var found []string
+	var checks []string
+	var found [][]Trait
 	for i, item := range b.View.Items {
 		row := ProofRow{Proof: proofClass(item.Class), Item: b.link(item.Work), Check: s.check(b, item, back)}
+		row.Traits = []Trait{trait(proofFacet, row.Proof.Text)}
+		found = append(found, row.Traits)
 		if item.Class == snapshot.Accepted {
 			row.Note = b.acceptances(item.Progress)
 		}
@@ -224,7 +235,7 @@ func (s site) validationSection(b *bundle) content {
 			with = append(with, i)
 		}
 		page.Checked = page.Checked || !item.Check.At.IsZero()
-		found = append(found, row.Check.State.Text)
+		checks = append(checks, row.Check.State.Text)
 		page.Rows = append(page.Rows, row)
 	}
 	same, rest := shared(facts)
@@ -234,7 +245,8 @@ func (s site) validationSection(b *bundle) content {
 	for i, at := range with {
 		page.Rows[at].Meta = texts(rest[i])
 	}
-	page.Tree = treeLead(found, page.Checked)
+	page.Tree = treeLead(checks, page.Checked)
+	page.Filter = newFilter("work item", "work items", []facet{proofs()}, found)
 	for _, v := range b.View.Model.Verdicts {
 		if !latest[v.ID] {
 			page.Earlier = append(page.Earlier, s.entry(b, v.Meta, text(spoken(v.Source))))
@@ -248,6 +260,19 @@ func (s site) validationSection(b *bundle) content {
 		c.outline = append(c.outline, part("Earlier verdicts", "earlier-verdicts"))
 	}
 	return c
+}
+
+// proofFacet is the label of the facet of the proof of a work item.
+const proofFacet = "Proof"
+
+// proofs is the facet of the proof of a work item, in the order of the
+// legend.
+func proofs() facet {
+	f := facet{label: proofFacet}
+	for _, each := range proofWords {
+		f.order = append(f.order, each.word.Text)
+	}
+	return f
 }
 
 // treeLead says what the tree checks of the items found: that none ran, or

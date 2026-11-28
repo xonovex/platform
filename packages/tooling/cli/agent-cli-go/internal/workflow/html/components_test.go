@@ -193,3 +193,75 @@ func TestAPipelineShowsEachStepWithItsMarkItsWordAndWhatItCounts(t *testing.T) {
 		t.Errorf("the marks of the pipeline hold a link:\n%s", marksOnly)
 	}
 }
+
+func TestTheFilterOfAListIsHiddenUntilTheScriptShowsIt(t *testing.T) {
+	filter := &screen.Filter{
+		ID: "find", Label: "Find a finding", Unit: "findings", Total: 14, Empty: "No finding matches the filter.", More: "Filter by disposition and severity",
+		Facets: []screen.Facet{
+			{Key: "disposition", Label: "Disposition", Values: []screen.FacetValue{{Key: "no-disposition", Text: "no disposition", Count: 7}, {Key: "applied", Text: "applied", Count: 7}}},
+			{Key: "severity", Label: "Severity", Values: []screen.FacetValue{{Key: "high", Text: "high", Count: 4}, {Key: "low", Text: "low", Count: 10}}},
+		},
+	}
+	got := partial(t, "list-filter", filter)
+	golden(t, "partials/list-filter", []byte(got+"\n"))
+	wants(t, "the filter", got,
+		`<div class="list-filter" id="find" data-filter data-filter-unit="findings">`,
+		`<search class="list-filter__form" data-filter-form data-script-owns="hidden" hidden>`,
+		`<label class="list-filter__label" for="find-words">Find a finding</label>`,
+		`<input class="list-filter__input" id="find-words" type="search" autocomplete="off" spellcheck="false" data-filter-words>`,
+		`<button class="list-filter__more" type="button" aria-expanded="false" aria-controls="find-facets" data-filter-more data-script-owns="aria-expanded">Filter by disposition and severity</button>`,
+		`<div class="list-filter__facets" id="find-facets">`,
+		`<div class="list-filter__facet" role="group" aria-labelledby="find-disposition">`,
+		`<button class="list-filter__value" type="button" id="find-disposition-no-disposition" aria-pressed="false" data-filter-value="disposition:no-disposition" data-script-owns="aria-pressed">no disposition <span class="list-filter__count">7</span></button>`,
+		`<output class="list-filter__result" for="find-words" data-filter-result data-script-owns="children">14 findings</output>`,
+		`<p class="list-filter__empty" data-filter-empty data-script-owns="hidden" hidden>No finding matches the filter. <button class="button button--secondary button--sm" type="button" data-filter-clear>Clear the filter</button></p>`,
+	)
+	words := *filter
+	words.Facets, words.More = nil, ""
+	if got := partial(t, "list-filter", &words); strings.Contains(got, "data-filter-more") || strings.Contains(got, "list-filter__facets") || !strings.Contains(got, "data-filter-words") {
+		t.Errorf("the filter without a facet is %s", got)
+	}
+	if got := partial(t, "list-filter", (*screen.Filter)(nil)); got != "" {
+		t.Errorf("a list without a filter shows %q", got)
+	}
+	// A record says its traits, and the key of a skill says the trait that
+	// it sets in the filter.
+	list := screen.List{Columns: []screen.Column{{Text: "Finding", Kind: screen.Title}}, Groups: []screen.ListGroup{{Rows: []screen.ListRow{{Traits: []screen.Trait{{Facet: "disposition", Value: "applied"}, {Facet: "severity", Value: "low"}}, Cells: []screen.ListCell{{Values: []screen.Value{{Text: "A"}}}}}}}}}
+	wants(t, "the list", partial(t, "record-list", list), `<tbody role="rowgroup" data-filter-group>`, `<tr class="record-list__row" role="row" data-filter-row="disposition:applied severity:low">`)
+	bars := screen.BarList{Title: "Runs by skill", Rows: []screen.BarRow{{Label: screen.Value{Text: "alpha", Code: true, URL: "#find"}, Sets: screen.Trait{Facet: "skill", Value: "alpha"}, Count: 2}, {Label: screen.Value{Text: "2 other skills"}, Count: 2}}}
+	wants(t, "the keys", partial(t, "bar-list", bars),
+		`<th class="bar-list__label" scope="row"><a href="#find" data-filter-set="skill:alpha"><code>alpha</code></a></th>`,
+		`<th class="bar-list__label" scope="row">2 other skills</th>`,
+	)
+}
+
+func TestTheFilterOfALongListStandsDirectlyAboveItsRecords(t *testing.T) {
+	big := large()
+	wants(t, "the work page", rendered(t, big, "/work/"),
+		"</details>\n<div class=\"list-filter\" id=\"find\" data-filter data-filter-unit=\"work items\">",
+		"<output class=\"list-filter__result\" for=\"find-words\" data-filter-result data-script-owns=\"children\">17 work items</output>",
+		"</search>\n</div>\n<section class=\"work-package\" id=\"without-a-package\" aria-labelledby=\"without-a-package-title\" data-filter-group>",
+	)
+	wants(t, "the validation page", rendered(t, big, "/verdicts/"),
+		"<label class=\"list-filter__label\" for=\"find-words\">Find a work item</label>",
+		"</search>\n</div>\n<div class=\"work-list\">",
+	)
+	wants(t, "the decisions page", rendered(t, big, "/decisions/"),
+		"</search>\n</div>\n\n<section class=\"page-section\" aria-labelledby=\"settled\" data-filter-group>",
+		`<details class="record-group" id="deprecated" data-filter-group>`,
+	)
+	for _, p := range []string{"/work/", "/verdicts/", "/decisions/", "/log/", "/critiques/", "/research/"} {
+		if page := rendered(t, refunds(t), p); strings.Contains(page, "data-filter-form") {
+			t.Errorf("the short list of %s has a filter", p)
+		}
+	}
+}
+
+func TestADocumentSaysThatNoRunChangedItOnlyWhenItsPageSaysSo(t *testing.T) {
+	if got := partial(t, "record-foot", screen.Record{Unchanged: "No run changed this document."}); !strings.Contains(got, `<p class="record-foot__empty">No run changed this document.</p>`) || strings.Contains(got, `id="history"`) {
+		t.Errorf("the foot of a document that no run changed is %s", got)
+	}
+	if got := partial(t, "record-foot", screen.Record{}); strings.Contains(got, "record-foot__empty") || strings.Contains(got, `id="history"`) {
+		t.Errorf("the foot of a run is %s", got)
+	}
+}

@@ -53,6 +53,7 @@ func (s site) decisionsSection(b *bundle) content {
 		}
 	}
 	var page DecisionsSection
+	var found [][]Trait
 	var settled, deprecated []workflow.Decision
 	for _, d := range all {
 		switch state := decisionState(d); state.Text {
@@ -61,7 +62,9 @@ func (s site) decisionsSection(b *bundle) content {
 		case "settled":
 			settled = append(settled, d)
 		default:
-			page.Open.Cards = append(page.Open.Cards, s.openDecision(b, d, state, waits[d.ID]))
+			card := s.openDecision(b, d, state, waits[d.ID])
+			page.Open.Cards = append(page.Open.Cards, card)
+			found = append(found, card.Traits)
 		}
 	}
 	open := len(page.Open.Cards)
@@ -85,6 +88,7 @@ func (s site) decisionsSection(b *bundle) content {
 			Section: Section{ID: "settled", Title: "Settled", Count: itoa(len(settled)), Note: one(text("The newest first. In one day, the decision that the most work items apply comes first."))},
 			List:    list,
 		}
+		found = append(found, traits(list)...)
 		parts = append(parts, page.Settled.Section.entry())
 	}
 	if len(deprecated) > 0 {
@@ -95,16 +99,26 @@ func (s site) decisionsSection(b *bundle) content {
 			if d.SupersededBy != "" {
 				by = one(b.link(d.SupersededBy))
 			}
-			rows = append(rows, ListRow{Cells: cells(one(b.link(d.ID)), by)})
+			rows = append(rows, ListRow{Traits: decisionTraits("deprecated"), Cells: cells(one(b.link(d.ID)), by)})
 		}
 		page.Deprecated = Folded{
 			Fold: Fold{ID: "deprecated", Title: "Deprecated decisions", Count: itoa(len(deprecated))},
 			List: List{Caption: "The deprecated decisions and the decision that replaces each", Columns: []Column{{"Decision", Title}, {"Replaced by", Wide}}, Groups: ungrouped(rows), Quiet: true},
 		}
+		found = append(found, traits(page.Deprecated.List)...)
 		parts = append(parts, part("Deprecated", page.Deprecated.Fold.ID))
 	}
+	page.Filter = newFilter("decision", "decisions", []facet{decisionStates}, found)
 	return content{body: page, outline: parts}
 }
+
+// decisionStates is the facet of the state of a decision, in the order of
+// the meter of the page. A decision that is not settled and not deprecated
+// has the state "not settled", whatever its own word is.
+var decisionStates = facet{label: "State", order: []string{"settled", "not settled", "deprecated"}}
+
+// decisionTraits are the traits of a decision of the state.
+func decisionTraits(state string) []Trait { return []Trait{trait(decisionStates.label, state)} }
 
 // target is the link to a part of the page, and no link when the part has no
 // member and so does not show.
@@ -117,7 +131,7 @@ func target(n int, id string) string {
 
 // openDecision is the card of a decision that is not settled.
 func (s site) openDecision(b *bundle, d workflow.Decision, state Value, waits []Value) OpenDecision {
-	card := OpenDecision{Title: b.link(d.ID), State: state, Text: d.Header.Description}
+	card := OpenDecision{Title: b.link(d.ID), State: state, Text: d.Header.Description, Traits: decisionTraits("not settled")}
 	if d.Owner != "" {
 		card.Facts = append(card.Facts, Fact{Label: "Owner", Values: one(text(d.Owner))})
 	}
@@ -166,7 +180,7 @@ func settledList(b *bundle, settled []workflow.Decision, applies map[workflow.Co
 		if n := len(d.Accepts); n > 0 {
 			accepts = one(text(count(n, "criterion", "criteria")))
 		}
-		rows[i] = dated{day: settledAt(d).UTC().Format(time.DateOnly), d: d, row: ListRow{Cells: []ListCell{{Values: append(one(b.link(d.ID)), origin.Differs[i]...)}, measure(applies[d.ID], top, "work items", ""), {Values: accepts}}}}
+		rows[i] = dated{day: settledAt(d).UTC().Format(time.DateOnly), d: d, row: ListRow{Traits: decisionTraits("settled"), Cells: []ListCell{{Values: append(one(b.link(d.ID)), origin.Differs[i]...)}, measure(applies[d.ID], top, "work items", ""), {Values: accepts}}}}
 	}
 	slices.SortStableFunc(rows, func(x, y dated) int {
 		return cmp.Or(strings.Compare(y.day, x.day), cmp.Compare(applies[y.d.ID], applies[x.d.ID]), strings.Compare(x.d.Header.Title, y.d.Header.Title))

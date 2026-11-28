@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -156,13 +158,13 @@
 <div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">pending</span></dt><dd class="state-legend__meaning">The step has not started, or it is not its turn.</dd></div>
 </dl>
 </details>
-<section class="work-package" id="package-work-refund-bundle-p4kg" aria-labelledby="package-work-refund-bundle-p4kg-title" data-state="deprecated">
+<section class="work-package" id="package-work-refund-bundle-p4kg" aria-labelledby="package-work-refund-bundle-p4kg-title" data-state="deprecated" data-filter-group>
 <div class="work-package__head"><h2 class="work-package__title" id="package-work-refund-bundle-p4kg-title">Refund package</h2><span class="work-package__state"><span class="badge">deprecated</span></span><a class="work-package__file" href="/work/refund-bundle-p4kg">Package file</a></div>
 <p class="work-package__next">Nothing to do. The package is deprecated.</p>
 
 <p class="page-section__empty">The package has no current work item.</p>
 </section>
-<section class="work-package" id="without-a-package" aria-labelledby="without-a-package-title">
+<section class="work-package" id="without-a-package" aria-labelledby="without-a-package-title" data-filter-group>
 <div class="work-package__head"><h2 class="work-package__title" id="without-a-package-title">Work items without a package</h2></div>
 
 <details class="work-package__graph disclosure" id="graph-without-a-package" open>
@@ -228,7 +230,7 @@
 <tr><th class="work-list__head" scope="col">State</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col"><span class="step-track__heads"><span class="step-track__head">Implement</span><span class="visually-hidden">, </span><span class="step-track__head">Validate</span><span class="visually-hidden">, </span><span class="step-track__head">Deliver</span></span></th><th class="work-list__head work-list__cell--age" scope="col">Last change</th></tr>
 </thead>
 <tbody>
-<tr class="work-list__row" id="item-work-refund-api-k3ne" data-state="to validate">
+<tr class="work-list__row" id="item-work-refund-api-k3ne" data-state="to validate" data-filter-row="state:to-validate">
 <td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to validate</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-api-k3ne">Refund API</a><p class="work-list__note">The implementer wrote the verdict.</p></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
@@ -240,7 +242,7 @@
 </div></td>
 <td class="work-list__cell work-list__cell--age"><time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC" data-time="age" data-script-owns="title children">4 days ago</time></td>
 </tr>
-<tr class="work-list__row" id="item-work-refund-email-c5rt" data-state="to validate">
+<tr class="work-list__row" id="item-work-refund-email-c5rt" data-state="to validate" data-filter-row="state:to-validate">
 <td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to validate</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-email-c5rt">Refund email</a><p class="work-list__note">The work changed after the verdict.</p></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
@@ -252,7 +254,7 @@
 </div></td>
 <td class="work-list__cell work-list__cell--age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC" data-time="age" data-script-owns="title children">5 days ago</time></td>
 </tr>
-<tr class="work-list__row" id="item-work-refund-ledger-q7wd" data-state="failing" data-tone="risk">
+<tr class="work-list__row" id="item-work-refund-ledger-q7wd" data-state="failing" data-tone="risk" data-filter-row="state:failing">
 <td class="work-list__cell work-list__cell--state"><span class="badge badge--red">failing</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-ledger-q7wd">Refund ledger entry</a><p class="work-list__note">c2 fails.</p></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
@@ -264,7 +266,7 @@
 </div></td>
 <td class="work-list__cell work-list__cell--age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC" data-time="age" data-script-owns="title children">5 days ago</time></td>
 </tr>
-<tr class="work-list__row" id="item-work-refund-report-x4dn" data-state="waiting">
+<tr class="work-list__row" id="item-work-refund-report-x4dn" data-state="waiting" data-filter-row="state:waiting">
 <td class="work-list__cell work-list__cell--state"><span class="badge">waiting</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-report-x4dn">Refund report</a><p class="work-list__note">Waits on the decision <a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a>. Depends on <a href="/work/refund-ledger-q7wd">Refund ledger entry</a>: not done (failing).</p></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">

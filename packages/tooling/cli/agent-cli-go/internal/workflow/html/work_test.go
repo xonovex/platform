@@ -124,7 +124,7 @@ func TestTheWorkPageShowsTheSummaryAndARowForEachItemWithItsNote(t *testing.T) {
 		`<ul class="meter__legend" aria-label="Work items by state">`,
 		`<div class="step-totals__step"><dt class="step-totals__label">Implement</dt><dd class="step-totals__value"><ul class="step-totals__words"><li class="step-totals__word"><svg class="status-mark" data-mark="done"`,
 		`<span><span class="step-totals__count">3</span> done</span></li>`,
-		`<tr class="work-list__row" id="item-work-refund-ledger-q7wd" data-state="failing" data-tone="risk">`,
+		`<tr class="work-list__row" id="item-work-refund-ledger-q7wd" data-state="failing" data-tone="risk" data-filter-row="state:failing">`,
 		`<a class="work-list__title" href="/work/refund-ledger-q7wd">Refund ledger entry</a><p class="work-list__note">c2 fails.</p></th>`,
 		`<th class="work-list__head work-list__cell--age" scope="col">Last change</th>`,
 		`<p class="work-list__shared">The same for all 4 work items: team payments, repository shop-app, written by agent, verified by dana.</p>`,
@@ -135,7 +135,7 @@ func TestTheWorkPageShowsTheSummaryAndARowForEachItemWithItsNote(t *testing.T) {
 	}
 	one := partial(t, "package-items", screen.WorkPackage{ID: "p", Title: "P", Rows: []screen.WorkRow{{ID: "item-a", State: status("waiting", screen.Neutral), Title: screen.Value{Text: "A", URL: "/work/a"}, Track: steps, Meta: []screen.Value{{Text: "team web"}, {Text: "repository shop-web"}}}}})
 	wants(t, "the row of one item", one,
-		`<tr class="work-list__row" id="item-a" data-state="waiting">`,
+		`<tr class="work-list__row" id="item-a" data-state="waiting" data-filter-row="">`,
 		`<a class="work-list__title" href="/work/a">A</a><p class="work-list__meta">team web<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>repository shop-web</p></th>`,
 	)
 	if strings.Contains(one, "work-list__shared") || strings.Contains(one, "dependency-graph") || strings.Contains(one, "work-list__note") {
@@ -163,7 +163,7 @@ func TestTheValidationPageWithoutATreeCheckSaysSoOneTimeAndOffersTheCheckOneTime
 	wants(t, "the checked validation page", checked,
 		`<td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge badge--green">matches</span> <span class="work-list__quiet"><time `,
 		`<td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge">not checked</span> <span class="work-list__quiet">never</span> <a class="work-list__action"`,
-		`<tr class="work-list__row" data-tone="risk">`,
+		`<tr class="work-list__row" data-tone="risk" data-filter-row="proof:failing">`,
 	)
 }
 

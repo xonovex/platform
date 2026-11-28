@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -134,7 +136,7 @@
 </table>
 </section>
 
-<details class="record-group" id="day-2026-11-15" open>
+<details class="record-group" id="day-2026-11-15" open data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">2026-11-15</span><span class="record-group__count">1 run</span><span class="record-group__note">last run <time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC" data-time="age" data-script-owns="title children">5 days ago</time></span></summary>
 <div class="record-group__body">
 <div class="record-list">
@@ -143,8 +145,8 @@
 <thead class="visually-hidden" role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Time</th><th class="record-list__head" scope="col" role="columnheader">Run</th><th class="record-list__head" scope="col" role="columnheader">Skill</th><th class="record-list__head" scope="col" role="columnheader">Action</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="skill:validating-work-item">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-15T10:00:00Z" title="5 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-15-validating-work-item-66cz">Validate the work items</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>validating-work-item</code></td>
@@ -156,7 +158,7 @@
 </div>
 </details>
 
-<details class="record-group" id="day-2026-11-14">
+<details class="record-group" id="day-2026-11-14" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">2026-11-14</span><span class="record-group__count">1 run</span><span class="record-group__note">last run <time datetime="2026-11-14T10:00:00Z" title="2026-11-14 10:00 UTC" data-time="age" data-script-owns="title children">6 days ago</time></span></summary>
 <div class="record-group__body">
 <div class="record-list">
@@ -165,8 +167,8 @@
 <thead class="visually-hidden" role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Time</th><th class="record-list__head" scope="col" role="columnheader">Run</th><th class="record-list__head" scope="col" role="columnheader">Skill</th><th class="record-list__head" scope="col" role="columnheader">Action</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="skill:implementing-work-item">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-14T10:00:00Z" title="6 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-14-implementing-work-item-6nh7">Implement the work items</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>implementing-work-item</code></td>
@@ -178,7 +180,7 @@
 </div>
 </details>
 
-<details class="record-group" id="day-2026-11-12">
+<details class="record-group" id="day-2026-11-12" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">2026-11-12</span><span class="record-group__count">1 run</span><span class="record-group__note">last run <time datetime="2026-11-12T10:00:00Z" title="2026-11-12 10:00 UTC" data-time="age" data-script-owns="title children">8 days ago</time></span></summary>
 <div class="record-group__body">
 <div class="record-list">
@@ -187,8 +189,8 @@
 <thead class="visually-hidden" role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Time</th><th class="record-list__head" scope="col" role="columnheader">Run</th><th class="record-list__head" scope="col" role="columnheader">Skill</th><th class="record-list__head" scope="col" role="columnheader">Action</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="skill:defining-work-items">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-12T10:00:00Z" title="8 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-12-defining-work-items-5icj">Define the work items</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>defining-work-items</code></td>
@@ -200,7 +202,7 @@
 </div>
 </details>
 
-<details class="record-group" id="day-2026-11-11">
+<details class="record-group" id="day-2026-11-11" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">2026-11-11</span><span class="record-group__count">2 runs</span><span class="record-group__note">last run <time datetime="2026-11-11T12:00:00Z" title="2026-11-11 12:00 UTC" data-time="age" data-script-owns="title children">9 days ago</time></span></summary>
 <div class="record-group__body">
 <div class="record-list">
@@ -209,14 +211,14 @@
 <thead class="visually-hidden" role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Time</th><th class="record-list__head" scope="col" role="columnheader">Run</th><th class="record-list__head" scope="col" role="columnheader">Skill</th><th class="record-list__head" scope="col" role="columnheader">Action</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="skill:revising-plan">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-11T12:00:00Z" title="9 days ago" data-time="clock" data-script-owns="title">12:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>revising-plan</code></td>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>updated</td>
 </tr>
-<tr class="record-list__row" role="row">
+<tr class="record-list__row" role="row" data-filter-row="skill:critiquing-plan">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-11T10:00:00Z" title="9 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-11-critiquing-plan-r2lm">Critique the plan</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>critiquing-plan</code></td>
@@ -229,7 +231,7 @@
 </div>
 </details>
 
-<details class="record-group" id="day-2026-11-10">
+<details class="record-group" id="day-2026-11-10" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">2026-11-10</span><span class="record-group__count">1 run</span><span class="record-group__note">last run <time datetime="2026-11-10T10:00:00Z" title="2026-11-10 10:00 UTC" data-time="age" data-script-owns="title children">10 days ago</time></span></summary>
 <div class="record-group__body">
 <div class="record-list">
@@ -238,8 +240,8 @@
 <thead class="visually-hidden" role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Time</th><th class="record-list__head" scope="col" role="columnheader">Run</th><th class="record-list__head" scope="col" role="columnheader">Skill</th><th class="record-list__head" scope="col" role="columnheader">Action</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="skill:writing-plan">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-10T10:00:00Z" title="10 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-10-writing-plan-3baa">Write the plan</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>writing-plan</code></td>
@@ -251,7 +253,7 @@
 </div>
 </details>
 
-<details class="record-group" id="day-2026-11-09">
+<details class="record-group" id="day-2026-11-09" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">2026-11-09</span><span class="record-group__count">1 run</span><span class="record-group__note">last run <time datetime="2026-11-09T10:00:00Z" title="2026-11-09 10:00 UTC" data-time="age" data-script-owns="title children">11 days ago</time></span></summary>
 <div class="record-group__body">
 <div class="record-list">
@@ -260,8 +262,8 @@
 <thead class="visually-hidden" role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Time</th><th class="record-list__head" scope="col" role="columnheader">Run</th><th class="record-list__head" scope="col" role="columnheader">Skill</th><th class="record-list__head" scope="col" role="columnheader">Action</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="skill:settling-questions">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-09T10:00:00Z" title="11 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-09-settling-questions-3g2m">Settle the refund window</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>settling-questions</code></td>
@@ -273,7 +275,7 @@
 </div>
 </details>
 
-<details class="record-group" id="day-2026-11-08">
+<details class="record-group" id="day-2026-11-08" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">2026-11-08</span><span class="record-group__count">2 runs</span><span class="record-group__note">last run <time datetime="2026-11-08T10:00:00Z" title="2026-11-08 10:00 UTC" data-time="age" data-script-owns="title children">12 days ago</time></span></summary>
 <div class="record-group__body">
 <div class="record-list">
@@ -282,14 +284,14 @@
 <thead class="visually-hidden" role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Time</th><th class="record-list__head" scope="col" role="columnheader">Run</th><th class="record-list__head" scope="col" role="columnheader">Skill</th><th class="record-list__head" scope="col" role="columnheader">Action</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="skill:researching-change">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-08T10:00:00Z" title="12 days ago" data-time="clock" data-script-owns="title">10:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-08-researching-change-eass">Research the refund sources</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>researching-change</code></td>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Action </span>created</td>
 </tr>
-<tr class="record-list__row" role="row">
+<tr class="record-list__row" role="row" data-filter-row="skill:recording-handoff">
 <td class="record-list__cell record-list__cell--clock" role="cell"><span class="record-list__label" aria-hidden="true">Time </span><time datetime="2026-11-08T09:00:00Z" title="12 days ago" data-time="clock" data-script-owns="title">09:00</time></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/log/2026-11-08-recording-handoff-a2b3">Start the change</a></th>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Skill </span><code>recording-handoff</code></td>

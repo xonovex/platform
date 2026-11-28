@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en" data-version="7" data-script-owns="data-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Decisions: Large bundle</title>
+<link rel="stylesheet" href="/_/assets/DIGEST/style.css">
+<script src="/_/assets/DIGEST/chrome.js"></script>
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
+<script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
+</head>
+<body>
+<svg class="status-mark-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="status-mark-done" viewBox="0 0 16 16"><circle class="status-mark__disc" cx="8" cy="8" r="7"/><path class="status-mark__glyph" d="M4.75 8.4l2.2 2.2 4.3-4.9"/></symbol>
+<symbol id="status-mark-accepted" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><path class="status-mark__glyph status-mark__glyph--ink" d="M4.75 8.4l2.2 2.2 4.3-4.9"/></symbol>
+<symbol id="status-mark-due" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><circle class="status-mark__disc" cx="8" cy="8" r="3"/></symbol>
+<symbol id="status-mark-failing" viewBox="0 0 16 16"><circle class="status-mark__disc" cx="8" cy="8" r="7"/><path class="status-mark__glyph" d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2"/></symbol>
+<symbol id="status-mark-in-progress" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><path class="status-mark__disc" d="M8 3.75a4.25 4.25 0 0 1 0 8.5z"/></symbol>
+<symbol id="status-mark-pending" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/></symbol>
+</svg>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-header site-header--flat" data-site-header>
+<div class="site-header__inner">
+<button class="nav-toggle nav-toggle--narrow icon-button" type="button" popovertarget="site-nav" aria-label="Navigation">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+<a class="site-header__brand" href="/">Large bundle</a>
+<div class="header-tools">
+<button class="live__pause button button--secondary button--sm" type="button" data-live-pause data-live-action="pause" data-script-owns="hidden data-live-action" hidden><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="live__bars" d="M9 6v12M15 6v12"/><path class="live__play" d="M8.5 5.5v13l10-6.5z"/></svg><span class="live__label" data-live-label data-script-owns="children">Pause live updates</span></button>
+<div class="site-header__actions">
+<button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch data-script-owns="aria-pressed">
+<svg class="theme-toggle__icon--light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="theme-toggle__icon--dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+</button>
+</div>
+</div>
+</div>
+<div class="live" data-live data-live-events="/_/events?since=7" data-script-owns="hidden children" hidden>
+<div class="live__inner">
+<p class="live__status" data-live-status role="status"></p>
+<button class="live__offer button button--primary button--sm" type="button" data-live-show hidden>Show the change</button>
+</div>
+</div>
+</header>
+<div class="layout">
+<nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="Pages of this change" data-nav="column">
+<h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-change">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/flow/"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">95</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/log/"><span class="sidebar-nav__text">Log</span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/diagrams/"><span class="sidebar-nav__text">Diagrams</span><span class="sidebar-nav__count">0</span></a></li>
+</ul>
+<h2 class="sidebar-nav__heading" id="nav-phases">Phases <span class="sidebar-nav__progress">5 of 8 done</span></h2>
+<ol class="sidebar-nav__list sidebar-nav__list--phases" aria-labelledby="nav-phases">
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Research<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">1</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/" aria-current="page"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Decisions<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">60</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Plan<span class="visually-hidden">, in progress</span></span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/critiques/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Critique<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">2</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/work/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Work<span class="visually-hidden">, done</span></span><span class="sidebar-nav__count">17</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/verdicts/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="sidebar-nav__text">Validation<span class="visually-hidden">, in progress</span></span><span class="sidebar-nav__count">17</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/deliveries/"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="sidebar-nav__text">Delivery<span class="visually-hidden">, not started</span></span><span class="sidebar-nav__count">0</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/close-out"><span class="sidebar-nav__mark"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="sidebar-nav__text">Close-out<span class="visually-hidden">, done</span></span></a></li>
+</ol>
+<h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
+<ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#settled" data-script-owns="aria-current"><span class="sidebar-nav__text">Settled</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#deprecated" data-script-owns="aria-current"><span class="sidebar-nav__text">Deprecated</span></a></li>
+</ul>
+</nav>
+<main class="layout__main" id="main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol class="breadcrumb__list">
+<li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
+</ol>
+</nav>
+<header class="page-head">
+<h1 class="page-head__title">Decisions</h1>
+</header>
+
+
+<section class="record-summary" aria-labelledby="summary">
+<h2 class="visually-hidden" id="summary">Summary</h2>
+<div class="record-summary__part">
+<p class="record-summary__title">60 decisions</p>
+
+<div class="meter">
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="65%" height="100%"><title>settled: 39</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="65%" width="35%" height="100%"><title>deprecated: 21</title><rect class="meter__fill" data-tone="neutral"/></svg></svg>
+<ul class="meter__legend" aria-label="Decisions by state">
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#settled"><span class="badge badge--green">settled</span></a></span><span class="meter__count">39</span></li>
+<li class="meter__key" data-empty="true"><span class="meter__word"><span class="badge badge--blue">not settled</span></span><span class="meter__count">0</span></li>
+<li class="meter__key"><span class="meter__word"><a class="meter__link" href="#deprecated"><span class="badge">deprecated</span></a></span><span class="meter__count">21</span></li>
+</ul>
+</div>
+</div>
+<p class="record-summary__note">An agent wrote each settled decision, and no person verified it.</p>
+</section>
+<div class="list-filter" id="find" data-filter data-filter-unit="decisions">
+<search class="list-filter__form" data-filter-form data-script-owns="hidden" hidden>
+<label class="list-filter__label" for="find-words">Find a decision</label>
+<input class="list-filter__input" id="find-words" type="search" autocomplete="off" spellcheck="false" data-filter-words>
+<button class="list-filter__more" type="button" aria-expanded="false" aria-controls="find-facets" data-filter-more data-script-owns="aria-expanded">Filter by state</button>
+<output class="list-filter__result" for="find-words" data-filter-result data-script-owns="children">60 decisions</output>
+<div class="list-filter__facets" id="find-facets">
+<div class="list-filter__facet" role="group" aria-labelledby="find-state">
+<span class="list-filter__name" id="find-state">State</span>
+<span class="list-filter__values">
+<button class="list-filter__value" type="button" id="find-state-settled" aria-pressed="false" data-filter-value="state:settled" data-script-owns="aria-pressed">settled <span class="list-filter__count">39</span></button>
+<button class="list-filter__value" type="button" id="find-state-deprecated" aria-pressed="false" data-filter-value="state:deprecated" data-script-owns="aria-pressed">deprecated <span class="list-filter__count">21</span></button>
+</span>
+</div>
+</div>
+<p class="list-filter__empty" data-filter-empty data-script-owns="hidden" hidden>No decision matches the filter. <button class="button button--secondary button--sm" type="button" data-filter-clear>Clear the filter</button></p>
+</search>
+</div>
+
+<section class="page-section" aria-labelledby="settled" data-filter-group>
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="settled">Settled <span class="page-section__count">39</span></h2><p class="page-section__note">The newest first. In one day, the decision that the most work items apply comes first.</p></div>
+<div class="record-list">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The settled decisions by the day of settling, the newest first</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Decision</th><th class="record-list__head" scope="col" role="columnheader">Work items</th><th class="record-list__head" scope="col" role="columnheader">Accepts</th></tr>
+</thead>
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__group" role="row" id="settled-2026-11-20"><th class="record-list__group-head" colspan="3" scope="rowgroup" role="rowheader"><span class="record-list__group-title">Settled on 2026-11-20</span><span class="record-list__group-count">39 decisions</span></th></tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d01-dkdk">Decision 01</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>work items: 3</title><rect class="meter__fill" data-level="3"/></svg></svg></span><span class="record-list__number">3</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d02-dkdk">Decision 02</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>work items: 3</title><rect class="meter__fill" data-level="3"/></svg></svg></span><span class="record-list__number">3</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d03-dkdk">Decision 03</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>work items: 3</title><rect class="meter__fill" data-level="3"/></svg></svg></span><span class="record-list__number">3</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d04-dkdk">Decision 04</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>work items: 3</title><rect class="meter__fill" data-level="3"/></svg></svg></span><span class="record-list__number">3</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d05-dkdk">Decision 05</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>work items: 3</title><rect class="meter__fill" data-level="3"/></svg></svg></span><span class="record-list__number">3</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d06-dkdk">Decision 06</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>work items: 3</title><rect class="meter__fill" data-level="3"/></svg></svg></span><span class="record-list__number">3</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d07-dkdk">Decision 07</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d08-dkdk">Decision 08</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d09-dkdk">Decision 09</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d10-dkdk">Decision 10</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d11-dkdk">Decision 11</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d12-dkdk">Decision 12</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d13-dkdk">Decision 13</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d14-dkdk">Decision 14</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d15-dkdk">Decision 15</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d16-dkdk">Decision 16</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d17-dkdk">Decision 17</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d18-dkdk">Decision 18</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d19-dkdk">Decision 19</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d20-dkdk">Decision 20</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d21-dkdk">Decision 21</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d22-dkdk">Decision 22</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d23-dkdk">Decision 23</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d24-dkdk">Decision 24</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d25-dkdk">Decision 25</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d26-dkdk">Decision 26</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d27-dkdk">Decision 27</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d28-dkdk">Decision 28</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d29-dkdk">Decision 29</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d30-dkdk">Decision 30</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d31-dkdk">Decision 31</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d32-dkdk">Decision 32</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d33-dkdk">Decision 33</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d34-dkdk">Decision 34</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d35-dkdk">Decision 35</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d36-dkdk">Decision 36</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d37-dkdk">Decision 37</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d38-dkdk">Decision 38</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/d39-dkdk">Decision 39</a></th>
+<td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>work items: 2</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">2</span></td>
+<td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<details class="record-group" id="deprecated" data-filter-group>
+<summary class="record-group__head"><span class="record-group__title">Deprecated decisions</span><span class="record-group__count">21</span></summary>
+<div class="record-group__body">
+<div class="record-list record-list--quiet">
+<table class="record-list__table" role="table">
+<caption class="visually-hidden">The deprecated decisions and the decision that replaces each</caption>
+<thead role="rowgroup">
+<tr role="row"><th class="record-list__head" scope="col" role="columnheader">Decision</th><th class="record-list__head" scope="col" role="columnheader">Replaced by</th></tr>
+</thead>
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old01-dkdk">Old decision 01</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d01-dkdk">Decision 01</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old02-dkdk">Old decision 02</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d02-dkdk">Decision 02</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old03-dkdk">Old decision 03</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d03-dkdk">Decision 03</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old04-dkdk">Old decision 04</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d04-dkdk">Decision 04</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old05-dkdk">Old decision 05</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d05-dkdk">Decision 05</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old06-dkdk">Old decision 06</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d06-dkdk">Decision 06</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old07-dkdk">Old decision 07</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d07-dkdk">Decision 07</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old08-dkdk">Old decision 08</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d08-dkdk">Decision 08</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old09-dkdk">Old decision 09</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d09-dkdk">Decision 09</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old10-dkdk">Old decision 10</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d10-dkdk">Decision 10</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old11-dkdk">Old decision 11</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d11-dkdk">Decision 11</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old12-dkdk">Old decision 12</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d12-dkdk">Decision 12</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old13-dkdk">Old decision 13</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d13-dkdk">Decision 13</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old14-dkdk">Old decision 14</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d14-dkdk">Decision 14</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old15-dkdk">Old decision 15</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d15-dkdk">Decision 15</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old16-dkdk">Old decision 16</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d16-dkdk">Decision 16</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old17-dkdk">Old decision 17</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d17-dkdk">Decision 17</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old18-dkdk">Old decision 18</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d18-dkdk">Decision 18</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old19-dkdk">Old decision 19</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d19-dkdk">Decision 19</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old20-dkdk">Old decision 20</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d20-dkdk">Decision 20</a></td>
+</tr>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
+<th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old21-dkdk">Old decision 21</a></th>
+<td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/d21-dkdk">Decision 21</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</details>
+</main>
+</div>
+<footer class="page-footer">
+<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z" data-time="clock" data-script-owns="title">2026-11-20 12:00 UTC</time> (<time datetime="2026-11-20T12:00:00Z" title="2026-11-20 12:00 UTC" data-time="age" data-script-owns="title children">less than a minute ago</time>). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

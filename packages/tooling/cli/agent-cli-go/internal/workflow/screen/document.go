@@ -17,14 +17,16 @@ import (
 // Record is what every document page shows besides its own parts: the
 // notices, the body, and at its end the facts of the file, the links in both
 // directions and the runs that changed it. Unlinked is the sentence of a
-// document that the bundle links to and from no other document.
+// document that the bundle links to and from no other document, and
+// Unchanged the sentence of a document that no run changed.
 type Record struct {
-	Notices  []Notice
-	Facts    []Fact
-	Body     Body
-	Links    Links
-	Unlinked string
-	History  []Run
+	Notices   []Notice
+	Facts     []Fact
+	Body      Body
+	Links     Links
+	Unlinked  string
+	History   []Run
+	Unchanged string
 }
 
 // Long reports a document whose body has parts of its own, so its page ends
@@ -134,6 +136,9 @@ func (s site) record(b *bundle, d document, notices []Notice, facts ...Fact) Rec
 	r := Record{Notices: notices, Body: s.body(b, d), Links: b.trace(d), History: s.history(b, d.meta.ID)}
 	if r.Links.Count() == 0 {
 		r.Unlinked = "No document links to or from this document."
+	}
+	if len(r.History) == 0 {
+		r.Unchanged = "No run changed this document."
 	}
 	// A decision says itself what its deprecation withdraws.
 	if _, isDecision := d.typed.(workflow.Decision); !isDecision && d.meta.Header.Status == workflow.Deprecated {

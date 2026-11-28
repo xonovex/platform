@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -120,7 +122,7 @@
 <p class="record-summary__note">An agent wrote each research file.</p>
 </section>
 
-<section class="page-section" aria-labelledby="research">
+<section class="page-section" aria-labelledby="research" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="research">Research files <span class="page-section__count">3</span></h2></div>
 <div class="record-list">
 <table class="record-list__table" role="table">
@@ -128,18 +130,18 @@
 <thead role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Research file</th><th class="record-list__head" scope="col" role="columnheader">Questions answered</th><th class="record-list__head" scope="col" role="columnheader">Changed</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/research/early-sources-abc2">Early refund sources</a> <span class="badge">corrected</span></th>
 <td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Questions answered </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>less than the largest: 2</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number" data-empty="true">0</span> <span class="record-list__unit">of 0</span></td>
 <td class="record-list__cell record-list__cell--age" role="cell"><span class="record-list__label" aria-hidden="true">Changed </span><time datetime="2026-11-07T09:00:00Z" title="2026-11-07 09:00 UTC" data-time="age" data-script-owns="title children">13 days ago</time></td>
 </tr>
-<tr class="record-list__row" role="row">
+<tr class="record-list__row" role="row" data-filter-row="">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/research/refund-sources-4hki">Refund sources</a></th>
 <td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Questions answered </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>questions answered: 1</title><rect class="meter__fill" data-level="3"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number">1</span> <span class="record-list__unit">of 2</span></td>
 <td class="record-list__cell record-list__cell--age" role="cell"><span class="record-list__label" aria-hidden="true">Changed </span><time datetime="2026-11-08T10:00:00Z" title="2026-11-08 10:00 UTC" data-time="age" data-script-owns="title children">12 days ago</time></td>
 </tr>
-<tr class="record-list__row" role="row">
+<tr class="record-list__row" role="row" data-filter-row="">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/research/refund-sources-again-r2d2">Refund sources again</a></th>
 <td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Questions answered </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>less than the largest: 2</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number" data-empty="true">0</span> <span class="record-list__unit">of 0</span></td>
 <td class="record-list__cell record-list__cell--age" role="cell"><span class="record-list__label" aria-hidden="true">Changed </span><time datetime="2026-11-10T09:00:00Z" title="2026-11-10 09:00 UTC" data-time="age" data-script-owns="title children">10 days ago</time></td>
@@ -149,7 +151,7 @@
 </div>
 </section>
 
-<section class="page-section" aria-labelledby="questions">
+<section class="page-section" aria-labelledby="questions" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="questions">Questions <span class="page-section__count">2</span></h2></div>
 <div class="record-list">
 <table class="record-list__table" role="table">
@@ -157,13 +159,13 @@
 <thead role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Question</th><th class="record-list__head" scope="col" role="columnheader">Answered by</th></tr>
 </thead>
-<tbody role="rowgroup">
+<tbody role="rowgroup" data-filter-group>
 <tr class="record-list__group" role="row"><th class="record-list__group-head" colspan="2" scope="rowgroup" role="rowheader"><span class="record-list__group-title"><a href="/research/refund-sources-4hki">Refund sources</a></span><span class="record-list__group-count">2 questions</span></th></tr>
-<tr class="record-list__row" role="row" id="question-ledger-owner">
+<tr class="record-list__row" role="row" id="question-ledger-owner" data-filter-row="state:open">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader">Which team owns the refund entries of the ledger?</th>
 <td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Answered by </span><span class="badge badge--blue">open</span></td>
 </tr>
-<tr class="record-list__row" role="row" id="question-refund-window">
+<tr class="record-list__row" role="row" id="question-refund-window" data-filter-row="state:answered">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader">How long after a return may a refund start?</th>
 <td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Answered by </span><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a>  and <a href="/decisions/refund-window-7k2f">Refund within one day</a></td>
 </tr>
@@ -172,7 +174,7 @@
 </div>
 </section>
 
-<details class="record-group" id="corrections">
+<details class="record-group" id="corrections" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">Corrections</span><span class="record-group__count">3</span></summary>
 <div class="record-group__body">
 <div class="record-list record-list--quiet">
@@ -181,20 +183,20 @@
 <thead role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Correction</th><th class="record-list__head" scope="col" role="columnheader">Page</th><th class="record-list__head" scope="col" role="columnheader">Research file</th><th class="record-list__head" scope="col" role="columnheader">Disposition</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row" id="correction-p1">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" id="correction-p1" data-filter-row="">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><code>p1</code> The wiki names the support desk as the only way to refund.</th>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Page </span>https://example.com/wiki/refunds</td>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Research file </span><a href="/research/refund-sources-4hki">Refund sources</a></td>
 <td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Disposition </span><span class="badge">applied</span> <a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td>
 </tr>
-<tr class="record-list__row" role="row" id="correction-p2">
+<tr class="record-list__row" role="row" id="correction-p2" data-filter-row="">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><code>p2</code> The ledger page lists a refund table that no longer exists.</th>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Page </span>https://example.com/wiki/ledger</td>
 <td class="record-list__cell record-list__cell--plain" role="cell"><span class="record-list__label" aria-hidden="true">Research file </span><a href="/research/refund-sources-4hki">Refund sources</a></td>
 <td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Disposition </span><span class="badge badge--blue">no disposition</span></td>
 </tr>
-<tr class="record-list__row" role="row">
+<tr class="record-list__row" role="row" data-filter-row="">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/research/refund-sources-again-r2d2">Refund sources again</a> corrects <a href="/research/early-sources-abc2">Early refund sources</a></th>
 <td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
 <td class="record-list__cell record-list__cell--plain" role="cell" data-empty="true"></td>

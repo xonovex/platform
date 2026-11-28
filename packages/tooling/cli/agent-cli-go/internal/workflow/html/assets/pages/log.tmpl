@@ -3,6 +3,7 @@
 {{template "empty" .}}
 {{- else}}
 {{template "record-summary" .Summary}}
+{{- template "list-filter" .Filter}}
 {{- range .Days}}
 {{template "folded" .}}
 {{- end}}

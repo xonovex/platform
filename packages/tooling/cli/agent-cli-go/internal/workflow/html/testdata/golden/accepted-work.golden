@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -154,7 +156,7 @@
 <div class="state-legend__entry"><dt class="state-legend__term"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><span class="visually-hidden">pending</span></dt><dd class="state-legend__meaning">The step has not started, or it is not its turn.</dd></div>
 </dl>
 </details>
-<section class="work-package" id="package-work-points-rollout-h4nb" aria-labelledby="package-work-points-rollout-h4nb-title" data-state="waiting">
+<section class="work-package" id="package-work-points-rollout-h4nb" aria-labelledby="package-work-points-rollout-h4nb-title" data-state="waiting" data-filter-group>
 <div class="work-package__head"><h2 class="work-package__title" id="package-work-points-rollout-h4nb-title">Points rollout</h2><span class="work-package__state"><span class="badge">waiting</span></span><a class="work-package__file" href="/work/points-rollout-h4nb">Package file</a></div>
 <p class="work-package__next">Waits on 2 of 2 work items. Then validate the package (<code>validating-work-package</code>).</p>
 
@@ -202,7 +204,7 @@
 <tr><th class="work-list__head" scope="col">State</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col"><span class="step-track__heads"><span class="step-track__head">Implement</span><span class="visually-hidden">, </span><span class="step-track__head">Validate</span><span class="visually-hidden">, </span><span class="step-track__head">Deliver</span></span></th><th class="work-list__head work-list__cell--age" scope="col">Last change</th></tr>
 </thead>
 <tbody>
-<tr class="work-list__row" id="item-work-points-api-r2xk" data-state="to deliver">
+<tr class="work-list__row" id="item-work-points-api-r2xk" data-state="to deliver" data-filter-row="state:to-deliver">
 <td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to deliver</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-api-r2xk">Points API</a><p class="work-list__note"><a href="/decisions/points-latency-kept-q3fa">The slow points API ships as it is</a> accepts c2.</p></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
@@ -214,7 +216,7 @@
 </div></td>
 <td class="work-list__cell work-list__cell--age"><time datetime="2026-11-18T10:00:00Z" title="2026-11-18 10:00 UTC" data-time="age" data-script-owns="title children">2 days ago</time></td>
 </tr>
-<tr class="work-list__row" id="item-work-points-email-t6jw" data-state="to implement">
+<tr class="work-list__row" id="item-work-points-email-t6jw" data-state="to implement" data-filter-row="state:to-implement">
 <td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to implement</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-email-t6jw">Points email</a></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">
@@ -232,7 +234,7 @@
 <p class="work-list__shared">The same for all 2 work items: team payments, repository shop-app, written by agent, verified by dana.</p>
 </div>
 </section>
-<section class="work-package" id="without-a-package" aria-labelledby="without-a-package-title">
+<section class="work-package" id="without-a-package" aria-labelledby="without-a-package-title" data-filter-group>
 <div class="work-package__head"><h2 class="work-package__title" id="without-a-package-title">Work items without a package</h2></div>
 
 <details class="work-package__graph disclosure" id="graph-without-a-package" open>
@@ -267,7 +269,7 @@
 <tr><th class="work-list__head" scope="col">State</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col"><span class="step-track__heads"><span class="step-track__head">Implement</span><span class="visually-hidden">, </span><span class="step-track__head">Validate</span><span class="visually-hidden">, </span><span class="step-track__head">Deliver</span></span></th><th class="work-list__head work-list__cell--age" scope="col">Last change</th></tr>
 </thead>
 <tbody>
-<tr class="work-list__row" id="item-work-points-help-w3ms" data-state="to implement">
+<tr class="work-list__row" id="item-work-points-help-w3ms" data-state="to implement" data-filter-row="state:to-implement">
 <td class="work-list__cell work-list__cell--state"><span class="badge badge--blue">to implement</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/points-help-w3ms">Points help page</a><p class="work-list__meta">team support<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>repository shop-app<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana</p></th>
 <td class="work-list__cell work-list__cell--track"><div class="step-track step-track--compact">

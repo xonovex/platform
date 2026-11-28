@@ -90,10 +90,7 @@ func (s site) researchSection(b *bundle) content {
 	}
 	parts := []NavEntry{page.Files.Section.entry()}
 	if len(questions) > 0 {
-		page.Questions = Listing{
-			Section: Section{ID: "questions", Title: "Questions", Count: itoa(c.Questions)},
-			List:    List{Caption: "The questions of each research file and the decisions that answer each", Columns: []Column{{"Question", Title}, {"Answered by", Wide}}, Groups: questions},
-		}
+		page.Questions = questionListing(itoa(c.Questions), List{Caption: "The questions of each research file and the decisions that answer each", Columns: []Column{{"Question", Title}, {"Answered by", Wide}}, Groups: questions})
 		parts = append(parts, page.Questions.Section.entry())
 	}
 	if len(corrections) > 0 {
@@ -104,6 +101,20 @@ func (s site) researchSection(b *bundle) content {
 		parts = append(parts, part(page.Corrections.Fold.Title, page.Corrections.Fold.ID))
 	}
 	return content{body: page, outline: parts}
+}
+
+// questionStates is the facet of the state of a question, in the order of
+// the meter of the questions.
+var questionStates = facet{label: "State", order: []string{"open", "answered"}}
+
+// questionListing is the part of a page with the questions of research, of
+// the count, as the list.
+func questionListing(count string, list List) Listing {
+	return Listing{
+		Section: Section{ID: "questions", Title: "Questions", Count: count},
+		Filter:  newFilter("question", "questions", []facet{questionStates}, traits(list)),
+		List:    list,
+	}
 }
 
 // questionMeter is the meter of the questions by state.
@@ -127,11 +138,11 @@ func withDisposition(n, total int) string {
 // answer it or the word open. withID starts the row with the ID of the
 // question.
 func questionRow(b *bundle, q trace.Question, withID bool) ListRow {
-	answer := one(word("open", Attention))
+	answer, state := one(word("open", Attention)), "open"
 	if !q.Open() {
-		answer = joined(b.links(q.AnsweredBy))
+		answer, state = joined(b.links(q.AnsweredBy)), "answered"
 	}
-	row := ListRow{ID: anchor("question", q.Question.ID), Cells: cells(one(text(q.Question.Text)), answer)}
+	row := ListRow{ID: anchor("question", q.Question.ID), Traits: []Trait{trait(questionStates.label, state)}, Cells: cells(one(text(q.Question.Text)), answer)}
 	if withID {
 		row.Cells = append(cells(one(code(q.Question.ID))), row.Cells...)
 	}
@@ -186,10 +197,7 @@ func (s site) researchFile(b *bundle, d document, r workflow.Research) content {
 	var parts []NavEntry
 	if len(questions) > 0 {
 		page.Summary.Meters = []TitledMeter{questionMeter(open, len(questions)-open)}
-		page.Questions = Listing{
-			Section: Section{ID: "questions", Title: "Questions", Count: itoa(len(questions))},
-			List:    List{Caption: "The questions and the decisions that answer each", Columns: []Column{{"ID", Key}, {"Question", Title}, {"Answered by", Wide}}, Groups: ungrouped(questions)},
-		}
+		page.Questions = questionListing(itoa(len(questions)), List{Caption: "The questions and the decisions that answer each", Columns: []Column{{"ID", Key}, {"Question", Title}, {"Answered by", Wide}}, Groups: ungrouped(questions)})
 		parts = append(parts, page.Questions.Section.entry())
 	}
 	if len(corrections) > 0 {

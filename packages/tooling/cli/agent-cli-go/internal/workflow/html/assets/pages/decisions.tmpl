@@ -3,11 +3,12 @@
 {{template "empty" .}}
 {{- else}}
 {{template "record-summary" .Summary}}
+{{- template "list-filter" .Filter}}
 {{- with .Open.Cards}}
 {{template "record-section" $.Open.Section}}
 <ul class="open-decision">
 {{- range .}}
-<li class="open-decision__item card">
+<li class="open-decision__item card" data-filter-row="{{template "traits" .Traits}}">
 <div class="open-decision__head"><span class="open-decision__title">{{template "value" .Title}}</span> {{template "value" .State}}</div>
 {{- with .Text}}
 <p class="open-decision__text">{{.}}</p>

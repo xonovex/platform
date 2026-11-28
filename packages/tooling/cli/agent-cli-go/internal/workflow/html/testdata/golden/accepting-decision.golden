@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -124,7 +126,7 @@
 </div>
 
 
-<section class="page-section" aria-labelledby="accepts">
+<section class="page-section" aria-labelledby="accepts" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="accepts">Accepts <span class="page-section__count">1</span></h2></div>
 <div class="record-list">
 <table class="record-list__table" role="table">
@@ -132,8 +134,8 @@
 <thead role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Work item</th><th class="record-list__head" scope="col" role="columnheader">Criterion</th><th class="record-list__head" scope="col" role="columnheader">Result now</th><th class="record-list__head" scope="col" role="columnheader">Acceptance</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/work/credit-api-c5rt">Store credit API</a> <span class="badge badge--red">failing</span></th>
 <td class="record-list__cell record-list__cell--key" role="cell"><span class="record-list__label" aria-hidden="true">Criterion </span><a href="/work/credit-api-c5rt#criterion-c2">c2</a></td>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Result now </span><span class="result">

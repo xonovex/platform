@@ -31,9 +31,11 @@ type BarList struct {
 	Rows  []BarRow
 }
 
-// BarRow is one count of a BarList.
+// BarRow is one count of a BarList. A row whose label is a link to the
+// filter of the page sets the trait Sets in it.
 type BarRow struct {
 	Label Value
+	Sets  Trait
 	Count int
 	Bar   []MeterSegment
 }
@@ -115,10 +117,11 @@ type ListGroup struct {
 	Rows  []ListRow
 }
 
-// ListRow is one record of a List.
+// ListRow is one record of a List, with the traits that a filter matches.
 type ListRow struct {
-	ID    string
-	Cells []ListCell
+	ID     string
+	Traits []Trait
+	Cells  []ListCell
 }
 
 // ListCell is one cell of a ListRow: its words, or the result of a criterion
@@ -141,10 +144,26 @@ func (l List) Len() int {
 	return n
 }
 
-// Listing is a part of a page that holds one List.
+// Listing is a part of a page that holds one List, below the filter of a
+// list that is long.
 type Listing struct {
 	Section Section
+	Filter  *Filter
 	List    List
+}
+
+// traits are the traits of each record of the lists, in the order of the
+// page.
+func traits(lists ...List) [][]Trait {
+	var out [][]Trait
+	for _, l := range lists {
+		for _, g := range l.Groups {
+			for _, r := range g.Rows {
+				out = append(out, r.Traits)
+			}
+		}
+	}
+	return out
 }
 
 // Folded is a group that folds and holds one List. Shared is the sentence

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -114,10 +116,10 @@
 </div>
 <p class="record-summary__note">An agent wrote each settled decision and dana verified it.</p>
 </section>
-<section class="page-section" aria-labelledby="needs-you">
+<section class="page-section" aria-labelledby="needs-you" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="needs-you">Needs you <span class="page-section__count">1</span></h2></div>
 <ul class="open-decision">
-<li class="open-decision__item card">
+<li class="open-decision__item card" data-filter-row="state:not-settled">
 <div class="open-decision__head"><span class="open-decision__title"><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a></span> <span class="badge badge--blue">open</span></div>
 <p class="open-decision__text">Which team owns the refund entries of the ledger is not decided.</p>
 <dl class="open-decision__facts">
@@ -129,7 +131,7 @@
 </ul>
 </section>
 
-<section class="page-section" aria-labelledby="settled">
+<section class="page-section" aria-labelledby="settled" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="settled">Settled <span class="page-section__count">2</span></h2><p class="page-section__note">The newest first. In one day, the decision that the most work items apply comes first.</p></div>
 <div class="record-list">
 <table class="record-list__table" role="table">
@@ -137,14 +139,14 @@
 <thead role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Decision</th><th class="record-list__head" scope="col" role="columnheader">Work items</th><th class="record-list__head" scope="col" role="columnheader">Accepts</th></tr>
 </thead>
-<tbody role="rowgroup">
+<tbody role="rowgroup" data-filter-group>
 <tr class="record-list__group" role="row" id="settled-2026-11-09"><th class="record-list__group-head" colspan="3" scope="rowgroup" role="rowheader"><span class="record-list__group-title">Settled on 2026-11-09</span><span class="record-list__group-count">2 decisions</span></th></tr>
-<tr class="record-list__row" role="row">
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/refund-window-7k2f">Refund within one day</a></th>
 <td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>work items: 1</title><rect class="meter__fill" data-level="3"/></svg></svg></span><span class="record-list__number">1</span></td>
 <td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
 </tr>
-<tr class="record-list__row" role="row">
+<tr class="record-list__row" role="row" data-filter-row="state:settled">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a></th>
 <td class="record-list__cell record-list__cell--measure" role="cell"><span class="record-list__label" aria-hidden="true">Work items </span><span class="record-list__bar"><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>less than the largest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg></span><span class="record-list__number" data-empty="true">0</span></td>
 <td class="record-list__cell record-list__cell--note" role="cell" data-empty="true"></td>
@@ -154,7 +156,7 @@
 </div>
 </section>
 
-<details class="record-group" id="deprecated">
+<details class="record-group" id="deprecated" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">Deprecated decisions</span><span class="record-group__count">1</span></summary>
 <div class="record-group__body">
 <div class="record-list record-list--quiet">
@@ -163,8 +165,8 @@
 <thead role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">Decision</th><th class="record-list__head" scope="col" role="columnheader">Replaced by</th></tr>
 </thead>
-<tbody role="rowgroup">
-<tr class="record-list__row" role="row">
+<tbody role="rowgroup" data-filter-group>
+<tr class="record-list__row" role="row" data-filter-row="state:deprecated">
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="/decisions/old-window-awz4">The old refund window</a></th>
 <td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Replaced by </span><a href="/decisions/hostile-hst2">A &lt;hostile&gt; decision</a></td>
 </tr>

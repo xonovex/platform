@@ -4,8 +4,10 @@
 // others still run. Without this script the page is complete as the server
 // rendered it.
 
+import {served} from "./core/filter.js";
 import {changeMarks} from "./dom/change-mark.js";
 import {disclosureMemory} from "./dom/disclosure.js";
+import {listFilter} from "./dom/filter.js";
 import {headerHeight} from "./dom/header-height.js";
 import {keepPlace} from "./dom/keep-place.js";
 import {liveUpdates} from "./dom/live.js";
@@ -70,6 +72,7 @@ const {refresh, visit, restore, watch} = pageUpdates({
   parse: (html) =>
     new globalThis.DOMParser().parseFromString(html, "text/html"),
   resolve: (url) => new globalThis.URL(url, location.href),
+  served,
   report: (error) => {
     globalThis.console.error(error);
   },
@@ -121,6 +124,29 @@ const behaviors = [
       },
     }),
   () => keepPlace({root: document, lifecycle: globalThis, visit, restore}),
+  () =>
+    listFilter({
+      root: document,
+      address: {
+        read: () => location.search,
+        // A browser that limits how often a page changes its address drops
+        // a change; the next one holds what the reader asks then.
+        write: (search) => {
+          try {
+            history.replaceState(
+              history.state,
+              "",
+              location.pathname + search + location.hash,
+            );
+          } catch (error) {
+            globalThis.console.error(error);
+          }
+        },
+      },
+      lifecycle: globalThis,
+      clock,
+      watch,
+    }),
   () =>
     navPopover({
       root: document,

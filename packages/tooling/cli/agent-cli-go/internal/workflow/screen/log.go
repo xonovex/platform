@@ -32,6 +32,7 @@ func (s site) logSection(b *bundle) content {
 	page := LogSection{Zone: "The times of day are in UTC."}
 	var parts []NavEntry
 	var days []BarRow
+	var found [][]Trait
 	for start := 0; start < len(runs); {
 		date := runs[start].At.UTC().Format(time.DateOnly)
 		end := start
@@ -53,8 +54,9 @@ func (s site) logSection(b *bundle) content {
 			if actions != nil {
 				row = append(row, ListCell{Values: one(text(actions[i]))})
 			}
-			rows = append(rows, ListRow{Cells: row})
+			rows = append(rows, ListRow{Traits: []Trait{trait(skills.label, e.Log.Skill)}, Cells: row})
 		}
+		found = append(found, traits(List{Groups: ungrouped(rows)})...)
 		shared := ""
 		if said != "" {
 			shared = "The same for all " + itoa(len(day)) + " runs: " + said + "."
@@ -69,16 +71,30 @@ func (s site) logSection(b *bundle) content {
 		parts = append(parts, part(date, id))
 		start = end
 	}
+	page.Filter = newFilter("run", "runs", []facet{skills}, found)
+	bySkill := bySkill(runs)
+	if page.Filter.has(skills.label) {
+		for i, row := range bySkill {
+			// The row of the other skills names no skill.
+			if row.Label.Code {
+				bySkill[i].Label.URL, bySkill[i].Sets = "#"+filterID, trait(skills.label, row.Label.Text)
+			}
+		}
+	}
 	last := runs[0]
 	page.Summary = Summary{
 		Stats: []Stat{{Label: "Last run", Words: one(b.link(last.Log.ID)), Note: []Value{instant(last.At, s.snapshot.At), text(", " + last.Log.Skill)}}},
 		Bars: []BarList{
 			bars(count(len(runs), "run", "runs")+" in "+count(len(days), "day", "days"), "runs", days),
-			bars("Runs by skill", "runs", bySkill(runs)),
+			bars("Runs by skill", "runs", bySkill),
 		},
 	}
 	return content{body: page, outline: parts}
 }
+
+// skills is the facet of the skill of a run. The skill of the most runs
+// comes first.
+var skills = facet{label: "Skill"}
 
 // sharedAction says one time what two or more runs of a group share: what
 // each did and who ran it, as "updated by agent", or who ran each, as "by
@@ -149,6 +165,8 @@ func (s site) logEntry(b *bundle, d document, l workflow.LogEntry) content {
 		Fact{Label: "Authorization", Values: []Value{text(l.Authorization)}},
 		Fact{Label: "Account", Values: []Value{text(l.Account)}},
 	)}
+	// A log entry is a run, and no run changes it.
+	page.History, page.Unchanged = nil, ""
 	p := provenance.Of(d.meta)
 	page.Summary.Stats = []Stat{
 		{Label: "When", Words: one(instant(p.At, s.snapshot.At))},

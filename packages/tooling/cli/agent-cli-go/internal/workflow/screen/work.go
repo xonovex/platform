@@ -17,10 +17,12 @@ import (
 
 // Work is the work page: the summary of the current items, the legend, one
 // section for each work package in package order and one for the items
-// without a package, and the deprecated items.
+// without a package, and the deprecated items. The filter of a long page
+// finds an item in every package.
 type Work struct {
 	Summary    WorkSummary
 	Legend     Legend
+	Filter     *Filter
 	Packages   []WorkPackage
 	Deprecated []Entry
 }
@@ -86,15 +88,17 @@ type WorkPackage struct {
 // not every row of its package shares, its track, the age of its last
 // change, and the note that says how the item differs from the next action
 // of its state. Usual is whether most rows of the list have the state.
+// Traits are what a filter matches.
 type WorkRow struct {
-	ID    string
-	State Value
-	Usual bool
-	Age   Value
-	Title Value
-	Meta  []Value
-	Track []Step
-	Note  []Value
+	ID     string
+	Traits []Trait
+	State  Value
+	Usual  bool
+	Age    Value
+	Title  Value
+	Meta   []Value
+	Track  []Step
+	Note   []Value
 }
 
 // Step is one step of the track of an item: Implement, Validate or Deliver,
@@ -127,10 +131,15 @@ func (s site) workPage(b *bundle) content {
 	if len(v.Items) > 0 {
 		c.outline = append(c.outline, part("Summary", "summary"))
 	}
+	var found [][]Trait
 	for _, p := range s.packages(b) {
 		page.Packages = append(page.Packages, p)
 		c.outline = append(c.outline, part(p.Title, p.ID))
+		for _, row := range p.Rows {
+			found = append(found, row.Traits)
+		}
 	}
+	page.Filter = newFilter("work item", "work items", []facet{workStates()}, found)
 	for _, w := range v.Model.WorkItems {
 		if w.Header.Status == workflow.Deprecated {
 			page.Deprecated = append(page.Deprecated, Entry{Main: []Value{b.link(w.ID)}, Meta: []Value{code(string(w.ID))}})
@@ -362,14 +371,29 @@ func packageTitle(g workpackage.Package) string {
 // row builds the row of one current work item.
 func (s site) row(b *bundle, w workflow.WorkItem) WorkRow {
 	item, _ := b.item(w.ID)
+	state := itemState(item.State)
 	return WorkRow{
-		ID:    anchor("item", string(w.ID)),
-		State: itemState(item.State),
-		Age:   s.itemAge(b, item),
-		Title: b.link(w.ID),
-		Track: track(b, item),
-		Note:  b.rowNote(w, item),
+		ID:     anchor("item", string(w.ID)),
+		Traits: []Trait{trait(stateFacet, state.Text)},
+		State:  state,
+		Age:    s.itemAge(b, item),
+		Title:  b.link(w.ID),
+		Track:  track(b, item),
+		Note:   b.rowNote(w, item),
 	}
+}
+
+// stateFacet is the label of the facet of the state of a work item.
+const stateFacet = "State"
+
+// workStates is the facet of the state of a work item, in the order of the
+// summaries.
+func workStates() facet {
+	f := facet{label: stateFacet}
+	for _, each := range itemStates {
+		f.order = append(f.order, each.word.Text)
+	}
+	return f
 }
 
 // rowFacts are the facts of a work item that the rows of a package often

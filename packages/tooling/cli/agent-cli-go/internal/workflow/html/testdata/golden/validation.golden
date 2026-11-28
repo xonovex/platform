@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -127,28 +129,28 @@
 <tr><th class="work-list__head" scope="col">Proof</th><th class="work-list__head" scope="col">Work item</th><th class="work-list__head" scope="col">Criteria that pass</th><th class="work-list__head" scope="col">Verdict</th><th class="work-list__head work-list__cell--tree" scope="col">Tree check</th></tr>
 </thead>
 <tbody>
-<tr class="work-list__row">
+<tr class="work-list__row" data-filter-row="proof:self-checked">
 <td class="work-list__cell work-list__cell--proof"><span class="badge badge--blue">self-checked</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-api-k3ne">Refund API</a></th>
 <td class="work-list__cell work-list__cell--criteria" data-label="Criteria"><span class="result-pips"><span class="result-pips__row" aria-hidden="true"><span class="result-pips__pip" data-result="pass"></span><span class="result-pips__pip" data-result="pass"></span></span><span class="result-pips__text">2 of 2<span class="visually-hidden"> criteria pass</span></span></span></td>
 <td class="work-list__cell work-list__cell--verdict"><a href="/verdicts/refund-api-k3ne">Verdict<span class="visually-hidden"> of Refund API</span></a> <span class="work-list__quiet">self check</span> <span class="work-list__quiet"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC" data-time="age" data-script-owns="title children">5 days ago</time></span></td>
 <td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge badge--green">matches</span> <span class="work-list__quiet"><time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time></span> <a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Frefund-api-k3ne&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Refund API</span></a></td>
 </tr>
-<tr class="work-list__row">
+<tr class="work-list__row" data-filter-row="proof:changed">
 <td class="work-list__cell work-list__cell--proof"><span class="badge badge--blue">changed</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-email-c5rt">Refund email</a></th>
 <td class="work-list__cell work-list__cell--criteria" data-label="Criteria"><span class="result-pips"><span class="result-pips__row" aria-hidden="true"><span class="result-pips__pip" data-result="pass"></span></span><span class="result-pips__text">1 of 1<span class="visually-hidden"> criterion passes</span></span></span></td>
 <td class="work-list__cell work-list__cell--verdict"><a href="/verdicts/refund-email-c5rt">Verdict<span class="visually-hidden"> of Refund email</span></a> <span class="work-list__quiet">independent</span> <span class="work-list__quiet"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC" data-time="age" data-script-owns="title children">5 days ago</time></span></td>
 <td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge badge--blue">differs</span> <span class="work-list__quiet"><time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time></span> <a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Frefund-email-c5rt&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Refund email</span></a></td>
 </tr>
-<tr class="work-list__row" data-tone="risk">
+<tr class="work-list__row" data-tone="risk" data-filter-row="proof:failing">
 <td class="work-list__cell work-list__cell--proof"><span class="badge badge--red">failing</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-ledger-q7wd">Refund ledger entry</a></th>
 <td class="work-list__cell work-list__cell--criteria" data-label="Criteria"><span class="result-pips"><span class="result-pips__row" aria-hidden="true"><span class="result-pips__pip" data-result="pass"></span><span class="result-pips__pip" data-result="fail"></span></span><span class="result-pips__text">1 of 2<span class="visually-hidden"> criteria pass</span></span></span></td>
 <td class="work-list__cell work-list__cell--verdict"><a href="/verdicts/refund-ledger-q7wd">Verdict<span class="visually-hidden"> of Refund ledger entry</span></a> <span class="work-list__quiet">independent</span> <span class="work-list__quiet"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC" data-time="age" data-script-owns="title children">5 days ago</time></span></td>
 <td class="work-list__cell work-list__cell--tree" data-label="Tree check"><span class="badge badge--blue">worktree elsewhere</span> <span class="work-list__quiet"><time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age" data-script-owns="title children">45 minutes ago</time></span> <a class="work-list__action" href="/_/check?bundle=&amp;item=work%2Frefund-ledger-q7wd&amp;return=%2Fverdicts%2F">Check now<span class="visually-hidden"> Refund ledger entry</span></a></td>
 </tr>
-<tr class="work-list__row">
+<tr class="work-list__row" data-filter-row="proof:not-validated">
 <td class="work-list__cell work-list__cell--proof"><span class="badge">not validated</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="/work/refund-report-x4dn">Refund report</a></th>
 <td class="work-list__cell work-list__cell--criteria" data-label="Criteria"><span class="work-list__quiet">no result</span></td>

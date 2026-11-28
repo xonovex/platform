@@ -1,0 +1,26 @@
+
+<div class="list-filter" id="find" data-filter data-filter-unit="findings">
+<search class="list-filter__form" data-filter-form data-script-owns="hidden" hidden>
+<label class="list-filter__label" for="find-words">Find a finding</label>
+<input class="list-filter__input" id="find-words" type="search" autocomplete="off" spellcheck="false" data-filter-words>
+<button class="list-filter__more" type="button" aria-expanded="false" aria-controls="find-facets" data-filter-more data-script-owns="aria-expanded">Filter by disposition and severity</button>
+<output class="list-filter__result" for="find-words" data-filter-result data-script-owns="children">14 findings</output>
+<div class="list-filter__facets" id="find-facets">
+<div class="list-filter__facet" role="group" aria-labelledby="find-disposition">
+<span class="list-filter__name" id="find-disposition">Disposition</span>
+<span class="list-filter__values">
+<button class="list-filter__value" type="button" id="find-disposition-no-disposition" aria-pressed="false" data-filter-value="disposition:no-disposition" data-script-owns="aria-pressed">no disposition <span class="list-filter__count">7</span></button>
+<button class="list-filter__value" type="button" id="find-disposition-applied" aria-pressed="false" data-filter-value="disposition:applied" data-script-owns="aria-pressed">applied <span class="list-filter__count">7</span></button>
+</span>
+</div>
+<div class="list-filter__facet" role="group" aria-labelledby="find-severity">
+<span class="list-filter__name" id="find-severity">Severity</span>
+<span class="list-filter__values">
+<button class="list-filter__value" type="button" id="find-severity-high" aria-pressed="false" data-filter-value="severity:high" data-script-owns="aria-pressed">high <span class="list-filter__count">4</span></button>
+<button class="list-filter__value" type="button" id="find-severity-low" aria-pressed="false" data-filter-value="severity:low" data-script-owns="aria-pressed">low <span class="list-filter__count">10</span></button>
+</span>
+</div>
+</div>
+<p class="list-filter__empty" data-filter-empty data-script-owns="hidden" hidden>No finding matches the filter. <button class="button button--secondary button--sm" type="button" data-filter-clear>Clear the filter</button></p>
+</search>
+</div>

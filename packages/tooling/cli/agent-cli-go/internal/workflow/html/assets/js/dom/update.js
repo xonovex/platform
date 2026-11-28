@@ -34,6 +34,8 @@ import {morph} from "./morph.js";
  * @property {() => AbortController} stopper Gives the means to stop one request.
  * @property {(html: string) => Document} parse
  * @property {(url: string) => URL} resolve Reads a URL against the URL of the page.
+ * @property {(search: string) => string} served The part of a query that
+ * the server reads. What a behavior keeps in the rest names no other view.
  * @property {(error: unknown) => void} report
  */
 
@@ -61,11 +63,14 @@ import {morph} from "./morph.js";
  */
 export function pageUpdates(ports) {
   const {page, location, history, resolve} = ports;
+  // The view that the address names: its path and the query that the
+  // server reads.
+  const viewOf = () => location.pathname + ports.served(location.search);
   /** @type {((shown: Shown) => void)[]} */
   const listeners = [];
   /** @type {Request | undefined} */
   let request;
-  let view = viewOf(location);
+  let view = viewOf();
 
   /** @param {Request} mine */
   const leave = (mine) => {
@@ -98,7 +103,7 @@ export function pageUpdates(ports) {
       // The URL of a response has no fragment.
       history.pushState(null, "", response.url + hash);
     }
-    view = viewOf(location);
+    view = viewOf();
     refocus(page, focus, cause === "visit" ? named(page, hash) : null);
     if (cause === "visit") {
       reveal(page);
@@ -151,7 +156,7 @@ export function pageUpdates(ports) {
     visit: (url) => void load(url, "visit"),
     // Back and forward between two fragments of one view change no page.
     restore: () => {
-      if (viewOf(location) !== view) {
+      if (viewOf() !== view) {
         void load(location.href, "restore");
       }
     },
@@ -159,15 +164,6 @@ export function pageUpdates(ports) {
       listeners.push(listener);
     },
   };
-}
-
-/**
- * The view that an address names: its path and its query.
- * @param {Location} location
- * @returns {string}
- */
-function viewOf(location) {
-  return location.pathname + location.search;
 }
 
 /**

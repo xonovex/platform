@@ -127,6 +127,7 @@ func TestTheGoldenPagesOfTheBundleAndTheFamily(t *testing.T) {
 		"flow-loyalty-points-focus":     {l, "/flow/?focus=work/points-api-r2xk"},
 		"flow-large-default":            {big, "/flow/"},
 		"flow-large-unfolded-decisions": {big, "/flow/?open=decisions:settled"},
+		"large-decisions":               {big, "/decisions/"},
 		"family":                        {f, "/"},
 		"member-overview":               {f, "/checkout-ui/"},
 		"never-valid":                   {neverValid(t), "/payments-api/"},

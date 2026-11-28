@@ -2,7 +2,9 @@
 // browser tab, by the path of the page. The toggle event does not bubble, so
 // the behavior listens while the event goes down to its disclosure. A
 // disclosure with a choice of the reader is owned by this behavior, so an
-// update of the page leaves it; every other one follows the server.
+// update of the page leaves it; every other one follows the server. Another
+// behavior can hold a closed disclosure open for a time, which is no choice
+// of the reader: the memory leaves a held disclosure as it is.
 
 import {
   choicesKey,
@@ -11,9 +13,50 @@ import {
   isOpen,
   storedChoices,
 } from "../core/disclosure.js";
-import {own} from "./owned.js";
+import {ownedNames, ownsAttribute} from "../core/owned.js";
+import {own, release} from "./owned.js";
 
 const open = "open";
+
+// The attribute of a disclosure that a behavior holds open. Its value says
+// whether the hold took the open state from the server, or found it owned.
+const held = "data-held-open";
+const taken = "taken";
+
+/**
+ * Opens a closed disclosure for a time, as no choice of the reader. An
+ * update of the page leaves it open.
+ * @param {HTMLDetailsElement} details
+ */
+export function holdOpen(details) {
+  if (details.open) {
+    return;
+  }
+  if (!details.hasAttribute(held)) {
+    const owned = ownedNames(details.getAttribute(ownsAttribute));
+    details.setAttribute(held, owned.includes(open) ? "" : taken);
+    own(details, held);
+    own(details, open);
+  }
+  details.open = true;
+}
+
+/**
+ * Closes a disclosure that a behavior held open, so it is as it was.
+ * @param {HTMLDetailsElement} details
+ */
+export function letGo(details) {
+  const hold = details.getAttribute(held);
+  if (hold === null) {
+    return;
+  }
+  details.open = false;
+  details.removeAttribute(held);
+  release(details, held);
+  if (hold === taken) {
+    release(details, open);
+  }
+}
 
 /**
  * The storage of the browser tab.
@@ -43,6 +86,9 @@ export function disclosureMemory({root, store, path, watch}) {
   // when the page loads, and again when an update brought disclosures in.
   const read = () => {
     for (const details of disclosures(root)) {
+      if (details.hasAttribute(held)) {
+        continue;
+      }
       const choice = choices.get(details.id);
       if (choice === undefined) {
         rendered.set(details.id, details.open);
@@ -61,7 +107,7 @@ export function disclosureMemory({root, store, path, watch}) {
     "toggle",
     (event) => {
       const details = /** @type {HTMLDetailsElement} */ (event.target);
-      if (!details.matches("details[id]")) {
+      if (!details.matches("details[id]") || details.hasAttribute(held)) {
         return;
       }
       const server = rendered.get(details.id) ?? false;

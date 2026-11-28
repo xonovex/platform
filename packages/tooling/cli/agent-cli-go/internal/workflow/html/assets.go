@@ -94,6 +94,7 @@ var blocks = []string{
 	"findings-list",
 	"diagram-list",
 	"lfs-hint",
+	"list-filter",
 	"page-footer",
 }
 
@@ -103,6 +104,7 @@ var blocks = []string{
 var modules = []string{
 	"main.js",
 	"core/disclosure.js",
+	"core/filter.js",
 	"core/live.js",
 	"core/morph.js",
 	"core/outline.js",
@@ -111,6 +113,7 @@ var modules = []string{
 	"core/update.js",
 	"dom/change-mark.js",
 	"dom/disclosure.js",
+	"dom/filter.js",
 	"dom/header-height.js",
 	"dom/keep-place.js",
 	"dom/live.js",

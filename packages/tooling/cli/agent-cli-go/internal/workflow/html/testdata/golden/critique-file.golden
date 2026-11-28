@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -150,7 +152,7 @@
 </div>
 </section>
 
-<section class="page-section" aria-labelledby="findings-of-critique">
+<section class="page-section" aria-labelledby="findings-of-critique" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="findings-of-critique">Findings <span class="page-section__count">2</span></h2></div>
 <div class="record-list">
 <table class="record-list__table" role="table">
@@ -158,9 +160,9 @@
 <thead role="rowgroup">
 <tr role="row"><th class="record-list__head" scope="col" role="columnheader">ID</th><th class="record-list__head" scope="col" role="columnheader">Finding</th><th class="record-list__head" scope="col" role="columnheader">Confidence</th><th class="record-list__head" scope="col" role="columnheader">Section of the plan</th><th class="record-list__head" scope="col" role="columnheader">Disposition</th></tr>
 </thead>
-<tbody role="rowgroup">
+<tbody role="rowgroup" data-filter-group>
 <tr class="record-list__group" role="row"><th class="record-list__group-head" colspan="5" scope="rowgroup" role="rowheader"><span class="record-list__group-title level"><svg class="level__mark" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><rect class="level__step level__step--on" x="0" y="8" width="4" height="4" rx="1"/><rect class="level__step level__step--on" x="6" y="4" width="4" height="8" rx="1"/><rect class="level__step level__step--on" x="12" y="0" width="4" height="12" rx="1"/></svg>high</span><span class="record-list__group-count">1 finding</span></th></tr>
-<tr class="record-list__row" role="row" id="finding-f1">
+<tr class="record-list__row" role="row" id="finding-f1" data-filter-row="disposition:sent-to-settling-questions severity:high">
 <td class="record-list__cell record-list__cell--key" role="cell"><span class="record-list__label" aria-hidden="true">ID </span><code>f1</code></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="#finding-text-f1">The refund window has no owner</a></th>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Confidence </span>likely</td>
@@ -168,9 +170,9 @@
 <td class="record-list__cell record-list__cell--wide" role="cell"><span class="record-list__label" aria-hidden="true">Disposition </span><span class="badge">sent to settling questions</span> <a href="/log/2026-11-11-revising-plan-kgrr">Revise the plan</a></td>
 </tr>
 </tbody>
-<tbody role="rowgroup">
+<tbody role="rowgroup" data-filter-group>
 <tr class="record-list__group" role="row"><th class="record-list__group-head" colspan="5" scope="rowgroup" role="rowheader"><span class="record-list__group-title level"><svg class="level__mark" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><rect class="level__step level__step--on" x="0" y="8" width="4" height="4" rx="1"/><rect class="level__step level__step--on" x="6" y="4" width="4" height="8" rx="1"/><rect class="level__step" x="12" y="0" width="4" height="12" rx="1"/></svg>medium</span><span class="record-list__group-count">1 finding</span></th></tr>
-<tr class="record-list__row" role="row" id="finding-f2">
+<tr class="record-list__row" role="row" id="finding-f2" data-filter-row="disposition:no-disposition severity:medium">
 <td class="record-list__cell record-list__cell--key" role="cell"><span class="record-list__label" aria-hidden="true">ID </span><code>f2</code></td>
 <th class="record-list__cell record-list__cell--title" scope="row" role="rowheader"><a href="#finding-text-f2">A double refund is possible</a></th>
 <td class="record-list__cell record-list__cell--note" role="cell"><span class="record-list__label" aria-hidden="true">Confidence </span>possible</td>

@@ -191,8 +191,9 @@
 {{template "runs" .History}}
 </div>
 </details>
-{{- else}}
-<p class="record-foot__empty">No run changed this document.</p>
+{{- end}}
+{{- with .Unchanged}}
+<p class="record-foot__empty">{{.}}</p>
 {{- end}}
 {{- if .Long}}
 <p class="record-foot__top"><a href="#main">Back to the top</a></p>
@@ -246,7 +247,7 @@
 <caption class="bar-list__title">{{.Title}}</caption>
 <tbody>
 {{- range .Rows}}
-<tr><th class="bar-list__label" scope="row">{{template "value" .Label}}</th><td class="bar-list__bar">{{template "meter-bar" .Bar}}</td><td class="bar-list__value">{{.Count}}</td></tr>
+<tr><th class="bar-list__label" scope="row">{{if .Sets.Facet}}<a href="{{.Label.URL}}" data-filter-set="{{template "trait" .Sets}}"><code>{{.Label.Text}}</code></a>{{else}}{{template "value" .Label}}{{end}}</th><td class="bar-list__bar">{{template "meter-bar" .Bar}}</td><td class="bar-list__value">{{.Count}}</td></tr>
 {{- end}}
 </tbody>
 </table>
@@ -256,13 +257,51 @@
 <svg class="level__mark" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><rect class="level__step level__step--on" x="0" y="8" width="4" height="4" rx="1"/><rect class="level__step{{if ge . 2}} level__step--on{{end}}" x="6" y="4" width="4" height="8" rx="1"/><rect class="level__step{{if ge . 3}} level__step--on{{end}}" x="12" y="0" width="4" height="12" rx="1"/></svg>
 {{- end}}
 
+{{define "trait" -}}
+{{.Facet}}:{{.Value}}
+{{- end}}
+
+{{define "traits" -}}
+{{range $i, $t := .}}{{if $i}} {{end}}{{template "trait" $t}}{{end}}
+{{- end}}
+
+{{define "list-filter" -}}
+{{- with .}}
+<div class="list-filter" id="{{.ID}}" data-filter data-filter-unit="{{.Unit}}">
+<search class="list-filter__form" data-filter-form data-script-owns="hidden" hidden>
+<label class="list-filter__label" for="{{.ID}}-words">{{.Label}}</label>
+<input class="list-filter__input" id="{{.ID}}-words" type="search" autocomplete="off" spellcheck="false" data-filter-words>
+{{- if .Facets}}
+<button class="list-filter__more" type="button" aria-expanded="false" aria-controls="{{.ID}}-facets" data-filter-more data-script-owns="aria-expanded">{{.More}}</button>
+{{- end}}
+<output class="list-filter__result" for="{{.ID}}-words" data-filter-result data-script-owns="children">{{.Total}} {{.Unit}}</output>
+{{- if .Facets}}
+<div class="list-filter__facets" id="{{.ID}}-facets">
+{{- range $facet := .Facets}}
+<div class="list-filter__facet" role="group" aria-labelledby="{{$.ID}}-{{.Key}}">
+<span class="list-filter__name" id="{{$.ID}}-{{.Key}}">{{.Label}}</span>
+<span class="list-filter__values">
+{{- range .Values}}
+<button class="list-filter__value" type="button" id="{{$.ID}}-{{$facet.Key}}-{{.Key}}" aria-pressed="false" data-filter-value="{{$facet.Key}}:{{.Key}}" data-script-owns="aria-pressed">{{.Text}} <span class="list-filter__count">{{.Count}}</span></button>
+{{- end}}
+</span>
+</div>
+{{- end}}
+</div>
+{{- end}}
+<p class="list-filter__empty" data-filter-empty data-script-owns="hidden" hidden>{{.Empty}} <button class="button button--secondary button--sm" type="button" data-filter-clear>Clear the filter</button></p>
+</search>
+</div>
+{{- end}}
+{{- end}}
+
 {{define "record-section" -}}
-<section class="page-section" aria-labelledby="{{.ID}}">
+<section class="page-section" aria-labelledby="{{.ID}}" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="{{.ID}}">{{.Title}}{{with .Count}} <span class="page-section__count">{{.}}</span>{{end}}</h2>{{with .Note}}<p class="page-section__note">{{template "sentence" .}}</p>{{end}}</div>
 {{- end}}
 
 {{define "record-group" -}}
-<details class="record-group" id="{{.ID}}"{{if .Open}} open{{end}}>
+<details class="record-group" id="{{.ID}}"{{if .Open}} open{{end}} data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">{{.Title}}</span>{{with .Count}}<span class="record-group__count">{{.}}</span>{{end}}{{with .Note}}<span class="record-group__note">{{template "phrase" .}}</span>{{end}}</summary>
 <div class="record-group__body">
 {{- end}}
@@ -275,12 +314,12 @@
 <tr role="row">{{range .Columns}}<th class="record-list__head" scope="col" role="columnheader">{{.Text}}</th>{{end}}</tr>
 </thead>
 {{- range .Groups}}
-<tbody role="rowgroup">
+<tbody role="rowgroup" data-filter-group>
 {{- if .Title}}
 <tr class="record-list__group" role="row"{{with .ID}} id="{{.}}"{{end}}><th class="record-list__group-head" colspan="{{len $.Columns}}" scope="rowgroup" role="rowheader"><span class="record-list__group-title{{if .Level}} level{{end}}">{{with .Level}}{{template "level" .}}{{end}}{{template "words" .Title}}</span>{{with .Count}}<span class="record-list__group-count">{{.}}</span>{{end}}</th></tr>
 {{- end}}
 {{- range .Rows}}
-<tr class="record-list__row" role="row"{{with .ID}} id="{{.}}"{{end}}>
+<tr class="record-list__row" role="row"{{with .ID}} id="{{.}}"{{end}} data-filter-row="{{template "traits" .Traits}}">
 {{- range $i, $c := .Cells}}
 {{- $column := index $.Columns $i}}
 {{- if eq $column.Kind "title"}}
@@ -309,6 +348,7 @@
 {{define "listing" -}}
 {{- if .Section.ID}}
 {{template "record-section" .Section}}
+{{- template "list-filter" .Filter}}
 {{template "record-list" .List}}
 </section>
 {{- end}}
@@ -541,7 +581,7 @@
 </thead>
 <tbody>
 {{- range .Rows}}
-<tr class="work-list__row" id="{{.ID}}" data-state="{{.State.Text}}"{{if eq .State.Tone "risk"}} data-tone="risk"{{end}}>
+<tr class="work-list__row" id="{{.ID}}" data-state="{{.State.Text}}"{{if eq .State.Tone "risk"}} data-tone="risk"{{end}} data-filter-row="{{template "traits" .Traits}}">
 <td class="work-list__cell work-list__cell--state"{{if .Usual}} data-usual="true"{{end}}><span class="{{badge .State.Tone}}">{{.State.Text}}</span></td>
 <th class="work-list__cell work-list__cell--item" scope="row"><a class="work-list__title" href="{{.Title.URL}}">{{.Title.Text}}</a>{{with .Note}}<p class="work-list__note">{{template "sentence" .}}</p>{{end}}{{with .Meta}}<p class="work-list__meta">{{template "meta" .}}</p>{{end}}</th>
 <td class="work-list__cell work-list__cell--track">{{template "step-track-compact" .Track}}</td>

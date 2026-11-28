@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
@@ -16,6 +17,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
@@ -128,9 +130,9 @@
 </div>
 </section>
 
-<section class="page-section" aria-labelledby="success-criteria">
+<section class="page-section" aria-labelledby="success-criteria" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="success-criteria">Success criteria <span class="page-section__count">2</span></h2><p class="page-section__note">The evidence of each criterion is in the <a href="/close-out#close-out-criteria">close-out</a>.</p></div>
-<details class="record-group" id="criteria-gated" open>
+<details class="record-group" id="criteria-gated" open data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">Gated</span><span class="record-group__count">1 criterion</span></summary>
 <div class="record-group__body">
 <ol class="criteria-list">
@@ -138,7 +140,7 @@
 </ol>
 </div>
 </details>
-<details class="record-group" id="criteria-met">
+<details class="record-group" id="criteria-met" data-filter-group>
 <summary class="record-group__head"><span class="record-group__title">Met</span><span class="record-group__count">1 criterion</span></summary>
 <div class="record-group__body">
 <ol class="criteria-list">

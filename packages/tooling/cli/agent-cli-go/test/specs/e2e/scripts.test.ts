@@ -64,6 +64,7 @@ describe("the scripts of the workflow viewer", () => {
     expect(names).toEqual([
       `${root}/chrome.js`,
       `${root}/js/core/disclosure.js`,
+      `${root}/js/core/filter.js`,
       `${root}/js/core/live.js`,
       `${root}/js/core/morph.js`,
       `${root}/js/core/outline.js`,
@@ -72,6 +73,7 @@ describe("the scripts of the workflow viewer", () => {
       `${root}/js/core/update.js`,
       `${root}/js/dom/change-mark.js`,
       `${root}/js/dom/disclosure.js`,
+      `${root}/js/dom/filter.js`,
       `${root}/js/dom/header-height.js`,
       `${root}/js/dom/keep-place.js`,
       `${root}/js/dom/live.js`,
