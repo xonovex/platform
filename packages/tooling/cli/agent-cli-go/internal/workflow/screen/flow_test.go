@@ -634,7 +634,7 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 	if links.Options[4] != (Control{Text: "Revisions: hidden", Name: "Revisions: hidden. Show Revisions.", Href: "/flow/?links=applies,chain,feeds,order,revisions#flow-controls"}) || !links.Options[0].Current {
 		t.Errorf("the links are %+v", links)
 	}
-	if show.Options[0] != (Control{Text: "Deprecated and corrected (3): hidden", Name: "3 deprecated and corrected documents: hidden. Show them.", Href: "/flow/?old=show#flow-controls"}) {
+	if show.Options[0] != (Control{Text: "Deprecated and corrected (3): hidden", Name: "Deprecated and corrected (3): hidden. Show 3 deprecated and corrected documents.", Href: "/flow/?old=show#flow-controls"}) {
 		t.Errorf("the old control is %+v", show.Options[0])
 	}
 	if folding.Options[0] != (Control{Text: "Default", Name: "Fold by the default rule", Href: "/flow/#flow-controls", Current: true}) || folding.Options[2].Href != "/flow/?fold=all#flow-controls" {
@@ -660,7 +660,7 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 		t.Errorf("the hidden sentence is %q", got)
 	}
 	_, old := flowAt(t, credit(t), "old=show")
-	if got := old.Controls[2].Options[0]; got.Name != "1 deprecated or corrected document: shown. Hide them." || !got.Current {
+	if got := old.Controls[2].Options[0]; got.Name != "Deprecated and corrected (1): shown. Hide 1 deprecated or corrected document." || !got.Current {
 		t.Errorf("the old control is %+v", got)
 	}
 	_, noLinks := flowAt(t, credit(t), "links=")

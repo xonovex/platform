@@ -98,7 +98,7 @@
 <span class="flow-controls__label" aria-hidden="true">Folding</span>
 <ul class="flow-controls__list" aria-label="Folding">
 <li class="flow-controls__item"><a class="flow-controls__link" href="/flow/#flow-controls" aria-label="Fold by the default rule" aria-current="true">Default</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=none#flow-controls" aria-label="Unfold all groups: 15 boxes, 10 lines">Unfold all: 15 boxes, 10 lines</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=none#flow-controls" aria-label="Unfold all: 15 boxes, 10 lines. Unfold every group.">Unfold all: 15 boxes, 10 lines</a></li>
 <li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=all#flow-controls" aria-label="Fold all groups">Fold all</a></li>
 </ul>
 </div>

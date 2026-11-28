@@ -87,8 +87,8 @@ func (f flowBuilder) controls() []ControlRow {
 	// A bundle without old documents has nothing for the toggle to show,
 	// unless the view names it.
 	if old > 0 || s.view.Old {
-		oldTitle := "Deprecated and corrected (" + itoa(old) + ")"
-		show.Options = append(show.Options, Control{Text: oldTitle + ": " + shownWord(s.view.Old), Name: count(old, "deprecated or corrected document", "deprecated and corrected documents") + ": " + shownWord(s.view.Old) + ". " + map[bool]string{true: "Hide", false: "Show"}[s.view.Old] + " them.", Href: f.b.controlURL(withOld), Current: s.view.Old})
+		oldText := "Deprecated and corrected (" + itoa(old) + "): " + shownWord(s.view.Old)
+		show.Options = append(show.Options, Control{Text: oldText, Name: oldText + ". " + map[bool]string{true: "Hide", false: "Show"}[s.view.Old] + " " + count(old, "deprecated or corrected document", "deprecated and corrected documents") + ".", Href: f.b.controlURL(withOld), Current: s.view.Old})
 	}
 	show.Options = append(show.Options, Control{Text: "Links inside a phase: " + innerWord, Name: "Links inside a phase: " + innerWord + ". " + innerAction, Href: f.b.controlURL(inner), Current: s.view.DrawsInner()})
 	byRule, unfolded, folded := s.view, s.view, s.view
@@ -99,7 +99,7 @@ func (f flowBuilder) controls() []ControlRow {
 	sizes := count(len(all.boxes), "box", "boxes") + ", " + count(len(all.drawnLines()), "line", "lines")
 	folding := ControlRow{Label: "Folding", Options: []Control{
 		{Text: "Default", Name: "Fold by the default rule", Href: f.b.controlURL(byRule), Current: s.view.Fold == route.FoldByRule && s.view.Open == nil && s.view.Closed == nil},
-		{Text: "Unfold all: " + sizes, Name: "Unfold all groups: " + sizes, Href: f.b.controlURL(unfolded), Current: s.view.Fold == route.FoldNone && s.view.Closed == nil},
+		{Text: "Unfold all: " + sizes, Name: "Unfold all: " + sizes + ". Unfold every group.", Href: f.b.controlURL(unfolded), Current: s.view.Fold == route.FoldNone && s.view.Closed == nil},
 		{Text: "Fold all", Name: "Fold all groups", Href: f.b.controlURL(folded), Current: s.view.Fold == route.FoldAll && s.view.Open == nil},
 	}}
 	return []ControlRow{phases, families, show, folding}

@@ -96,7 +96,7 @@
 <span class="flow-controls__label" aria-hidden="true">Folding</span>
 <ul class="flow-controls__list" aria-label="Folding">
 <li class="flow-controls__item"><a class="flow-controls__link" href="/flow/#flow-controls" aria-label="Fold by the default rule" aria-current="true">Default</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=none#flow-controls" aria-label="Unfold all groups: 8 boxes, 3 lines">Unfold all: 8 boxes, 3 lines</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=none#flow-controls" aria-label="Unfold all: 8 boxes, 3 lines. Unfold every group.">Unfold all: 8 boxes, 3 lines</a></li>
 <li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?fold=all#flow-controls" aria-label="Fold all groups">Fold all</a></li>
 </ul>
 </div>
@@ -123,7 +123,7 @@
 <g transform="translate(0 48)">
 <g class="flow-graph__cluster">
 <rect class="flow-graph__cluster-frame" x="536" y="16" width="216" height="348" rx="8"/>
-<a class="flow-graph__cluster-link" href="/flow/?closed=work:work/points-rollout-h4nb#flow-work:work/points-rollout-h4nb" aria-label="Fold the package Points rollout">
+<a class="flow-graph__cluster-link" href="/flow/?closed=work:work/points-rollout-h4nb#flow-work:work/points-rollout-h4nb" aria-label="Points rollout (package). Fold the package.">
 <text class="flow-graph__cluster-title" x="544" y="37">Points rollout (package)</text>
 </a>
 </g>

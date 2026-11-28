@@ -226,7 +226,7 @@ func (f flowBuilder) clusters() ([]graph.Cluster, []Control) {
 			at[group] = j
 			title := f.b.documents[workflow.ConceptID(group)].meta.Header.Title
 			out = append(out, graph.Cluster{Title: title + " (package)"})
-			folds = append(folds, Control{Text: title + " (package)", Name: "Fold the package " + title, Href: f.b.flowURL(f.sel.toggled(f.sel.view, snapshot.WorkColumn, group, false), groupKey(snapshot.WorkColumn, group))})
+			folds = append(folds, Control{Text: title + " (package)", Name: title + " (package). Fold the package.", Href: f.b.flowURL(f.sel.toggled(f.sel.view, snapshot.WorkColumn, group, false), groupKey(snapshot.WorkColumn, group))})
 		}
 		out[j].Members = append(out[j].Members, i)
 	}
