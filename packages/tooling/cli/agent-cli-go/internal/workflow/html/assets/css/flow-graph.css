@@ -155,15 +155,14 @@
 /* A sheet that is wider than the card keeps the size its text is laid out
    for and scrolls in its own focusable region. The region is no taller than
    the window below the header and scrolls down too, so the heads of the
-   columns stay at its top edge. */
+   columns stay at its top edge. A sideways scroll that reaches the end of
+   the sheet stops there, and is no swipe through the history of the
+   browser. */
 .flow-graph__canvas {
   max-width: 100%;
   max-height: calc(100dvh - var(--site-header) - var(--sp-4));
   overflow: auto;
-}
-.flow-graph__canvas:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  overscroll-behavior-x: contain;
 }
 
 .flow-graph__heads {
@@ -277,12 +276,6 @@
 }
 .flow-graph__column-link:hover .flow-graph__target {
   stroke: var(--blue-strong);
-}
-
-.flow-graph__column-link:focus-visible,
-.flow-graph__cluster-link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .flow-graph__mark {
@@ -499,4 +492,91 @@
   color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
+}
+
+/* In a forced palette the heads of the columns take a border for the line
+   of their shadow, the box in view and its neighbors take the highlight
+   color, and a share of the bar of a group box has an outline, with the
+   fills of a meter: ink is positive, the highlight color is an action that
+   is due, a dashed outline is a risk. */
+@media (forced-colors: active) {
+  .flow-graph__heads {
+    border-block-end: 1px solid CanvasText;
+  }
+
+  .flow-graph__line[data-near] .flow-graph__edge,
+  .flow-graph__node[data-near] .flow-graph__box {
+    stroke: Highlight;
+  }
+
+  .flow-graph__line[data-near] .flow-graph__arrow {
+    fill: Highlight;
+  }
+
+  .flow-graph__share {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1px;
+  }
+
+  .flow-graph__share[data-tone="positive"] {
+    fill: CanvasText;
+  }
+
+  .flow-graph__share[data-tone="attention"] {
+    fill: Highlight;
+  }
+
+  .flow-graph__share[data-tone="risk"] {
+    fill: Canvas;
+    stroke-dasharray: 2 2;
+  }
+}
+
+/* On paper the card is the drawing, its key and the list of links, without
+   the controls of the view. Paper cannot scroll, so the sheet shrinks to
+   the width of the page, and the page of a drawing lies on its side, where
+   the browser sets the size of a page by its name. */
+@page flow {
+  size: landscape;
+}
+
+@media print {
+  body:has(.flow-graph) {
+    page: flow;
+  }
+
+  /* The card is longer than a page with its list, so it breaks between its
+     parts. */
+  .flow-graph {
+    break-inside: auto;
+  }
+
+  .flow-graph__head,
+  .flow-graph__skip,
+  .flow-graph__column-link,
+  .flow-graph__unfold {
+    display: none;
+  }
+
+  .flow-graph__canvas {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .flow-graph__heads {
+    position: static;
+  }
+
+  .flow-graph__heads,
+  .flow-graph__plate {
+    width: auto;
+  }
+
+  .flow-graph__strip,
+  .flow-graph__drawing {
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
 }

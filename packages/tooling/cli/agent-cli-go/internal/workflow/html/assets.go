@@ -33,10 +33,16 @@ var designSystem = []string{
 // load in the components layer of the design system after intro.css.
 var blocks = []string{
 	"flat",
+	"scroll",
+	"text-wrap",
+	"contrast",
+	"forced-colors",
+	"page-transition",
 	"site-header",
 	"nav-toggle",
 	"layout",
 	"sidebar-nav",
+	"nav-motion",
 	"header-tools",
 	"live",
 	"change-mark",
@@ -60,6 +66,7 @@ var blocks = []string{
 	"result",
 	"item-list",
 	"disclosure",
+	"fold-motion",
 	"document-text",
 	"record-foot",
 	"statement",
@@ -96,6 +103,7 @@ var blocks = []string{
 	"lfs-hint",
 	"list-filter",
 	"page-footer",
+	"print",
 }
 
 // modules lists the scripts of the pages under assets/js: the composition
@@ -123,6 +131,7 @@ var modules = []string{
 	"dom/neighbors.js",
 	"dom/outline.js",
 	"dom/owned.js",
+	"dom/print.js",
 	"dom/relative-time.js",
 	"dom/twin.js",
 	"dom/update.js",

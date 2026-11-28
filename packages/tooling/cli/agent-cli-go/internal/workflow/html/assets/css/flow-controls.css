@@ -55,10 +55,6 @@
   border-color: var(--border-strong);
   text-decoration: underline;
 }
-.flow-controls__link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
 .flow-controls__link[aria-current="true"] {
   border-color: var(--border-strong);
   font-weight: var(--fw-medium);
@@ -176,5 +172,17 @@
     justify-content: center;
     width: 100%;
     padding: 0 var(--sp-1);
+  }
+}
+
+/* The option in force keeps its inverse fill in a forced palette, with the
+   system colors as its tokens. */
+@media (forced-colors: active) {
+  .flow-controls__list[data-choice="true"]
+    .flow-controls__link[aria-current="true"] {
+    --strong: CanvasText;
+    --canvas: Canvas;
+
+    forced-color-adjust: none;
   }
 }

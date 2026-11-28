@@ -6,12 +6,6 @@
   line-height: var(--lh-ui);
 }
 
-/* A narrow container sets each value below its term. */
-.facts--stacked {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-1);
-}
-
 .facts__item {
   display: contents;
 }
@@ -24,9 +18,6 @@
 .facts__value {
   margin: 0;
   overflow-wrap: break-word;
-}
-.facts--stacked .facts__item + .facts__item .facts__term {
-  margin-top: var(--sp-2);
 }
 
 /* On a touch screen a link of a value takes a tap a little above and below

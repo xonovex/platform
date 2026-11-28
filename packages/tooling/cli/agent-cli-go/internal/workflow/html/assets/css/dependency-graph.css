@@ -10,8 +10,11 @@
   margin: var(--sp-2) 0 0;
 }
 
+/* A sideways scroll that reaches the end of the graph stops there, and is
+   no swipe through the history of the browser. */
 .dependency-graph__canvas {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--canvas);
@@ -42,10 +45,6 @@
 
 .dependency-graph__node {
   text-decoration: none;
-}
-.dependency-graph__node:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 .dependency-graph__node:hover .dependency-graph__title {
   text-decoration: underline;
@@ -123,4 +122,17 @@
   fill: var(--surface);
   stroke: var(--border);
   stroke-dasharray: none;
+}
+
+/* Paper cannot scroll: a graph that is wider than the page shrinks to
+   it. */
+@media print {
+  .dependency-graph__canvas {
+    overflow: visible;
+  }
+
+  .dependency-graph__drawing {
+    max-width: 100%;
+    height: auto;
+  }
 }

@@ -41,7 +41,7 @@
 }
 
 .criteria-list__label {
-  margin-right: var(--sp-1);
+  margin-inline-end: var(--sp-1);
   color: var(--muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);

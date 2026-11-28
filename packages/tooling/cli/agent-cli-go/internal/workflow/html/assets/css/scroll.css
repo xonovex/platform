@@ -1,0 +1,6 @@
+/* The page keeps the room of its scrollbar at every length, so a short page
+   and a long one start their columns at the same place. A browser with
+   scrollbars that take no room, or without the property, draws as before. */
+:root {
+  scrollbar-gutter: stable;
+}

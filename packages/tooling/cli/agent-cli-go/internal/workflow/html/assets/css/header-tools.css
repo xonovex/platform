@@ -9,3 +9,10 @@
   gap: var(--sp-2);
   margin-inline-start: auto;
 }
+
+/* Paper has no use for the tools. */
+@media print {
+  .header-tools {
+    display: none;
+  }
+}

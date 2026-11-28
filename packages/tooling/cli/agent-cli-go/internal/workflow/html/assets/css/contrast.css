@@ -1,0 +1,9 @@
+/* For a reader who asks for more contrast the metadata takes the color of
+   the supporting text, which is 10 to 1 or more on the canvas and the
+   surface in both modes. The borders keep their tokens, because the levels
+   of a meter are a scale of them. */
+@media (prefers-contrast: more) {
+  body {
+    --muted: var(--secondary);
+  }
+}

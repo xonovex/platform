@@ -21,3 +21,23 @@ tr[data-changed]:not(:focus-visible) {
     transition: outline-color var(--dur-slow) var(--ease);
   }
 }
+
+/* A forced palette draws a transparent outline in a system color, so a mark
+   that the reader has seen has no outline there. A new mark takes the
+   highlight color. */
+@media (forced-colors: active) {
+  [data-changed]:not(:focus-visible) {
+    outline-color: Highlight;
+  }
+
+  [data-changed="seen"]:not(:focus-visible) {
+    outline-style: none;
+  }
+}
+
+/* Paper marks no change. */
+@media print {
+  [data-changed]:not(:focus-visible) {
+    outline-style: none;
+  }
+}

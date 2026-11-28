@@ -68,7 +68,7 @@
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   line-height: var(--lh-ui);
-  text-align: right;
+  text-align: end;
 }
 
 .list-filter__more {
@@ -86,7 +86,7 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   line-height: var(--lh-ui);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .list-filter__more::before {
@@ -214,5 +214,23 @@
     display: flex;
     align-items: center;
     min-height: var(--touch-min);
+  }
+}
+
+/* A pressed value keeps its inverse fill in a forced palette, with the
+   system colors as its tokens. */
+@media (forced-colors: active) {
+  .list-filter__value[aria-pressed="true"] {
+    --text: CanvasText;
+    --canvas: Canvas;
+
+    forced-color-adjust: none;
+  }
+}
+
+/* Paper shows the rows that the filter leaves, without the filter. */
+@media print {
+  .list-filter {
+    display: none;
   }
 }

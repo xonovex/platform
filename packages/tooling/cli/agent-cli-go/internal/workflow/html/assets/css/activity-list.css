@@ -21,6 +21,7 @@
 .activity-list__age {
   flex: 0 0 8rem;
   color: var(--secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .activity-list__skill {

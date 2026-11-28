@@ -10,15 +10,30 @@
   const name = "xonovex-theme";
   const root = document.documentElement;
   const system = globalThis.matchMedia("(prefers-color-scheme: dark)");
-  const stored = document.cookie
-    .split("; ")
-    .find((cookie) => cookie.startsWith(name + "="))
-    ?.slice(name.length + 1);
-  if (stored === "light" || stored === "dark") {
-    root.dataset.theme = stored;
-  }
+  const stored = () =>
+    document.cookie
+      .split("; ")
+      .find((cookie) => cookie.startsWith(name + "="))
+      ?.slice(name.length + 1);
+  const apply = () => {
+    const choice = stored();
+    if (choice === "light" || choice === "dark") {
+      root.dataset.theme = choice;
+    }
+  };
+  apply();
   const active = () =>
     root.dataset.theme ?? (system.matches ? "dark" : "light");
+
+  // Paper is light. The browser prints the light mode for a page that
+  // follows the system appearance, so only the choice of the dark mode steps
+  // aside while the browser prints, and returns after it.
+  globalThis.addEventListener("beforeprint", () => {
+    if (stored() === "dark") {
+      root.dataset.theme = "light";
+    }
+  });
+  globalThis.addEventListener("afterprint", apply);
 
   document.addEventListener("DOMContentLoaded", () => {
     const button = document.querySelector("[data-mode-switch]");

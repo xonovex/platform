@@ -49,3 +49,29 @@
     ),
     var(--red-soft);
 }
+
+/* A pip keeps its own fill in a forced palette, with the system colors as
+   its tokens: ink for pass, a cross for fail, no fill for no result. A
+   small square of ink in an accepted pip stands for its soft fill. */
+@media (forced-colors: active) {
+  .result-pips__pip {
+    --border-strong: CanvasText;
+    --green-strong: CanvasText;
+    --red-strong: CanvasText;
+    --red-soft: Canvas;
+
+    forced-color-adjust: none;
+  }
+
+  .result-pips__pip[data-result="accepted"] {
+    background: linear-gradient(CanvasText, CanvasText) center / 0.25rem 0.25rem
+      no-repeat;
+  }
+}
+
+/* The fill of a pip is its sign, so paper keeps it. */
+@media print {
+  .result-pips__pip {
+    print-color-adjust: exact;
+  }
+}

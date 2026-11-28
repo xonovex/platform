@@ -4,7 +4,7 @@ import {tmpdir} from "node:os";
 import {basename, join, resolve} from "node:path";
 import {createInterface} from "node:readline";
 import {AxeBuilder} from "@axe-core/playwright";
-import {chromium, type Browser, type Page} from "playwright-core";
+import {chromium, type Browser, type Locator, type Page} from "playwright-core";
 import {expect} from "vitest";
 
 // The success criterion of WCAG 2.2 AA that axe-core can check, and the
@@ -97,6 +97,44 @@ export async function visit(
   await page.locator("[data-live-pause]:not([hidden])").waitFor();
 }
 
+/**
+ * How far the content of the page reaches past the room that the window
+ * gives it. The room is the width of the body: the page keeps the gutter of
+ * the scrollbar free, and the width of the root includes that gutter while
+ * no scrollbar shows.
+ */
+export function sideways(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.body.getBoundingClientRect().width,
+  );
+}
+
+/** Waits until no transition and no animation of the page runs. */
+export async function atRest(page: Page): Promise<void> {
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().length))
+    .toBe(0);
+}
+
+/**
+ * Waits until the disclosure has the height that it keeps: one that the
+ * reader opens or closes grows or shrinks in a short transition, which the
+ * page does not list with its animations.
+ */
+export async function settled(disclosure: Locator): Promise<void> {
+  let before = -1;
+  await expect
+    .poll(async () => {
+      const height = (await disclosure.boundingBox())?.height ?? 0;
+      const same = height === before;
+      before = height;
+      return same;
+    })
+    .toBe(true);
+}
+
 /** Marks the document that the page shows now. */
 export async function mark(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -163,7 +201,11 @@ export interface Session {
 export interface Harness {
   readonly root: () => string;
   readonly browser: () => Browser;
-  start: (prefix: string) => Promise<void>;
+  /**
+   * Starts the browser. With scrollbars it draws the scrollbars of a
+   * desktop, which take room in the window; without them a page has none.
+   */
+  start: (prefix: string, options?: {scrollbars?: boolean}) => Promise<void>;
   stop: () => Promise<void>;
   /** Starts a server of its own for the bundle. */
   serve: (bundle: string) => Promise<Viewer>;
@@ -191,9 +233,12 @@ export function harness(): Harness {
   const self: Harness = {
     root: () => need(root),
     browser: () => need(browser),
-    async start(prefix) {
+    async start(prefix, options) {
       root = await mkdtemp(join(tmpdir(), prefix));
-      browser = await chromium.launch({headless: true});
+      browser = await chromium.launch({
+        headless: true,
+        ...(options?.scrollbars && {ignoreDefaultArgs: ["--hide-scrollbars"]}),
+      });
     },
     async stop() {
       await browser?.close();

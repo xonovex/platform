@@ -130,3 +130,10 @@
     padding-block: var(--sp-2);
   }
 }
+
+/* The links that change the view have no use on paper. */
+@media print {
+  .flow-list__action {
+    display: none;
+  }
+}

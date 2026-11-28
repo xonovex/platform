@@ -217,3 +217,20 @@
     padding-block: var(--sp-2);
   }
 }
+
+/* The line between two steps is a fill, which a forced palette removes: the
+   line keeps its fill there, with the text color as its token. */
+@media (forced-colors: active) {
+  .pipeline__marker::after {
+    --border: CanvasText;
+
+    forced-color-adjust: none;
+  }
+}
+
+/* The line is a fill, so paper keeps it. */
+@media print {
+  .pipeline__marker::after {
+    print-color-adjust: exact;
+  }
+}

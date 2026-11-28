@@ -109,3 +109,10 @@
     padding-block: var(--sp-2);
   }
 }
+
+/* Paper shows the content open, so the summary has no chevron. */
+@media print {
+  .needs-list__more-summary::before {
+    display: none;
+  }
+}

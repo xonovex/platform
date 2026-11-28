@@ -1,0 +1,47 @@
+/* A link to another page of the viewer fades the content of the old page
+   into that of the new one, in the time of a fast transition. The header,
+   the column of the navigation and the footer are parts of their own that
+   do not animate: each shows as the new page has it from the first frame.
+   A reload, a browser without the rule and a reader who asked for less
+   motion get the new page at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  .page-footer {
+    view-transition-name: page-footer;
+  }
+
+  /* Only the column has a name: an open popover leaves with the content. */
+  @media (min-width: 960px) {
+    .sidebar-nav--column:not(:popover-open) {
+      view-transition-name: site-nav;
+    }
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-fast);
+  }
+
+  ::view-transition-group(site-header),
+  ::view-transition-group(site-nav),
+  ::view-transition-group(page-footer),
+  ::view-transition-new(site-header),
+  ::view-transition-new(site-nav),
+  ::view-transition-new(page-footer) {
+    animation: none;
+  }
+
+  ::view-transition-old(site-header),
+  ::view-transition-old(site-nav),
+  ::view-transition-old(page-footer) {
+    display: none;
+  }
+}

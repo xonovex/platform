@@ -9,6 +9,7 @@ import {
   liveUpdates,
   mark,
   marked,
+  sideways,
   visit,
   type Session,
 } from "./support/viewer.js";
@@ -293,13 +294,7 @@ describe("the live updates of the workflow viewer", () => {
         expect(button?.height).toBeGreaterThanOrEqual(24);
         expect(pending?.height).toBe(paused?.height);
         expect((pending?.height ?? 0) - (before?.height ?? 0)).toBe(41);
-        expect(
-          await page.evaluate(
-            () =>
-              document.documentElement.scrollWidth -
-              document.documentElement.clientWidth,
-          ),
-        ).toBe(0);
+        expect(await sideways(page)).toBe(0);
         await audit(page, `a change that waits at 390px, ${scheme}`);
 
         await offer.click();

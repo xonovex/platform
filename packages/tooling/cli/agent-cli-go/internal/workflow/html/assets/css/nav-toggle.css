@@ -25,3 +25,10 @@
     display: none;
   }
 }
+
+/* Paper has no navigation to open. */
+@media print {
+  .nav-toggle {
+    display: none;
+  }
+}

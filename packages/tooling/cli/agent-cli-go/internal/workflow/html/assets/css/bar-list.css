@@ -13,7 +13,7 @@
   color: var(--text);
   font-size: var(--fs-body);
   font-weight: var(--fw-semibold);
-  text-align: left;
+  text-align: start;
 }
 
 .bar-list__label {
@@ -21,7 +21,7 @@
   padding: var(--sp-1) var(--sp-4) var(--sp-1) 0;
   color: var(--secondary);
   font-weight: var(--fw-regular);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -39,5 +39,5 @@
   color: var(--text);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }

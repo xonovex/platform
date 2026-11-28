@@ -22,12 +22,15 @@
   overflow-wrap: break-word;
 }
 
+/* The lead breaks into lines of about one length, as the title above it
+   does. */
 .page-head__lead {
   max-width: var(--measure);
   margin: 0;
   color: var(--secondary);
   font-size: var(--fs-body);
   line-height: var(--lh-ui);
+  text-wrap-style: balance;
 }
 
 /* One quiet line: the state of the document and what deviates as badges,

@@ -155,7 +155,8 @@ describe("a link to another view of the flow of the workflow viewer", () => {
     const opened = page.context().waitForEvent("page");
     await hide.click({modifiers: ["ControlOrMeta"]});
     const tab = await opened;
-    await tab.waitForLoadState();
+    // A new tab starts on an empty page, which is loaded at once.
+    await tab.waitForURL((url) => url.origin === viewer.base);
     expect(address(tab)).toBe(hideResearch);
     await tab.close();
     expect(address(page)).toBe("/flow/");

@@ -1,6 +1,7 @@
 /* A table of work items with one line for each item. A row that differs has
    a note below its title, and a failing row has the soft red ground. Below
-   40rem of its own width each row stacks: the state and the age, the title,
+   52rem of its own width, where the cells of a row no longer have room
+   beside each other, each row stacks: the state and the age, the title,
    then the other cells, and a cell without a visible head shows its label. */
 .work-list {
   container-type: inline-size;
@@ -26,7 +27,7 @@
   color: var(--secondary);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -35,7 +36,7 @@
   border-bottom: 1px solid var(--border);
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
-  text-align: left;
+  text-align: start;
   vertical-align: baseline;
 }
 
@@ -130,7 +131,8 @@
 .work-list__cell--age {
   width: 1%;
   color: var(--muted);
-  text-align: right;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
   white-space: nowrap;
 }
 
@@ -140,7 +142,7 @@
 }
 
 .work-list__cell--tree {
-  text-align: right;
+  text-align: end;
 }
 
 .work-list__cell--tree .badge {
@@ -181,7 +183,7 @@
   min-height: var(--sp-6);
 }
 
-@container (max-width: 39.99rem) {
+@container (max-width: 51.99rem) {
   .work-list__table,
   .work-list__table tbody {
     display: block;
@@ -218,7 +220,7 @@
     width: auto;
     padding: 0;
     border-bottom: 0;
-    text-align: left;
+    text-align: start;
   }
 
   .work-list__cell:first-child,
@@ -234,7 +236,7 @@
   }
 
   .work-list__cell--tree {
-    text-align: left;
+    text-align: start;
   }
 
   .work-list__cell--documents {

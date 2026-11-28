@@ -27,6 +27,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">

@@ -18,3 +18,21 @@
 .level__step--on {
   fill: var(--strong);
 }
+
+/* In a forced palette a step has an outline, and a step of the level is
+   filled. */
+@media (forced-colors: active) {
+  .level__mark {
+    overflow: visible;
+  }
+
+  .level__step {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1px;
+  }
+
+  .level__step--on {
+    fill: CanvasText;
+  }
+}

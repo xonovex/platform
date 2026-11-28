@@ -1,0 +1,30 @@
+/* In a forced palette the browser sets the colors of the text, the fills
+   and the borders of the page, and it leaves the fills and the strokes of a
+   drawing as they are. So the tokens of a drawing are the system colors
+   there, and every mark, bar and graph takes the palette of the reader: the
+   page color for a fill, the text color for ink and a line, the link color
+   for the tone of an action and the highlight color for the focus. A soft
+   fill is the page color, so a block whose fill carried a meaning shows it
+   with an outline or a pattern in a section of its own. */
+@media (forced-colors: active) {
+  svg {
+    --canvas: Canvas;
+    --surface: Canvas;
+    --text: CanvasText;
+    --secondary: CanvasText;
+    --muted: CanvasText;
+    --border: CanvasText;
+    --border-strong: CanvasText;
+    --strong: CanvasText;
+    --blue: Highlight;
+    --blue-strong: LinkText;
+    --blue-soft: Canvas;
+    --green: CanvasText;
+    --green-strong: CanvasText;
+    --green-soft: Canvas;
+    --red: CanvasText;
+    --red-strong: CanvasText;
+    --red-soft: Canvas;
+    --focus: Highlight;
+  }
+}

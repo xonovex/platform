@@ -91,3 +91,18 @@ body:has(> .layout--wide) {
     padding-block-start: var(--sp-4);
   }
 }
+
+/* On paper the content has the width of the page: the column of the
+   navigation is away and the margin of the page is the gutter. */
+@media print {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .layout .layout__main {
+    grid-column: 1;
+    padding-block-end: var(--sp-6);
+  }
+}

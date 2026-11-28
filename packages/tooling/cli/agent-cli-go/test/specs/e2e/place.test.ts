@@ -2,9 +2,11 @@ import {join} from "node:path";
 import type {Locator, Page} from "playwright-core";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
 import {
+  atRest,
   audit,
   fixtures,
   harness,
+  sideways,
   visit,
   type Session,
 } from "./support/viewer.js";
@@ -325,13 +327,16 @@ describe.each(["light", "dark"] as const)(
       const toggle = (page: Page): Locator =>
         page.getByRole("button", {name: "Navigation"});
       const navigation = (page: Page): Locator => page.locator("[data-nav]");
+      /** Waits for the popover to leave, which takes a short transition. */
+      const gone = (page: Page): Promise<void> =>
+        navigation(page).waitFor({state: "hidden"});
 
       it("is one list behind one button of the header on a narrow screen", async () => {
         const {page, viewer} = session;
         await page.setViewportSize(phone);
         await visit(page, viewer.base + "/", "overview");
         expect(await page.locator("nav[aria-label]").count()).toBe(1);
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
         const button = await toggle(page).boundingBox();
         expect(button?.width).toBeGreaterThanOrEqual(24);
         expect(button?.height).toBeGreaterThanOrEqual(24);
@@ -356,17 +361,13 @@ describe.each(["light", "dark"] as const)(
         ).toEqual(
           expect.arrayContaining(["Overview", "Latest activity"]) as string[],
         );
-        expect(
-          await page.evaluate(
-            () =>
-              document.documentElement.scrollWidth -
-              document.documentElement.clientWidth,
-          ),
-        ).toBe(0);
+        expect(await sideways(page)).toBe(0);
+        // The popover comes in a short transition and has its colors after.
+        await atRest(page);
         await audit(page, `the open navigation at 390px, ${scheme}`);
         // The button stays in reach above the navigation and closes it.
         await toggle(page).click();
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
       });
 
       it("opens and closes with the keyboard and keeps the order of the focus", async () => {
@@ -394,7 +395,7 @@ describe.each(["light", "dark"] as const)(
         expect(await focusedText(page)).toMatch(/^Flow/);
 
         await page.keyboard.press("Escape");
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
         expect(
           await page.evaluate(() =>
             document.activeElement?.getAttribute("aria-label"),
@@ -409,7 +410,7 @@ describe.each(["light", "dark"] as const)(
         await toggle(page).click();
         expect(await navigation(page).isVisible()).toBe(true);
         await page.mouse.click(phone.width - 4, phone.height - 4);
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
       });
 
       it("closes when the reader follows a link to a part of the same page", async () => {
@@ -420,7 +421,7 @@ describe.each(["light", "dark"] as const)(
         await navigation(page)
           .getByRole("link", {name: "Latest activity"})
           .click();
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
         expect(new URL(page.url()).hash).toBe("#activity");
         const part = page.getByRole("heading", {name: "Latest activity"});
         await expect
@@ -436,18 +437,18 @@ describe.each(["light", "dark"] as const)(
         await toggle(page).click();
         await navigation(page).getByRole("link", {name: /^Log/}).click();
         await page.waitForURL(viewer.base + "/log/");
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
       });
 
       it("works without a script", async () => {
         const {page, viewer} = still;
         await page.setViewportSize(phone);
         await page.goto(viewer.base + "/");
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
         await toggle(page).click();
         expect(await navigation(page).isVisible()).toBe(true);
         await page.keyboard.press("Escape");
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
         await toggle(page).click();
         await navigation(page).getByRole("link", {name: /^Log/}).click();
         await page.waitForURL(viewer.base + "/log/");
@@ -480,14 +481,14 @@ describe.each(["light", "dark"] as const)(
         const {page, viewer} = session;
         await page.setViewportSize(wide);
         await visit(page, viewer.base + "/flow/", "flow");
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
         await toggle(page).click();
         expect(await navigation(page).isVisible()).toBe(true);
         expect(await top(navigation(page))).toBeGreaterThanOrEqual(
           await headerEnd(page),
         );
         await page.keyboard.press("Escape");
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
       });
     });
 
@@ -495,6 +496,9 @@ describe.each(["light", "dark"] as const)(
       const toggle = (page: Page): Locator =>
         page.getByRole("button", {name: "Navigation"});
       const navigation = (page: Page): Locator => page.locator("[data-nav]");
+      /** Waits for the popover to leave, which takes a short transition. */
+      const gone = (page: Page): Promise<void> =>
+        navigation(page).waitFor({state: "hidden"});
       const open = (page: Page): Promise<boolean> =>
         navigation(page).evaluate((node) => node.matches(":popover-open"));
 
@@ -515,7 +519,7 @@ describe.each(["light", "dark"] as const)(
         );
         // A window that narrows again starts with the navigation closed.
         await page.setViewportSize(phone);
-        expect(await navigation(page).isVisible()).toBe(false);
+        await gone(page);
       });
 
       it("keeps the open popover on the page of the flow, which has no column", async () => {

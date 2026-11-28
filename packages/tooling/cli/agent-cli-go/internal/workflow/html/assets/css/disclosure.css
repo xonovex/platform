@@ -40,3 +40,10 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
 }
+
+/* Paper shows the content open, so the summary has no chevron. */
+@media print {
+  .disclosure__summary::before {
+    display: none;
+  }
+}

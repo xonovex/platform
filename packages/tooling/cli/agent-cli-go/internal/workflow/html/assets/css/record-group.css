@@ -45,7 +45,7 @@
 }
 
 .record-group__note {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--muted);
   font-size: var(--fs-sm);
 }
@@ -55,4 +55,11 @@
 }
 .record-group__body > .record-list {
   margin: 0;
+}
+
+/* Paper shows the content open, so the summary has no chevron. */
+@media print {
+  .record-group__head::before {
+    display: none;
+  }
 }

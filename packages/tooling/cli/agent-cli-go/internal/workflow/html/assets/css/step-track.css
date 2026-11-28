@@ -85,8 +85,8 @@
   position: absolute;
   top: calc(1.25rem + var(--sp-1));
   bottom: calc(-1 * var(--sp-2));
-  left: calc(0.625rem - 0.5px);
-  border-left: 1px solid var(--border);
+  inset-inline-start: calc(0.625rem - 0.5px);
+  border-inline-start: 1px solid var(--border);
   content: "";
 }
 
@@ -112,11 +112,11 @@
 
   .step-track__step:not(:last-child)::after {
     top: calc(0.625rem - 0.5px);
-    right: calc(-1 * var(--sp-4) + var(--sp-2));
+    inset-inline-end: calc(-1 * var(--sp-4) + var(--sp-2));
     bottom: auto;
-    left: calc(1.25rem + var(--sp-2));
+    inset-inline-start: calc(1.25rem + var(--sp-2));
     border-top: 1px solid var(--border);
-    border-left: 0;
+    border-inline-start: 0;
   }
 }
 

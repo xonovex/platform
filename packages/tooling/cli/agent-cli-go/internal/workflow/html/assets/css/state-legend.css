@@ -57,3 +57,10 @@
   display: block;
   margin-top: 0.15rem;
 }
+
+/* Paper shows the content open, so the summary has no chevron. */
+@media print {
+  .state-legend__summary::before {
+    display: none;
+  }
+}

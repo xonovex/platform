@@ -88,6 +88,7 @@ describe("the scripts of the workflow viewer", () => {
       `${root}/js/dom/neighbors.js`,
       `${root}/js/dom/outline.js`,
       `${root}/js/dom/owned.js`,
+      `${root}/js/dom/print.js`,
       `${root}/js/dom/relative-time.js`,
       `${root}/js/dom/twin.js`,
       `${root}/js/dom/update.js`,

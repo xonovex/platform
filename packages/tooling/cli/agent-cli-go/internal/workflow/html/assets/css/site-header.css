@@ -49,3 +49,15 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* On paper the header is the name of the change at the top of the first
+   page. */
+@media print {
+  .site-header {
+    position: static;
+  }
+
+  .site-header__inner {
+    padding-inline: 0;
+  }
+}

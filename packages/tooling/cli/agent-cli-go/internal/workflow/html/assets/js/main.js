@@ -14,6 +14,7 @@ import {liveUpdates} from "./dom/live.js";
 import {navPopover} from "./dom/nav-popover.js";
 import {neighbors} from "./dom/neighbors.js";
 import {outlineMark} from "./dom/outline.js";
+import {printOpen} from "./dom/print.js";
 import {relativeTimes} from "./dom/relative-time.js";
 import {twinTarget} from "./dom/twin.js";
 import {pageUpdates} from "./dom/update.js";
@@ -201,6 +202,12 @@ const behaviors = [
       hidden: hiddenParts.hear,
     }),
   () => neighbors({root: document, watch}),
+  () =>
+    printOpen({
+      root: document,
+      lifecycle: globalThis,
+      styled: globalThis.CSS.supports("selector(::details-content)"),
+    }),
   () =>
     twinTarget({
       root: document,

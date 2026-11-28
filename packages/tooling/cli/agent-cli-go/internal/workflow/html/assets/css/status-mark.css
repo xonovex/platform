@@ -56,15 +56,3 @@
 .status-mark__glyph--ink {
   stroke: currentColor;
 }
-
-/* A forced palette replaces the canvas token, so the glyph on a disc takes
-   the system color of the page. */
-@media (forced-colors: active) {
-  .status-mark__glyph {
-    stroke: Canvas;
-  }
-
-  .status-mark__glyph--ink {
-    stroke: currentColor;
-  }
-}

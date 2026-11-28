@@ -14,3 +14,20 @@
     calc(-1 * var(--target-reach, 0px)) 0 0 var(--blue-soft),
     var(--target-reach, 0px) 0 0 var(--blue-soft);
 }
+
+/* A forced palette removes the fill, so the row takes an outline in the
+   highlight color, inside its box. */
+@media (forced-colors: active) {
+  :root :is(li, tr):target {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* Paper marks no row. */
+@media print {
+  :root :is(li, tr):target {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}

@@ -16,3 +16,10 @@
     padding-inline: var(--sp-6);
   }
 }
+
+/* On paper the line starts at the margin of the page, as the content does. */
+@media print {
+  .page-footer__text {
+    padding-inline: 0;
+  }
+}

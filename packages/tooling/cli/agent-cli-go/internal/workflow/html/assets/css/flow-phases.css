@@ -53,10 +53,6 @@
   border-color: var(--border-strong);
   text-decoration: underline;
 }
-.flow-phases__link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
 
 .flow-phases__count {
   color: var(--secondary);
@@ -72,6 +68,13 @@
 
 @container flow (min-width: 1212px) {
   [data-fits="true"] > .flow-phases {
+    display: none;
+  }
+}
+
+/* Paper shows the whole drawing, so no step has a place to scroll to. */
+@media print {
+  .flow-phases {
     display: none;
   }
 }

@@ -182,6 +182,7 @@
   grid-column: -2 / -1;
   color: var(--secondary);
   font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 @container (min-width: 40rem) {
@@ -196,5 +197,66 @@
   .meter__label a {
     margin-block: calc(-1 * var(--sp-2));
     padding-block: var(--sp-2);
+  }
+}
+
+/* In a forced palette every fill has an outline, and the fill says the
+   tone: solid ink is positive, the highlight color is an action that is
+   due, a dashed outline with no fill is a risk, and an outline with no
+   fill is the rest. A level is ink, the color of quiet text or no fill. */
+@media (forced-colors: active) {
+  .meter__bar {
+    overflow: visible;
+  }
+
+  .meter__fill {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1px;
+  }
+
+  .meter__fill[data-tone="positive"],
+  .meter__fill[data-level="3"] {
+    fill: CanvasText;
+  }
+
+  .meter__fill[data-tone="attention"] {
+    fill: Highlight;
+  }
+
+  .meter__fill[data-tone="risk"] {
+    fill: Canvas;
+    stroke-dasharray: 3 2;
+  }
+
+  .meter__fill[data-level="2"] {
+    fill: GrayText;
+  }
+
+  .meter__fill[data-level="1"],
+  .meter__fill[data-rest] {
+    fill: Canvas;
+  }
+
+  .meter__swatch {
+    border: 1px solid CanvasText;
+    background: GrayText;
+    forced-color-adjust: none;
+  }
+
+  .meter__swatch[data-level="1"],
+  .meter__key[data-empty] .meter__swatch {
+    background: Canvas;
+  }
+
+  .meter__swatch[data-level="3"] {
+    background: CanvasText;
+  }
+}
+
+/* The fill of a sample is its sign, so paper keeps it. */
+@media print {
+  .meter__swatch {
+    print-color-adjust: exact;
   }
 }

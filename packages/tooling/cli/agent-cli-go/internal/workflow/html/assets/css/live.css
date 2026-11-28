@@ -98,3 +98,10 @@
     white-space: nowrap;
   }
 }
+
+/* The status of the live updates says nothing on paper. */
+@media print {
+  .live {
+    display: none;
+  }
+}

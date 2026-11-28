@@ -1,0 +1,45 @@
+/* The popover of the navigation fades in and moves down a short way when
+   the reader opens it. It fades out only where the browser keeps a closing
+   popover in the top layer for the time of the transition: elsewhere it
+   closes at once. The column of a wide window is no popover and has no
+   transition. A reader who asked for less motion gets both changes at
+   once. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(:popover-open) {
+    .sidebar-nav {
+      transition:
+        opacity var(--dur-fast) var(--ease),
+        translate var(--dur-fast) var(--ease);
+    }
+
+    @starting-style {
+      .sidebar-nav:popover-open {
+        opacity: 0;
+        translate: 0 calc(-1 * var(--sp-2));
+      }
+    }
+
+    @supports (overlay: auto) {
+      .sidebar-nav {
+        transition:
+          opacity var(--dur-fast) var(--ease),
+          translate var(--dur-fast) var(--ease),
+          display var(--dur-fast) allow-discrete,
+          overlay var(--dur-fast) allow-discrete;
+      }
+
+      .sidebar-nav:not(:popover-open) {
+        opacity: 0;
+        translate: 0 calc(-1 * var(--sp-2));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .sidebar-nav--column:not(:popover-open) {
+        opacity: 1;
+        translate: none;
+        transition: none;
+      }
+    }
+  }
+}

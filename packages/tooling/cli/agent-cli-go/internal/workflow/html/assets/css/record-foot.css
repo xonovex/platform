@@ -56,3 +56,10 @@
     display: none;
   }
 }
+
+/* Paper has no top to go back to. */
+@media print {
+  .record-foot__top {
+    display: none;
+  }
+}

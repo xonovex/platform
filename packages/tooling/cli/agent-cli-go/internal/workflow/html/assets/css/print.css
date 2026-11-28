@@ -1,0 +1,55 @@
+/* The page on paper is the document alone: every disclosure is open, the
+   address of a link to another site stands after its text, and a heading,
+   a row and a figure do not break from what belongs to them. A control of
+   the page has no use on paper. Each block names in a section of its own
+   what it hides or changes there. The mode script shows the light mode
+   while the browser prints. */
+@page {
+  margin: 18mm 16mm;
+}
+
+@media print {
+  .skip-link,
+  .button {
+    display: none;
+  }
+
+  /* The content of a closed disclosure, in a browser that gives the page
+     the box of that content. The print behavior opens the disclosures in a
+     browser that does not. */
+  details:not([open])::details-content {
+    block-size: auto;
+    content-visibility: visible;
+  }
+
+  .layout__main a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-weight: var(--fw-regular);
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  summary {
+    break-after: avoid;
+  }
+
+  tr,
+  figure,
+  pre,
+  blockquote,
+  svg {
+    break-inside: avoid;
+  }
+
+  /* A line of code that is wider than the paper wraps: paper cannot
+     scroll. */
+  pre {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

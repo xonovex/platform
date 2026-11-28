@@ -63,9 +63,12 @@
   overflow-wrap: anywhere;
 }
 
+/* A sideways scroll that reaches the end of a table stops there, and is no
+   swipe through the history of the browser. */
 .document-text__table {
   margin: var(--sp-5) 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
 }
@@ -100,4 +103,17 @@
   padding-block: var(--sp-1);
   font-size: var(--fs-sm);
   white-space: nowrap;
+}
+
+/* Paper cannot scroll: a table takes the width of the page and its cells
+   wrap. */
+@media print {
+  .document-text__table {
+    overflow: visible;
+  }
+
+  .document-text__table table:not([class]) th,
+  .document-text__table table:not([class]) td {
+    min-width: 0;
+  }
 }

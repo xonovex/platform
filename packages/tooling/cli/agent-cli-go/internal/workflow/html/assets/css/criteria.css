@@ -43,7 +43,6 @@ summary.criteria__row::-webkit-details-marker {
 }
 
 summary.criteria__row:focus-visible {
-  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 
@@ -127,4 +126,11 @@ summary.criteria__row::after {
   color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
+}
+
+/* Paper shows the content open, so the summary has no chevron. */
+@media print {
+  summary.criteria__row::after {
+    display: none;
+  }
 }

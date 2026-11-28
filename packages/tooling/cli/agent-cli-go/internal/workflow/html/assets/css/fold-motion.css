@@ -1,0 +1,26 @@
+/* A disclosure that the reader opens grows to its height in the time of a
+   fast transition. Only a disclosure whose summary has the focus animates:
+   the reader pressed it or moved to it with the keyboard. One that a script
+   restores, that a filter opens or that an update changes has no focus on
+   its summary, so it changes at once. A disclosure closes at once: content
+   that stays for a transition can take the focus and lose it when it goes.
+   The content is clipped only while its summary has the focus, so a focus
+   ring inside an open disclosure is whole. A browser that cannot animate to
+   the height of the content, and a reader who asked for less motion, get
+   the change at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+
+    details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    details[open]:has(> summary:focus)::details-content {
+      overflow-y: clip;
+      transition: block-size var(--dur-fast) var(--ease);
+    }
+  }
+}

@@ -1,0 +1,12 @@
+/* A heading breaks into lines of about one length, and a paragraph, a list
+   item, a definition or a quotation of the content leaves no single word on
+   its last line. The rules set the style of the wrap alone, so text that
+   stays on one line stays there, and they have no specificity, so a block
+   can set its own. A browser without a value breaks the lines as before. */
+:where(h1, h2, h3, h4) {
+  text-wrap-style: balance;
+}
+
+:where(.layout__main) :where(p, li, dd, blockquote) {
+  text-wrap-style: pretty;
+}

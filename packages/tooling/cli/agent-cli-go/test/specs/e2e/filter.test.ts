@@ -5,10 +5,12 @@ import {afterAll, beforeAll, describe, expect, it} from "vitest";
 import {added, decisions, lengthen, runs} from "./support/long-bundle.js";
 import {
   audit,
+  crawl,
   fixtures,
   harness,
   mark,
   marked,
+  sideways,
   visit,
   type Session,
 } from "./support/viewer.js";
@@ -688,21 +690,25 @@ describe.each(["light", "dark"] as const)(
       await session.close();
     });
 
-    it("meets WCAG 2.2 AA with words, with pressed values and with no match", async () => {
-      const {page, viewer} = session;
-      await page.setViewportSize(wide);
-      for (const path of [
-        "/decisions/",
-        "/decisions/?find=refund&find-state=settled&find-state=deprecated",
-        "/decisions/?find=zzzz",
-        "/log/?find-skill=settling-questions",
-        "/critiques/?find-severity=high",
-      ]) {
-        await visit(page, viewer.base + path, path);
-        await page.getByRole("search").waitFor();
-        await audit(page, `${path} in ${scheme} mode`);
-      }
-    });
+    it(
+      "meets WCAG 2.2 AA with words, with pressed values and with no match",
+      crawl,
+      async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(wide);
+        for (const path of [
+          "/decisions/",
+          "/decisions/?find=refund&find-state=settled&find-state=deprecated",
+          "/decisions/?find=zzzz",
+          "/log/?find-skill=settling-questions",
+          "/critiques/?find-severity=high",
+        ]) {
+          await visit(page, viewer.base + path, path);
+          await page.getByRole("search").waitFor();
+          await audit(page, `${path} in ${scheme} mode`);
+        }
+      },
+    );
 
     it("folds the facets on a phone, where the first record stays on the first screen", async () => {
       const {page, viewer} = session;
@@ -786,9 +792,9 @@ describe.each(["light", "dark"] as const)(
           await visit(page, viewer.base + path, path);
           await page.getByRole("search").waitFor();
           expect(
-            await page.evaluate(() => document.documentElement.scrollWidth),
+            await sideways(page),
             `${path} at ${String(width)}px`,
-          ).toBeLessThanOrEqual(width);
+          ).toBeLessThanOrEqual(0);
         }
       }
     });

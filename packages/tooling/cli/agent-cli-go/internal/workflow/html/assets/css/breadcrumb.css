@@ -27,3 +27,10 @@
     padding-block: var(--sp-2);
   }
 }
+
+/* The way back is no part of the document on paper. */
+@media print {
+  .breadcrumb {
+    display: none;
+  }
+}

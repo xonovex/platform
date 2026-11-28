@@ -1,6 +1,7 @@
 /* A list of records as a table: the title takes the room, and each other
-   column holds one short fact that the reader scans. Below 36rem of
-   container each row stacks: the title, then the facts with their names. */
+   column holds one short fact that the reader scans. Below 40rem of
+   container, where the columns of the widest list no longer fit, each row
+   stacks: the title, then the facts with their names. */
 .record-list {
   container-type: inline-size;
   max-width: var(--content);
@@ -22,7 +23,7 @@
   color: var(--muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -32,12 +33,12 @@
   color: var(--secondary);
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
-  text-align: left;
+  text-align: start;
   vertical-align: baseline;
 }
 .record-list__cell:last-child,
 .record-list__head:last-child {
-  padding-right: 0;
+  padding-inline-end: 0;
 }
 
 /* The title keeps a width that reads well beside wide columns. */
@@ -76,6 +77,7 @@
 .record-list__cell--age {
   width: 7rem;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -105,7 +107,7 @@
 .record-list__group-head {
   padding: var(--sp-6) 0 var(--sp-2);
   border-bottom: 1px solid var(--border);
-  text-align: left;
+  text-align: start;
 }
 .record-list__table tbody:first-of-type .record-list__group-head {
   padding-top: var(--sp-4);
@@ -116,7 +118,7 @@
 }
 
 .record-list__group-count {
-  margin-left: var(--sp-3);
+  margin-inline-start: var(--sp-3);
   color: var(--muted);
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
@@ -126,7 +128,15 @@
   font-size: var(--fs-sm);
 }
 
-@container (max-width: 35.99rem) {
+/* A container that just holds the table takes a part of the room of the
+   title for the other columns. A page on paper is such a container. */
+@container (max-width: 43.99rem) {
+  .record-list__cell.record-list__cell--title {
+    min-width: 12rem;
+  }
+}
+
+@container (max-width: 39.99rem) {
   .record-list__table,
   .record-list__table tbody,
   .record-list__table tr,
@@ -172,7 +182,7 @@
 
   .record-list__label {
     display: inline;
-    margin-right: var(--sp-1);
+    margin-inline-end: var(--sp-1);
     color: var(--muted);
   }
   .record-list__cell--clock .record-list__label {
@@ -201,7 +211,7 @@
 .record-list__bar {
   display: inline-block;
   width: 4rem;
-  margin-right: var(--sp-2);
+  margin-inline-end: var(--sp-2);
   vertical-align: middle;
 }
 

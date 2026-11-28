@@ -3,7 +3,14 @@ import {join} from "node:path";
 import type {Locator, Page} from "playwright-core";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
 import {codePlace, lengthen} from "./support/long-bundle.js";
-import {audit, fixtures, harness, type Session} from "./support/viewer.js";
+import {
+  audit,
+  fixtures,
+  harness,
+  settled,
+  sideways,
+  type Session,
+} from "./support/viewer.js";
 
 // The long bundle has more boxes than a window is high when every group of
 // its flow is unfolded, and its drawing has another layout for each width
@@ -97,10 +104,6 @@ const top = (element: Locator): Promise<number> =>
 const bottom = (element: Locator): Promise<number> =>
   element.evaluate((node) => Math.round(node.getBoundingClientRect().bottom));
 
-/** How far the page scrolls sideways. */
-const sideways = (page: Page): Promise<number> =>
-  page.locator("html").evaluate((root) => root.scrollWidth - root.clientWidth);
-
 const viewers = harness();
 let bundle: string;
 
@@ -157,7 +160,11 @@ for (const javaScript of [true, false]) {
         expect(toggle?.left, String(width)).toBe(card?.left);
         expect(lead?.left, String(width)).toBe(card?.left);
         expect(mode?.right, String(width)).toBe(card?.right);
-        expect(card?.width, String(width)).toBe(width - 48);
+        // The page keeps the gutter of the scrollbar free at its end.
+        const room = await page.evaluate(
+          () => document.body.getBoundingClientRect().width,
+        );
+        expect(card?.width, String(width)).toBe(room - 48);
         expect(lead?.width, String(width)).toBeLessThanOrEqual(46 * 16);
       }
       // A page of text keeps the container of the design system.
@@ -168,7 +175,10 @@ for (const javaScript of [true, false]) {
           page.getByRole("button", {name: /^(Dark|Light) mode$/}),
         ].map((part) => edges(part)),
       );
-      expect(main?.right).toBe((1920 + 1280) / 2 - 24);
+      const room = await page.evaluate(
+        () => document.body.getBoundingClientRect().width,
+      );
+      expect(main?.right).toBe(Math.round((room + 1280) / 2 - 24));
       expect(tools?.right).toBe(main?.right);
       // A wider window gives each box more room for its title.
       expect(sizes[1]?.box).toBeGreaterThan((sizes[0]?.box ?? 0) + 20);
@@ -220,6 +230,7 @@ for (const javaScript of [true, false]) {
       // the page the height for that.
       if ((await list(page).getAttribute("open")) === null) {
         await list(page).locator("> summary").click();
+        await settled(list(page));
       }
       await list(page).evaluate((node) => {
         scrollBy(0, node.getBoundingClientRect().top);
@@ -519,6 +530,7 @@ describe("a link to a box of a wide layout of the flow", () => {
     await go(page, viewer.base + unfolded, 1920);
     // The list starts closed in a wide window.
     await list(page).locator("> summary").click();
+    await settled(list(page));
     const focusLink = list(page).getByRole("link", {
       name: "Focus on Refund report",
     });

@@ -37,7 +37,7 @@
 }
 
 .page-section__count {
-  margin-left: var(--sp-2);
+  margin-inline-start: var(--sp-2);
   color: var(--muted);
   font-family: var(--font-body);
   font-size: var(--fs-body);
@@ -70,4 +70,12 @@
 /* The first section after the key numbers needs less room above it. */
 .stat-group + .page-section {
   margin-top: var(--sp-8);
+}
+
+/* The link of a section to another page is no part of the section on
+   paper. */
+@media print {
+  .page-section__action {
+    display: none;
+  }
 }

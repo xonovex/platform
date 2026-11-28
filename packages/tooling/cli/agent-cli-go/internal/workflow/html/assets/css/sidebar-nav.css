@@ -153,7 +153,7 @@
   position: absolute;
   top: calc(50% + 11px);
   bottom: calc(-50% + 11px);
-  left: calc(var(--sp-3) + 7px);
+  inset-inline-start: calc(var(--sp-3) + 7px);
   width: 2px;
   border-radius: var(--r-pill);
   background: var(--border);
@@ -216,5 +216,46 @@
   .sidebar-nav--column:not(:popover-open) .sidebar-nav__link {
     min-height: 0;
     padding-block: 6px;
+  }
+}
+
+/* In a forced palette the line between two phases keeps its fill, with the
+   text color as its token, and the link of the page shown is inverse: the
+   text color is its fill and the page color is the ink of its text, its
+   mark, its note and its count. */
+@media (forced-colors: active) {
+  .sidebar-nav__list--phases .sidebar-nav__item:not(:last-child)::after {
+    --border: CanvasText;
+
+    forced-color-adjust: none;
+  }
+
+  .sidebar-nav__link[aria-current="page"],
+  .sidebar-nav__link[aria-current="page"] svg {
+    --canvas: CanvasText;
+    --surface: CanvasText;
+    --text: Canvas;
+    --secondary: Canvas;
+    --muted: Canvas;
+    --border: Canvas;
+    --border-strong: Canvas;
+    --blue-strong: Canvas;
+    --blue-soft: CanvasText;
+    --green-strong: Canvas;
+    --green-soft: CanvasText;
+    --red-strong: Canvas;
+    --red-soft: CanvasText;
+
+    background: CanvasText;
+    color: Canvas;
+    forced-color-adjust: none;
+  }
+}
+
+/* Paper has no navigation. */
+@media print {
+  .sidebar-nav,
+  .sidebar-nav--column:not(:popover-open) {
+    display: none;
   }
 }
