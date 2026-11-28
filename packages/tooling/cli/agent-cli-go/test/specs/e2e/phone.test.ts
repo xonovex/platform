@@ -1,10 +1,10 @@
 import {join} from "node:path";
-import type {Page} from "playwright-core";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
 import {
   audit,
   fixtures,
   harness,
+  pages,
   visit,
   type Session,
 } from "./support/viewer.js";
@@ -13,27 +13,6 @@ import {
 // flow with a folded package, so it holds every kind of page.
 const bundle = join(fixtures, "loyalty-points");
 const width = 320;
-
-/** Every page of the viewer that a link of the bundle leads to. */
-async function pages(page: Page, base: string): Promise<string[]> {
-  const seen = new Set(["/"]);
-  const queue = ["/"];
-  for (let path = queue.shift(); path; path = queue.shift()) {
-    await visit(page, base + path, path);
-    const links = await page.$$eval("a[href]", (as) =>
-      as.map((a) => a.getAttribute("href") ?? ""),
-    );
-    for (const href of links) {
-      const url = new URL(href, base + path);
-      if (url.origin !== base || url.pathname.startsWith("/_/")) continue;
-      if (!seen.has(url.pathname)) {
-        seen.add(url.pathname);
-        queue.push(url.pathname);
-      }
-    }
-  }
-  return [...seen].sort();
-}
 
 describe.each(["light", "dark"] as const)(
   "the workflow viewer on a phone in %s mode",

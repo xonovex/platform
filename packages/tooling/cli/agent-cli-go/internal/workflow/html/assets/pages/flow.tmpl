@@ -59,7 +59,7 @@
 {{- end}}
 <figure class="flow-graph" aria-labelledby="flow-graph-caption">
 <div class="flow-graph__head">
-<details class="flow-graph__view disclosure">
+<details class="flow-graph__view disclosure" id="flow-view">
 <summary class="disclosure__summary flow-graph__view-summary"><h2 class="flow-graph__view-title">Change the view</h2> <span class="flow-graph__changes">{{$changes}}</span></summary>
 <div class="flow-graph__controls flow-controls" id="flow-controls">
 {{- template "flow-rows" $controls}}
@@ -162,7 +162,7 @@
 <li class="flow-legend__key"><svg class="flow-legend__sample" width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect class="flow-legend__swatch" data-tone="{{.Tone}}"{{if .Old}} data-old="true"{{end}}{{with .Focus}} data-focus="{{.}}"{{end}} x="1" y="1" width="16" height="12" rx="3"/></svg>{{.Meaning}}</li>
 {{- end}}
 </ul>
-<details class="flow-legend__help disclosure">
+<details class="flow-legend__help disclosure" id="flow-help">
 <summary class="disclosure__summary flow-legend__summary">How to read the drawing</summary>
 <ul class="flow-legend__notes">
 {{- range .Help}}
@@ -177,7 +177,7 @@
 {{- with .Hidden}}
 <p class="flow-graph__hidden">{{template "sentence" .}}</p>
 {{- end}}
-<details class="flow-list disclosure" aria-labelledby="flow-list-title">
+<details class="flow-list disclosure" id="flow-links" aria-labelledby="flow-list-title">
 <summary class="disclosure__summary flow-list__summary" id="flow-list"><h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2> <span class="flow-list__size">{{.Size}}</span></summary>
 {{- range $i, $column := .List}}
 <section class="flow-list__column" aria-labelledby="flow-list-{{$i}}">

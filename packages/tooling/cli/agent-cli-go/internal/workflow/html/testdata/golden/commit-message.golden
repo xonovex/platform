@@ -7,7 +7,13 @@
 <title>Commit message of refund-api-k3ne: Order refunds</title>
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
-<script src="/_/live.js" defer></script>
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
 </head>
 <body>
 <svg class="status-mark-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -23,7 +29,7 @@
 <div class="site-header__inner">
 <a class="site-header__brand" href="/">Order refunds</a>
 <div class="header-tools">
-<div class="live" data-live hidden>
+<div class="live" data-live data-live-events="/_/events?since=7" hidden>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
 <button class="live__pause button button--secondary button--sm" type="button" data-live-pause aria-pressed="false"><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="live__label">Pause live updates</span></button>
@@ -63,7 +69,7 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
-<details class="layout__nav sidebar-nav sidebar-nav--narrow">
+<details class="layout__nav sidebar-nav sidebar-nav--narrow" id="narrow-nav">
 <summary class="sidebar-nav__summary"><span class="sidebar-nav__label">Pages of this change</span><span class="sidebar-nav__glance"><span class="visually-hidden">1 of 8 phases done</span><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span></summary>
 <nav class="sidebar-nav__body" aria-label="Pages of this change">
 <h2 class="sidebar-nav__heading" id="narrow-nav-change">Change</h2>
@@ -88,9 +94,9 @@
 <h1 class="page-head__title">Commit message of refund-api-k3ne</h1>
 </div>
 <p class="page-head__lead">The commit.</p>
-<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC">4 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt#flow-deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt">Show in the flow</a></p>
+<p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC" data-time="age">4 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt#flow-deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt">Show in the flow</a></p>
 </header>
-<details class="doc-contents">
+<details class="doc-contents" id="contents">
 <summary class="doc-contents__summary">On this page<span class="doc-contents__count">2 parts</span></summary>
 <nav aria-label="On this page">
 <ol class="doc-contents__list">
@@ -119,7 +125,7 @@ The body *stays* text.
 <div class="facts__item"><dt class="facts__term">Branch</dt><dd class="facts__value"><code>feature/refund-api</code></dd></div>
 <div class="facts__item"><dt class="facts__term">Follows</dt><dd class="facts__value"><a href="/deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm">Rename the refund module</a></dd></div>
 <div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt.md</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent preparing-delivery 7.0.0, <time datetime="2026-11-16T10:00:00Z">2026-11-16 10:00 UTC</time> (4 days ago)</dd></div>
+<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent preparing-delivery 7.0.0, <time datetime="2026-11-16T10:00:00Z" data-time="clock">2026-11-16 10:00 UTC</time> (<time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC" data-time="age">4 days ago</time>)</dd></div>
 </dl>
 </div>
 </details>
@@ -141,7 +147,7 @@ The body *stays* text.
 </main>
 </div>
 <footer class="page-footer">
-<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z" data-time="clock">2026-11-20 12:00 UTC</time> (<time datetime="2026-11-20T12:00:00Z" title="2026-11-20 12:00 UTC" data-time="age">less than a minute ago</time>). The viewer only reads the bundle.</p>
 </footer>
 </body>
 </html>

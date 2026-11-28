@@ -20,6 +20,7 @@ package route
 import (
 	"net/url"
 	"path"
+	"strconv"
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
@@ -31,8 +32,6 @@ const (
 	Events = "/_/events"
 	// Check runs a tree check and returns to a page.
 	Check = "/_/check"
-	// Script serves the live script that reloads a page on an event.
-	Script = "/_/live.js"
 	// Assets is the prefix of the stylesheet, the scripts and the fonts that
 	// the pages load.
 	Assets = "/_/assets/"
@@ -174,6 +173,16 @@ func CheckURL(bundle string, item workflow.ConceptID, back string) string {
 func ParseCheck(query url.Values) (bundle string, item workflow.ConceptID, back string) {
 	return query.Get("bundle"), workflow.ConceptID(query.Get("item")), query.Get("return")
 }
+
+// EventsURL is the URL of the event stream for a page that shows the version:
+// the stream names every later version.
+func EventsURL(version uint64) string {
+	return Events + "?since=" + strconv.FormatUint(version, 10)
+}
+
+// ParseEvents returns the version that a request of Events says its page
+// shows, empty when the query leaves it out.
+func ParseEvents(query url.Values) string { return query.Get("since") }
 
 // AssetURL is the URL path of the asset at the name.
 func AssetURL(name string) string { return Assets + name }

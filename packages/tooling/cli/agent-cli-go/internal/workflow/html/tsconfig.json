@@ -1,0 +1,15 @@
+{
+  "extends": "@xonovex/ts-config-base",
+  "compilerOptions": {
+    "checkJs": true,
+    "noEmit": true,
+    "composite": false,
+    "incremental": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": ["assets/**/*.js"]
+}

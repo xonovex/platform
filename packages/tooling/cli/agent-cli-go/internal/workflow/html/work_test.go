@@ -61,8 +61,8 @@ func TestACriterionFoldsItsFactsOnlyInAFoldedListAndOnlyWhenItHasFacts(t *testin
 	}}
 	folded := partial(t, "criteria", list)
 	wants(t, "the folded list", folded,
-		"<li class=\"criteria__item\" id=\"criterion-c1\" data-result=\"pass\">\n<details class=\"criteria__fold\">\n<summary class=\"criteria__row\"><span class=\"criteria__result\"><span class=\"badge badge--green\">pass</span></span><code class=\"criteria__id\">c1</code><span class=\"criteria__text\">It works.</span></summary>",
-		"<li class=\"criteria__item\" id=\"criterion-c2\" data-result=\"fail\">\n<details class=\"criteria__fold\" open>",
+		"<li class=\"criteria__item\" id=\"criterion-c1\" data-result=\"pass\">\n<details class=\"criteria__fold\" id=\"criterion-c1-facts\">\n<summary class=\"criteria__row\"><span class=\"criteria__result\"><span class=\"badge badge--green\">pass</span></span><code class=\"criteria__id\">c1</code><span class=\"criteria__text\">It works.</span></summary>",
+		"<li class=\"criteria__item\" id=\"criterion-c2\" data-result=\"fail\">\n<details class=\"criteria__fold\" id=\"criterion-c2-facts\" open>",
 		`<dt class="criteria__term">Evidence</dt><dd class="criteria__value">The test <a href="/log/a">passes</a>.</dd>`,
 		"<li class=\"criteria__item\" id=\"criterion-c3\" data-result=\"no result\">\n<div class=\"criteria__row\">",
 	)

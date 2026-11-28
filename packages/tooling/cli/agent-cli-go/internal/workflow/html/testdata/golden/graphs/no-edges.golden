@@ -1,4 +1,4 @@
-<details class="work-package__graph disclosure">
+<details class="work-package__graph disclosure" id="graph-no-edges">
 <summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">what no-edges holds</span></summary>
 <figure class="dependency-graph" aria-labelledby="graph-no-edges-caption" aria-describedby="items-no-edges">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-no-edges-caption">Dependency graph of no-edges</figcaption>

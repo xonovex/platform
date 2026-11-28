@@ -39,14 +39,14 @@ func (s site) logSection(b *bundle) content {
 			page.Days = append(page.Days, Folded{
 				// Only the newest day is open.
 				Fold: Fold{ID: id, Title: date, Note: []Value{text("last run"), instant(e.At, s.snapshot.At)}, Open: len(page.Days) == 0},
-				List: List{Caption: "The runs of " + date + ", the newest first", Columns: []Column{{"Time, UTC", Clock}, {"Run", Title}, {"Skill", Plain}, {"Action", Note}}, Groups: []ListGroup{{}}, Headless: true},
+				List: List{Caption: "The runs of " + date + ", the newest first", Columns: []Column{{"Time", Clock}, {"Run", Title}, {"Skill", Plain}, {"Action", Note}}, Groups: []ListGroup{{}}, Headless: true},
 			})
 			days = append(days, BarRow{Label: link(date, "#"+id)})
 			parts = append(parts, part(date, id))
 		}
 		day := &page.Days[len(page.Days)-1]
 		at := instant(e.At, s.snapshot.At)
-		at.Text = e.At.UTC().Format("15:04")
+		at.Text = e.At.UTC().Format("15:04 UTC")
 		rows := &day.List.Groups[0].Rows
 		*rows = append(*rows, ListRow{Cells: cells(one(at), one(b.link(e.Log.ID)), one(code(e.Log.Skill)), one(text(runActions[e.Log.Action]+" by "+origin(e.By))))})
 		day.Fold.Count = count(len(*rows), "run", "runs")
@@ -54,7 +54,7 @@ func (s site) logSection(b *bundle) content {
 	}
 	last := runs[0]
 	page.Summary = Summary{
-		Stats: []Stat{{Label: "Last run", Words: one(b.link(last.Log.ID)), Note: age(s.snapshot.At.Sub(last.At)) + ", " + last.Log.Skill}},
+		Stats: []Stat{{Label: "Last run", Words: one(b.link(last.Log.ID)), Note: []Value{instant(last.At, s.snapshot.At), text(", " + last.Log.Skill)}}},
 		Bars: []BarList{
 			bars(count(len(runs), "run", "runs")+" in "+count(len(days), "day", "days"), "runs", days),
 			bars("Runs by skill", "runs", bySkill(runs)),

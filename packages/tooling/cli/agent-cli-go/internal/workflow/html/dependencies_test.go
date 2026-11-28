@@ -196,7 +196,7 @@ func TestTheGraphsOfALargeBundleLongTitlesAndOtherPackagesShowEveryEdgeOnce(t *t
 			t.Errorf("%s: %d edges, want %d", name, len(c.g.Edges), c.edges)
 		}
 		edgesOf(t, name, drawing, c.g)
-		if open := strings.HasPrefix(drawing, `<details class="work-package__graph disclosure" open>`); open != c.g.Open {
+		if open := strings.HasPrefix(drawing, `<details class="work-package__graph disclosure" id="graph-`+name+`" open>`); open != c.g.Open {
 			t.Errorf("%s: the graph is open %v, want %v", name, open, c.g.Open)
 		}
 		if !strings.Contains(drawing, `Dependency graph <span class="work-package__graph-facts">what `+name+` holds</span></summary>`) || strings.Contains(drawing, legendStart) {

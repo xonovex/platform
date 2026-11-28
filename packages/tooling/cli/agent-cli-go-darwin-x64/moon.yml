@@ -20,7 +20,6 @@ tasks:
     inputs:
       - /packages/tooling/cli/agent-cli-go/**/*.go
       - /packages/tooling/cli/agent-cli-go/**/*.schema.json
-      - /packages/tooling/cli/agent-cli-go/internal/workflow/serve/live.js
       - /packages/tooling/cli/agent-cli-go/internal/workflow/html/assets/**/*
       - /packages/tooling/cli/agent-cli-go/package.json
       - /packages/tooling/cli/agent-cli-go/go.mod

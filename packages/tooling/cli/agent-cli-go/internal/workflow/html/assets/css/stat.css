@@ -46,6 +46,14 @@
   font-weight: var(--fw-regular);
 }
 
+/* An age of less than a minute has no number, so its words take the size
+   of a value in words. */
+.stat__count:empty + .stat__unit {
+  color: var(--text);
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-semibold);
+}
+
 .stat__note {
   display: block;
   margin-top: var(--sp-1);

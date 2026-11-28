@@ -92,6 +92,19 @@ var blocks = []string{
 	"page-footer",
 }
 
+// modules lists the scripts of the pages under assets/js: the composition
+// root first, then the modules it imports. Each is served at its own path, so
+// a module imports its siblings by a relative path.
+var modules = []string{
+	"main.js",
+	"core/disclosure.js",
+	"core/live.js",
+	"core/relative-time.js",
+	"dom/disclosure.js",
+	"dom/live.js",
+	"dom/relative-time.js",
+}
+
 // fontsDir is the directory of the fonts that typography.css names relative
 // to itself, so the fonts are served at the same place relative to the one
 // stylesheet.
@@ -109,7 +122,11 @@ var mediaTypes = map[string]string{
 type assetSet struct {
 	style  string
 	chrome string
-	files  map[string]asset
+	// script is the composition root of the modules, and imports are the
+	// modules it imports, which a page loads ahead of their use.
+	script  string
+	imports []string
+	files   map[string]asset
 }
 
 // asset is a stylesheet, a script or a font that the pages load.
@@ -122,7 +139,8 @@ var siteAssets = mustAssets(newAssets(brand.DesignSystem, assets))
 
 // newAssets builds the assets from the design-system directory of system and
 // the assets directory of own: one stylesheet of the design system followed
-// by the viewer's own rules, the script of the page chrome, and the fonts.
+// by the viewer's own rules, the script of the page chrome, the modules and
+// the fonts.
 func newAssets(system, own fs.FS) (assetSet, error) {
 	var style []byte
 	for _, name := range designSystem {
@@ -141,6 +159,13 @@ func newAssets(system, own fs.FS) (assetSet, error) {
 		return assetSet{}, err
 	}
 	bodies := map[string][]byte{"style.css": append(style, viewer...), "chrome.js": chrome}
+	for _, name := range modules {
+		body, err := fs.ReadFile(own, "assets/js/"+name)
+		if err != nil {
+			return assetSet{}, err
+		}
+		bodies["js/"+name] = body
+	}
 	// The pattern is constant and valid, so Glob cannot fail.
 	fonts, _ := fs.Glob(system, "design-system/"+fontsDir+"/*")
 	for _, font := range fonts {
@@ -153,7 +178,10 @@ func newAssets(system, own fs.FS) (assetSet, error) {
 		}
 	}
 	digest := digestOf(bodies)
-	set := assetSet{style: route.AssetURL(digest + "/style.css"), chrome: route.AssetURL(digest + "/chrome.js"), files: map[string]asset{}}
+	set := assetSet{style: route.AssetURL(digest + "/style.css"), chrome: route.AssetURL(digest + "/chrome.js"), script: route.AssetURL(digest + "/js/" + modules[0]), files: map[string]asset{}}
+	for _, name := range modules[1:] {
+		set.imports = append(set.imports, route.AssetURL(digest+"/js/"+name))
+	}
 	for name, body := range bodies {
 		set.files[digest+"/"+name] = asset{body: body, mediaType: mediaTypes[path.Ext(name)]}
 	}

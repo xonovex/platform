@@ -21,11 +21,14 @@ dependsOn:
   - id: vitest-config-node
     scope: development
 fileGroups:
-  # The server embeds its live script and the HTML adapter its templates and
-  # stylesheets, so a change to one is a change of the build.
+  # The HTML adapter embeds its templates, stylesheets and scripts, so a
+  # change to one is a change of the build.
   sources:
-    - internal/workflow/serve/live.js
     - internal/workflow/html/assets/**/*
+  # The TypeScript project of the browser scripts stands beside the assets,
+  # because the binary embeds every file below them.
+  configs:
+    - internal/workflow/html/tsconfig.json
   # The golden tests embed their goldens and the workflow tests their fixture
   # bundles, so a change to one invalidates the test and coverage runs.
   tests:
@@ -104,8 +107,14 @@ tasks:
       - tsconfig*.json
     outputs:
       - dist
+  # The browser scripts are a TypeScript project of their own: JavaScript
+  # with JSDoc types against the DOM library, without the types of Node.
+  ts-typecheck:
+    script: npx tsc --noEmit && npx tsc -p internal/workflow/html/tsconfig.json
+    inputs:
+      - "@globs(configs)"
   ts-lint:
-    script: npx eslint src
+    script: npx eslint src test/specs/unit internal/workflow/html/assets
     deps:
       - eslint-config-cli:build
     inputs:
@@ -117,7 +126,16 @@ tasks:
       - vitest.config.ts
     options:
       cache: true
+  # vitest.config.ts holds the floor of each part: the launcher, and the core
+  # of the browser scripts, which the unit tests cover whole.
   ts-coverage:
+    script: >-
+      npx vitest run test/specs/unit --coverage --coverage.include='src/**'
+      --coverage.include='internal/workflow/html/assets/js/core/**'
+      --coverage.thresholds.lines "$TS_COVERAGE_MIN_LINES"
+      --coverage.thresholds.functions "$TS_COVERAGE_MIN_FUNCTIONS"
+      --coverage.thresholds.branches "$TS_COVERAGE_MIN_BRANCHES"
+      --coverage.thresholds.statements "$TS_COVERAGE_MIN_STATEMENTS"
     env:
       TS_COVERAGE_MIN_LINES: "75"
       TS_COVERAGE_MIN_FUNCTIONS: "60"

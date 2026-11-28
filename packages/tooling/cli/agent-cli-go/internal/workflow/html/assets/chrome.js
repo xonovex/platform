@@ -2,12 +2,14 @@
 // this script before its body, so the first paint has the chosen mode. The
 // choice is a cookie because the server takes a new port on every start: the
 // storage of a page belongs to one port, a cookie of the host to all of them.
-// Without a choice the page follows the system appearance.
-"use strict";
-(() => {
+// Without a choice the page follows the system appearance. The page loads
+// this file as a classic script, so the block keeps its names out of the
+// global scope.
+{
+  const {document} = globalThis;
   const name = "xonovex-theme";
   const root = document.documentElement;
-  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  const system = globalThis.matchMedia("(prefers-color-scheme: dark)");
   const stored = document.cookie
     .split("; ")
     .find((cookie) => cookie.startsWith(name + "="))
@@ -35,4 +37,4 @@
       show();
     });
   });
-})();
+}

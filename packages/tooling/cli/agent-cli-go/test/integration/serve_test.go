@@ -375,12 +375,18 @@ func TestEveryResponseOfTheViewerSendsNoReferrerAndAGetAnswersATreeCheck(t *test
 	writeFile(t, filepath.Join(bundle, "diagrams", "lead.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>", 0o644)
 	v := startViewer(t, bundle)
 	client := browser(t)
+	token := admit(t, client, v)
+	page := send(t, client, http.MethodGet, v.base+"/", nil)
+	script := regexp.MustCompile(`<script type="module" src="([^"]+)"`).FindStringSubmatch(body(page))
+	if script == nil {
+		t.Fatal("the page names no script")
+	}
 	responses := map[string]*http.Response{
-		"the token":     admit(t, client, v),
+		"the token":     token,
 		"a refusal":     send(t, browser(t), http.MethodGet, v.base+"/", nil),
-		"a page":        send(t, client, http.MethodGet, v.base+"/", nil),
+		"a page":        page,
 		"a lost page":   send(t, client, http.MethodGet, v.base+"/nowhere", nil),
-		"the script":    send(t, client, http.MethodGet, v.base+"/_/live.js", nil),
+		"the script":    send(t, client, http.MethodGet, v.base+script[1], nil),
 		"a diagram":     send(t, client, http.MethodGet, v.base+"/_/files/diagrams/lead.svg", nil),
 		"a POST":        send(t, client, http.MethodPost, v.base+"/_/check", nil),
 		"a tree check":  send(t, client, http.MethodGet, v.base+"/_/check?return=/", nil),
@@ -402,7 +408,7 @@ func TestEveryResponseOfTheViewerSendsNoReferrerAndAGetAnswersATreeCheck(t *test
 			t.Errorf("%s (%d): Referrer-Policy %q", name, response.StatusCode, got)
 		}
 	}
-	for name, status := range map[string]int{"a tree check": http.StatusSeeOther, "an item check": http.StatusSeeOther, "a lost item": http.StatusNotFound, "a POST": http.StatusMethodNotAllowed} {
+	for name, status := range map[string]int{"the script": http.StatusOK, "a tree check": http.StatusSeeOther, "an item check": http.StatusSeeOther, "a lost item": http.StatusNotFound, "a POST": http.StatusMethodNotAllowed} {
 		if responses[name].StatusCode != status {
 			t.Errorf("%s: status %d, want %d\n%s", name, responses[name].StatusCode, status, v.log)
 		}

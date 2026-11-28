@@ -38,12 +38,22 @@ async function unfold(disclosure: Locator): Promise<void> {
   }
 }
 
+/** Closes the disclosure when it is open. */
+async function fold(disclosure: Locator): Promise<void> {
+  if ((await disclosure.getAttribute("open")) !== null) {
+    await disclosure.locator("> summary").click();
+  }
+}
+
 /** The disclosure that holds the controls of the view. */
 function view(page: Page): Locator {
   return page.getByRole("group").filter({hasText: "Change the view"});
 }
 
-/** A row of the controls of the view, shown: the disclosure starts closed. */
+/**
+ * A row of the controls of the view, shown: the disclosure starts closed,
+ * and with JavaScript on the browser tab keeps it as the reader left it.
+ */
 async function controls(page: Page, row: string): Promise<Locator> {
   await unfold(view(page));
   return page.getByRole("list", {name: row});
@@ -348,6 +358,7 @@ for (const javaScript of [true, false]) {
         name: "Skip the drawing to the list of links",
       });
       // The controls are closed, so the skip link follows their summary.
+      await fold(view(page));
       await view(page).locator("> summary").focus();
       await page.keyboard.press("Tab");
       expect(await focused(skip)).toBe(true);

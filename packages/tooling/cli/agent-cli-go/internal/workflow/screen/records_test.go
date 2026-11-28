@@ -572,16 +572,16 @@ func TestOnlyTheNewestDayOfTheLogIsOpen(t *testing.T) {
 		t.Errorf("the note of a day is %+v", got)
 	}
 	rows := page.Days[0].List.Groups[0].Rows
-	if got := rows[0].Cells; got[0].Values[0].Text != "23:30" || !got[0].Values[0].At.Equal(late) || got[1].Values[0] != code("log/9") || got[2].Values[0] != code("alpha") || got[3].Values[0] != text("created by agent") {
+	if got := rows[0].Cells; got[0].Values[0].Text != "23:30 UTC" || !got[0].Values[0].At.Equal(late) || got[1].Values[0] != code("log/9") || got[2].Values[0] != code("alpha") || got[3].Values[0] != text("created by agent") {
 		t.Errorf("the row of the newest run is %+v", got)
 	}
-	if got := rows[1].Cells; got[0].Values[0].Text != "08:05" || got[3].Values[0] != text("created by dana") {
+	if got := rows[1].Cells; got[0].Values[0].Text != "08:05 UTC" || got[3].Values[0] != text("created by dana") {
 		t.Errorf("the row of a run of a person is %+v", got)
 	}
-	if got := page.Days[0].List; !got.Headless || !reflect.DeepEqual(got.Columns, []Column{{"Time, UTC", Clock}, {"Run", Title}, {"Skill", Plain}, {"Action", Note}}) {
+	if got := page.Days[0].List; !got.Headless || !reflect.DeepEqual(got.Columns, []Column{{"Time", Clock}, {"Run", Title}, {"Skill", Plain}, {"Action", Note}}) {
 		t.Errorf("the list of a day is %+v", got)
 	}
-	if got := page.Summary.Stats; len(got) != 1 || got[0].Label != "Last run" || got[0].Note != "7 days ago, alpha" {
+	if got := page.Summary.Stats; len(got) != 1 || got[0].Label != "Last run" || len(got[0].Note) != 2 || !got[0].Note[0].At.Equal(late) || got[0].Note[0].Age != "7 days ago" || got[0].Note[1] != text(", alpha") {
 		t.Errorf("the stats are %+v", got)
 	}
 	days, skills := page.Summary.Bars[0], page.Summary.Bars[1]
@@ -620,7 +620,7 @@ func TestTheResearchListCountsTheCorrectionsWithADisposition(t *testing.T) {
 	})
 	c := s.researchSection(b)
 	page := c.body.(ResearchSection)
-	if got := page.Summary.Stats; !reflect.DeepEqual(got, []Stat{{Label: "Research files", Count: 2}, {Label: "Corrections", Count: 2, Note: "1 with a disposition"}}) {
+	if got := page.Summary.Stats; !reflect.DeepEqual(got, []Stat{{Label: "Research files", Count: 2}, {Label: "Corrections", Count: 2, Note: one(text("1 with a disposition"))}}) {
 		t.Errorf("the stats are %+v", got)
 	}
 	if got := page.Corrections.Fold; got.Open || got.ID != "corrections" || got.Count != "2" {

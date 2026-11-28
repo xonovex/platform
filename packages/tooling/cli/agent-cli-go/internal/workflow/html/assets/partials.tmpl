@@ -1,13 +1,17 @@
 {{define "value" -}}
 {{if .URL}}<a href="{{.URL}}"{{if .External}} rel="noreferrer"{{end}}>{{if .Code}}<code>{{.Text}}</code>{{else}}{{.Text}}{{end}}</a>
 {{- else if .Tone}}<span class="{{badge .Tone}}">{{.Text}}</span>
-{{- else if not .At.IsZero}}{{with .Text}}{{.}} {{end}}<time datetime="{{rfc3339 .At}}">{{clock .At}}</time> ({{.Age}})
+{{- else if not .At.IsZero}}{{with .Text}}{{.}} {{end}}<time datetime="{{rfc3339 .At}}" data-time="clock">{{clock .At}}</time> ({{template "ago" .}})
 {{- else if .Code}}<code>{{.Text}}</code>
 {{- else}}{{.Text}}{{end}}
 {{- end}}
 
 {{define "age" -}}
-{{if .At.IsZero}}{{.Text}}{{else}}{{with .Text}}{{.}} {{end}}<time datetime="{{rfc3339 .At}}" title="{{clock .At}}">{{.Age}}</time>{{end}}
+{{if .At.IsZero}}{{.Text}}{{else}}{{with .Text}}{{.}} {{end}}{{template "ago" .}}{{end}}
+{{- end}}
+
+{{define "ago" -}}
+<time datetime="{{rfc3339 .At}}" title="{{clock .At}}" data-time="age">{{.Age}}</time>
 {{- end}}
 
 {{define "values" -}}
@@ -191,7 +195,7 @@
 {{- end}}
 
 {{define "doc-contents" -}}
-<details class="doc-contents">
+<details class="doc-contents" id="contents">
 <summary class="doc-contents__summary">On this page<span class="doc-contents__count">{{len .}} {{if eq (len .) 1}}part{{else}}parts{{end}}</span></summary>
 <nav aria-label="On this page">
 <ol class="doc-contents__list">
@@ -265,7 +269,7 @@
 {{- end}}
 
 {{define "record-group" -}}
-<details class="record-group"{{with .ID}} id="{{.}}"{{end}}{{if .Open}} open{{end}}>
+<details class="record-group" id="{{.ID}}"{{if .Open}} open{{end}}>
 <summary class="record-group__head"><span class="record-group__title">{{.Title}}</span>{{with .Count}}<span class="record-group__count">{{.}}</span>{{end}}{{with .Note}}<span class="record-group__note">{{template "phrase" .}}</span>{{end}}</summary>
 <div class="record-group__body">
 {{- end}}
@@ -293,7 +297,7 @@
 {{- if $c.Result}}{{template "result" $c.Result}}
 {{- else if eq $column.Kind "measure"}}<span class="record-list__bar">{{template "meter-bar" $c.Bar}}</span>{{range $j, $v := $c.Values}}{{if $j}} <span class="record-list__unit">{{$v.Text}}</span>{{else}}<span class="record-list__number"{{if $c.None}} data-empty="true"{{end}}>{{$v.Text}}</span>{{end}}{{end}}
 {{- else if eq $column.Kind "number"}}<span class="record-list__number"{{if $c.None}} data-empty="true"{{end}}>{{template "words" $c.Values}}</span>
-{{- else if eq $column.Kind "clock"}}{{range $c.Values}}<time datetime="{{rfc3339 .At}}" title="{{.Age}}">{{.Text}}</time>{{end}}
+{{- else if eq $column.Kind "clock"}}{{range $c.Values}}<time datetime="{{rfc3339 .At}}" title="{{.Age}}" data-time="clock">{{.Text}}</time>{{end}}
 {{- else if eq $column.Kind "age"}}{{template "phrase" $c.Values}}
 {{- else if $c.Level}}<span class="level">{{template "level" $c.Level}}{{template "words" $c.Values}}</span>
 {{- else}}{{template "words" $c.Values}}{{end}}</td>
@@ -353,7 +357,7 @@
 {{with .}}
 <dl class="stat-group">
 {{- range .}}
-<div class="stat"><dt class="stat__label">{{.Label}}</dt><dd class="stat__value{{if .Words}} stat__value--words{{end}}">{{if .Words}}{{template "words" .Words}}{{else}}{{.Count}}{{with .Unit}} <span class="stat__unit">{{.}}</span>{{end}}{{end}}{{with .Note}}<span class="stat__note">{{.}}</span>{{end}}</dd></div>
+<div class="stat"><dt class="stat__label">{{.Label}}</dt><dd class="stat__value{{if .Words}} stat__value--words{{end}}">{{if .Words}}{{template "words" .Words}}{{else if not .At.IsZero}}<time datetime="{{rfc3339 .At}}" title="{{clock .At}}" data-time="age"><span class="stat__count" data-time-count>{{with .Count}}{{.}}{{end}}</span> <span class="stat__unit" data-time-unit>{{.Unit}}</span></time>{{else}}{{.Count}}{{with .Unit}} <span class="stat__unit">{{.}}</span>{{end}}{{end}}{{with .Note}}<span class="stat__note">{{template "phrase" .}}</span>{{end}}</dd></div>
 {{- end}}
 </dl>
 {{- end}}
@@ -409,7 +413,7 @@
 {{- end}}
 
 {{define "state-legend" -}}
-<details class="state-legend">
+<details class="state-legend" id="state-legend">
 <summary class="state-legend__summary">What the states{{if .Marks}} and the marks{{end}} mean</summary>
 <dl class="state-legend__list">
 {{- range .States}}
@@ -467,7 +471,7 @@
 {{- range .Rows}}
 <li class="criteria__item" id="{{.ID}}" data-result="{{.Result.Text}}">
 {{- if and $.Folded .Facts}}
-<details class="criteria__fold"{{if .Open}} open{{end}}>
+<details class="criteria__fold" id="{{.ID}}-facts"{{if .Open}} open{{end}}>
 <summary class="criteria__row"><span class="criteria__result">{{template "value" .Result}}</span><code class="criteria__id">{{.Code}}</code><span class="criteria__text">{{.Text}}</span></summary>
 {{template "criterion-facts" .Facts}}
 </details>
@@ -549,7 +553,7 @@
 {{- end}}
 
 {{define "graph" -}}
-<details class="work-package__graph disclosure"{{if .Open}} open{{end}}>
+<details class="work-package__graph disclosure" id="{{.ID}}"{{if .Open}} open{{end}}>
 <summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">{{.Summary}}</span></summary>
 <figure class="dependency-graph" aria-labelledby="{{.ID}}-caption" aria-describedby="{{.Describes}}">
 <figcaption class="dependency-graph__caption visually-hidden" id="{{.ID}}-caption">{{.Caption}}</figcaption>

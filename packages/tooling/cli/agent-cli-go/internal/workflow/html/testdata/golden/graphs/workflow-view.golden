@@ -1,4 +1,4 @@
-<details class="work-package__graph disclosure" open>
+<details class="work-package__graph disclosure" id="graph-workflow-view" open>
 <summary class="disclosure__summary work-package__graph-summary">Dependency graph <span class="work-package__graph-facts">what workflow-view holds</span></summary>
 <figure class="dependency-graph" aria-labelledby="graph-workflow-view-caption" aria-describedby="items-workflow-view">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-workflow-view-caption">Dependency graph of workflow-view</figcaption>

@@ -17,7 +17,11 @@
       ]
     }
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "internal/workflow/html/assets/js/core/**/*.js"
+  ],
   "references": [
     {
       "path": "../../../config/eslint-config-cli"

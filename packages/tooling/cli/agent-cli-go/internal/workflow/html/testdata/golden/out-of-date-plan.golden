@@ -7,7 +7,13 @@
 <title>Payments API</title>
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
-<script src="/_/live.js" defer></script>
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
 </head>
 <body>
 <svg class="status-mark-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -23,7 +29,7 @@
 <div class="site-header__inner">
 <a class="site-header__brand" href="/payments-api/">Payments API</a>
 <div class="header-tools">
-<div class="live" data-live hidden>
+<div class="live" data-live data-live-events="/_/events?since=7" hidden>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
 <button class="live__pause button button--secondary button--sm" type="button" data-live-pause aria-pressed="false"><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="live__label">Pause live updates</span></button>
@@ -39,8 +45,8 @@
 </header>
 <div class="layout">
 <div class="layout__banners">
-<div class="notice" data-tone="error" role="status" data-out-of-date>
-<p class="notice__body">This page shows the last valid read. The bundle is out of date since <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago): the latest read has 1 finding. <a href="/payments-api/findings/">See the findings</a>.</p>
+<div class="notice" data-tone="error" data-out-of-date>
+<p class="notice__body">This page shows the last valid read. The bundle is out of date since <time datetime="2026-11-20T12:00:00Z" data-time="clock">2026-11-20 12:00 UTC</time> (<time datetime="2026-11-20T12:00:00Z" title="2026-11-20 12:00 UTC" data-time="age">less than a minute ago</time>): the latest read has 1 finding. <a href="/payments-api/findings/">See the findings</a>.</p>
 </div>
 </div>
 <nav class="layout__nav sidebar-nav sidebar-nav--column" aria-label="Pages of this change">
@@ -71,7 +77,7 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
-<details class="layout__nav sidebar-nav sidebar-nav--narrow">
+<details class="layout__nav sidebar-nav sidebar-nav--narrow" id="narrow-nav">
 <summary class="sidebar-nav__summary"><span class="sidebar-nav__label">Pages of this change</span><span class="sidebar-nav__glance"><span class="visually-hidden">3 of 8 phases done</span><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></summary>
 <nav class="sidebar-nav__body" aria-label="Pages of this change">
 <h2 class="sidebar-nav__heading" id="narrow-nav-change">Change</h2>
@@ -97,9 +103,9 @@
 <h1 class="page-head__title">Payments API</h1>
 </div>
 <p class="page-head__lead">The shop takes payments through its own API.</p>
-<p class="page-head__meta"><span class="page-head__fact"><span class="badge">not verified</span></span><span class="visually-hidden">, </span><span class="page-head__fact">changed <time datetime="2026-11-03T10:00:00Z" title="2026-11-03 10:00 UTC">17 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/payments-api/flow/?focus=plan#flow-plan">Show in the flow</a></p>
+<p class="page-head__meta"><span class="page-head__fact"><span class="badge">not verified</span></span><span class="visually-hidden">, </span><span class="page-head__fact">changed <time datetime="2026-11-03T10:00:00Z" title="2026-11-03 10:00 UTC" data-time="age">17 days ago</time></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/payments-api/flow/?focus=plan#flow-plan">Show in the flow</a></p>
 </header>
-<details class="doc-contents">
+<details class="doc-contents" id="contents">
 <summary class="doc-contents__summary">On this page<span class="doc-contents__count">4 parts</span></summary>
 <nav aria-label="On this page">
 <ol class="doc-contents__list">
@@ -163,7 +169,7 @@
 <div class="facts__item"><dt class="facts__term">Concept ID</dt><dd class="facts__value"><code>plan</code></dd></div>
 <div class="facts__item"><dt class="facts__term">Skills to consult</dt><dd class="facts__value">none</dd></div>
 <div class="facts__item"><dt class="facts__term">File</dt><dd class="facts__value"><code>plan.md</code></dd></div>
-<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent writing-plan 7.0.0, <time datetime="2026-11-03T10:00:00Z">2026-11-03 10:00 UTC</time> (17 days ago)</dd></div>
+<div class="facts__item"><dt class="facts__term">Written by</dt><dd class="facts__value">agent writing-plan 7.0.0, <time datetime="2026-11-03T10:00:00Z" data-time="clock">2026-11-03 10:00 UTC</time> (<time datetime="2026-11-03T10:00:00Z" title="2026-11-03 10:00 UTC" data-time="age">17 days ago</time>)</dd></div>
 <div class="facts__item"><dt class="facts__term">Verified</dt><dd class="facts__value"><span class="badge">not verified</span></dd></div>
 </dl>
 </div>
@@ -175,7 +181,7 @@
 </main>
 </div>
 <footer class="page-footer">
-<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z" data-time="clock">2026-11-20 12:00 UTC</time> (<time datetime="2026-11-20T12:00:00Z" title="2026-11-20 12:00 UTC" data-time="age">less than a minute ago</time>). The viewer only reads the bundle.</p>
 </footer>
 </body>
 </html>

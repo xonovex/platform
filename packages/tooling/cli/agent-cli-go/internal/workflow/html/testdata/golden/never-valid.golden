@@ -7,7 +7,13 @@
 <title>Findings of payments-api: payments-api</title>
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
-<script src="/_/live.js" defer></script>
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
 </head>
 <body>
 <svg class="status-mark-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -23,7 +29,7 @@
 <div class="site-header__inner">
 <a class="site-header__brand" href="/payments-api/">payments-api</a>
 <div class="header-tools">
-<div class="live" data-live hidden>
+<div class="live" data-live data-live-events="/_/events?since=7" hidden>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
 <button class="live__pause button button--secondary button--sm" type="button" data-live-pause aria-pressed="false"><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="live__label">Pause live updates</span></button>
@@ -48,7 +54,7 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#findings"><span class="sidebar-nav__text">Findings</span></a></li>
 </ul>
 </nav>
-<details class="layout__nav sidebar-nav sidebar-nav--narrow">
+<details class="layout__nav sidebar-nav sidebar-nav--narrow" id="narrow-nav">
 <summary class="sidebar-nav__summary"><span class="sidebar-nav__label">Pages of this change</span></summary>
 <nav class="sidebar-nav__body" aria-label="Pages of this change">
 <h2 class="sidebar-nav__heading" id="narrow-nav-change">Change</h2>
@@ -70,7 +76,7 @@
 </div>
 <p class="page-head__lead">The latest read has 2 findings: 1 that fails, 1 that warns.</p>
 </header>
-<details class="doc-contents">
+<details class="doc-contents" id="contents">
 <summary class="doc-contents__summary">On this page<span class="doc-contents__count">1 part</span></summary>
 <nav aria-label="On this page">
 <ol class="doc-contents__list">
@@ -101,7 +107,7 @@
 </main>
 </div>
 <footer class="page-footer">
-<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z" data-time="clock">2026-11-20 12:00 UTC</time> (<time datetime="2026-11-20T12:00:00Z" title="2026-11-20 12:00 UTC" data-time="age">less than a minute ago</time>). The viewer only reads the bundle.</p>
 </footer>
 </body>
 </html>

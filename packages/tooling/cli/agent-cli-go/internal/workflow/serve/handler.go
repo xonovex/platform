@@ -1,7 +1,6 @@
 package serve
 
 import (
-	_ "embed"
 	"errors"
 	"fmt"
 	"net/http"
@@ -21,9 +20,6 @@ const pagePolicy = "default-src 'none'; script-src 'self'; style-src 'self'; fon
 // assetCache lets the browser keep an asset, because the name of an asset
 // holds the digest of the assets, so one name always serves the same bytes.
 const assetCache = "private, max-age=31536000, immutable"
-
-//go:embed live.js
-var script []byte
 
 // handler admits the requests of the session and routes them.
 type handler struct {
@@ -71,9 +67,6 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.events(w, r)
 	case path == route.Check:
 		h.check(w, r)
-	case path == route.Script:
-		header.Set("Content-Type", "text/javascript; charset=utf-8")
-		_, _ = w.Write(script)
 	case strings.HasPrefix(path, route.Assets):
 		h.asset(w, strings.TrimPrefix(path, route.Assets))
 	case strings.HasPrefix(path, route.Files):
@@ -152,13 +145,13 @@ func (h handler) asset(w http.ResponseWriter, name string) {
 }
 
 // events streams one event for each Snapshot the page has not shown. The
-// page names its version in the since parameter, and a browser that
+// page names its version in the URL of the stream, and a browser that
 // reconnects names the last event it received in Last-Event-ID; without
 // either the stream starts with the latest version.
 func (h handler) events(w http.ResponseWriter, r *http.Request) {
 	shown := r.Header.Get("Last-Event-ID")
 	if shown == "" {
-		shown = r.URL.Query().Get("since")
+		shown = route.ParseEvents(r.URL.Query())
 	}
 	controller := http.NewResponseController(w)
 	w.Header().Set("Content-Type", "text/event-stream")

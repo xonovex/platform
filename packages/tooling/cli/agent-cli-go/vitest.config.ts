@@ -15,6 +15,15 @@ export default defineConfig(
             functions: 95,
             lines: 95,
           },
+          // The core of the browser scripts is pure, so the unit tests reach
+          // every line. The browser specifications prove the modules that
+          // bind it to the page.
+          "internal/workflow/html/assets/js/core/**": {
+            statements: 100,
+            branches: 100,
+            functions: 100,
+            lines: 100,
+          },
         },
       },
     },

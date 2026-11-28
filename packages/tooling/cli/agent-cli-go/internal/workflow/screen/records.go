@@ -157,7 +157,9 @@ func (s site) plan(b *bundle, d document, p workflow.Plan) content {
 	closeOut := Stat{Label: "Close-out", Words: one(text("not written"))}
 	if c := b.View.Model.CloseOut; c != nil {
 		closeOut.Words = []Value{b.link(c.ID), closeOutResult(c.Result)}
-		closeOut.Note = "changed " + s.changed(b, c.Meta).Age
+		changed := s.changed(b, c.Meta)
+		changed.Text = "changed"
+		closeOut.Note = one(changed)
 		page.Criteria.Section.Note = []Value{text("The evidence of each criterion is in the "), link("close-out", b.documentURL(c.ID)+"#close-out-criteria"), text(".")}
 	}
 	page.Summary.Stats = []Stat{closeOut}
@@ -195,7 +197,7 @@ func (s site) closeOut(b *bundle, d document, c workflow.CloseOut) content {
 		names = append(names, x.Name)
 		page.Blockers.Items = append(page.Blockers.Items, Blocker{Name: x.Name, Kind: word(spoken(x.Kind), Neutral), Facts: []Fact{{Label: "Owner", Values: one(text(x.Owner))}, {Label: "Holds back", Values: texts(x.Gates)}}})
 	}
-	blockers.Note = joinAnd(names)
+	blockers.Note = note(joinAnd(names))
 	var register []ListRow
 	for _, x := range c.Register {
 		recorded := "not recorded"

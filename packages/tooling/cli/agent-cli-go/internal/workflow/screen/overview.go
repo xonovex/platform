@@ -42,6 +42,7 @@ type Overview struct {
 // count, the skill that takes it, the entries that show at once and the
 // entries behind a disclosure.
 type NeedGroup struct {
+	ID      string
 	Heading string
 	Skill   string
 	Entries []NeedEntry
@@ -133,16 +134,15 @@ func (s site) overview(b *bundle) content {
 	return content{head: h, body: page, outline: parts}
 }
 
-// runStat is the age of the latest run as a number with its unit, or in
-// words while the age has no number.
+// runStat is the age of the latest run as a number with its unit. An age of
+// less than a minute has no number, so its count is zero and its unit says
+// it whole.
 func runStat(at, now time.Time) Stat {
-	st := Stat{Label: "Latest run"}
-	if n, unit := elapsed(now.Sub(at)); !at.IsZero() && n > 0 {
-		st.Count, st.Unit = n, unit
-		return st
+	if at.IsZero() {
+		return Stat{Label: "Latest run", Words: []Value{instant(at, now)}}
 	}
-	st.Words = []Value{instant(at, now)}
-	return st
+	n, unit := elapsed(now.Sub(at))
+	return Stat{Label: "Latest run", Count: n, Unit: unit, At: at}
 }
 
 // workMeter is the work items of a change by state, the furthest state
@@ -236,7 +236,7 @@ func (s site) needGroups(b *bundle) []NeedGroup {
 			}
 		}
 		if len(entries) > 0 {
-			group := NeedGroup{Heading: n.verb + " " + count(len(entries), n.singular, n.plural), Skill: n.skill, Entries: entries}
+			group := NeedGroup{ID: anchor("needs", string(n.need)), Heading: n.verb + " " + count(len(entries), n.singular, n.plural), Skill: n.skill, Entries: entries}
 			if len(entries) > needsShown+1 {
 				group.Entries, group.More = entries[:needsShown], entries[needsShown:]
 			}
@@ -244,7 +244,7 @@ func (s site) needGroups(b *bundle) []NeedGroup {
 		}
 	}
 	if n := len(b.Findings); n > 0 {
-		out = append(out, NeedGroup{Heading: "Fix " + count(n, "finding", "findings") + " of the bundle", Entries: []NeedEntry{{Link: link("Findings of the latest read", b.sectionURL(findingsSection))}}})
+		out = append(out, NeedGroup{ID: "needs-findings", Heading: "Fix " + count(n, "finding", "findings") + " of the bundle", Entries: []NeedEntry{{Link: link("Findings of the latest read", b.sectionURL(findingsSection))}}})
 	}
 	return out
 }

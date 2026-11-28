@@ -3,12 +3,12 @@
 <section class="needs-panel" aria-labelledby="needs-you">
 <h2 class="needs-panel__title" id="needs-you">{{template "status-mark" "due"}}Needs you</h2>
 <ul class="needs-list">
-{{- range .}}
+{{- range $group := .}}
 <li class="needs-list__group">
 <div class="needs-list__head"><h3 class="needs-list__heading">{{.Heading}}</h3>{{with .Skill}}<code class="needs-list__skill">{{.}}</code>{{end}}</div>
 {{template "needs-entries" .Entries}}
 {{- with .More}}
-<details class="needs-list__more">
+<details class="needs-list__more" id="{{$group.ID}}-more">
 <summary class="needs-list__more-summary">{{len .}} more</summary>
 {{template "needs-entries" .}}
 </details>
@@ -23,7 +23,7 @@
 <div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="{{.Flow.URL}}">{{.Flow.Text}}</a></div>
 {{template "pipeline" .Phases}}
 {{- with .Counts}}
-<details class="state-legend">
+<details class="state-legend" id="phase-counts">
 <summary class="state-legend__summary">What the numbers count</summary>
 <dl class="state-legend__list">
 {{- range .}}

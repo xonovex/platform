@@ -7,7 +7,13 @@
 <title>Checkout pages</title>
 <link rel="stylesheet" href="/_/assets/DIGEST/style.css">
 <script src="/_/assets/DIGEST/chrome.js"></script>
-<script src="/_/live.js" defer></script>
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
 </head>
 <body>
 <svg class="status-mark-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -23,7 +29,7 @@
 <div class="site-header__inner">
 <a class="site-header__brand" href="/checkout-ui/">Checkout pages</a>
 <div class="header-tools">
-<div class="live" data-live hidden>
+<div class="live" data-live data-live-events="/_/events?since=7" hidden>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
 <button class="live__pause button button--secondary button--sm" type="button" data-live-pause aria-pressed="false"><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="live__label">Pause live updates</span></button>
@@ -65,7 +71,7 @@
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#activity"><span class="sidebar-nav__text">Latest activity</span></a></li>
 </ul>
 </nav>
-<details class="layout__nav sidebar-nav sidebar-nav--narrow">
+<details class="layout__nav sidebar-nav sidebar-nav--narrow" id="narrow-nav">
 <summary class="sidebar-nav__summary"><span class="sidebar-nav__label">Pages of this change</span><span class="sidebar-nav__glance"><span class="visually-hidden">1 of 8 phases done</span><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span></summary>
 <nav class="sidebar-nav__body" aria-label="Pages of this change">
 <h2 class="sidebar-nav__heading" id="narrow-nav-change">Change</h2>
@@ -90,7 +96,7 @@
 </div>
 <p class="page-head__lead">Plan is done. 1 thing needs you.</p>
 </header>
-<details class="doc-contents">
+<details class="doc-contents" id="contents">
 <summary class="doc-contents__summary">On this page<span class="doc-contents__count">4 parts</span></summary>
 <nav aria-label="On this page">
 <ol class="doc-contents__list">
@@ -108,7 +114,7 @@
 <li class="needs-list__group">
 <div class="needs-list__head"><h3 class="needs-list__heading">Settle 1 decision</h3><code class="needs-list__skill">settling-questions</code></div>
 <ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/checkout-ui/decisions/wallets-m3ab">Digital wallets</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-05T09:00:00Z" title="2026-11-05 09:00 UTC">15 days ago</time></span></li>
+<li class="needs-list__item"><span class="needs-list__link"><a href="/checkout-ui/decisions/wallets-m3ab">Digital wallets</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-05T09:00:00Z" title="2026-11-05 09:00 UTC" data-time="age">15 days ago</time></span></li>
 </ul>
 </li>
 </ul>
@@ -116,7 +122,7 @@
 <dl class="stat-group">
 <div class="stat"><dt class="stat__label">Phases done</dt><dd class="stat__value">1 <span class="stat__unit">of 8</span></dd></div>
 <div class="stat"><dt class="stat__label">Work items</dt><dd class="stat__value">0</dd></div>
-<div class="stat"><dt class="stat__label">Latest run</dt><dd class="stat__value">18 <span class="stat__unit">days ago</span></dd></div>
+<div class="stat"><dt class="stat__label">Latest run</dt><dd class="stat__value"><time datetime="2026-11-02T09:00:00Z" title="2026-11-02 09:00 UTC" data-time="age"><span class="stat__count" data-time-count>18</span> <span class="stat__unit" data-time-unit>days ago</span></time></dd></div>
 </dl>
 <section class="page-section" aria-labelledby="phases">
 <div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="/checkout-ui/flow/">Flow of the documents</a></div>
@@ -132,7 +138,7 @@
 <li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name">Close-out</span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
 </ol>
 </div>
-<details class="state-legend">
+<details class="state-legend" id="phase-counts">
 <summary class="state-legend__summary">What the numbers count</summary>
 <dl class="state-legend__list">
 <div class="state-legend__entry"><dt class="state-legend__term">Decisions</dt><dd class="state-legend__meaning">0 of 1 decision settled</dd></div>
@@ -146,13 +152,13 @@
 <section class="page-section" aria-labelledby="activity">
 <div class="page-section__head"><h2 class="page-section__title" id="activity">Latest activity</h2><a class="page-section__action" href="/checkout-ui/log/">Full log</a></div>
 <ol class="activity-list activity-list--brief">
-<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-02T09:00:00Z" title="2026-11-02 09:00 UTC">18 days ago</time></span><span class="activity-list__target"><a href="/checkout-ui/log/2026-11-02-recording-handoff-a2b3">Start the change</a></span><span class="activity-list__skill">recording-handoff</span></li>
+<li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-02T09:00:00Z" title="2026-11-02 09:00 UTC" data-time="age">18 days ago</time></span><span class="activity-list__target"><a href="/checkout-ui/log/2026-11-02-recording-handoff-a2b3">Start the change</a></span><span class="activity-list__skill">recording-handoff</span></li>
 </ol>
 </section>
 </main>
 </div>
 <footer class="page-footer">
-<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z">2026-11-20 12:00 UTC</time> (less than a minute ago). The viewer only reads the bundle.</p>
+<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z" data-time="clock">2026-11-20 12:00 UTC</time> (<time datetime="2026-11-20T12:00:00Z" title="2026-11-20 12:00 UTC" data-time="age">less than a minute ago</time>). The viewer only reads the bundle.</p>
 </footer>
 </body>
 </html>

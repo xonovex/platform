@@ -8,7 +8,10 @@
 <title>{{.Frame.Title}}</title>
 <link rel="stylesheet" href="{{.Style}}">
 <script src="{{.Chrome}}"></script>
-<script src="{{.Script}}" defer></script>
+{{- range .Imports}}
+<link rel="modulepreload" href="{{.}}">
+{{- end}}
+<script type="module" src="{{.Script}}" blocking="render"></script>
 </head>
 <body>
 <svg class="status-mark-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -24,7 +27,7 @@
 <div class="site-header__inner">
 <a class="site-header__brand" href="{{.Frame.Home}}">{{.Frame.Site}}</a>
 <div class="header-tools">
-<div class="live" data-live hidden>
+<div class="live" data-live data-live-events="{{.Events}}" hidden>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
 <button class="live__pause button button--secondary button--sm" type="button" data-live-pause aria-pressed="false"><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="live__label">Pause live updates</span></button>
@@ -42,12 +45,12 @@
 {{- if or .Frame.OutOfDate .Frame.Running}}
 <div class="layout__banners">
 {{- with .Frame.OutOfDate}}
-<div class="notice" data-tone="error" role="status" data-out-of-date>
+<div class="notice" data-tone="error" data-out-of-date>
 <p class="notice__body">This page shows the last valid read. The bundle is out of date since {{template "value" .Since}}: the latest read has {{.Findings}}. <a href="{{.URL}}">See the findings</a>.</p>
 </div>
 {{- end}}
 {{- if .Frame.Running}}
-<div class="notice" data-tone="info" role="status">
+<div class="notice" data-tone="info">
 <p class="notice__body">A run is writing to this bundle now.</p>
 </div>
 {{- end}}
@@ -60,7 +63,7 @@
 </nav>
 {{- end}}
 {{- if .Frame.Nav}}
-<details class="layout__nav sidebar-nav{{if not .Frame.Wide}} sidebar-nav--narrow{{end}}">
+<details class="layout__nav sidebar-nav{{if not .Frame.Wide}} sidebar-nav--narrow{{end}}" id="narrow-nav">
 <summary class="sidebar-nav__summary"><span class="sidebar-nav__label">{{template "sidebar-nav-name" .Frame}}</span>{{with .Frame.Phases}}<span class="sidebar-nav__glance"><span class="visually-hidden">{{$.Frame.Progress}}</span>{{range .}}{{template "status-mark" .Mark}}{{end}}</span>{{end}}</summary>
 <nav class="sidebar-nav__body" aria-label="{{template "sidebar-nav-name" .Frame}}">
 {{- template "sidebar-nav-lists" (pageLists .Frame)}}

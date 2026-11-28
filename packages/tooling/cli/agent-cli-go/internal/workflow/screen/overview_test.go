@@ -10,7 +10,7 @@ import (
 
 func TestAnOverviewGivesTheKeyNumbersOfTheChange(t *testing.T) {
 	o := build(t, refunds(t), "/").Body.(Overview)
-	want := []Stat{{Label: "Phases done", Count: 1, Unit: "of 8"}, {Label: "Work items", Count: 4}, {Label: "Latest run", Count: 5, Unit: "days ago"}}
+	want := []Stat{{Label: "Phases done", Count: 1, Unit: "of 8"}, {Label: "Work items", Count: 4}, {Label: "Latest run", Count: 5, Unit: "days ago", At: time.Date(2026, time.November, 15, 10, 0, 0, 0, time.UTC)}}
 	if !reflect.DeepEqual(o.Stats, want) {
 		t.Errorf("the stats are %+v", o.Stats)
 	}
@@ -25,14 +25,14 @@ func TestAChangeWithoutARunHasNoStatOfItsLatestRun(t *testing.T) {
 	}
 }
 
-func TestTheStatOfTheLatestRunIsANumberWithItsUnitOrWordsWithoutANumber(t *testing.T) {
+func TestTheStatOfTheLatestRunIsTheAgeOfItsInstantAsANumberWithItsUnit(t *testing.T) {
 	at := now.Add(-time.Hour)
 	for name, c := range map[string]struct {
 		at   time.Time
 		want Stat
 	}{
-		"an hour":             {at, Stat{Label: "Latest run", Count: 1, Unit: "hour ago"}},
-		"under a minute":      {now, Stat{Label: "Latest run", Words: []Value{{At: now, Age: "less than a minute ago"}}}},
+		"an hour":             {at, Stat{Label: "Latest run", Count: 1, Unit: "hour ago", At: at}},
+		"under a minute":      {now, Stat{Label: "Latest run", Unit: "less than a minute ago", At: now}},
 		"a time not recorded": {time.Time{}, Stat{Label: "Latest run", Words: []Value{text("not recorded")}}},
 	} {
 		if got := runStat(c.at, now); !reflect.DeepEqual(got, c.want) {

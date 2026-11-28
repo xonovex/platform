@@ -118,7 +118,6 @@ func TestEveryResponseSendsNoReferrer(t *testing.T) {
 		"page":      get("/"),
 		"missing":   get("/missing"),
 		"broken":    get("/broken"),
-		"script":    get(route.Script),
 		"asset":     get(route.Assets + "d1/style.css"),
 		"no asset":  get(route.Assets + "d0/style.css"),
 		"file":      get(route.FileURL(lone().Bundles[0].Name, "lead.svg")),
@@ -181,19 +180,6 @@ func TestTheFlowPageAnswersEachViewAtItsCanonicalURL(t *testing.T) {
 	}
 	if w := f.serve(get("/decisions/?phases=work&phases=decisions")); w.Code != http.StatusOK || w.Body.String() != "/work/plans/refunds /decisions/ 1" {
 		t.Errorf("another page ignores the query: status %d, body %q", w.Code, w.Body.String())
-	}
-}
-
-func TestTheLiveScriptListensToTheEventsOfTheServer(t *testing.T) {
-	f := newFixture(t, lone())
-	w := f.serve(get(route.Script))
-	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/javascript; charset=utf-8" || w.Body.String() != string(script) {
-		t.Fatalf("status %d, headers %v", w.Code, w.Header())
-	}
-	for _, want := range []string{`new EventSource("` + route.Events + `?since="`, `dataset.version`, `addEventListener("change"`, "location.reload()", `"[data-live]"`, `"[data-live-pause]"`, `"[data-live-status]"`, `"[data-live-reload]"`, "sessionStorage"} {
-		if !strings.Contains(string(script), want) {
-			t.Errorf("the script lacks %s", want)
-		}
 	}
 }
 

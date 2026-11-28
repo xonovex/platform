@@ -41,13 +41,16 @@ func init() {
 type Renderer struct{}
 
 // view is a page with what the layout needs besides it: the version of the
-// Snapshot and the URLs of the assets.
+// Snapshot, the URL of the event stream that names every later version, and
+// the URLs of the assets.
 type view struct {
 	screen.Page
 	Version uint64
+	Events  string
 	Style   string
 	Chrome  string
 	Script  string
+	Imports []string
 }
 
 // Page implements serve.Pages: the page of the Snapshot that the key names.
@@ -57,7 +60,7 @@ func (Renderer) Page(s snapshot.Snapshot, version uint64, key route.Page) ([]byt
 		return nil, false, nil
 	}
 	var out bytes.Buffer
-	err := templates[kindOf(p.Body)].ExecuteTemplate(&out, "layout", view{Page: p, Version: version, Style: siteAssets.style, Chrome: siteAssets.chrome, Script: route.Script})
+	err := templates[kindOf(p.Body)].ExecuteTemplate(&out, "layout", view{Page: p, Version: version, Events: route.EventsURL(version), Style: siteAssets.style, Chrome: siteAssets.chrome, Script: siteAssets.script, Imports: siteAssets.imports})
 	return out.Bytes(), err == nil, err
 }
 

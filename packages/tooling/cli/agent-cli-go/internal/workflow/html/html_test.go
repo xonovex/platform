@@ -9,6 +9,7 @@ import (
 	"path"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -256,7 +257,7 @@ func TestAKeyThatNamesNoPageOfTheSnapshotIsNotFound(t *testing.T) {
 
 func TestEveryPageLinksTheStylesheetAndTheScriptsAndNamesItsVersion(t *testing.T) {
 	page := rendered(t, refunds(t), "/")
-	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<script src="` + route.Script + `" defer></script>`, `<a class="skip-link" href="#main">`, `<main class="layout__main" id="main" tabindex="-1">`, `data-live hidden`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch`} {
+	for _, want := range []string{`<html lang="en" data-version="7">`, `<link rel="stylesheet" href="` + siteAssets.style + `">`, `<script src="` + siteAssets.chrome + `"></script>`, `<link rel="modulepreload" href="` + siteAssets.imports[0] + `">`, `<script type="module" src="` + siteAssets.script + `" blocking="render"></script>`, `data-live data-live-events="` + route.EventsURL(7) + `" hidden`, `<a class="skip-link" href="#main">`, `<main class="layout__main" id="main" tabindex="-1">`, `aria-label="Dark mode" aria-pressed="false" data-mode-switch`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
@@ -264,7 +265,7 @@ func TestEveryPageLinksTheStylesheetAndTheScriptsAndNamesItsVersion(t *testing.T
 }
 
 func TestTheAssetsOfThePagesAreServedUnderTheirDigest(t *testing.T) {
-	for _, link := range []string{siteAssets.style, siteAssets.chrome} {
+	for _, link := range append([]string{siteAssets.style, siteAssets.chrome, siteAssets.script}, siteAssets.imports...) {
 		if _, _, found := (Renderer{}).Asset(strings.TrimPrefix(link, route.Assets)); !found {
 			t.Errorf("%s is not an asset", link)
 		}
@@ -306,6 +307,39 @@ func TestEveryStylesheetOfTheAssetsIsABlockOfTheList(t *testing.T) {
 	}
 }
 
+func TestEveryScriptOfTheAssetsIsAModuleOfTheListAndImportsOnlyModulesOfTheList(t *testing.T) {
+	listed := map[string]bool{}
+	for _, module := range modules {
+		listed["assets/js/"+module] = true
+	}
+	imported := regexp.MustCompile(`(?m)^(?:import|export)\b[^;]*?\bfrom\s+"([^"]+)";`)
+	err := fs.WalkDir(assets, "assets/js", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		if !listed[name] {
+			t.Errorf("%s is no module of the list, so no page can load it", name)
+		}
+		delete(listed, name)
+		body, err := fs.ReadFile(assets, name)
+		for _, match := range imported.FindAllStringSubmatch(string(body), -1) {
+			if target := path.Join(path.Dir(name), match[1]); !strings.HasPrefix(match[1], ".") || !slices.Contains(modules, strings.TrimPrefix(target, "assets/js/")) {
+				t.Errorf("%s imports %s, which is no module of the list by a relative path", name, match[1])
+			}
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name := range listed {
+		t.Errorf("the list names %s, which the assets do not hold", name)
+	}
+	if modules[0] != "main.js" {
+		t.Errorf("the first module is %s, and the layout loads the first as the composition root", modules[0])
+	}
+}
+
 func TestTheAssetsNeedEveryFileTheyAreBuiltFrom(t *testing.T) {
 	system := fstest.MapFS{}
 	for _, name := range designSystem {
@@ -314,6 +348,9 @@ func TestTheAssetsNeedEveryFileTheyAreBuiltFrom(t *testing.T) {
 	system["design-system/"+fontsDir+"/A.woff2"] = &fstest.MapFile{Data: []byte("wOF2")}
 	system["design-system/"+fontsDir+"/README.md"] = &fstest.MapFile{Data: []byte("fonts")}
 	own := fstest.MapFS{"assets/css/intro.css": {Data: []byte("/* i */\n")}, "assets/chrome.js": {Data: []byte(";")}}
+	for _, module := range modules {
+		own["assets/js/"+module] = &fstest.MapFile{Data: []byte("export {};\n")}
+	}
 	for _, block := range blocks {
 		own["assets/css/"+block+".css"] = &fstest.MapFile{Data: []byte("b {\n  c: d;\n}\n\ne {}\n")}
 	}
@@ -323,13 +360,13 @@ func TestTheAssetsNeedEveryFileTheyAreBuiltFrom(t *testing.T) {
 		t.Fatal(err)
 	}
 	digest := path.Dir(strings.TrimPrefix(set.style, route.Assets))
-	if len(set.files) != 3 || set.files[digest+"/"+fontsDir+"/A.woff2"].mediaType != "font/woff2" || string(set.files[digest+"/style.css"].body) != strings.Repeat("a {}\n", len(designSystem))+joined {
+	if len(set.files) != 3+len(modules) || set.script != route.AssetURL(digest+"/js/main.js") || len(set.imports) != len(modules)-1 || set.files[digest+"/js/core/live.js"].mediaType != "text/javascript; charset=utf-8" || set.files[digest+"/"+fontsDir+"/A.woff2"].mediaType != "font/woff2" || string(set.files[digest+"/style.css"].body) != strings.Repeat("a {}\n", len(designSystem))+joined {
 		t.Errorf("the assets are %v", set.files)
 	}
 	for _, missing := range []struct {
 		files fstest.MapFS
 		name  string
-	}{{system, "design-system/tokens.css"}, {own, "assets/css/intro.css"}, {own, "assets/css/" + blocks[len(blocks)-1] + ".css"}, {own, "assets/chrome.js"}} {
+	}{{system, "design-system/tokens.css"}, {own, "assets/css/intro.css"}, {own, "assets/css/" + blocks[len(blocks)-1] + ".css"}, {own, "assets/chrome.js"}, {own, "assets/js/" + modules[len(modules)-1]}} {
 		saved := missing.files[missing.name]
 		delete(missing.files, missing.name)
 		if _, err := newAssets(system, own); err == nil {
@@ -442,7 +479,7 @@ func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T
 		}
 		page := rendered(t, snapshot.OfBundle(snapshot.Snapshot{}, read, now), "/work/refund-api-k3ne")
 		check := treeCheck.FindString(page)
-		when := `checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC">45 minutes ago</time>`
+		when := `checked <time datetime="2026-11-20T11:15:00Z" title="2026-11-20 11:15 UTC" data-time="age">45 minutes ago</time>`
 		if state.check == nil {
 			when = "never checked"
 		}
@@ -470,7 +507,7 @@ func TestTheValidationPageChecksEveryItemAndEachItemAndReturnsToIt(t *testing.T)
 
 func TestAPageOfAnOutOfDateBundleShowsTheBannerAndAFamilyLinksItsChanges(t *testing.T) {
 	page := rendered(t, outOfDate(t), "/payments-api/")
-	for _, want := range []string{`<div class="notice" data-tone="error" role="status" data-out-of-date>`, "The bundle is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a class="breadcrumb__link" href="/">Shop</a>`} {
+	for _, want := range []string{`<div class="notice" data-tone="error" data-out-of-date>`, "The bundle is out of date since", "the latest read has 1 finding", `<a href="/payments-api/findings/">See the findings</a>`, `<a class="breadcrumb__link" href="/">Shop</a>`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)
 		}
@@ -483,7 +520,7 @@ func TestAPageOfAnOutOfDateBundleShowsTheBannerAndAFamilyLinksItsChanges(t *test
 func TestARunInProgressIsShownOnEveryPageOfTheBundle(t *testing.T) {
 	s := refunds(t)
 	s.Bundles[0].RunChange = time.Date(2026, time.November, 20, 12, 0, 0, 0, time.UTC)
-	if page := rendered(t, s, "/log/"); !strings.Contains(page, "<div class=\"notice\" data-tone=\"info\" role=\"status\">\n<p class=\"notice__body\">A run is writing to this bundle now.</p>") {
+	if page := rendered(t, s, "/log/"); !strings.Contains(page, "<div class=\"notice\" data-tone=\"info\">\n<p class=\"notice__body\">A run is writing to this bundle now.</p>") {
 		t.Error("the page does not show the run")
 	}
 }
@@ -527,7 +564,7 @@ func TestAnAcceptedCriterionShowsAsAcceptedBesideItsFailedResult(t *testing.T) {
 				t.Errorf("%s lacks %s", name, want)
 			}
 		}
-		if folded := strings.Count(page, `<details class="criteria__fold" open>`); (name == "accepted-work-item") != (folded == 2) {
+		if folded := len(regexp.MustCompile(`<details class="criteria__fold" id="criterion-[a-z0-9-]+-facts" open>`).FindAllString(page, -1)); (name == "accepted-work-item") != (folded == 2) {
 			t.Errorf("%s has %d open rows", name, folded)
 		}
 	}

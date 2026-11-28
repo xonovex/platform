@@ -142,3 +142,13 @@ func TestAnAssetURLIsUnderTheAssetsPrefix(t *testing.T) {
 		t.Errorf("AssetURL = %q", got)
 	}
 }
+
+func TestAnEventsURLGivesBackTheVersionOfItsPage(t *testing.T) {
+	u, err := url.Parse(EventsURL(7))
+	if err != nil || u.Path != Events || ParseEvents(u.Query()) != "7" {
+		t.Errorf("EventsURL = %q, error %v", EventsURL(7), err)
+	}
+	if got := ParseEvents(url.Values{}); got != "" {
+		t.Errorf("a query without a version names %q", got)
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen"
 )
@@ -135,18 +136,23 @@ func TestAMeterListShowsEachRowWithItsBarAndItsFigureInWords(t *testing.T) {
 	}
 }
 
-func TestTheStatsShowACountWithItsUnitOrAValueInWords(t *testing.T) {
+func TestTheStatsShowACountWithItsUnitAValueInWordsOrTheAgeOfAnInstant(t *testing.T) {
+	at := time.Date(2026, 11, 12, 9, 30, 0, 0, time.UTC)
 	stats := []screen.Stat{
 		{Label: "Phases done", Count: 7, Unit: "of 8"},
-		{Label: "Work items", Count: 0, Note: "No work item is defined yet."},
-		{Label: "Close-out", Words: []screen.Value{{Text: "Close-out", URL: "/close-out"}, status("met", screen.Positive)}},
+		{Label: "Work items", Count: 0, Note: []screen.Value{{Text: "No work item is defined yet."}}},
+		{Label: "Close-out", Words: []screen.Value{{Text: "Close-out", URL: "/close-out"}, status("met", screen.Positive)}, Note: []screen.Value{{Text: "changed", At: at, Age: "5 days ago"}}},
+		{Label: "Latest run", Count: 5, Unit: "days ago", At: at},
+		{Label: "Latest run", Unit: "less than a minute ago", At: at},
 	}
 	got := partial(t, "stats", stats)
 	golden(t, "partials/stats", []byte(got+"\n"))
 	for _, want := range []string{
 		"<dl class=\"stat-group\">\n<div class=\"stat\"><dt class=\"stat__label\">Phases done</dt><dd class=\"stat__value\">7 <span class=\"stat__unit\">of 8</span></dd></div>",
 		`<div class="stat"><dt class="stat__label">Work items</dt><dd class="stat__value">0<span class="stat__note">No work item is defined yet.</span></dd></div>`,
-		`<div class="stat"><dt class="stat__label">Close-out</dt><dd class="stat__value stat__value--words"><a href="/close-out">Close-out</a> <span class="badge badge--green">met</span></dd></div>`,
+		`<div class="stat"><dt class="stat__label">Close-out</dt><dd class="stat__value stat__value--words"><a href="/close-out">Close-out</a> <span class="badge badge--green">met</span><span class="stat__note">changed <time datetime="2026-11-12T09:30:00Z" title="2026-11-12 09:30 UTC" data-time="age">5 days ago</time></span></dd></div>`,
+		`<dd class="stat__value"><time datetime="2026-11-12T09:30:00Z" title="2026-11-12 09:30 UTC" data-time="age"><span class="stat__count" data-time-count>5</span> <span class="stat__unit" data-time-unit>days ago</span></time></dd>`,
+		`<span class="stat__count" data-time-count></span> <span class="stat__unit" data-time-unit>less than a minute ago</span>`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the stats lack %s:\n%s", want, got)

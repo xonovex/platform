@@ -1,7 +1,7 @@
 import {spawn, type ChildProcess} from "node:child_process";
-import {mkdtemp, rm} from "node:fs/promises";
+import {cp, mkdtemp, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {join, resolve} from "node:path";
+import {basename, join, resolve} from "node:path";
 import {createInterface} from "node:readline";
 import {AxeBuilder} from "@axe-core/playwright";
 import {chromium, type Browser, type Page} from "playwright-core";
@@ -91,6 +91,27 @@ export async function visit(
   await page.locator("[data-live]:not([hidden])").waitFor();
 }
 
+/** Every page of the viewer that a link of the bundle leads to. */
+export async function pages(page: Page, base: string): Promise<string[]> {
+  const seen = new Set(["/"]);
+  const queue = ["/"];
+  for (let path = queue.shift(); path; path = queue.shift()) {
+    await visit(page, base + path, path);
+    const links = await page.$$eval("a[href]", (as) =>
+      as.map((a) => a.getAttribute("href") ?? ""),
+    );
+    for (const href of links) {
+      const url = new URL(href, base + path);
+      if (url.origin !== base || url.pathname.startsWith("/_/")) continue;
+      if (!seen.has(url.pathname)) {
+        seen.add(url.pathname);
+        queue.push(url.pathname);
+      }
+    }
+  }
+  return [...seen].toSorted();
+}
+
 /** Opens a viewer page, waits for its live controls and checks it. */
 export async function auditPage(
   page: Page,
@@ -118,11 +139,16 @@ export interface Harness {
   stop: () => Promise<void>;
   /** Starts a server of its own for the bundle. */
   serve: (bundle: string) => Promise<Viewer>;
-  /** Serves the bundle and opens a session in the color scheme. */
+  /** Copies the bundle below the root, so a spec can change its files. */
+  copy: (bundle: string) => Promise<string>;
+  /**
+   * Serves the bundle and opens a session in the color scheme, and in the
+   * time zone when the options name one.
+   */
   open: (
     bundle: string,
     scheme: Scheme,
-    options?: {javaScript?: boolean; phone?: boolean},
+    options?: {javaScript?: boolean; phone?: boolean; timezone?: string},
   ) => Promise<Session>;
 }
 
@@ -154,12 +180,21 @@ export function harness(): Harness {
       viewers.push(viewer);
       return viewer;
     },
+    async copy(bundle) {
+      const copy = join(
+        await mkdtemp(join(need(root), "bundle-")),
+        basename(bundle),
+      );
+      await cp(bundle, copy, {recursive: true});
+      return copy;
+    },
     async open(bundle, scheme, options) {
       const viewer = await self.serve(bundle);
       // A phone is the narrowest common screen, held upright, with touch.
       const context = await need(browser).newContext({
         colorScheme: scheme,
         javaScriptEnabled: options?.javaScript ?? true,
+        ...(options?.timezone && {timezoneId: options.timezone}),
         ...(options?.phone && {
           viewport: {width: 320, height: 640},
           isMobile: true,

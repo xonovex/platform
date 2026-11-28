@@ -80,7 +80,7 @@ func (s site) researchSection(b *bundle) content {
 	page := ResearchSection{
 		Summary: Summary{
 			Meters: []TitledMeter{questionMeter(c.Questions-c.Answered, c.Answered)},
-			Stats:  []Stat{{Label: "Research files", Count: len(m.Research)}, {Label: "Corrections", Count: len(corrections), Note: withDisposition(revised, len(corrections))}},
+			Stats:  []Stat{{Label: "Research files", Count: len(m.Research)}, {Label: "Corrections", Count: len(corrections), Note: note(withDisposition(revised, len(corrections)))}},
 			Note:   one(text(origin.Sentence)),
 		},
 		Files: Listing{
@@ -182,7 +182,7 @@ func (s site) researchFile(b *bundle, d document, r workflow.Research) content {
 			}
 		}
 	}
-	page.Summary.Stats = []Stat{{Label: "Kind", Words: one(text(r.Kind))}, {Label: "Roles", Count: len(r.Roles)}, {Label: "Page corrections", Count: len(corrections), Note: withDisposition(revised, len(corrections))}}
+	page.Summary.Stats = []Stat{{Label: "Kind", Words: one(text(r.Kind))}, {Label: "Roles", Count: len(r.Roles)}, {Label: "Page corrections", Count: len(corrections), Note: note(withDisposition(revised, len(corrections)))}}
 	var parts []NavEntry
 	if len(questions) > 0 {
 		page.Summary.Meters = []TitledMeter{questionMeter(open, len(questions)-open)}
