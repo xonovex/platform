@@ -6,13 +6,15 @@ import (
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
 // Frame is what every page shows around its head and body: the title of the
 // browser tab, the name of the change or family in the header, the
 // breadcrumb, the pages of the change, the parts of this page, the banners
-// and the instant of the read.
+// and the instant of the read. Wide gives the main column the whole width, so
+// the pages of the change stay a disclosure at every width.
 type Frame struct {
 	Title     string
 	Site      string
@@ -23,6 +25,7 @@ type Frame struct {
 	OutOfDate *OutOfDate
 	Running   bool
 	Read      Value
+	Wide      bool
 }
 
 // NavEntry is one entry of the side navigation: a page of the change with the
@@ -58,7 +61,7 @@ type place struct {
 
 // within puts the content of a page of the bundle in its frame.
 func (s site) within(b *bundle, at place, c content) Page {
-	f := Frame{Site: b.title(), Home: b.overviewURL(), Read: instant(s.snapshot.At, s.snapshot.At), Running: b.RunInProgress(), Outline: c.outline}
+	f := Frame{Site: b.title(), Home: b.overviewURL(), Read: instant(s.snapshot.At, s.snapshot.At), Running: b.RunInProgress(), Outline: c.outline, Wide: at.flow}
 	f.Title = c.head.Title
 	if c.head.Title != f.Site {
 		f.Title += ": " + f.Site
@@ -111,10 +114,10 @@ func (s site) familyTitle() string {
 	return path.Base(s.snapshot.Path)
 }
 
-// navigation lists the pages of a bundle: its overview, its sections, and its
-// plan and close-out where it has them, each section with the count of what
-// it lists and a note of what needs the reader; only the findings while no
-// read has been valid.
+// navigation lists the pages of a bundle: its overview, its flow with the
+// count of its current documents, its sections, and its plan and close-out
+// where it has them, each section with the count of what it lists and a note
+// of what needs the reader; only the findings while no read has been valid.
 func (b *bundle) navigation(at place) []NavEntry {
 	findings := NavEntry{Text: findingsSection.label, URL: b.sectionURL(findingsSection), Count: strconv.Itoa(len(b.Findings)), Current: at.section == findingsSection}
 	if b.View == nil {
@@ -148,7 +151,16 @@ func (b *bundle) navigation(at place) []NavEntry {
 		logSection:        len(v.Activity),
 		diagramsSection:   len(v.Diagrams) + len(v.Extensions),
 	}
-	out := []NavEntry{{Text: "Overview", URL: b.overviewURL(), Current: at.section == nil && at.document == nil && !at.flow}}
+	current := 0
+	for _, d := range v.Flow.Documents {
+		if !d.Old {
+			current++
+		}
+	}
+	out := []NavEntry{
+		{Text: "Overview", URL: b.overviewURL(), Current: at.section == nil && at.document == nil && !at.flow},
+		{Text: "Flow", URL: b.flowURL(route.FlowView{}, ""), Count: strconv.Itoa(current), Current: at.flow},
+	}
 	single := func(label string, id workflow.ConceptID, n string) {
 		out = append(out, NavEntry{Text: label, URL: b.documentURL(id), Note: n, Current: at.document != nil && at.document.meta.ID == id})
 	}

@@ -1,0 +1,94 @@
+/* The list says in words what the drawing shows: each box of the view under
+   its column, with every line that leaves it. */
+.flow-list {
+  margin: var(--sp-10) 0 0;
+  scroll-margin-top: var(--sp-20);
+}
+
+.flow-list__title {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-tight);
+}
+
+.flow-list__column {
+  margin: var(--sp-6) 0 0;
+}
+
+.flow-list__heading {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+}
+
+.flow-list__entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-list__entry {
+  padding-block: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+}
+
+.flow-list__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+
+.flow-list__kind {
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+.flow-list__state {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+.flow-list__action {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+.flow-list__links {
+  margin: var(--sp-2) 0 0;
+  padding: 0 0 0 var(--sp-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  list-style: disc;
+}
+
+.flow-list__link + .flow-list__link {
+  margin-top: var(--sp-1);
+}
+
+.flow-list__count {
+  margin: var(--sp-2) 0 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.flow-list__hidden {
+  margin: var(--sp-8) 0 0;
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  line-height: var(--lh-ui);
+}
+
+.flow-list__hidden-label {
+  font-weight: var(--fw-semibold);
+}

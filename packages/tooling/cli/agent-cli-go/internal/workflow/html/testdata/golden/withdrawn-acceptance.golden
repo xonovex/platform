@@ -36,6 +36,7 @@
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/"><span class="sidebar-nav__text">Overview</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/flow/"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">4</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">0</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/" aria-current="true"><span class="sidebar-nav__text">Decisions</span><span class="sidebar-nav__count">2</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__text">Plan</span></a></li>
@@ -73,6 +74,7 @@
 </div>
 <p class="page-head__lead">The first acceptance of the latency and the wallet results.</p>
 <p class="page-head__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>verified by dana<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-19T11:00:00Z" title="2026-11-19 11:00 UTC">25 hours ago</time></p>
+<p class="page-head__action"><a class="button button--secondary button--sm" href="/flow/?focus=decisions/credit-latency-first-m2qd#flow-decisions/credit-latency-first-m2qd">Show in the flow</a></p>
 </header>
 
 <div class="page-notices">

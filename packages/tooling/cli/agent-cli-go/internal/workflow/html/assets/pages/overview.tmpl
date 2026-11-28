@@ -31,7 +31,7 @@
 {{- end}}
 </section>
 <section class="page-section" aria-labelledby="phases">
-<h2 class="page-section__title" id="phases">Phases</h2>
+<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="{{.Flow.URL}}">{{.Flow.Text}}</a></div>
 <ol class="phase-list">
 {{- range $i, $p := .Phases}}
 <li class="phase-list__item" data-status="{{$p.Key}}"><span class="phase-list__number" aria-hidden="true">{{inc $i}}</span><span class="phase-list__name">{{template "value" $p.Name}}</span><span class="phase-list__status">{{template "value" $p.Status}}</span><span class="phase-list__fact">{{$p.Fact}}</span></li>

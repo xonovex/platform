@@ -44,15 +44,14 @@ type Control struct {
 
 // FlowFocus is the panel of a focus view: the focused document, its page,
 // how many documents its path holds on each side and how many the view hides
-// or dims, the options of the path and the link that clears the focus.
+// or dims, the rows of the options of the path (around, steps and rest) and
+// the link that clears the focus.
 type FlowFocus struct {
-	Box    FlowBox
-	Page   Value
-	Counts string
-	Around []Control
-	Steps  []Control
-	Rest   []Control
-	Clear  Value
+	Box     FlowBox
+	Page    Value
+	Counts  string
+	Options []ControlRow
+	Clear   Value
 }
 
 // FlowGraph is the drawing of a view: its caption, its size, the height of
@@ -71,8 +70,9 @@ type FlowGraph struct {
 }
 
 // FlowBand is one column of the drawing: its title, the number of documents
-// it shows, the link that folds or unfolds its groups, its place, and whether
-// it takes the second fill.
+// it shows, the link that folds or unfolds its groups, its place, the
+// baselines of its title and its fold link above the boxes, and whether it
+// takes the second fill.
 type FlowBand struct {
 	Column    snapshot.Column
 	Title     string
@@ -80,6 +80,8 @@ type FlowBand struct {
 	Fold      *Control
 	X         int
 	Width     int
+	TitleAt   graph.Point
+	FoldAt    graph.Point
 	Alternate bool
 }
 
@@ -163,11 +165,13 @@ type LegendLine struct {
 }
 
 // LegendBox is one role of a box: its tone, whether it is the panel of old
-// and outside documents, the focus or the dimmed rest, and what it means.
+// and outside documents, the focus or the dimmed rest, its name in words and
+// what it means.
 type LegendBox struct {
 	Tone    Tone
 	Old     bool
 	Focus   FocusRole
+	Name    string
 	Meaning string
 }
 
@@ -205,8 +209,11 @@ const (
 	flowLayerGap = 64
 	flowNodeGap  = 16
 	// flowHead is the room of the column titles: the title and the line of
-	// the fold link.
-	flowHead = 48
+	// the fold link, each on its baseline, from the inset of the band.
+	flowHead       = 48
+	flowTitleLine  = 20
+	flowFoldLine   = 38
+	flowTitleInset = 12
 )
 
 // columnTitles are the titles of the columns.
@@ -258,7 +265,7 @@ func (s site) flowPage(b *bundle, view route.FlowView) (content, bool) {
 	}
 	page.Graph = f.graph()
 	page.List = f.list()
-	page.Legend = f.legend()
+	page.Legend = f.legend(len(page.Graph.Clusters) > 0)
 	page.Hidden = f.hidden()
 	if sel.view.Focus != "" {
 		page.Focus = f.focus()
@@ -275,6 +282,11 @@ func (b *bundle) flowURL(view route.FlowView, key string) string {
 		return u
 	}
 	return u + "#" + route.FlowAnchor(key)
+}
+
+// flowLink is the link that shows a document in the flow, focused on it.
+func (b *bundle) flowLink(id workflow.ConceptID) Value {
+	return link("Show in the flow", b.flowURL(route.FlowView{Focus: id}, string(id)))
 }
 
 // controlsAnchor is the element ID of the controls, where a control link that

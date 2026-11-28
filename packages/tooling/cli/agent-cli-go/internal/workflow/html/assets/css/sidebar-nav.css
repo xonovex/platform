@@ -1,7 +1,8 @@
 /* Below 960px the navigation is a closed disclosure at the top of the main
    column. From 960px a browser that can style the content of a details
    element shows the navigation open and sticky without its summary; any
-   other browser keeps the disclosure. */
+   other browser keeps the disclosure. The folded navigation stays a
+   disclosure at every width. */
 .sidebar-nav {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -99,7 +100,7 @@
 
 @supports selector(::details-content) {
   @media (min-width: 960px) {
-    .sidebar-nav {
+    .sidebar-nav:not(.sidebar-nav--folded) {
       position: sticky;
       top: var(--sp-20);
       max-height: calc(100vh - var(--sp-20) - var(--sp-4));
@@ -108,19 +109,19 @@
       background: none;
     }
 
-    .sidebar-nav::details-content {
+    .sidebar-nav:not(.sidebar-nav--folded)::details-content {
       content-visibility: visible;
     }
 
-    .sidebar-nav__summary {
+    .sidebar-nav:not(.sidebar-nav--folded) .sidebar-nav__summary {
       display: none;
     }
 
-    .sidebar-nav__body {
+    .sidebar-nav:not(.sidebar-nav--folded) .sidebar-nav__body {
       padding: 0;
     }
 
-    .sidebar-nav__link {
+    .sidebar-nav:not(.sidebar-nav--folded) .sidebar-nav__link {
       min-height: 0;
       padding-block: var(--sp-2);
     }

@@ -40,3 +40,7 @@
   margin: 0;
   font-size: var(--fs-sm);
 }
+
+.status-panel__flow {
+  margin-inline-start: auto;
+}

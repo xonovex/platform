@@ -26,6 +26,37 @@ var functions = template.FuncMap{
 	"font":    func() int { return graph.FontSize },
 	"inc":     func(i int) int { return i + 1 },
 	"part":    func(id, title string) part { return part{ID: id, Title: title} },
+	"lines":   func(class string, lines []graph.Line) textLines { return textLines{Class: class, Lines: lines} },
+	"pill":    pillOf,
+}
+
+// textLines are the lines of text of one part of a box with the element
+// name of that part.
+type textLines struct {
+	Class string
+	Lines []graph.Line
+}
+
+// The size of the pill of a count on a line, for the digits of the extra
+// small font size.
+const (
+	pillHeight = 18
+	pillDigit  = 7
+	pillPad    = 6
+	// pillDrop is the distance from the middle of the pill down to the
+	// baseline of its digits.
+	pillDrop = 4
+)
+
+// pill is the rounded box of a count on a line around its label point, and
+// the baseline of the count.
+type pill struct {
+	X, Y, Width, Height, Radius, Baseline int
+}
+
+func pillOf(at graph.Point, label string) pill {
+	width := pillDigit*len(label) + 2*pillPad
+	return pill{X: at.X - width/2, Y: at.Y - pillHeight/2, Width: width, Height: pillHeight, Radius: pillHeight / 2, Baseline: at.Y + pillDrop}
 }
 
 // part is a part of a page: the id of its heading and the heading.

@@ -13,8 +13,8 @@ import (
 )
 
 // StatusPanel says where a work item, a verdict or a work package stands: the
-// state and its age, the next action, the track, facts of the state and the
-// last tree check.
+// state and its age, the next action, the track, facts of the state, the
+// last tree check and, for a work item, the link that shows it in the flow.
 type StatusPanel struct {
 	State Value
 	Age   Value
@@ -22,6 +22,7 @@ type StatusPanel struct {
 	Track []Step
 	Facts []Fact
 	Check *Check
+	Flow  Value
 }
 
 // Check is the last tree check of a work item: what it found, when, the
@@ -66,6 +67,7 @@ func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
 	} else {
 		page.Status = StatusPanel{State: itemState(snapshot.ItemDeprecated), Next: []Value{text("Nothing to do. The item is deprecated.")}}
 	}
+	page.Status.Flow = b.flowLink(w.ID)
 	page.Record = s.record(b, d, notices)
 	page.Criteria = b.criteria(w, item.Progress)
 	for _, id := range w.DependsOn {
@@ -236,6 +238,7 @@ func (s site) packageFile(b *bundle, d document, w workflow.WorkItem) content {
 			page.Status = StatusPanel{State: packageState(p.State), Next: b.packageNext(p.Next, len(packageOf(b, w.ID).Order()))}
 		}
 	}
+	page.Status.Flow = b.flowLink(w.ID)
 	for _, p := range s.packages(b) {
 		if p.ID == "package-"+slugOf(string(w.ID)) {
 			page.Package = p

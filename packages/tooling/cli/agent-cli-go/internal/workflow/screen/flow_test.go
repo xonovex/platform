@@ -12,6 +12,7 @@ import (
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen/flowtest"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen/graph"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
@@ -143,6 +144,70 @@ func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 	}
 	if f.Graph.Caption != "Flow of the documents" || f.Graph.Head != flowHead || f.Graph.Height <= f.Graph.Head || f.Graph.Width == 0 {
 		t.Errorf("the drawing is %+v", f.Graph)
+	}
+	if !page.Frame.Wide || page.Frame.Nav[1] != (NavEntry{Text: "Flow", URL: "/flow/", Count: "8", Current: true}) || page.Frame.Nav[0].Current {
+		t.Errorf("the frame of the flow page is wide %v with the navigation %+v", page.Frame.Wide, page.Frame.Nav)
+	}
+	if band := f.Graph.Bands[1]; band.TitleAt != (graph.Point{X: band.X + flowTitleInset, Y: flowTitleLine}) || band.FoldAt.Y != flowFoldLine {
+		t.Errorf("the titles of a band sit at %+v and %+v", band.TitleAt, band.FoldAt)
+	}
+}
+
+func TestEveryDocumentOfTheFlowLinksItsFocusView(t *testing.T) {
+	s := refunds(t)
+	overview := build(t, s, "/")
+	if overview.Frame.Wide || overview.Frame.Nav[1].Text != "Flow" || overview.Frame.Nav[1].Count != "22" || overview.Frame.Nav[1].Current {
+		t.Errorf("the navigation of the overview is %+v", overview.Frame.Nav)
+	}
+	if got := overview.Body.(Overview).Flow; got != link("Flow of the documents", "/flow/") {
+		t.Errorf("the overview links the flow with %+v", got)
+	}
+	if got := build(t, s, "/plan").Head.Action; got != link("Show in the flow", "/flow/?focus=plan#flow-plan") {
+		t.Errorf("the plan shows the flow with %+v", got)
+	}
+	if got := build(t, s, "/deliveries/refund-api-k3ne/commit-message").Head.Action.URL; got != "/flow/?focus=deliveries/refund-api-k3ne/commit-message#flow-deliveries/refund-api-k3ne/commit-message" {
+		t.Errorf("a commit message shows the flow at %q", got)
+	}
+	item := build(t, s, "/work/refund-api-k3ne")
+	if item.Head.Action.URL != "" || item.Body.(WorkItem).Status.Flow != link("Show in the flow", "/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne") {
+		t.Errorf("a work item shows the flow with %+v and %+v", item.Head.Action, item.Body.(WorkItem).Status.Flow)
+	}
+	if got := build(t, s, "/work/refund-bundle-p4kg").Body.(PackageFile).Status.Flow.URL; got != "/flow/?focus=work/refund-bundle-p4kg#flow-work/refund-bundle-p4kg" {
+		t.Errorf("a package file shows the flow at %q", got)
+	}
+	for _, p := range []string{"/log/2026-11-15-validating-work-item-66cz", "/notes/idea"} {
+		if got := build(t, s, p).Head.Action; got.URL != "" {
+			t.Errorf("%s, which the flow does not show, links %+v", p, got)
+		}
+	}
+}
+
+func TestTheFocusedDocumentKeepsItsColumn(t *testing.T) {
+	s := loyalty(t)
+	_, f := flowAt(t, s, "phases=plan,work&focus=decisions/points-latency-kept-q3fa")
+	if _, found := boxOf(f, "decisions/points-latency-kept-q3fa"); !found || f.Graph.Bands[0].Column != snapshot.DecisionsColumn {
+		t.Errorf("a focus in a hidden phase gives the bands %+v", f.Graph.Bands)
+	}
+	hide := f.Controls[0].Options[0]
+	if hide.Text != "Decisions: shown" || hide.Name != "Decisions: shown. Hide Decisions and clear the focus." || hide.Href != "/flow/?phases=plan,work#flow-controls" {
+		t.Errorf("the control of the column of the focus is %+v", hide)
+	}
+	self, _ := boxOf(f, "decisions/points-latency-kept-q3fa")
+	if self.FocusAt != "" || self.Focus != FocusSelf {
+		t.Errorf("the focused box links its focus view %q", self.FocusAt)
+	}
+}
+
+func TestALineOfAGroupGivesNoDetails(t *testing.T) {
+	_, f := flowAt(t, large(t), "")
+	research, _ := entryOf(f, "research/whole-bundle-view-rkrk")
+	if len(research.LeadsTo) == 0 {
+		t.Fatal("the research leads nowhere")
+	}
+	for _, l := range research.LeadsTo {
+		if strings.HasSuffix(l.Target.Text, " (group)") && l.Detail != nil {
+			t.Errorf("a line to a group gives the details %v", l.Detail)
+		}
 	}
 }
 
@@ -345,12 +410,16 @@ func TestTheLinksInsideAColumnAreCountedOrDrawn(t *testing.T) {
 	if _, found := lineOf(drawn, "work/points-api-r2xk", "work/points-email-t6jw"); !found {
 		t.Error("a drawn link inside a column has no line")
 	}
-	if got := drawn.Controls[2].Options[1]; got.Text != "Links inside a phase: drawn" || !got.Current || got.Href != "/flow/#flow-controls" {
-		t.Errorf("the inner control is %+v", got)
+	if got := drawn.Controls[2].Options; len(got) != 1 || got[0].Text != "Links inside a phase: drawn" || !got[0].Current || got[0].Href != "/flow/#flow-controls" {
+		t.Errorf("a bundle without old documents has the show controls %+v", got)
 	}
 	_, focused := flowAt(t, s, "inner=count&focus=work/points-api-r2xk")
-	if got := focused.Controls[2].Options[1]; got.Text != "Links inside a phase: counted" || got.Href != "/flow/?focus=work/points-api-r2xk#flow-controls" {
+	if got := focused.Controls[2].Options[0]; got.Text != "Links inside a phase: counted" || got.Href != "/flow/?focus=work/points-api-r2xk#flow-controls" {
 		t.Errorf("the inner control of a focus view is %+v", got)
+	}
+	_, named := flowAt(t, s, "old=show")
+	if got := named.Controls[2].Options[0]; got.Text != "Deprecated and corrected (0): shown" || !got.Current || got.Href != "/flow/#flow-controls" {
+		t.Errorf("a view that shows the old documents of a bundle without them has the control %+v", got)
 	}
 }
 
@@ -402,11 +471,11 @@ func TestTheRestOfAFocusIsHiddenOrDimmed(t *testing.T) {
 	if f == nil || f.Box.Eyebrow != "Focus: Work item" || f.Counts != "1 upstream, 3 downstream, 3 hidden. The work chain of each work item on the path comes with it." || f.Page != link("Open the page", "/work/points-api-r2xk") {
 		t.Fatalf("the focus panel is %+v", f)
 	}
-	if f.Clear != link("Clear the focus", "/flow/#flow-work/points-api-r2xk") || f.Around[1].Href != "/flow/?focus=work/points-api-r2xk&around=up#flow-work/points-api-r2xk" || !f.Around[0].Current {
-		t.Errorf("the focus links are %+v and %+v", f.Clear, f.Around)
+	if f.Clear != link("Clear the focus", "/flow/#flow-work/points-api-r2xk") || f.Options[0].Options[1].Href != "/flow/?focus=work/points-api-r2xk&around=up#flow-work/points-api-r2xk" || !f.Options[0].Options[0].Current {
+		t.Errorf("the focus links are %+v and %+v", f.Clear, f.Options[0])
 	}
-	if f.Steps[2].Href != "/flow/?focus=work/points-api-r2xk&steps=all#flow-work/points-api-r2xk" || !f.Steps[0].Current || f.Rest[1].Href != "/flow/?focus=work/points-api-r2xk&rest=dim#flow-work/points-api-r2xk" || !f.Rest[0].Current {
-		t.Errorf("the steps %+v and the rest %+v", f.Steps, f.Rest)
+	if len(f.Options) != 3 || f.Options[0].Label != "Around" || f.Options[1].Options[2].Href != "/flow/?focus=work/points-api-r2xk&steps=all#flow-work/points-api-r2xk" || !f.Options[1].Options[0].Current || f.Options[2].Options[1].Href != "/flow/?focus=work/points-api-r2xk&rest=dim#flow-work/points-api-r2xk" || !f.Options[2].Options[0].Current {
+		t.Errorf("the steps %+v and the rest %+v", f.Options[1], f.Options[2])
 	}
 	if got := hidden.Hidden; len(got) != 5 || got[0].Text != "3 documents off the path are hidden." || got[2].Text != "Show the rest dimmed." || got[4].Text != "Show 2 steps." {
 		t.Errorf("the hidden sentence is %+v", got)
@@ -602,7 +671,7 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 
 func TestTheLegendExplainsTheShownFamiliesAndTheRoles(t *testing.T) {
 	_, f := flowAt(t, refunds(t), "")
-	if len(f.Legend.Lines) != 4 || f.Legend.Lines[0] != (LegendLine{Family: route.FeedLinks, Name: "Solid line", Meaning: "Feeds: cites, corrects, answers, reviews, closes out, seeds"}) {
+	if len(f.Legend.Lines) != 4 || f.Legend.Lines[0] != (LegendLine{Family: route.FeedLinks, Name: "Solid line", Meaning: "Feeds (cites, corrects, answers, reviews, closes out, seeds)."}) {
 		t.Errorf("the legend lines are %+v", f.Legend.Lines)
 	}
 	if len(f.Legend.Boxes) != 5 || !f.Legend.Boxes[4].Old || len(f.Legend.Notes) != 3 {

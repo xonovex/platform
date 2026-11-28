@@ -1,0 +1,51 @@
+/* The panel of a focus view names the focused document with its words and
+   holds the options of its path as rows of controls. */
+.flow-focus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-6);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.flow-focus__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.flow-focus__eyebrow {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.flow-focus__title {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+  overflow-wrap: break-word;
+}
+
+.flow-focus__state {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.flow-focus__page {
+  margin-inline-start: auto;
+}
+
+.flow-focus__counts {
+  max-width: var(--content);
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.flow-focus__clear {
+  margin: 0;
+}

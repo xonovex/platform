@@ -228,12 +228,14 @@ func selectView(b *bundle, view route.FlowView) (selection, bool) {
 }
 
 // shownColumns are the columns that the view names, or every column with a
-// document that the view shows, in the order of the flow.
+// document that the view shows, in the order of the flow. The column of the
+// focused document is always shown.
 func (s *selection) shownColumns() []snapshot.Column {
 	var out []snapshot.Column
+	focus, focused := s.focusColumn()
 	for _, c := range snapshot.Columns {
 		if s.view.Phases != nil {
-			if slices.Contains(s.view.Phases, string(c)) {
+			if slices.Contains(s.view.Phases, string(c)) || focused && c == focus {
 				out = append(out, c)
 			}
 			continue
@@ -246,6 +248,20 @@ func (s *selection) shownColumns() []snapshot.Column {
 		}
 	}
 	return out
+}
+
+// focusColumn is the column of the focused document, if the view has one.
+func (s *selection) focusColumn() (snapshot.Column, bool) {
+	if s.view.Focus == "" {
+		return "", false
+	}
+	return s.items[s.byKey[string(s.view.Focus)]].doc.Column, true
+}
+
+// withoutFocus is the view without its focus and the options of the path.
+func withoutFocus(v route.FlowView) route.FlowView {
+	v.Focus, v.Around, v.Steps, v.DimRest = "", route.AroundBoth, 0, false
+	return v
 }
 
 // chainKinds are the links of the work chain, which a focus path takes

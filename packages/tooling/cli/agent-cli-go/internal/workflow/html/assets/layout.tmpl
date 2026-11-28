@@ -30,7 +30,7 @@
 </div>
 </div>
 </header>
-<div class="layout">
+<div class="layout{{if .Frame.Wide}} layout--wide{{end}}">
 {{- if or .Frame.OutOfDate .Frame.Running}}
 <div class="layout__banners">
 {{- with .Frame.OutOfDate}}
@@ -46,7 +46,7 @@
 </div>
 {{- end}}
 {{- if or .Frame.Nav .Frame.Outline}}
-<details class="layout__nav sidebar-nav">
+<details class="layout__nav sidebar-nav{{if .Frame.Wide}} sidebar-nav--folded{{end}}">
 <summary class="sidebar-nav__summary">{{if .Frame.Nav}}Pages of this change{{else}}On this page{{end}}</summary>
 <nav class="sidebar-nav__body" aria-label="{{if .Frame.Nav}}Pages of this change{{else}}On this page{{end}}">
 {{- with .Frame.Nav}}

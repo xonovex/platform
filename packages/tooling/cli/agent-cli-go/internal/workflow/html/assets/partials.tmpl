@@ -317,7 +317,8 @@
 <section class="status-panel" aria-labelledby="status" data-tone="{{.State.Tone}}">
 <h2 class="visually-hidden" id="status">Status</h2>
 <div class="status-panel__head"><span class="status-panel__state {{badge .State.Tone}}">{{.State.Text}}</span>
-{{- if not .Age.At.IsZero}}<span class="status-panel__age">changed {{template "age" .Age}}</span>{{end}}</div>
+{{- if not .Age.At.IsZero}}<span class="status-panel__age">changed {{template "age" .Age}}</span>{{end}}
+{{- with .Flow.URL}}<a class="status-panel__flow button button--secondary button--sm" href="{{.}}">{{$.Flow.Text}}</a>{{end}}</div>
 {{- with .Next}}
 <p class="status-panel__next">{{template "sentence" .}}</p>
 {{- end}}

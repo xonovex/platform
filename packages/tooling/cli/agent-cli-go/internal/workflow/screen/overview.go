@@ -6,6 +6,7 @@ import (
 
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
@@ -14,7 +15,8 @@ import (
 const latestRuns = 5
 
 // Overview is the overview of a change: what needs the reader, the state of
-// the work, the phases and the latest runs.
+// the work, the phases with the link to the flow of the documents, and the
+// latest runs.
 type Overview struct {
 	Needs    []NeedGroup
 	States   []StateCount
@@ -22,6 +24,7 @@ type Overview struct {
 	All      Value
 	Legend   Legend
 	Phases   []PhaseEntry
+	Flow     Value
 	Activity []Run
 	Log      Value
 }
@@ -111,7 +114,7 @@ var phaseSections = map[snapshot.PhaseName]*section{
 
 func (s site) overview(b *bundle) content {
 	v := b.View
-	page := Overview{States: stateCounts(v.Counts), All: link("All work", b.sectionURL(workSection)), Legend: legend(), Log: link("Full log", b.sectionURL(logSection))}
+	page := Overview{States: stateCounts(v.Counts), All: link("All work", b.sectionURL(workSection)), Legend: legend(), Flow: link("Flow of the documents", b.flowURL(route.FlowView{}, "")), Log: link("Full log", b.sectionURL(logSection))}
 	page.Needs = s.needGroups(b)
 	for _, p := range s.packages(b) {
 		line := PackageLine{Title: link(p.Title, b.sectionURL(workSection)+"#"+p.ID), State: p.State, Fact: count(len(p.Rows), "work item", "work items")}

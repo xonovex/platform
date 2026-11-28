@@ -1,6 +1,7 @@
 /* One column below 960px, where the side navigation folds into the top of
    the main column; two columns from 960px, a breakpoint of the design
-   system at which the work rows still have room. */
+   system at which the work rows still have room. The wide layout keeps one
+   column at every width, so a drawing has the whole container. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -28,6 +29,15 @@
 
   .layout__main {
     grid-column: 2;
+  }
+
+  .layout--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout--wide .layout__nav,
+  .layout--wide .layout__main {
+    grid-column: 1;
   }
 }
 

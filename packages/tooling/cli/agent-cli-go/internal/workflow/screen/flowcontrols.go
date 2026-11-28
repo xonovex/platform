@@ -31,6 +31,7 @@ func (f flowBuilder) controls() []ControlRow {
 	s := f.sel
 	phases := ControlRow{Label: "Phases"}
 	defaults := f.defaultColumns()
+	focus, focused := s.focusColumn()
 	for _, c := range snapshot.Columns {
 		shown := slices.Contains(s.columns, c)
 		if !shown && !slices.Contains(defaults, c) && !f.hasColumn(c) {
@@ -47,6 +48,14 @@ func (f flowBuilder) controls() []ControlRow {
 		}
 		if sameColumns(next, defaults) {
 			v.Phases = nil
+		}
+		if focused && c == focus {
+			// The focused document keeps its column, so hiding the column
+			// clears the focus.
+			ctl := toggle(columnTitles[c], shown, f.b.controlURL(withoutFocus(v)))
+			ctl.Name = columnTitles[c] + ": shown. Hide " + columnTitles[c] + " and clear the focus."
+			phases.Options = append(phases.Options, ctl)
+			continue
 		}
 		phases.Options = append(phases.Options, toggle(columnTitles[c], shown, f.b.controlURL(v)))
 	}
@@ -74,11 +83,14 @@ func (f flowBuilder) controls() []ControlRow {
 	if s.view.DrawsInner() {
 		inner.Inner, innerWord, innerAction = route.InnerCount, "drawn", "Count them."
 	}
-	oldTitle := "Deprecated and corrected (" + itoa(old) + ")"
-	show := ControlRow{Label: "Show", Options: []Control{
-		{Text: oldTitle + ": " + shownWord(s.view.Old), Name: count(old, "deprecated or corrected document", "deprecated and corrected documents") + ": " + shownWord(s.view.Old) + ". " + map[bool]string{true: "Hide", false: "Show"}[s.view.Old] + " them.", Href: f.b.controlURL(withOld), Current: s.view.Old},
-		{Text: "Links inside a phase: " + innerWord, Name: "Links inside a phase: " + innerWord + ". " + innerAction, Href: f.b.controlURL(inner), Current: s.view.DrawsInner()},
-	}}
+	show := ControlRow{Label: "Show"}
+	// A bundle without old documents has nothing for the toggle to show,
+	// unless the view names it.
+	if old > 0 || s.view.Old {
+		oldTitle := "Deprecated and corrected (" + itoa(old) + ")"
+		show.Options = append(show.Options, Control{Text: oldTitle + ": " + shownWord(s.view.Old), Name: count(old, "deprecated or corrected document", "deprecated and corrected documents") + ": " + shownWord(s.view.Old) + ". " + map[bool]string{true: "Hide", false: "Show"}[s.view.Old] + " them.", Href: f.b.controlURL(withOld), Current: s.view.Old})
+	}
+	show.Options = append(show.Options, Control{Text: "Links inside a phase: " + innerWord, Name: "Links inside a phase: " + innerWord + ". " + innerAction, Href: f.b.controlURL(inner), Current: s.view.DrawsInner()})
 	byRule, unfolded, folded := s.view, s.view, s.view
 	byRule.Fold, byRule.Open, byRule.Closed = route.FoldByRule, nil, nil
 	unfolded.Fold, unfolded.Open, unfolded.Closed = route.FoldNone, nil, nil
@@ -133,13 +145,14 @@ func (f flowBuilder) focus() *FlowFocus {
 		counts += " The work chain of each work item on the path comes with it."
 	}
 	out := &FlowFocus{Box: box, Page: link("Open the page", box.Href), Counts: counts}
+	around, steps, rest := ControlRow{Label: "Around"}, ControlRow{Label: "Steps"}, ControlRow{Label: "Rest"}
 	for _, a := range []struct {
 		around route.Around
 		text   string
 	}{{route.AroundBoth, "Upstream and downstream"}, {route.AroundUp, "Upstream only"}, {route.AroundDown, "Downstream only"}} {
 		v := s.view
 		v.Around = a.around
-		out.Around = append(out.Around, Control{Text: a.text, Href: f.b.flowURL(v, key), Current: s.view.Around == a.around})
+		around.Options = append(around.Options, Control{Text: a.text, Href: f.b.flowURL(v, key), Current: s.view.Around == a.around})
 	}
 	for _, n := range []struct {
 		steps int
@@ -147,7 +160,7 @@ func (f flowBuilder) focus() *FlowFocus {
 	}{{1, "1 step"}, {2, "2 steps"}, {route.AllSteps, "All steps"}} {
 		v := s.view
 		v.Steps = n.steps
-		out.Steps = append(out.Steps, Control{Text: n.text, Href: f.b.flowURL(v, key), Current: s.view.StepCount() == n.steps})
+		steps.Options = append(steps.Options, Control{Text: n.text, Href: f.b.flowURL(v, key), Current: s.view.StepCount() == n.steps})
 	}
 	for _, r := range []struct {
 		dim  bool
@@ -155,11 +168,10 @@ func (f flowBuilder) focus() *FlowFocus {
 	}{{false, "Hide the rest"}, {true, "Show the rest dimmed"}} {
 		v := s.view
 		v.DimRest = r.dim
-		out.Rest = append(out.Rest, Control{Text: r.text, Href: f.b.flowURL(v, key), Current: s.view.DimRest == r.dim})
+		rest.Options = append(rest.Options, Control{Text: r.text, Href: f.b.flowURL(v, key), Current: s.view.DimRest == r.dim})
 	}
-	clear := s.view
-	clear.Focus, clear.Around, clear.Steps, clear.DimRest = "", route.AroundBoth, 0, false
-	out.Clear = link("Clear the focus", f.b.flowURL(clear, key))
+	out.Options = []ControlRow{around, steps, rest}
+	out.Clear = link("Clear the focus", f.b.flowURL(withoutFocus(s.view), key))
 	return out
 }
 

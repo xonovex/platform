@@ -58,9 +58,22 @@ func golden(t *testing.T, name string, got []byte) {
 	}
 }
 
-// pageAt parses the URL path as the server does and renders its page.
-func pageAt(s snapshot.Snapshot, version uint64, p string) ([]byte, bool, error) {
+// keyOf parses a URL path and its query as the server does: the query of the
+// flow page must be its canonical view.
+func keyOf(s snapshot.Snapshot, u string) (route.Page, bool) {
+	p, query, _ := strings.Cut(u, "?")
 	key, found := route.Parse(p, s.Family != nil)
+	if !found || key.Kind != route.Flow {
+		return key, found
+	}
+	view, canonical, valid := route.ParseFlow(query)
+	key.View = view
+	return key, valid && canonical
+}
+
+// pageAt parses the URL as the server does and renders its page.
+func pageAt(s snapshot.Snapshot, version uint64, u string) ([]byte, bool, error) {
+	key, found := keyOf(s, u)
 	if !found {
 		return nil, false, nil
 	}
@@ -77,42 +90,48 @@ func rendered(t *testing.T, s snapshot.Snapshot, p string) string {
 }
 
 func TestTheGoldenPagesOfTheBundleAndTheFamily(t *testing.T) {
-	r, f, l := refunds(t), shop(t), loyalty(t)
+	r, f, l, big := refunds(t), shop(t), loyalty(t), large()
 	for name, page := range map[string]struct {
 		s snapshot.Snapshot
 		p string
 	}{
-		"overview":          {r, "/"},
-		"research":          {r, "/research/"},
-		"decisions":         {r, "/decisions/"},
-		"critiques":         {r, "/critiques/"},
-		"work":              {r, "/work/"},
-		"validation":        {r, "/verdicts/"},
-		"delivery":          {r, "/deliveries/"},
-		"log":               {r, "/log/"},
-		"diagrams":          {r, "/diagrams/"},
-		"findings":          {r, "/findings/"},
-		"plan":              {r, "/plan"},
-		"close-out":         {r, "/close-out"},
-		"hostile-decision":  {r, "/decisions/hostile-hst2"},
-		"work-item":         {r, "/work/refund-api-k3ne"},
-		"work-package":      {r, "/work/refund-bundle-p4kg"},
-		"notes":             {r, "/implementation/refund-api-k3ne/notes"},
-		"research-file":     {r, "/research/refund-sources-again-r2d2"},
-		"critique-file":     {r, "/critiques/refund-plan-phue"},
-		"log-entry":         {r, "/log/2026-11-15-validating-work-item-66cz"},
-		"commit-message":    {r, "/deliveries/refund-api-k3ne/commit-message"},
-		"extension":         {r, "/notes/idea"},
-		"accepted-work":     {l, "/work/"},
-		"accepted-overview": {l, "/"},
-		"package-file":      {l, "/work/points-rollout-h4nb"},
-		"family":            {f, "/"},
-		"member-overview":   {f, "/checkout-ui/"},
-		"never-valid":       {neverValid(t), "/payments-api/"},
-		"invalid-member":    {neverValid(t), "/"},
-		"out-of-date-plan":  {outOfDate(t), "/payments-api/plan"},
-		"invalid-roadmap":   {invalidRoadmap(t), "/"},
-		"out-of-date-roads": {outOfDateRoadmap(t), "/"},
+		"overview":                      {r, "/"},
+		"research":                      {r, "/research/"},
+		"decisions":                     {r, "/decisions/"},
+		"critiques":                     {r, "/critiques/"},
+		"work":                          {r, "/work/"},
+		"validation":                    {r, "/verdicts/"},
+		"delivery":                      {r, "/deliveries/"},
+		"log":                           {r, "/log/"},
+		"diagrams":                      {r, "/diagrams/"},
+		"findings":                      {r, "/findings/"},
+		"plan":                          {r, "/plan"},
+		"close-out":                     {r, "/close-out"},
+		"hostile-decision":              {r, "/decisions/hostile-hst2"},
+		"work-item":                     {r, "/work/refund-api-k3ne"},
+		"work-package":                  {r, "/work/refund-bundle-p4kg"},
+		"notes":                         {r, "/implementation/refund-api-k3ne/notes"},
+		"research-file":                 {r, "/research/refund-sources-again-r2d2"},
+		"critique-file":                 {r, "/critiques/refund-plan-phue"},
+		"log-entry":                     {r, "/log/2026-11-15-validating-work-item-66cz"},
+		"commit-message":                {r, "/deliveries/refund-api-k3ne/commit-message"},
+		"extension":                     {r, "/notes/idea"},
+		"accepted-work":                 {l, "/work/"},
+		"accepted-overview":             {l, "/"},
+		"package-file":                  {l, "/work/points-rollout-h4nb"},
+		"flow-order-refunds":            {lone(t, "order-refunds"), "/flow/"},
+		"flow-every-type":               {r, "/flow/"},
+		"flow-loyalty-points":           {l, "/flow/"},
+		"flow-loyalty-points-focus":     {l, "/flow/?focus=work/points-api-r2xk"},
+		"flow-large-default":            {big, "/flow/"},
+		"flow-large-unfolded-decisions": {big, "/flow/?open=decisions:settled"},
+		"family":                        {f, "/"},
+		"member-overview":               {f, "/checkout-ui/"},
+		"never-valid":                   {neverValid(t), "/payments-api/"},
+		"invalid-member":                {neverValid(t), "/"},
+		"out-of-date-plan":              {outOfDate(t), "/payments-api/plan"},
+		"invalid-roadmap":               {invalidRoadmap(t), "/"},
+		"out-of-date-roads":             {outOfDateRoadmap(t), "/"},
 	} {
 		golden(t, name, []byte(rendered(t, page.s, page.p)))
 	}
@@ -155,11 +174,15 @@ func outOfDateRoadmap(t *testing.T) snapshot.Snapshot {
 var href = regexp.MustCompile(`(?:href|src)="([^"]*)"`)
 
 // crawl renders the page at the root of the Snapshot and every page that a
-// page links, and fails on a link inside the site that leads to no page. It
-// returns the pages by their path.
+// page links, and fails on a link inside the site that leads to no page. A
+// link with a query is a view of the flow, and the views multiply: the crawl
+// follows the links of a view only when they have no query, and renders the
+// views that a view links without following their links. It returns the
+// pages by their URL.
 func crawl(t *testing.T, s snapshot.Snapshot) map[string]string {
 	t.Helper()
 	pages := map[string]string{}
+	checked := map[string]bool{}
 	queue := []string{"/"}
 	for len(queue) > 0 {
 		p := queue[0]
@@ -175,8 +198,18 @@ func crawl(t *testing.T, s snapshot.Snapshot) map[string]string {
 		pages[p] = string(page)
 		for _, m := range href.FindAllStringSubmatch(string(page), -1) {
 			target, _, _ := strings.Cut(strings.ReplaceAll(m[1], "&amp;", "&"), "#")
-			if strings.HasPrefix(target, "/") && !strings.HasPrefix(target, "/_/") && !strings.HasPrefix(target, "//") {
+			if !strings.HasPrefix(target, "/") || strings.HasPrefix(target, "/_/") || strings.HasPrefix(target, "//") {
+				continue
+			}
+			if !strings.Contains(p, "?") || !strings.Contains(target, "?") {
 				queue = append(queue, target)
+				continue
+			}
+			if _, seen := pages[target]; !seen && !checked[target] {
+				checked[target] = true
+				if _, found, err := pageAt(s, 7, target); err != nil || !found {
+					t.Errorf("%s links %s: found %v, error %v", p, target, found, err)
+				}
 			}
 		}
 	}
@@ -187,7 +220,7 @@ func TestEveryLinkOfEveryPageLeadsToAPageAndEveryKindIsRendered(t *testing.T) {
 	kinds := map[string]bool{}
 	for _, s := range []snapshot.Snapshot{refunds(t), shop(t), neverValid(t), outOfDate(t), credit(t), loyalty(t)} {
 		for p := range crawl(t, s) {
-			key, _ := route.Parse(p, s.Family != nil)
+			key, _ := keyOf(s, p)
 			page, _ := screen.Build(s, key)
 			kinds[kindOf(page.Body)] = true
 		}

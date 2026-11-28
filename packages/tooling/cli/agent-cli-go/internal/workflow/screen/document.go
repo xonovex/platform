@@ -67,9 +67,17 @@ func (s site) documentPage(b *bundle, d document) content {
 }
 
 // head is the head of a document page: its kind and concept ID, its title,
-// its description and the meta line of its origin and age.
+// its description, the meta line of its origin and age, and the link that
+// shows it in the flow.
 func (s site) head(b *bundle, d document) Head {
 	h := Head{Eyebrow: []Value{text(d.kind), code(string(d.meta.ID))}, Title: d.meta.Header.Title}
+	// A work item has the link in its status panel, and the flow shows no log
+	// entry and no extension document.
+	switch d.typed.(type) {
+	case workflow.WorkItem, workflow.LogEntry, snapshot.Extension:
+	default:
+		h.Action = b.flowLink(d.meta.ID)
+	}
 	if d.meta.Header.Description != "" {
 		h.Lead = []Value{text(d.meta.Header.Description)}
 	}

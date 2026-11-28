@@ -41,6 +41,7 @@
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/"><span class="sidebar-nav__text">Overview</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/flow/"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">3</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">0</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/decisions/"><span class="sidebar-nav__text">Decisions</span><span class="sidebar-nav__count">1</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/payments-api/plan" aria-current="page"><span class="sidebar-nav__text">Plan</span></a></li>
@@ -78,6 +79,7 @@
 </div>
 <p class="page-head__lead">The shop takes payments through its own API.</p>
 <p class="page-head__meta">written by agent<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>not verified<span class="visually-hidden">, </span><span aria-hidden="true"> · </span>changed <time datetime="2026-11-03T10:00:00Z" title="2026-11-03 10:00 UTC">17 days ago</time></p>
+<p class="page-head__action"><a class="button button--secondary button--sm" href="/payments-api/flow/?focus=plan#flow-plan">Show in the flow</a></p>
 </header>
 
 <section class="page-section" aria-labelledby="success-criteria">

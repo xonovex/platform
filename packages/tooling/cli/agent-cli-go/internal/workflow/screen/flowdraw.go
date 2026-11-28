@@ -51,6 +51,8 @@ func (f flowBuilder) box(i int) FlowBox {
 			out.Kind = MissingBox
 		case it.seed > 0:
 			out.Kind = SeedBox
+		case sb.role == FocusSelf:
+			out.Kind = DocumentBox
 		default:
 			out.Kind = DocumentBox
 			at := f.sel.view
@@ -187,7 +189,7 @@ func (f flowBuilder) graph() FlowGraph {
 				n += len(b.items)
 			}
 		}
-		out.Bands = append(out.Bands, FlowBand{Column: c, Title: columnTitles[c], Count: n, Fold: f.columnFold(c), X: lay.Bands[i].Start, Width: lay.Bands[i].Size, Alternate: i%2 == 1})
+		out.Bands = append(out.Bands, FlowBand{Column: c, Title: columnTitles[c], Count: n, Fold: f.columnFold(c), X: lay.Bands[i].Start, Width: lay.Bands[i].Size, TitleAt: graph.Point{X: lay.Bands[i].Start + flowTitleInset, Y: flowTitleLine}, FoldAt: graph.Point{X: lay.Bands[i].Start + flowTitleInset, Y: flowFoldLine}, Alternate: i%2 == 1})
 	}
 	for i, c := range clusters {
 		out.Clusters = append(out.Clusters, FlowCluster{Title: c.Title, Fold: folds[i], Box: lay.Clusters[i]})
@@ -363,10 +365,14 @@ func (f flowBuilder) list() []FlowColumnList {
 	return out
 }
 
-// leads is one line in the words of the list.
+// leads is one line in the words of the list. A line from or to a group
+// gives no details: the unfolded group gives each link with its own.
 func (f flowBuilder) leads(l selLine) FlowLeads {
 	kinds, details, words := f.summary(l)
 	to := f.boxes[l.to]
+	if to.Kind == GroupBox || f.boxes[l.from].Kind == GroupBox {
+		details = nil
+	}
 	name := to.Title
 	if to.Kind == GroupBox {
 		name += " (group)"
@@ -374,29 +380,32 @@ func (f flowBuilder) leads(l selLine) FlowLeads {
 	return FlowLeads{To: to.Key, Target: Value{Text: name, URL: to.Href}, Kinds: kinds, Detail: details, Count: len(l.links), Words: words, Inside: l.inside}
 }
 
-// legend explains the line styles of the families of the view and the roles
-// of the boxes.
-func (f flowBuilder) legend() FlowLegend {
+// legend explains the line styles of the families of the view, the roles of
+// the boxes and the frame of a package when the drawing has one.
+func (f flowBuilder) legend(clusters bool) FlowLegend {
 	var out FlowLegend
 	for _, family := range route.LinkFamilies {
 		if slices.Contains(f.sel.view.Families(), family) {
 			n := familyNames[family]
-			out.Lines = append(out.Lines, LegendLine{Family: family, Name: n.style, Meaning: n.name + ": " + n.meaning})
+			out.Lines = append(out.Lines, LegendLine{Family: family, Name: n.style, Meaning: n.name + " (" + n.meaning + ")."})
 		}
 	}
 	out.Boxes = []LegendBox{
-		{Tone: Attention, Meaning: "An action is due."},
-		{Tone: Risk, Meaning: "Failing."},
-		{Tone: Positive, Meaning: "Done, or in force."},
-		{Tone: Neutral, Meaning: "Waiting, or nothing to do."},
-		{Tone: Neutral, Old: true, Meaning: "Deprecated, corrected, or not in the bundle."},
+		{Tone: Attention, Name: "Blue box", Meaning: "An action is due."},
+		{Tone: Risk, Name: "Red box with a dashed border", Meaning: "Failing."},
+		{Tone: Positive, Name: "Green box", Meaning: "Done, or in force."},
+		{Tone: Neutral, Name: "Plain box", Meaning: "Waiting, or nothing to do."},
+		{Tone: Neutral, Old: true, Name: "Grey box", Meaning: "Deprecated, corrected, or not in the bundle."},
 	}
 	if f.sel.view.Focus != "" {
-		out.Boxes = append(out.Boxes, LegendBox{Tone: Neutral, Focus: FocusSelf, Meaning: "The focused document."})
+		out.Boxes = append(out.Boxes, LegendBox{Tone: Neutral, Focus: FocusSelf, Name: "Thick border", Meaning: "The focused document."})
 		if f.sel.view.DimRest {
-			out.Boxes = append(out.Boxes, LegendBox{Tone: Neutral, Focus: FocusRest, Meaning: "Off the path of the focus."})
+			out.Boxes = append(out.Boxes, LegendBox{Tone: Neutral, Focus: FocusRest, Name: "Dimmed box", Meaning: "Off the path of the focus."})
 		}
 		out.Notes = append(out.Notes, "A thick line lies on the path of the focus.")
+	}
+	if clusters {
+		out.Notes = append(out.Notes, "A dotted frame holds the work items of one package.")
 	}
 	out.Notes = append(out.Notes, "A number on a line: the line stands for that many links.", "A group has the tone of its most urgent document.", "An arrowhead marks the downstream document, also on a line that leads back to an earlier phase.")
 	return out

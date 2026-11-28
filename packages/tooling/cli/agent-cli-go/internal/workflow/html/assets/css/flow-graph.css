@@ -1,0 +1,204 @@
+/* The drawing keeps the size its text is laid out for and scrolls both ways
+   in its own focusable region. The columns alternate between the canvas and
+   the surface, the only fills under muted text. A box takes the fill and the
+   uniform border of the role of its tone; the family of a line shows in its
+   pattern alone, so the colors of the lines stay neutral. */
+.flow-graph {
+  margin: 0;
+}
+
+.flow-graph__skip {
+  display: inline-block;
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.flow-graph__canvas {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 80vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+}
+.flow-graph__canvas:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.flow-graph__drawing {
+  display: block;
+  font-family: var(--font-body);
+}
+
+.flow-graph__band {
+  fill: var(--canvas);
+}
+.flow-graph__band[data-alternate="true"] {
+  fill: var(--surface);
+}
+
+.flow-graph__column-title {
+  fill: var(--text);
+  font-weight: var(--fw-semibold);
+}
+
+.flow-graph__column-count {
+  fill: var(--muted);
+  font-weight: var(--fw-regular);
+}
+
+.flow-graph__column-link,
+.flow-graph__cluster-link {
+  fill: var(--blue-strong);
+  text-decoration: underline;
+}
+.flow-graph__column-link:focus-visible,
+.flow-graph__cluster-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.flow-graph__cluster-frame {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+
+.flow-graph__cluster-title {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.flow-graph__edge {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+}
+.flow-graph__edge[data-family="applies"] {
+  stroke-dasharray: 8 4;
+}
+.flow-graph__edge[data-family="chain"] {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.flow-graph__edge[data-family="order"] {
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.flow-graph__edge[data-family="revisions"] {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 8 3 2 3;
+}
+.flow-graph__edge[data-path="on"] {
+  stroke: var(--strong);
+  stroke-width: 2.5;
+}
+.flow-graph__edge[data-path="rest"] {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.flow-graph__arrow {
+  fill: var(--secondary);
+}
+.flow-graph__arrow[data-family="chain"],
+.flow-graph__arrow[data-family="revisions"],
+.flow-graph__arrow[data-path="rest"] {
+  fill: var(--border-strong);
+}
+.flow-graph__arrow[data-path="on"] {
+  fill: var(--strong);
+}
+
+.flow-graph__pill {
+  fill: var(--canvas);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.flow-graph__label {
+  fill: var(--text);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A fragment brings a box into view below the sticky header of the site. */
+.flow-graph__node {
+  scroll-margin: var(--sp-20) var(--sp-8) var(--sp-8);
+  text-decoration: none;
+}
+.flow-graph__node:focus-visible {
+  outline: none;
+}
+.flow-graph__node:hover .flow-graph__title {
+  text-decoration: underline;
+}
+
+.flow-graph__box {
+  fill: var(--canvas);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.flow-graph__node[data-tone="positive"] .flow-graph__box {
+  fill: var(--green-soft);
+  stroke: var(--green-strong);
+}
+.flow-graph__node[data-tone="attention"] .flow-graph__box {
+  fill: var(--blue-soft);
+  stroke: var(--blue-strong);
+}
+.flow-graph__node[data-tone="risk"] .flow-graph__box {
+  fill: var(--red-soft);
+  stroke: var(--red-strong);
+  stroke-dasharray: 6 4;
+}
+.flow-graph__node[data-old="true"] .flow-graph__box {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-dasharray: none;
+}
+.flow-graph__node[data-focus="rest"] .flow-graph__box {
+  fill: var(--canvas);
+  stroke: var(--border-strong);
+  stroke-dasharray: none;
+}
+.flow-graph__node[data-focus="self"] .flow-graph__box {
+  stroke: var(--strong);
+  stroke-width: 2;
+}
+.flow-graph__node:focus-visible .flow-graph__box {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+.flow-graph__eyebrow {
+  fill: var(--secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.flow-graph__title {
+  fill: var(--text);
+  font-weight: var(--fw-semibold);
+}
+
+.flow-graph__state {
+  fill: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.flow-graph__inner {
+  fill: var(--secondary);
+  font-size: var(--fs-xs);
+}
+
+.flow-graph__node[data-focus="rest"] .flow-graph__title,
+.flow-graph__node[data-focus="rest"] .flow-graph__state {
+  fill: var(--secondary);
+}

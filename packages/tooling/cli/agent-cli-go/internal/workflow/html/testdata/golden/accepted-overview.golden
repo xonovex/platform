@@ -36,6 +36,7 @@
 <h2 class="sidebar-nav__heading" id="nav-change">Change</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-change">
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/" aria-current="page"><span class="sidebar-nav__text">Overview</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/flow/"><span class="sidebar-nav__text">Flow</span><span class="sidebar-nav__count">8</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/research/"><span class="sidebar-nav__text">Research</span><span class="sidebar-nav__count">0</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/decisions/"><span class="sidebar-nav__text">Decisions</span><span class="sidebar-nav__count">1</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="/plan"><span class="sidebar-nav__text">Plan</span></a></li>
@@ -107,7 +108,7 @@
 </ul>
 </section>
 <section class="page-section" aria-labelledby="phases">
-<h2 class="page-section__title" id="phases">Phases</h2>
+<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="/flow/">Flow of the documents</a></div>
 <ol class="phase-list">
 <li class="phase-list__item" data-status="not-started"><span class="phase-list__number" aria-hidden="true">1</span><span class="phase-list__name"><a href="/research/">Research</a></span><span class="phase-list__status"><span class="badge">not started</span></span><span class="phase-list__fact"></span></li>
 <li class="phase-list__item" data-status="done"><span class="phase-list__number" aria-hidden="true">2</span><span class="phase-list__name"><a href="/decisions/">Decisions</a></span><span class="phase-list__status"><span class="badge badge--green">done</span></span><span class="phase-list__fact">1 of 1 decision settled</span></li>

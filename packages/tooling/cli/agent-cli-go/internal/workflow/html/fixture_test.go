@@ -11,6 +11,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/progress"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/screen/flowtest"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest"
@@ -184,6 +185,12 @@ func credit(t *testing.T) snapshot.Snapshot { return lone(t, "store-credit") }
 // decision accepts, so its item counts as done for the item that depends on
 // it.
 func loyalty(t *testing.T) snapshot.Snapshot { return lone(t, "loyalty-points") }
+
+// large is the Snapshot of a bundle built in memory with the shape of the
+// viewer change, whose columns fold.
+func large() snapshot.Snapshot {
+	return snapshot.OfBundle(snapshot.Snapshot{}, flowtest.Large("plans/large", now), now)
+}
 
 // lone is the Snapshot of a fixture bundle as it is.
 func lone(t *testing.T, name string) snapshot.Snapshot {

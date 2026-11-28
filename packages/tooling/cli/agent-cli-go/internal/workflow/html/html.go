@@ -23,7 +23,7 @@ var kinds = []string{
 	"overview", "work", "work-item", "package-file", "verdict", "notes", "decision",
 	"plan", "research-file", "critique-file", "log-entry", "close-out", "delivery", "extension",
 	"research", "decisions", "critique", "validation", "delivery-section", "log", "diagrams",
-	"family", "findings",
+	"family", "flow", "findings",
 }
 
 // templates holds one template set for each kind of page: the layout and the
@@ -108,6 +108,8 @@ func kindOf(body any) string {
 		return "diagrams"
 	case screen.Family:
 		return "family"
+	case screen.Flow:
+		return "flow"
 	}
 	return "findings"
 }

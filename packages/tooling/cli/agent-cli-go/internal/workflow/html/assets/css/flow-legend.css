@@ -1,0 +1,104 @@
+/* The legend says in words what each line pattern and each role of a box
+   means, with a sample of each that repeats the drawing. */
+.flow-legend {
+  margin: var(--sp-6) 0 0;
+}
+
+.flow-legend__title {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+}
+
+.flow-legend__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  margin: 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.flow-legend__key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-1);
+}
+
+.flow-legend__term {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.flow-legend__term::after {
+  content: ":";
+}
+
+.flow-legend__meaning {
+  margin: 0;
+}
+
+.flow-legend__sample {
+  flex: none;
+  margin-inline-end: var(--sp-2);
+}
+
+.flow-legend__line {
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+}
+.flow-legend__line[data-family="applies"] {
+  stroke-dasharray: 8 4;
+}
+.flow-legend__line[data-family="chain"] {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.flow-legend__line[data-family="order"] {
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.flow-legend__line[data-family="revisions"] {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 8 3 2 3;
+}
+
+.flow-legend__swatch {
+  fill: var(--canvas);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.flow-legend__swatch[data-tone="positive"] {
+  fill: var(--green-soft);
+  stroke: var(--green-strong);
+}
+.flow-legend__swatch[data-tone="attention"] {
+  fill: var(--blue-soft);
+  stroke: var(--blue-strong);
+}
+.flow-legend__swatch[data-tone="risk"] {
+  fill: var(--red-soft);
+  stroke: var(--red-strong);
+  stroke-dasharray: 4 2;
+}
+.flow-legend__swatch[data-old="true"] {
+  fill: var(--surface);
+}
+.flow-legend__swatch[data-focus="self"] {
+  stroke: var(--strong);
+  stroke-width: 2;
+}
+
+.flow-legend__notes {
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  list-style: none;
+}
