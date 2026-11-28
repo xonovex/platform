@@ -1,0 +1,41 @@
+<div class="phase-map">
+<ol class="phase-map__phases">
+<li class="phase-map__phase">
+<div class="phase-map__panel">
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><a href="/research/">Research</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">11 of 11</span> <span class="phase-map__unit">questions</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>answered: 11</title><rect class="meter__fill" data-tone="positive"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--green">done</span> <span class="phase-map__documents">1 document</span></p>
+</div>
+</li>
+<li class="phase-map__phase" data-next="true">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<p class="phase-map__next">Next action</p>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><a href="/decisions/">Decisions</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">1 of 2</span> <span class="phase-map__unit">decisions</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>settled: 1</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>the rest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--blue">needs you</span> <span class="phase-map__documents">2 documents</span></p>
+</div>
+<ul class="phase-map__waits">
+<li class="phase-map__wait" data-tone="attention"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="phase-map__action"><a href="#needs-decision">Settle 1 decision</a></span><code class="phase-map__skill">settling-questions</code></li>
+</ul>
+</li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><a href="/verdicts/">Validation</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">0 of 4</span> <span class="phase-map__unit">work items</span></p>
+
+<p class="phase-map__state"><span class="badge badge--blue">needs you</span> <span class="phase-map__documents">3 documents</span></p>
+</div>
+<ul class="phase-map__waits">
+<li class="phase-map__wait" data-tone="risk"><svg class="status-mark" data-mark="failing" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-failing"/></svg><span class="phase-map__action">Fix <a href="/work/refund-ledger-q7wd">Refund ledger entry</a></span></li>
+</ul>
+</li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg>Close-out</h3>
+<p class="phase-map__state"><span class="badge">not started</span> <span class="phase-map__documents">0 documents</span></p>
+</div>
+</li>
+</ol>
+</div>

@@ -1,14 +1,11 @@
-/* The three steps of one work item. The default shows each step with its
-   mark, its label, its word and the link to its document: side by side with
-   a rail from 26rem of its own width, and one row for each step below it.
-   --compact shows the mark and the word of each step in three columns and
-   hides the label for the eye; the heads of a table name the columns.
-   --marks shows only the three marks, as a sample in a legend. The word of
-   a step carries its state; the mark and its color support it. */
+/* The three steps of a work item as a track of cells: the mark, the name
+   of the step and the word of its status. The fill of a cell supports the
+   word: the soft blue for the step that is due, the soft red for a failing
+   one and the surface for a step that has not started. The cells are rows
+   in a narrow container and one row of three in a wide one. */
 .step-track {
   container-type: inline-size;
 }
-
 .step-track--compact,
 .step-track--marks {
   container-type: normal;
@@ -17,7 +14,6 @@
 .step-track__steps {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-3);
   margin: 0;
   padding: 0;
   font-size: var(--fs-sm);
@@ -26,13 +22,37 @@
 }
 
 .step-track__step {
-  position: relative;
   display: grid;
   grid-template-columns: 1.25rem 5.5rem minmax(0, 1fr);
   align-content: start;
   align-items: start;
   column-gap: var(--sp-2);
   min-width: 0;
+  padding: var(--sp-3) var(--row-pad, var(--sp-3));
+  border-top: 1px solid var(--border);
+}
+
+.step-track__step:first-child {
+  border-top: 0;
+}
+
+/* --muted on a soft fill is below 4.5 to 1 in the light scheme, so the
+   quiet text of such a cell takes the secondary color. */
+.step-track__step[data-mark="due"] {
+  --muted: var(--secondary);
+
+  background: var(--blue-soft);
+}
+
+.step-track__step[data-mark="failing"] {
+  --muted: var(--secondary);
+
+  background: var(--red-soft);
+}
+
+.step-track:not(.step-track--compact, .step-track--marks)
+  .step-track__step[data-mark="pending"] {
+  background: var(--surface);
 }
 
 .step-track__step > .status-mark {
@@ -43,7 +63,6 @@
 .step-track__label {
   color: var(--secondary);
 }
-
 .step-track__step[data-mark="due"] > .step-track__label {
   color: var(--text);
   font-weight: var(--fw-semibold);
@@ -61,65 +80,58 @@
   font-weight: var(--fw-medium);
   white-space: nowrap;
 }
-
 .step-track__step[data-mark="pending"] .step-track__word {
   color: var(--muted);
   font-weight: var(--fw-regular);
 }
-
 .step-track__step[data-mark="due"] .step-track__word {
   color: var(--text);
 }
-
 .step-track__step[data-mark="failing"] .step-track__word {
   color: var(--red-strong);
 }
 
+/* The link box has the height of a target. */
 .step-track__link {
+  display: inline-block;
+  min-height: var(--sp-6);
   white-space: nowrap;
-}
-
-/* The rail joins the marks. It is decoration: the order of the list says the
-   same. Below 26rem it runs down between the rows. */
-.step-track__step:not(:last-child)::after {
-  position: absolute;
-  top: calc(1.25rem + var(--sp-1));
-  bottom: calc(-1 * var(--sp-2));
-  inset-inline-start: calc(0.625rem - 0.5px);
-  border-inline-start: 1px solid var(--border);
-  content: "";
 }
 
 @container (min-width: 26rem) {
   .step-track__steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-4);
   }
 
   .step-track__step {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--sp-1);
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: var(--sp-1) var(--sp-2);
+    padding: var(--sp-4) var(--sp-4);
+    border-top: 0;
+    border-inline-start: 1px solid var(--border);
   }
 
-  .step-track__step > .status-mark {
-    margin-bottom: var(--sp-1);
+  .step-track__step:first-child {
+    padding-inline-start: var(--row-pad, var(--sp-4));
+    border-inline-start: 0;
+  }
+
+  .step-track__label {
+    color: var(--text);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
   }
 
   .step-track__body {
+    grid-column: 2;
     flex-direction: column;
     align-items: flex-start;
   }
-
-  .step-track__step:not(:last-child)::after {
-    top: calc(0.625rem - 0.5px);
-    inset-inline-end: calc(-1 * var(--sp-4) + var(--sp-2));
-    bottom: auto;
-    inset-inline-start: calc(1.25rem + var(--sp-2));
-    border-top: 1px solid var(--border);
-    border-inline-start: 0;
-  }
 }
 
+/* The track of one row of a list: three small cells in one line. A cell
+   has a fill only when its step is due or failing, so the cells of the
+   step that the rows wait for make a band down the list. */
 .step-track--compact .step-track__steps {
   grid-template-columns: minmax(0, 12fr) minmax(0, 15fr) minmax(0, 15fr);
   gap: 0 var(--sp-2);
@@ -129,6 +141,9 @@
   display: flex;
   align-items: flex-start;
   gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border: 0;
+  border-radius: var(--r-sm);
 }
 
 .step-track--compact .step-track__step > .status-mark {
@@ -137,42 +152,35 @@
   margin: 0.15rem 0 0;
 }
 
-/* The name of a step in a compact track, for a list without the heads of a
-   table. */
+/* The name of the step shows in a narrow list, which has no column
+   heads. */
 .step-track__name {
   display: none;
   color: var(--muted);
   font-size: var(--fs-xs);
 }
 
-/* A word that most rows of a list repeat is quiet, with its mark, so the
-   eye finds the row that differs. */
+/* A status that most rows of the list share is quiet, so the rows that
+   differ stand out. A step that is due or failing keeps its mark. */
 .step-track__step[data-usual] .step-track__word {
   color: var(--muted);
   font-weight: var(--fw-regular);
 }
-
-.step-track__step[data-usual] > .status-mark {
+.step-track__step[data-usual]:not([data-mark="due"], [data-mark="failing"])
+  > .status-mark {
   color: var(--border-strong);
-}
-
-.step-track--compact .step-track__step::after,
-.step-track--marks .step-track__step::after {
-  content: none;
 }
 
 .step-track--compact .step-track__word {
   font-weight: var(--fw-regular);
   white-space: nowrap;
 }
-
 .step-track--compact .step-track__step[data-mark="due"] .step-track__word,
 .step-track--compact .step-track__step[data-mark="failing"] .step-track__word {
   font-weight: var(--fw-medium);
 }
 
-/* The heads of the three columns of a compact track, for the head cell of a
-   table. The text starts where the words start. */
+/* The heads of the three steps above the cells of a list. */
 .step-track__heads {
   display: grid;
   grid-template-columns: minmax(0, 12fr) minmax(0, 15fr) minmax(0, 15fr);
@@ -180,31 +188,33 @@
 }
 
 .step-track__head {
-  padding-inline-start: calc(1rem + var(--sp-2));
+  padding-inline-start: calc(1rem + 2 * var(--sp-2));
 }
 
+/* The marks alone, in a line of text. */
 .step-track--marks {
   display: inline-block;
   vertical-align: middle;
 }
-
 .step-track--marks .step-track__steps {
   display: inline-flex;
   gap: var(--sp-1);
   vertical-align: middle;
 }
-
 .step-track--marks .step-track__step {
   display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
 }
-
 .step-track--marks .step-track__step > .status-mark {
   width: 1rem;
   height: 1rem;
   margin: 0;
 }
 
-/* On a touch screen the link takes a tap a line above and below its text. */
+/* On a touch screen the link takes a tap a line above and below its text;
+   the negative margin keeps the layout of every pointer. */
 @media (pointer: coarse) {
   .step-track__link {
     margin-block: calc(-1 * var(--sp-2));

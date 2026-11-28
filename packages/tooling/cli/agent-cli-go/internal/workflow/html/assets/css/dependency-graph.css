@@ -56,7 +56,6 @@
   stroke-width: 1;
 }
 .dependency-graph__node[data-tone="positive"] .dependency-graph__box {
-  fill: var(--green-soft);
   stroke: var(--green-strong);
 }
 .dependency-graph__node[data-tone="attention"] .dependency-graph__box {

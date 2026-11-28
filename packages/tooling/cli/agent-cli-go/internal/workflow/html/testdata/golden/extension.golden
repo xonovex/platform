@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -94,23 +95,29 @@
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<div class="page-band__path">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/diagrams/">Diagrams</a></li>
 </ol>
 </nav>
-<header class="page-head">
-<p class="page-head__eyebrow eyebrow">Extension document</p>
-<h1 class="page-head__title">notes/idea.md</h1>
-</header>
 <nav class="sequence" aria-label="Diagrams: previous and next">
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Previous</span>
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Next</span>
 <p class="sequence__place">1 of 1</p>
 </nav>
+</div>
+<header class="page-head">
+<p class="page-head__eyebrow eyebrow">Extension document</p>
+<h1 class="page-head__title">notes/idea.md</h1>
+</header>
+</div>
+<div class="layout__body">
 
-
+<div class="record-layout">
+<div class="record-layout__main">
 <section class="page-section" aria-labelledby="frontmatter">
 <h2 class="page-section__title" id="frontmatter">Frontmatter</h2>
 <div class="code-block"><pre class="code-block__body" tabindex="0" aria-label="Frontmatter"><code>type: Team Note
@@ -125,6 +132,8 @@ title: An idea &lt;b&gt;bold&lt;/b&gt;
 
 </div>
 </section>
+</div>
+<div class="record-layout__side" data-side-column>
 <section class="record-foot" aria-labelledby="record">
 <h2 class="record-foot__title" id="record">About this document</h2>
 <details class="disclosure" id="details">
@@ -141,11 +150,14 @@ title: An idea &lt;b&gt;bold&lt;/b&gt;
 <p class="record-foot__empty">No run changed this document.</p>
 <p class="record-foot__top"><a href="#main">Back to the top</a></p>
 </section>
+</div>
+</div>
 <nav class="sequence sequence--end" aria-label="Diagrams: previous and next, at the end of the page">
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Previous</span>
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Next</span>
 <p class="sequence__place">1 of 1</p>
 </nav>
+</div>
 </main>
 </div>
 <footer class="page-footer">

@@ -1,4 +1,6 @@
 {{define "main" -}}
+<div class="record-layout">
+<div class="record-layout__main">
 {{template "status-panel" .Status}}
 {{template "notices" .Notices}}
 <section class="page-section" aria-labelledby="criteria">
@@ -9,6 +11,9 @@
 <p class="page-section__empty">The work item has no acceptance criterion.</p>
 {{- end}}
 </section>
+{{template "document-text" .Record}}
+</div>
+<div class="record-layout__side" data-side-column>
 {{- if or .DependsOn .NeededBy}}
 {{template "section" (part "dependencies" "Dependencies")}}
 <dl class="facts">
@@ -31,5 +36,7 @@
 </ul>
 </section>
 {{- end}}
-{{template "record" .Record}}
+{{template "record-foot" .Record}}
+</div>
+</div>
 {{- end}}

@@ -9,19 +9,28 @@
   --below-header: calc(var(--site-header) + var(--sp-4));
 }
 
-/* The name of the change is the way home, not the title of the page, so it
-   is smaller than the title. */
+/* The header is the top bar of the frame: on the canvas above the well, and
+   as wide as the window, so its start stands above the rail at every
+   width. */
+.site-header {
+  background: var(--canvas);
+  backdrop-filter: none;
+}
+
 .site-header__inner {
+  max-width: none;
   min-height: 56px;
 }
 
+/* The name of the change is the way home, not the title of the page, so it
+   is smaller than the title. */
 .site-header__brand {
   font-size: var(--fs-h3);
   font-weight: var(--fw-semibold);
 }
 
-/* From 640px the header has the inline padding of the layout, so its ends
-   stand above the ends of the columns. */
+/* From 640px the header has the inline padding of the rail, so the name of
+   the change stands above the entries of the rail. */
 @media (min-width: 640px) {
   .site-header__inner {
     padding-inline: var(--sp-6);
@@ -55,6 +64,7 @@
 @media print {
   .site-header {
     position: static;
+    background: none;
   }
 
   .site-header__inner {

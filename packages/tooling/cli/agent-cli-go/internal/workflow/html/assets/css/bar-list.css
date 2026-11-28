@@ -10,10 +10,11 @@
 
 .bar-list__title {
   padding-bottom: var(--sp-1);
-  color: var(--text);
-  font-size: var(--fs-body);
+  color: var(--muted);
+  font-size: var(--fs-eyebrow);
   font-weight: var(--fw-semibold);
   text-align: start;
+  text-transform: uppercase;
 }
 
 .bar-list__label {

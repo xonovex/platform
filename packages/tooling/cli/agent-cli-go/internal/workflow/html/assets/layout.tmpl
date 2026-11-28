@@ -69,6 +69,9 @@
 </nav>
 {{- end}}
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+{{- if or .Frame.Crumbs .Frame.Sequence}}
+<div class="page-band__path">
 {{- with .Frame.Crumbs}}
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
@@ -78,14 +81,19 @@
 </ol>
 </nav>
 {{- end}}
-{{template "page-head" .Head}}
 {{- with .Frame.Sequence}}
 {{template "sequence" (place . false)}}
 {{- end}}
+</div>
+{{- end}}
+{{template "page-head" .Head}}
+</div>
+<div class="layout__body">
 {{template "main" .Body}}
 {{- with .Frame.Sequence}}
 {{template "sequence" (place . true)}}
 {{- end}}
+</div>
 </main>
 </div>
 <footer class="page-footer">

@@ -15,18 +15,6 @@
   display: none;
 }
 
-/* A group that folds starts with a rule of its own, so the first one stands
-   directly below the form when the form shows. */
-.list-filter:has(.list-filter__form:not([hidden])) + .record-group {
-  margin-top: 0;
-}
-
-/* The first group that shows has the rule above the groups, also when the
-   filter hides the groups before it. */
-.record-group:nth-child(1 of .record-group:not([hidden])) {
-  border-top: 1px solid var(--border);
-}
-
 .list-filter__form {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -37,8 +25,7 @@
     "empty empty empty";
   align-items: center;
   gap: var(--sp-1) var(--sp-3);
-  max-width: var(--content);
-  margin-block: var(--sp-4) var(--sp-2);
+  margin-block: var(--sp-4) 0;
 }
 
 .list-filter__label {
@@ -193,7 +180,6 @@
       "empty empty empty";
     align-items: start;
     column-gap: var(--sp-6);
-    margin-block: var(--sp-6) var(--sp-4);
   }
 
   .list-filter__more {

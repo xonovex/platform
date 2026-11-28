@@ -8,8 +8,10 @@
   grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
   gap: var(--sp-4) var(--sp-6);
   margin: 0;
-  padding-block: var(--sp-4);
-  border-block: 1px solid var(--border);
+  padding: var(--sp-4) var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
 }
 
 .stat {
@@ -21,14 +23,17 @@
 }
 
 .stat__label {
-  color: var(--secondary);
-  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-semibold);
   line-height: var(--lh-ui);
+  text-transform: uppercase;
 }
 
 .stat__value {
   margin: 0;
   color: var(--text);
+  font-family: var(--font-display);
   font-size: var(--fs-h2);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-tight);
@@ -37,11 +42,13 @@
 
 /* A value in words, as a link, a status word or an age. */
 .stat__value--words {
+  font-family: var(--font-body);
   font-size: var(--fs-lead);
 }
 
 .stat__unit {
   color: var(--secondary);
+  font-family: var(--font-body);
   font-size: var(--fs-body);
   font-weight: var(--fw-regular);
 }
@@ -58,9 +65,36 @@
   display: block;
   margin-top: var(--sp-1);
   color: var(--secondary);
+  font-family: var(--font-body);
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
   line-height: var(--lh-ui);
+}
+
+/* The key figures of a panel as a band across its foot: one cell for each
+   figure, with a line between two cells. */
+.stat-group--band {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+
+.stat-group--band .stat {
+  padding: var(--sp-3) var(--panel);
+}
+
+.stat-group--band .stat + .stat {
+  border-inline-start: 1px solid var(--border);
+}
+
+.stat-group--band .stat__value {
+  font-variant-numeric: tabular-nums;
 }
 
 /* In a narrow group each unit stands below its number, so the numbers of
@@ -68,5 +102,17 @@
 @container (max-width: 30rem) {
   .stat__unit {
     display: block;
+  }
+}
+
+/* On paper the cells of a band stand apart without the lines between
+   them. */
+@media print {
+  .stat-group--band {
+    column-gap: var(--sp-6);
+  }
+
+  .stat-group--band .stat + .stat {
+    border-inline-start: 0;
   }
 }

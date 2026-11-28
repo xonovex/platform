@@ -4,12 +4,12 @@
    stacks: the title, then the facts with their names. */
 .record-list {
   container-type: inline-size;
-  max-width: var(--content);
 }
 
 .record-list__table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   line-height: var(--lh-ui);
 }
 
@@ -18,12 +18,17 @@
 }
 
 .record-list__head {
+  position: sticky;
+  top: var(--site-header);
+  z-index: 1;
   padding: var(--sp-2) var(--sp-4) var(--sp-2) 0;
   border-bottom: 1px solid var(--border);
+  background: var(--surface);
   color: var(--muted);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-eyebrow);
   font-weight: var(--fw-semibold);
   text-align: start;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -36,9 +41,18 @@
   text-align: start;
   vertical-align: baseline;
 }
+.record-list__cell:first-child,
+.record-list__head:first-child {
+  padding-inline-start: var(--row-pad, 0);
+}
+
 .record-list__cell:last-child,
 .record-list__head:last-child {
-  padding-inline-end: 0;
+  padding-inline-end: var(--row-pad, 0);
+}
+
+.record-list__table tbody:last-child > tr:last-child > .record-list__cell {
+  border-bottom: 0;
 }
 
 /* The title keeps a width that reads well beside wide columns. */
@@ -105,12 +119,10 @@
 }
 
 .record-list__group-head {
-  padding: var(--sp-6) 0 var(--sp-2);
+  padding: var(--sp-2) var(--row-pad, 0);
   border-bottom: 1px solid var(--border);
+  background: var(--surface);
   text-align: start;
-}
-.record-list__table tbody:first-of-type .record-list__group-head {
-  padding-top: var(--sp-4);
 }
 
 .record-list__group-title {
@@ -159,11 +171,13 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 var(--sp-4);
-    padding: var(--sp-2) 0;
+    padding: var(--sp-2) var(--row-pad, 0);
     border-bottom: 1px solid var(--border);
   }
 
-  .record-list__cell {
+  .record-list__cell,
+  .record-list__cell:first-child,
+  .record-list__cell:last-child {
     display: block;
     width: auto;
     padding: 0;
@@ -228,7 +242,9 @@
 
 /* What every row of the list has the same, said one time below the rows. */
 .record-list__shared {
-  margin: var(--sp-3) 0 0;
+  margin: 0;
+  padding: var(--sp-3) var(--row-pad, 0);
+  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);

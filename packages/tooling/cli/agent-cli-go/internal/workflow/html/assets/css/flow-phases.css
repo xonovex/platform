@@ -39,9 +39,9 @@
   gap: var(--sp-1);
   min-height: var(--sp-8);
   padding: 0 var(--sp-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
-  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--canvas);
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
@@ -50,8 +50,7 @@
   white-space: nowrap;
 }
 .flow-phases__link:hover {
-  border-color: var(--border-strong);
-  text-decoration: underline;
+  border-color: var(--text);
 }
 
 .flow-phases__count {

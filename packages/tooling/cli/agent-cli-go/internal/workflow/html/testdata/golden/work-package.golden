@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -97,23 +98,28 @@
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<div class="page-band__path">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/work/">Work</a></li>
 </ol>
 </nav>
+<nav class="sequence" aria-label="Work: previous and next">
+<a class="sequence__link" href="/work/refund-report-x4dn" rel="prev">Previous<span class="visually-hidden">: Refund report</span></a>
+<span class="sequence__link sequence__link--absent" aria-hidden="true">Next</span>
+<p class="sequence__place">5 of 5</p>
+</nav>
+</div>
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Work package</p>
 <h1 class="page-head__title">Refund package</h1>
 <p class="page-head__lead">Groups the refund work.</p>
 <p class="page-head__meta"><span class="page-head__fact"><span class="visually-hidden">State: </span><span class="badge">deprecated</span></span><span class="visually-hidden">, </span><span class="page-head__fact"><span class="badge">not verified</span></span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=work/refund-bundle-p4kg#flow-work/refund-bundle-p4kg">Show in the flow</a></p>
 </header>
-<nav class="sequence" aria-label="Work: previous and next">
-<a class="sequence__link" href="/work/refund-report-x4dn" rel="prev">Previous<span class="visually-hidden">: Refund report</span></a>
-<span class="sequence__link sequence__link--absent" aria-hidden="true">Next</span>
-<p class="sequence__place">5 of 5</p>
-</nav>
+</div>
+<div class="layout__body">
 <section class="status-panel" aria-labelledby="status">
 <h2 class="visually-hidden" id="status">Status</h2>
 <p class="status-panel__next">Nothing to do. The package is deprecated.</p>
@@ -134,7 +140,8 @@
 <h2 class="page-section__title" id="close-out">Close-out</h2>
 <p><a href="/close-out">Close-out of the refunds</a></p>
 </section>
-
+<div class="record-layout">
+<div class="record-layout__main">
 <section class="page-section document-text" aria-labelledby="description">
 <h2 class="page-section__title" id="description">Description</h2>
 <div class="prose">
@@ -143,6 +150,8 @@
 
 </div>
 </section>
+</div>
+<div class="record-layout__side" data-side-column>
 <section class="record-foot" aria-labelledby="record">
 <h2 class="record-foot__title" id="record">About this document</h2>
 <details class="disclosure" id="details">
@@ -175,11 +184,14 @@
 <p class="record-foot__empty">No run changed this document.</p>
 <p class="record-foot__top"><a href="#main">Back to the top</a></p>
 </section>
+</div>
+</div>
 <nav class="sequence sequence--end" aria-label="Work: previous and next, at the end of the page">
 <a class="sequence__link" href="/work/refund-report-x4dn" rel="prev">Previous<span class="visually-hidden">: Refund report</span></a>
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Next</span>
 <p class="sequence__place">5 of 5</p>
 </nav>
+</div>
 </main>
 </div>
 <footer class="page-footer">

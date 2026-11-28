@@ -1,23 +1,34 @@
+/* The focal point of a work item: what happens next, the three steps as a
+   track of cells and the facts of the work, in one panel whose parts reach
+   its edges. */
 .status-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  margin: 0 0 var(--sp-6);
-  padding: var(--sp-6);
+  margin: 0;
+  overflow: clip;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--canvas);
   container-type: inline-size;
 }
 
+.status-panel > * + * {
+  border-top: 1px solid var(--border);
+}
+
 .status-panel__next {
-  max-width: var(--content);
   margin: 0;
+  padding: var(--sp-4) var(--panel);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-ui);
+}
+
+.status-panel__track {
+  --row-pad: var(--panel);
 }
 
 .status-panel__check {
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--border);
+  padding: var(--sp-4) var(--panel);
 }
 
 .status-panel__check-line {
@@ -42,12 +53,15 @@
   margin-inline-end: var(--sp-1);
 }
 
-/* The facts of the state stand on one line and wrap as whole facts. */
+/* The facts of the work are the quiet last row of the panel, on the
+   surface. */
 .status-panel__facts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-1) var(--sp-6);
   margin: 0;
+  padding: var(--sp-3) var(--panel);
+  background: var(--surface);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
 }
@@ -63,4 +77,24 @@
 
 .status-panel__value {
   margin: 0;
+}
+
+/* On a phone the sentence of the next action has the size of the text. */
+@media (max-width: 639.98px) {
+  .status-panel__next {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+  }
+}
+
+/* On paper the panel can break over two pages, and its last row has no
+   fill. */
+@media print {
+  .status-panel {
+    overflow: visible;
+  }
+
+  .status-panel__facts {
+    background: none;
+  }
 }

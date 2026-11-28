@@ -1,8 +1,10 @@
+/* The head of a page in the band: the kind of the page, its title, one
+   lead sentence in the size of a lead and one quiet line of facts. */
 .page-head {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  margin: 0 0 var(--sp-6);
+  margin: 0;
 }
 
 .page-head__eyebrow {
@@ -22,13 +24,42 @@
   overflow-wrap: break-word;
 }
 
+/* The head of the overview of a change: the title is the name of the
+   change, set quiet, and the headline below it says what comes next in the
+   largest type of the scale. A long headline breaks into lines of about
+   one length and breaks inside a word that is wider than the band. */
+.page-head--standing .page-head__title {
+  color: var(--secondary);
+  font-size: var(--fs-h3);
+}
+
+.page-head__headline {
+  max-width: 26ch;
+  margin: 0 0 var(--sp-1);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-bold);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  text-wrap-style: balance;
+}
+
+.page-head__headline a {
+  color: inherit;
+}
+
+.page-head__headline code {
+  font-size: 0.8em;
+}
+
 /* The lead breaks into lines of about one length, as the title above it
    does. */
 .page-head__lead {
   max-width: var(--measure);
   margin: 0;
   color: var(--secondary);
-  font-size: var(--fs-body);
+  font-size: var(--fs-lead);
   line-height: var(--lh-ui);
   text-wrap-style: balance;
 }
@@ -40,7 +71,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-1) var(--sp-4);
-  margin: 0;
+  margin: var(--sp-1) 0 0;
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
@@ -54,20 +85,18 @@
   margin: var(--sp-2) 0 0;
 }
 
-/* On a phone the title and the lead are one step smaller and the head
-   stands closer to what follows it, so the head leaves the first screen to
-   that. */
+/* On a phone the title and the lead are one step smaller, so the band
+   leaves the first screen to the well. */
 @media (max-width: 639.98px) {
-  .page-head {
-    margin-bottom: var(--sp-4);
-  }
-
   .page-head__title {
     font-size: var(--fs-h2);
   }
 
+  .page-head--standing .page-head__title {
+    font-size: var(--fs-body);
+  }
+
   .page-head__lead {
     font-size: var(--fs-body);
-    line-height: var(--lh-ui);
   }
 }

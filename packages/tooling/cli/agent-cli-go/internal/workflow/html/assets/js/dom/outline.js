@@ -3,7 +3,9 @@
 // links leads to a part of the same page. The mark is aria-current with the
 // value location on each link to that part, which the page says this
 // behavior owns. The navigation is one element in the side column and in
-// the popover, so the mark shows in both. A link to a part that a filter
+// the popover, so the mark shows in both. The page marks a column of parts
+// that can stand beside the text with data-side-column: while it stands
+// there, the mark stays with the text. A link to a part that a filter
 // of the page hides leads nowhere: the behavior says that the link is not
 // available with aria-disabled, takes it out of the order of the Tab key and
 // does not follow it, until the filter shows the part again. The page says
@@ -68,7 +70,7 @@ export function outlineMark(ports) {
     for (const [id, part] of parts) {
       const at = place(part);
       if (at) {
-        places.push({id, ...at});
+        places.push({id, ...at, beside: besideText(part)});
       }
     }
     const current = partInView(places, scroll(), partNamed(hash()));
@@ -116,6 +118,22 @@ export function outlineMark(ports) {
       event.preventDefault();
     }
   });
+}
+
+/**
+ * Whether the part stands in a column beside the text of the page: its
+ * column starts where the element before the column ends, or after it.
+ * @param {Element} part
+ * @returns {boolean}
+ */
+function besideText(part) {
+  const column = part.closest("[data-side-column]");
+  const text = column?.previousElementSibling;
+  return (
+    column != null &&
+    text != null &&
+    text.getBoundingClientRect().right <= column.getBoundingClientRect().left
+  );
 }
 
 /**

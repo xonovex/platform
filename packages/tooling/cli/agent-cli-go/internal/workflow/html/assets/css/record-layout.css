@@ -1,0 +1,83 @@
+/* The layout of a document page: the document in a main column and, from
+   1200px, what stands beside it in a column at the side. A column that has
+   room in the window below the header carries data-fits and stays in view
+   while the document scrolls; a higher one scrolls with the page. Below
+   1200px the column follows the document. */
+.record-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+/* The layout keeps the room between two panels from what stands above it. */
+* + .record-layout {
+  margin-top: var(--sp-4);
+}
+
+.record-layout__main,
+.record-layout__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.record-layout__side {
+  container-type: inline-size;
+}
+
+.record-layout__main > *,
+.record-layout__side > * {
+  margin-block: 0;
+}
+
+.record-layout__main:not(:has(*)),
+.record-layout__side:not(:has(*)) {
+  display: none;
+}
+
+/* The titles of the panels at the side are one step smaller than those of
+   the main column, so the document leads. */
+.record-layout__side .page-section__title {
+  font-size: var(--fs-body);
+}
+
+.record-layout__side .page-section__head,
+.record-layout__side .page-section > .page-section__title {
+  min-height: 0;
+}
+
+@media (min-width: 1200px) {
+  .record-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    gap: var(--sp-6);
+  }
+
+  .record-layout__side[data-fits] {
+    position: sticky;
+    top: var(--below-header);
+  }
+}
+
+/* On paper the facts follow the document. */
+@media print {
+  .record-layout {
+    display: block;
+  }
+
+  .record-layout__main > * + *,
+  .record-layout__side > * {
+    margin-top: var(--sp-6);
+  }
+}
+
+/* A sentence that stands in the place of a panel at the side. */
+.record-layout__side > .page-section__empty {
+  padding: var(--sp-3) var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}

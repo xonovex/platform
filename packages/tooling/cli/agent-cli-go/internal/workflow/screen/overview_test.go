@@ -5,6 +5,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
+	nextstep "github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/next"
+	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
+
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/snapshot"
 )
 
@@ -41,38 +45,162 @@ func TestTheStatOfTheLatestRunIsTheAgeOfItsInstantAsANumberWithItsUnit(t *testin
 	}
 }
 
-func TestThePhasesOfAnOverviewAreStepsWithTheMarkTheWordAndTheFigureOfEach(t *testing.T) {
+// stepFacts is a step of a phase map without its bar and its waits, so two
+// steps compare.
+func stepFacts(s PipelineStep) PipelineStep {
+	s.Bar, s.Waits = nil, nil
+	return s
+}
+
+func TestThePhasesOfAnOverviewAreStepsWithTheMarkTheWordAndTheFactsOfEach(t *testing.T) {
 	steps := build(t, refunds(t), "/").Body.(Overview).Phases.Steps
 	for i, want := range []PipelineStep{
-		{Name: link("Research", "/research/"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "1 of 2", Unit: "questions"},
-		{Name: link("Decisions", "/decisions/"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "2 of 3", Unit: "decisions"},
-		{Name: link("Plan", "/plan"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "2 of 5", Unit: "notes and corrections"},
-		{Name: link("Critique", "/critiques/"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "1 of 2", Unit: "findings"},
-		{Name: link("Work", "/work/"), Mark: MarkInProgress, Status: word("in progress", Neutral), Figure: "3 of 4", Unit: "work items"},
-		{Name: link("Validation", "/verdicts/"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "0 of 4", Unit: "work items"},
-		{Name: link("Delivery", "/deliveries/"), Mark: MarkInProgress, Status: word("in progress", Neutral), Figure: "1 of 4", Unit: "work items"},
-		{Name: link("Close-out", "/close-out"), Mark: MarkDone, Status: word("done", Positive), Figure: "1 of 2", Unit: "criteria"},
+		{Name: link("Research", "/research/"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "1 of 2", Unit: "questions", Documents: "3 documents"},
+		{Name: link("Decisions", "/decisions/"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "2 of 3", Unit: "decisions", Documents: "4 documents", Next: true},
+		{Name: link("Plan", "/plan"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "2 of 5", Unit: "notes and corrections", Documents: "1 document"},
+		{Name: link("Critique", "/critiques/"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "1 of 2", Unit: "findings", Documents: "1 document"},
+		{Name: link("Work", "/work/"), Mark: MarkInProgress, Status: word("in progress", Neutral), Figure: "3 of 4", Unit: "work items", Documents: "4 documents"},
+		{Name: link("Validation", "/verdicts/"), Mark: MarkDue, Status: word("needs you", Attention), Figure: "0 of 4", Unit: "work items", Documents: "3 documents"},
+		{Name: link("Delivery", "/deliveries/"), Mark: MarkInProgress, Status: word("in progress", Neutral), Figure: "1 of 4", Unit: "work items", Documents: "5 documents"},
+		{Name: link("Close-out", "/close-out"), Mark: MarkDone, Status: word("done", Positive), Figure: "1 of 2", Unit: "criteria", Documents: "1 document"},
 	} {
-		if steps[i] != want {
-			t.Errorf("the step is %+v, want %+v", steps[i], want)
+		if got := stepFacts(steps[i]); !reflect.DeepEqual(got, want) {
+			t.Errorf("the step is %+v, want %+v", got, want)
 		}
+	}
+}
+
+func TestTheBarOfAStepIsTheShareOfWhatThePhaseCountsThatIsDone(t *testing.T) {
+	steps := build(t, refunds(t), "/").Body.(Overview).Phases.Steps
+	want := []MeterSegment{{Word: "answered", Count: 1, Tone: Positive, Width: 5000}, {Word: "the rest", Count: 1, Rest: true, Start: 5000, Width: 5000}}
+	if got := steps[0].Bar; !reflect.DeepEqual(got, want) {
+		t.Errorf("the bar of the research step is %+v", got)
+	}
+	// A phase with nothing done has the track alone.
+	if got := steps[5].Bar; !reflect.DeepEqual(got, []MeterSegment{{Word: "the rest", Count: 4, Rest: true, Width: 10000}}) {
+		t.Errorf("the bar of the validation step is %+v", got)
+	}
+}
+
+func TestTheActionsThatWaitHangBelowThePhaseOfTheirNeed(t *testing.T) {
+	steps := build(t, refunds(t), "/").Body.(Overview).Phases.Steps
+	due := func(heading, group, skill string) PhaseWait {
+		return PhaseWait{Words: one(link(heading, "#"+group)), Skill: skill, Mark: MarkDue, Tone: Attention}
+	}
+	for i, want := range [][]PhaseWait{
+		{due("Answer 1 research question", "needs-question", "settling-questions")},
+		{due("Settle 1 decision", "needs-decision", "settling-questions")},
+		{due("Apply 1 FIXME note", "needs-note", "revising-plan"), due("Apply 1 page correction", "needs-page-correction", "revising-plan"), due("Apply 1 research correction", "needs-research-correction", "revising-plan")},
+		{due("Resolve 1 critique finding", "needs-finding", "revising-plan")},
+		nil,
+		{{Words: one(link("Fix 1 failing criterion", "#needs-criterion")), Skill: "implementing-work-item", Mark: MarkFailing, Tone: Risk}},
+		nil,
+		nil,
+	} {
+		if got := steps[i].Waits; !reflect.DeepEqual(got, want) {
+			t.Errorf("the actions that wait in %s are %+v, want %+v", steps[i].Name.Text, got, want)
+		}
+	}
+	// Each action links to a group of the panel.
+	groups := map[string]bool{}
+	for _, g := range build(t, refunds(t), "/").Body.(Overview).Needs {
+		groups["#"+g.ID] = true
+	}
+	for _, step := range steps {
+		for _, w := range step.Waits {
+			if !groups[w.Words[0].URL] {
+				t.Errorf("the action %q links to %q, which is no group of the panel", w.Words[0].Text, w.Words[0].URL)
+			}
+		}
+	}
+}
+
+// nextSteps is the names of the steps of the overview that hold the next
+// action, and the actions that wait in the steps of the map.
+func nextSteps(t *testing.T, s snapshot.Snapshot) (next []string, waits []PhaseWait) {
+	t.Helper()
+	for _, step := range build(t, s, "/").Body.(Overview).Phases.Steps {
+		if step.Next {
+			next = append(next, step.Name.Text)
+		}
+		waits = append(waits, step.Waits...)
+	}
+	return next, waits
+}
+
+func TestTheNextActionOfAChangeWithoutNeedsWaitsInItsPhaseInItsOwnWords(t *testing.T) {
+	next, waits := nextSteps(t, labels(t))
+	want := []PhaseWait{{Words: []Value{text("Prepare the delivery of "), link("3 work items", "/work/")}, Skill: "preparing-delivery", Mark: MarkDue, Tone: Attention}}
+	if !reflect.DeepEqual(next, []string{"Delivery"}) || !reflect.DeepEqual(waits, want) {
+		t.Errorf("the next action waits in %v as %+v", next, waits)
+	}
+	// The fix of a failing item is a fix.
+	next, waits = nextSteps(t, with(t, func(v *snapshot.View) { v.Items[2].State = snapshot.ItemFailing }))
+	want = []PhaseWait{{Words: []Value{text("Fix "), link("Refund ledger entry", "/work/refund-ledger-q7wd")}, Skill: "implementing-work-item", Mark: MarkFailing, Tone: Risk}}
+	if !reflect.DeepEqual(next, []string{"Validation"}) || !reflect.DeepEqual(waits, want) {
+		t.Errorf("the fix waits in %v as %+v", next, waits)
+	}
+	for phase, change := range map[string]func(v *snapshot.View){
+		"Research": func(v *snapshot.View) {
+			for i := range v.Phases {
+				v.Phases[i].Status = snapshot.NotStarted
+			}
+		},
+		"Plan":       func(v *snapshot.View) { v.Model.Plan = nil },
+		"Work":       func(v *snapshot.View) { v.Packages = nil },
+		"Validation": func(v *snapshot.View) { v.Items[0].State = snapshot.ItemToValidate },
+		"Delivery":   func(v *snapshot.View) { v.Items[0].State = snapshot.ItemToApply },
+		"Close-out":  func(v *snapshot.View) { v.Packages[0].Next = nextstep.Next{Step: nextstep.ValidatePackage} },
+	} {
+		if next, waits := nextSteps(t, with(t, change)); !reflect.DeepEqual(next, []string{phase}) || len(waits) != 1 {
+			t.Errorf("the next action waits in %v as %+v, want it in %s", next, waits, phase)
+		}
+	}
+	gated := with(t, func(v *snapshot.View) {
+		c := *v.Model.CloseOut
+		c.Blockers = []workflow.Blocker{{Name: "The review", Kind: workflow.BlockerHumanGate, Owner: "dana"}}
+		v.Model.CloseOut = &c
+	})
+	if next, waits := nextSteps(t, gated); !reflect.DeepEqual(next, []string{"Close-out"}) || waits[0].Skill != "" || waits[0].Words[0].Text != "The review, a human gate of the " {
+		t.Errorf("the gate waits in %v as %+v", next, waits)
+	}
+}
+
+func TestAChangeWithNothingDueHasNoNextStepAndTheFindingsOfTheReadWaitInNoPhase(t *testing.T) {
+	if next, waits := nextSteps(t, quiet(t)); next != nil || waits != nil {
+		t.Errorf("the quiet change has the next steps %v and the actions %+v", next, waits)
+	}
+	found := quiet(t)
+	found.Bundles[0].Findings = []findings.Finding{{Level: findings.Warn, Code: "index", Path: "index.md", Message: "the index is stale"}}
+	if next, waits := nextSteps(t, found); next != nil || waits != nil {
+		t.Errorf("the findings of the read wait in %v as %+v", next, waits)
 	}
 }
 
 func TestAStepThatCountsNothingHasNoFigureAndAStepWithoutAPageNoLink(t *testing.T) {
 	o := build(t, shop(t), "/checkout-ui/").Body.(Overview)
 	steps := o.Phases.Steps
-	if got := steps[0]; got != (PipelineStep{Name: link("Research", "/checkout-ui/research/"), Mark: MarkPending, Status: word("not started", Neutral)}) {
-		t.Errorf("the research step is %+v", got)
+	if got := stepFacts(steps[0]); !reflect.DeepEqual(got, PipelineStep{Name: link("Research", "/checkout-ui/research/"), Mark: MarkPending, Status: word("not started", Neutral), Documents: "0 documents"}) || steps[0].Bar != nil {
+		t.Errorf("the research step is %+v", steps[0])
 	}
-	if got := steps[1]; got.Figure != "0 of 1" || got.Unit != "decision" {
+	if got := steps[1]; got.Figure != "0 of 1" || got.Unit != "decision" || got.Documents != "1 document" {
 		t.Errorf("the decisions step is %+v", got)
 	}
-	if got := steps[7]; got != (PipelineStep{Name: text("Close-out"), Mark: MarkPending, Status: word("not started", Neutral)}) {
+	if got := stepFacts(steps[7]); !reflect.DeepEqual(got, PipelineStep{Name: text("Close-out"), Mark: MarkPending, Status: word("not started", Neutral), Documents: "0 documents"}) {
 		t.Errorf("the close-out step is %+v", got)
 	}
 	if !reflect.DeepEqual(o.Counts, []PhaseCount{{Phase: "Decisions", Fact: "0 of 1 decision settled"}}) {
 		t.Errorf("the counts are %+v", o.Counts)
+	}
+}
+
+func TestTheStepsOfACardOfAFamilyHaveTheNameTheMarkAndTheWordAlone(t *testing.T) {
+	for _, card := range build(t, shop(t), "/").Body.(Family).Cards {
+		for _, step := range card.Phases.Steps {
+			if !reflect.DeepEqual(step, PipelineStep{Name: step.Name, Mark: step.Mark, Status: step.Status}) || step.Name.Text == "" {
+				t.Errorf("the step of the card of %s is %+v", card.Name, step)
+			}
+		}
 	}
 }
 
@@ -153,8 +281,8 @@ func TestAGroupOfNeedsShowsItsFirstEntriesAndFoldsTheOthers(t *testing.T) {
 		if heading := "Settle " + count(n, "decision", "decisions"); group.Heading != heading {
 			t.Errorf("%d decisions: the heading is %q", n, group.Heading)
 		}
-		if lead := "settle " + count(n, "decision", "decisions"); page.Head.Lead[1].Text != lead {
-			t.Errorf("%d decisions: the lead is %q", n, page.Head.Lead[1].Text)
+		if headline := "settle " + count(n, "decision", "decisions"); page.Head.Headline[1].Text != headline {
+			t.Errorf("%d decisions: the headline is %q", n, page.Head.Headline[1].Text)
 		}
 		if got := page.Body.(Overview).Needing; got != n+6 {
 			t.Errorf("%d decisions: %d things need the reader", n, got)
@@ -164,7 +292,7 @@ func TestAGroupOfNeedsShowsItsFirstEntriesAndFoldsTheOthers(t *testing.T) {
 
 func TestTheOutlineOfAnOverviewNamesTheNeedsOnlyWhenSomethingNeedsTheReader(t *testing.T) {
 	needing := build(t, refunds(t), "/")
-	if got := entryTexts(needing.Frame.Outline); !reflect.DeepEqual(got, []string{"Needs you", "Phases", "Work", "Latest activity"}) {
+	if got := entryTexts(needing.Frame.Outline); !reflect.DeepEqual(got, []string{"Phases", "Needs you", "Work", "Latest activity"}) {
 		t.Errorf("the outline is %v", got)
 	}
 	quiet := build(t, loyalty(t), "/")

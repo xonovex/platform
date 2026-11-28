@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -75,11 +76,14 @@
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Family <code>shop</code></p>
 <h1 class="page-head__title">Shop</h1>
 <p class="page-head__lead">The changes that move the shop to self-service payments, in the order they ship.</p>
 </header>
+</div>
+<div class="layout__body">
 
 <dl class="stat-group">
 <div class="stat"><dt class="stat__label">Changes</dt><dd class="stat__value">2</dd></div>
@@ -103,8 +107,7 @@
 <p class="change-card__needs"><span><span class="badge badge--blue">1 thing needs you</span></span></p>
 </div>
 <div class="change-card__part">
-<div class="pipeline pipeline--marks">
-<ol class="pipeline__steps">
+<ol class="pipeline">
 <li class="pipeline__step"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="visually-hidden">Research, not started</span></li>
 <li class="pipeline__step"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="visually-hidden">Decisions, needs you</span></li>
 <li class="pipeline__step"><span class="pipeline__marker"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="visually-hidden">Plan, done</span></li>
@@ -114,7 +117,6 @@
 <li class="pipeline__step"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="visually-hidden">Delivery, not started</span></li>
 <li class="pipeline__step"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="visually-hidden">Close-out, not started</span></li>
 </ol>
-</div>
 <p class="change-card__caption">Plan is done. 1 of 8 phases done.</p>
 </div>
 <div class="change-card__part">
@@ -143,6 +145,7 @@
 </div>
 </details>
 </section>
+</div>
 </main>
 </div>
 <footer class="page-footer">

@@ -63,6 +63,10 @@ var phaseOf = map[Need]PhaseName{
 	NoteOpen:               Plan,
 }
 
+// Phase is the phase in which an entry with the need waits: the phase whose
+// status the entry turns to NeedsYou.
+func (n Need) Phase() PhaseName { return phaseOf[n] }
+
 // phases derives the task list from the counts and the attention list. A
 // phase that has started needs the person while an entry of the attention
 // list belongs to it, and is done when its rule says so.
@@ -70,7 +74,7 @@ func phases(m workflow.Model, v View) []Phase {
 	c := v.Counts
 	needs := map[PhaseName]bool{}
 	for _, a := range v.Attention {
-		needs[phaseOf[a.Need]] = true
+		needs[a.Need.Phase()] = true
 	}
 	phase := func(name PhaseName, started, finished bool, done, total int) Phase {
 		status := Done

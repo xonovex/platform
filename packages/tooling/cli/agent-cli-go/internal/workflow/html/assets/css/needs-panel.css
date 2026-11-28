@@ -1,19 +1,24 @@
-/* The one loud element of the overview: what needs the reader, in a panel
-   with a fill. The page draws it only when something needs the reader. */
+/* The one loud element of the overview: what needs the reader. A panel with
+   the border of a decision, whose head has the soft blue fill and says how
+   many things need the reader in display type. The page draws it only when
+   something needs the reader. */
 .needs-panel {
   container-type: inline-size;
-  margin: 0 0 var(--sp-6);
-  padding: var(--sp-4) var(--sp-5) var(--sp-2);
+  margin: 0;
+  overflow: clip;
   border: 1px solid var(--blue-strong);
   border-radius: var(--r-lg);
-  background: var(--blue-soft);
+  background: var(--canvas);
 }
 
 .needs-panel__title {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  margin: 0 0 var(--sp-3);
+  margin: 0;
+  padding: var(--sp-3) var(--panel);
+  border-bottom: 1px solid var(--border);
+  background: var(--blue-soft);
   font-size: var(--fs-h3);
   line-height: var(--lh-tight);
 }
@@ -23,12 +28,14 @@
   height: 20px;
 }
 
-/* How many things need the reader. The count stands on the fill of the
-   panel, so it takes the secondary color. */
+/* How many things need the reader: the figure of the panel, ahead of its
+   name for the eye. The name comes first in the page, so a screen reader
+   says "Needs you" and then the number. */
 .needs-panel__count {
-  color: var(--secondary);
-  font-family: var(--font-body);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-regular);
+  order: -1;
+  margin-inline-end: var(--sp-2);
+  font-size: var(--fs-section);
+  font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }

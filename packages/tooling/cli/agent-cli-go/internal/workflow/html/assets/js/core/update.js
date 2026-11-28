@@ -54,3 +54,39 @@ export function sameBuild(page, answer) {
 export function follows({prevented, button, modified}) {
   return !prevented && button === 0 && !modified;
 }
+
+/**
+ * A box in the window, by the distances in CSS pixels from the top and the
+ * left edge of the window to its edges.
+ * @typedef {object} Edges
+ * @property {number} top
+ * @property {number} bottom
+ * @property {number} left
+ * @property {number} right
+ */
+
+/**
+ * Whether the reader lacks a part of the box that the room of the window can
+ * show: no part of the box is in the room, or the room cuts a box that it
+ * can hold whole. A box that is larger than the room is in view while a part
+ * of it shows.
+ * @param {Edges} box
+ * @param {Edges} room The window below its sticky header.
+ * @returns {boolean}
+ */
+export function outOfView(box, room) {
+  const away =
+    box.bottom <= room.top ||
+    box.top >= room.bottom ||
+    box.right <= room.left ||
+    box.left >= room.right;
+  const cut =
+    box.top < room.top ||
+    box.bottom > room.bottom ||
+    box.left < room.left ||
+    box.right > room.right;
+  const fits =
+    box.bottom - box.top <= room.bottom - room.top &&
+    box.right - box.left <= room.right - room.left;
+  return away || (cut && fits);
+}

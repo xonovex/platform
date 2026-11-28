@@ -206,10 +206,11 @@ func (s site) run(b *bundle, at time.Time, l workflow.LogEntry, by provenance.Ac
 // its file, its links and its history.
 const recordID = "record"
 
-// outline is the outline of a document page: its own parts, then the body
-// with its top headings below it, then the part about the document.
-func outline(parts []NavEntry, r Record) []NavEntry {
-	return append(append(append([]NavEntry{}, parts...), textParts(r.Body)...), about())
+// outline is the outline of a document page in the order of the page: its
+// own parts, then the body with its top headings below it, then the parts
+// that stand beside the document, then the part about the document.
+func outline(parts []NavEntry, r Record, beside ...NavEntry) []NavEntry {
+	return append(append(append(append([]NavEntry{}, parts...), textParts(r.Body)...), beside...), about())
 }
 
 // textParts are the outline entries of a body under its heading: the

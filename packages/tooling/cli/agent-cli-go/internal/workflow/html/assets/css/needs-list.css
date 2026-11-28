@@ -1,12 +1,11 @@
-/* What needs the reader, by the action it asks for. The groups stand in two
-   columns when their container has the room, and a lone group takes both.
-   The list stands on a soft fill, so its small text takes the secondary
-   color: the muted color is for the canvas and the surface. */
+/* What needs the reader, by the action it asks for. Each group is a cell
+   with a line below it: the action and, at the end, the skill that takes
+   it, then the things to act on. The cells stand in two columns when their
+   container has the room, and a lone group takes both. */
 .needs-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0 var(--sp-8);
-  margin: 0;
+  margin: 0 0 -1px;
   padding: 0;
   list-style: none;
 }
@@ -19,11 +18,15 @@
   .needs-list__group:only-child {
     grid-column: 1 / -1;
   }
+
+  .needs-list__group:nth-child(odd):not(:only-child) {
+    border-inline-end: 1px solid var(--border);
+  }
 }
 
 .needs-list__group {
-  padding-block: var(--sp-2) var(--sp-3);
-  border-top: 1px solid var(--border);
+  padding: var(--sp-3) var(--panel) var(--sp-4);
+  border-bottom: 1px solid var(--border);
 }
 
 .needs-list__head {
@@ -36,6 +39,7 @@
 
 .needs-list__heading {
   margin: 0;
+  color: var(--secondary);
   font-family: var(--font-body);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
@@ -46,7 +50,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--secondary);
+  color: var(--muted);
   font-size: var(--fs-xs);
 }
 
@@ -60,18 +64,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--sp-3);
+  gap: var(--sp-1) var(--sp-3);
   padding: var(--sp-1) 0 0;
   line-height: var(--lh-ui);
 }
 
+.needs-list__item + .needs-list__item {
+  margin-top: var(--sp-2);
+}
+
 .needs-list__link {
   flex: 1 1 100%;
+  font-weight: var(--fw-medium);
   overflow-wrap: break-word;
 }
 
 .needs-list__meta {
-  color: var(--secondary);
+  color: var(--muted);
   font-size: var(--fs-xs);
 }
 

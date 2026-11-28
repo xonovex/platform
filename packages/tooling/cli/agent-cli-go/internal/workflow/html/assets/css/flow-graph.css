@@ -20,7 +20,7 @@
   gap: var(--sp-2);
   border-bottom: 1px solid var(--border);
   border-radius: var(--r-lg) var(--r-lg) 0 0;
-  background: var(--surface);
+  background: var(--canvas);
 }
 
 /* The disclosure of the controls is a part of the head, not a box of its
@@ -245,9 +245,15 @@
   fill: none;
 }
 
+.flow-graph__strip .flow-graph__band {
+  fill: var(--surface);
+}
+
 .flow-graph__column-title {
-  fill: var(--text);
+  fill: var(--secondary);
+  font-size: var(--fs-eyebrow);
   font-weight: var(--fw-semibold);
+  text-transform: uppercase;
 }
 .flow-graph__column:target .flow-graph__column-title {
   text-decoration: underline;
@@ -371,7 +377,6 @@
   stroke-width: 1;
 }
 .flow-graph__node[data-tone="positive"] .flow-graph__box {
-  fill: var(--green-soft);
   stroke: var(--green-strong);
 }
 .flow-graph__node[data-tone="attention"] .flow-graph__box {

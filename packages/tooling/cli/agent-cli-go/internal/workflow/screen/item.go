@@ -131,14 +131,15 @@ func (s site) workItem(b *bundle, d document, w workflow.WorkItem) content {
 		page.Delivery = append(page.Delivery, b.link(c.ID))
 	}
 	parts := []NavEntry{part("Status", "status"), part("Acceptance criteria", "criteria")}
+	var beside []NavEntry
 	if len(page.DependsOn)+len(page.NeededBy) > 0 {
-		parts = append(parts, part("Dependencies", "dependencies"))
+		beside = append(beside, part("Dependencies", "dependencies"))
 	}
-	parts = append(parts, appliedPart(page.Applied)...)
+	beside = append(beside, appliedPart(page.Applied)...)
 	if len(page.Delivery) > 0 {
-		parts = append(parts, part("Delivery", "delivery"))
+		beside = append(beside, part("Delivery", "delivery"))
 	}
-	return content{head: h, body: page, outline: outline(parts, page.Record)}
+	return content{head: h, body: page, outline: outline(parts, page.Record, beside...)}
 }
 
 // workFacts are the facts of the file of a work item: its team, its

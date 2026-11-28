@@ -90,6 +90,7 @@ describe("the scripts of the workflow viewer", () => {
       `${root}/js/dom/owned.js`,
       `${root}/js/dom/print.js`,
       `${root}/js/dom/relative-time.js`,
+      `${root}/js/dom/side-column.js`,
       `${root}/js/dom/twin.js`,
       `${root}/js/dom/update.js`,
       `${root}/js/main.js`,

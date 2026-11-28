@@ -1,39 +1,71 @@
+/* A section of a page is a panel: a part of the well on the canvas with a
+   border, with one job. Its head is a row with the title and, at the end,
+   the link to the page that holds more. What the panel holds starts at its
+   padding; a table or a list of rows reaches its edges. --panel is that
+   padding, and --row-pad gives it to the rows of a block that reaches the
+   edges. */
+:root {
+  --panel: var(--sp-4);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --panel: var(--sp-5);
+  }
+}
+
 .page-section {
-  margin-block: var(--sp-10) 0;
+  margin-block: var(--sp-4) 0;
+  padding: 0 var(--panel) var(--panel);
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+}
+
+.layout__body > .page-section:first-child {
+  margin-top: 0;
+}
+
+.page-section__head,
+.page-section > .page-section__title {
+  margin: 0 calc(-1 * var(--panel)) var(--panel);
+  padding: var(--sp-3) var(--panel);
+  border-bottom: 1px solid var(--border);
 }
 
 .page-section__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2) var(--sp-4);
-  margin-bottom: var(--sp-4);
+  gap: var(--sp-1) var(--sp-4);
+  min-height: calc(var(--sp-12) + 1px);
 }
 
 .page-section__title {
-  margin: 0 0 var(--sp-4);
-  font-size: var(--fs-h2);
-  line-height: var(--lh-tight);
-}
-.page-section__head .page-section__title {
   margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
 }
 
 .page-section__action {
   font-size: var(--fs-sm);
 }
 
+.page-section__action,
+.page-section__note a {
+  padding-block: var(--sp-1);
+}
+
 .page-section__empty {
-  margin: var(--sp-2) 0;
+  margin: 0;
   color: var(--secondary);
 }
 
 /* A head whose title is followed by one sentence about the whole part. */
 .page-section__head--note {
   justify-content: flex-start;
-  gap: var(--sp-1) var(--sp-4);
-  margin-bottom: var(--sp-2);
 }
 
 .page-section__count {
@@ -58,23 +90,140 @@
   color: var(--secondary);
 }
 
-/* The sentence stands below what it is about. */
+/* The sentence stands below what it is about, on the well. */
 .page-section__note--below {
   margin-top: var(--sp-4);
 }
 
-.page-section__note a {
-  padding-block: var(--sp-1);
+/* A sentence that stands alone in the well, in the place of a panel. */
+.layout__body > .page-section__empty {
+  margin-top: var(--sp-4);
 }
 
-/* The first section after the key numbers needs less room above it. */
-.stat-group + .page-section {
-  margin-top: var(--sp-8);
+/* A block of rows reaches the edges of the panel, and its rows start at the
+   padding of the panel. */
+.page-section
+  > :is(
+    .work-list,
+    .record-list,
+    .activity-list,
+    .criteria,
+    .item-list,
+    .open-decision
+  ) {
+  --row-pad: var(--panel);
+
+  margin: 0 calc(-1 * var(--panel));
 }
 
-/* The link of a section to another page is no part of the section on
-   paper. */
+.page-section
+  > :is(
+    .work-list,
+    .record-list,
+    .activity-list,
+    .criteria,
+    .item-list,
+    .open-decision
+  ):last-child {
+  margin-bottom: calc(-1 * var(--panel));
+}
+
+:is(.page-section__head, .page-section__title)
+  + :is(
+    .work-list,
+    .record-list,
+    .activity-list,
+    .criteria,
+    .item-list,
+    .open-decision
+  ) {
+  margin-top: calc(-1 * var(--panel));
+}
+
+/* A filter that shows nothing takes no room between the head and the
+   rows. A filter that shows is a row of the panel above them. */
+.page-section
+  > .list-filter:not(:has(.list-filter__form:not([hidden])))
+  + .record-list {
+  margin-top: calc(-1 * var(--panel));
+}
+
+.page-section
+  > .list-filter:has(.list-filter__form:not([hidden]))
+  + .record-list {
+  margin-top: var(--panel);
+  border-top: 1px solid var(--border);
+}
+
+/* A group that opens is a row of the panel, not a panel inside it. */
+.page-section > .record-group {
+  margin: 0 calc(-1 * var(--panel));
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.page-section > .record-group:last-child {
+  margin-bottom: calc(-1 * var(--panel));
+}
+
+:is(.page-section__head, .page-section__title) + .record-group {
+  margin-top: calc(-1 * var(--panel));
+  border-top: 0;
+}
+
+/* The explanation of the words of a panel is its last row. */
+.page-section > .state-legend:last-child {
+  margin: var(--panel) calc(-1 * var(--panel)) calc(-1 * var(--panel));
+  padding-inline: var(--panel);
+  border-top: 1px solid var(--border);
+}
+
+/* The band of the key figures of a panel stands at its foot, from edge to
+   edge, above the explanation of its words. */
+.page-section > .stat-group--band {
+  margin: var(--panel) calc(-1 * var(--panel)) 0;
+}
+
+.page-section > .stat-group--band:last-child {
+  margin-bottom: calc(-1 * var(--panel));
+}
+
+.page-section > .stat-group--band + .state-legend:last-child {
+  margin-top: 0;
+}
+
+/* A panel that holds what needs the reader has the border of a decision
+   and a head with the soft blue fill, as the panel of the overview. */
+.page-section:has(> .open-decision) {
+  border-color: var(--blue-strong);
+}
+
+.page-section:has(> .open-decision) > .page-section__head {
+  --muted: var(--secondary);
+
+  background: var(--blue-soft);
+}
+
+/* On paper a panel is a part of the document with a line below its
+   title: it has no border and no padding at its sides, so what it holds
+   starts at the margin of the page. The link of a section to another page
+   is no part of it. */
 @media print {
+  .page-section {
+    --panel: 0px;
+
+    padding-bottom: var(--sp-4);
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  .page-section__head,
+  .page-section > .page-section__title {
+    margin-bottom: var(--sp-4);
+  }
+
   .page-section__action {
     display: none;
   }

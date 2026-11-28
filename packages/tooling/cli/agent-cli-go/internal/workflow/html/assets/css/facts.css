@@ -28,3 +28,20 @@
     padding-block: var(--sp-1);
   }
 }
+
+/* The facts of a panel start at its padding. */
+.page-section > .facts {
+  margin: 0;
+}
+
+/* In a narrow column each value stands below its term. */
+@container (max-width: 24rem) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+  }
+
+  .facts__item + .facts__item .facts__term {
+    margin-top: var(--sp-2);
+  }
+}

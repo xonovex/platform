@@ -67,23 +67,39 @@
   line-height: var(--lh-ui);
   text-decoration: none;
 }
-.sidebar-nav__link:hover {
-  color: var(--blue-strong);
+a.sidebar-nav__link:hover,
+.sidebar-nav__summary:hover {
+  background: var(--canvas);
 }
-.sidebar-nav__link[aria-current="page"] {
-  background: var(--blue-soft);
-  color: var(--blue-strong);
+
+/* The page shown is the selected stage of the rail: the strong surface with
+   text in the color of the canvas. Blue stays the sign of an action that is
+   due. A mark on the strong surface is drawn in the color of the text, with
+   its glyph in the color of the surface, so its shape says the status. */
+.sidebar-nav__link[aria-current="page"],
+.sidebar-nav__link[aria-current="page"]:hover {
+  background: var(--strong);
+  color: var(--canvas);
   font-weight: var(--fw-semibold);
+}
+.sidebar-nav__link[aria-current="page"] .sidebar-nav__count {
+  color: inherit;
+}
+.sidebar-nav__link[aria-current="page"] .status-mark {
+  --canvas: var(--strong);
+
+  color: inherit;
 }
 .sidebar-nav__link[aria-current="true"] {
   font-weight: var(--fw-semibold);
 }
 
-/* The part of the page that the reader has in view: the color of a link
-   and, as a second sign, the weight of the text. The fill stays the sign of
-   the page shown. */
+/* The part of the page that the reader has in view: a fill of the canvas
+   with a border on the surface of the rail and, as a second sign, the
+   weight of the text. The strong fill stays the sign of the page shown. */
 .sidebar-nav__link[aria-current="location"] {
-  color: var(--blue-strong);
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--border);
   font-weight: var(--fw-semibold);
 }
 
@@ -120,7 +136,8 @@
 }
 .sidebar-nav__fold:not([open]):has([aria-current="location"])
   > .sidebar-nav__summary {
-  color: var(--blue-strong);
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--border);
   font-weight: var(--fw-semibold);
 }
 
@@ -188,34 +205,34 @@
   text-transform: none;
 }
 
-/* The column shows without the popover: the rule of the browser that
-   hides a closed popover does not apply to it. An open popover keeps the
-   look of a popover at every width: a page without the behavior that closes
-   it when the window widens leaves that to the reader, as on a narrow
-   screen. The text of the links stands below the
-   name of the change in the header, and the fill of the current page
-   reaches into the page margin. */
+/* The rail shows without the popover: the rule of the browser that hides a
+   closed popover does not apply to it. An open popover keeps the look of a
+   popover at every width: a page without the behavior that closes it when
+   the window widens leaves that to the reader, as on a narrow screen. The
+   rail stands on the surface at the start edge of the window and stays
+   below the header while the page scrolls. A rail that is higher than the
+   window below the header scrolls in itself. */
 @media (min-width: 960px) {
   .sidebar-nav--column:not(:popover-open) {
     display: block;
     position: sticky;
     inset: auto;
-    top: calc(var(--site-header) + var(--sp-6));
+    top: var(--site-header);
     align-self: start;
     width: auto;
-    max-height: calc(100vh - var(--site-header) - var(--sp-6) - var(--sp-4));
-    margin-block: var(--sp-6) 0;
-    margin-inline-start: calc(-1 * var(--sp-3));
-    padding: 0;
+    max-height: calc(100dvh - var(--site-header));
+    margin: 0;
+    padding: var(--sp-3) var(--sp-3) var(--sp-6);
     overflow-y: auto;
     border: 0;
-    background: none;
+    border-radius: 0;
+    background: var(--surface);
     box-shadow: none;
   }
 
   .sidebar-nav--column:not(:popover-open) .sidebar-nav__link {
-    min-height: 0;
-    padding-block: 6px;
+    min-height: var(--sp-8);
+    padding-block: var(--sp-1);
   }
 }
 

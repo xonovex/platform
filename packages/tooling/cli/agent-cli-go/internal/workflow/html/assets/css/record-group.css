@@ -1,14 +1,14 @@
-/* A group of a list that the reader can fold: a rule, a title with its
-   count, and the said-once fact of the group at the right. */
+/* A group of records that the reader opens: a panel whose head is the
+   summary and whose rows reach its edges. The groups of a list stand close
+   below each other, so the list reads as one column of panels. */
 .record-group {
-  max-width: var(--content);
-  margin: var(--sp-6) 0 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.record-group + .record-group {
-  margin-top: 0;
-  border-top: 0;
+  --row-pad: var(--panel);
+
+  margin: var(--sp-2) 0 0;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
 }
 
 .record-group__head {
@@ -17,10 +17,11 @@
   align-items: center;
   gap: 0 var(--sp-3);
   min-height: var(--touch-min);
-  padding: var(--sp-2) 0;
+  padding: var(--sp-2) var(--panel);
   line-height: var(--lh-ui);
   cursor: pointer;
 }
+
 .record-group__head::before {
   flex: none;
   width: 0.5em;
@@ -36,6 +37,7 @@
 }
 
 .record-group__title {
+  font-family: var(--font-display);
   font-weight: var(--fw-semibold);
 }
 
@@ -51,14 +53,19 @@
 }
 
 .record-group__body {
-  padding: 0 0 var(--sp-4);
+  border-top: 1px solid var(--border);
 }
+
 .record-group__body > .record-list {
   margin: 0;
 }
 
 /* Paper shows the content open, so the summary has no chevron. */
 @media print {
+  .record-group {
+    overflow: visible;
+  }
+
   .record-group__head::before {
     display: none;
   }

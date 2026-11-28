@@ -1,0 +1,458 @@
+/* The eight phases of a change as a map: one panel for each phase, in the
+   order of the workflow, with a connection from each panel to the next. A
+   panel holds the mark and the name of its phase, what the phase counts
+   with the finished share as a bar, the word of its status and the number
+   of its documents. The actions that wait in a phase hang below its panel
+   as short nodes on the soft blue, or on the soft red for the fix of what
+   fails. The panel of the next action of the change is the one panel with
+   the strong fill, and it says so in words.
+
+   In a narrow container the map is one compact column: a phase is a row
+   with its mark, its name, its count, its bar and the word of its status,
+   and a short line joins two rows. The unit of the count, the number of the
+   documents and the skill of an action are in the page for assistive
+   technology there. From 34rem
+   the panels stand two in a row and from 50rem four in a row, with an arrow
+   between two panels; a row continues in the next one along a line with two
+   corners. A phase takes two rows of the grid there, its panel and its
+   actions, so the panels of a row have one height. */
+.phase-map {
+  container-type: inline-size;
+}
+
+.phase-map__phases {
+  --map-gap: var(--sp-3);
+  --map-line: 1.5px solid var(--border-strong);
+
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto minmax(var(--sp-6), 1fr) auto;
+  gap: var(--map-gap) var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phase-map__phase {
+  display: grid;
+  position: relative;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* The line from the row above stands at the middle of the marks. */
+.phase-map__phase + .phase-map__phase::before {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--sp-3) + 0.5rem - 0.75px);
+  height: var(--map-gap);
+  border-left: var(--map-line);
+  content: "";
+}
+
+.phase-map__panel {
+  display: grid;
+  position: relative;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  line-height: var(--lh-ui);
+}
+
+.phase-map__arrow {
+  display: none;
+  position: absolute;
+  height: 12px;
+  overflow: visible;
+  color: var(--border-strong);
+}
+
+.phase-map__line {
+  y: calc(50% - 0.75px);
+  width: calc(100% - 6px);
+  height: 1.5px;
+  fill: currentColor;
+}
+
+.phase-map__point {
+  fill: currentColor;
+}
+
+.phase-map__next {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+}
+
+.phase-map__name {
+  display: flex;
+  grid-column: 1;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  overflow-wrap: anywhere;
+}
+
+.phase-map__name a,
+.phase-map__action a {
+  color: inherit;
+}
+
+.phase-map__fact {
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.phase-map__unit,
+.phase-map__documents,
+.phase-map__skill {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.phase-map__panel > .meter__bar {
+  grid-column: 3;
+}
+
+.phase-map__state {
+  display: flex;
+  grid-column: 4;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+/* The actions of a row stand below it, in line with its name. */
+.phase-map__waits {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: var(--sp-1) 0 0;
+  padding: 0 0 0 calc(var(--sp-5) + 1rem + 1px);
+  list-style: none;
+}
+
+/* An action that waits: the soft fill of its tone inside a border of the
+   strong color of that tone, with the mark of the action. Its text has the
+   text color, as on every soft fill. */
+.phase-map__wait {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--sp-2);
+  align-items: center;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--blue-strong);
+  border-radius: var(--r-md);
+  background: var(--blue-soft);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.phase-map__wait[data-tone="risk"] {
+  border-color: var(--red-strong);
+  background: var(--red-soft);
+}
+
+/* The link box has the height of a target: its line and 2px above and
+   below it. */
+.phase-map__action {
+  min-width: 0;
+  padding-block: 2px;
+  font-weight: var(--fw-medium);
+  overflow-wrap: break-word;
+}
+
+/* The panel of the next action: the strong fill with the canvas color as
+   its ink, the one pair that the strong fill allows. Its mark is ink on the
+   strong fill, and its bar is the canvas color on a track that shows on the
+   fill in both modes. A forced palette has no strong fill, so the panel has
+   this look outside it. */
+@media (forced-colors: none) {
+  .phase-map__phase[data-next] > .phase-map__panel {
+    --mark-ground: var(--strong);
+
+    border-color: var(--strong);
+    background: var(--strong);
+    color: var(--canvas);
+  }
+
+  .phase-map__phase[data-next] .phase-map__name .status-mark {
+    color: var(--canvas);
+  }
+
+  .phase-map__phase[data-next] .meter__fill {
+    fill: var(--border-strong);
+  }
+
+  .phase-map__phase[data-next] .meter__fill[data-tone="positive"] {
+    fill: var(--canvas);
+  }
+}
+
+/* Two panels in a row. An arrow points from a panel to the next one of its
+   row, at the middle of the two. The line from the last panel of a row goes
+   down through the row of the actions, across the gap between the rows and
+   down to the first panel of the next row, where its point stands. */
+@container (min-width: 34rem) {
+  .phase-map__phases {
+    --map-gap: var(--sp-6);
+    --map-drop: var(--sp-8);
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--map-gap);
+  }
+
+  .phase-map__phase {
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: span 2;
+    grid-column: auto;
+  }
+
+  .phase-map__phase:nth-child(n + 3) {
+    margin-top: var(--map-drop);
+  }
+
+  .phase-map__panel {
+    display: flex;
+    grid-row: 1;
+    grid-column: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-3) var(--sp-4);
+  }
+
+  .phase-map__arrow {
+    display: block;
+    top: calc(50% - 6px);
+    right: calc(100% + 1px);
+    width: var(--map-gap);
+  }
+
+  /* The arrow of the first panel of a row points down at the panel, at the
+     end of the line from the row above. */
+  .phase-map__phase:nth-child(2n + 1) .phase-map__arrow {
+    top: auto;
+    right: auto;
+    bottom: calc(100% + 1px + (var(--map-drop) / 2 - 12px) / 2);
+    left: calc(50% - var(--map-drop) / 4);
+    width: calc(var(--map-drop) / 2);
+    transform: rotate(90deg);
+  }
+
+  .phase-map__phase:nth-child(2n):not(:last-child)::after {
+    grid-row: 2;
+    grid-column: 1;
+    justify-self: center;
+    margin-bottom: calc(var(--map-drop) / -2);
+    border-left: var(--map-line);
+    content: "";
+  }
+
+  .phase-map__phase + .phase-map__phase::before {
+    content: none;
+  }
+
+  .phase-map__phase:nth-child(2n + 3)::before {
+    bottom: calc(100% + var(--map-drop) / 2 - 1.5px);
+    left: calc(50% - 0.75px);
+    width: calc(100% + var(--map-gap) + 1.5px);
+    height: 0;
+    border-top: var(--map-line);
+    border-left: 0;
+    content: "";
+  }
+
+  /* The link box has the height of a target: its line and 2px above and
+     below it. A name without a link keeps that room, so the names of a row
+     stand on one line. */
+  .phase-map__name {
+    padding-block: 2px;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-tight);
+  }
+
+  .phase-map__name a {
+    margin-block: -2px;
+    padding-block: 2px;
+  }
+
+  .phase-map__fact {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--sp-1);
+    line-height: var(--lh-tight);
+  }
+
+  .phase-map__figure {
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-semibold);
+  }
+
+  .phase-map__unit,
+  .phase-map__documents,
+  .phase-map__skill {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .phase-map__unit {
+    color: var(--secondary);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-ui);
+  }
+
+  /* The word of the status and the number of the documents stand at the
+     foot of the panel, so they share one line across a row of panels. */
+  .phase-map__state {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--sp-1) var(--sp-2);
+    margin-top: auto;
+    padding-top: var(--sp-1);
+    color: var(--secondary);
+    font-size: var(--fs-xs);
+  }
+
+  /* In the panel of the next action they have the ink of the panel. */
+  .phase-map__phase[data-next] :is(.phase-map__unit, .phase-map__state) {
+    color: inherit;
+  }
+
+  /* The actions hang below the middle of the panel on a short line. */
+  .phase-map__waits {
+    position: relative;
+    z-index: 1;
+    grid-row: 2;
+    grid-column: 1;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: var(--sp-4) 0 0;
+  }
+
+  .phase-map__waits::before {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 0.75px);
+    height: var(--sp-4);
+    border-left: var(--map-line);
+    content: "";
+  }
+
+  .phase-map__wait {
+    align-items: start;
+    padding: var(--sp-2) var(--sp-3);
+  }
+
+  .phase-map__wait .status-mark {
+    margin-top: var(--sp-1);
+  }
+
+  .phase-map__skill {
+    grid-column: 2;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--secondary);
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
+  }
+}
+
+@container (min-width: 50rem) {
+  .phase-map__phases {
+    --map-drop: var(--sp-10);
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .phase-map__phase:nth-child(-n + 4) {
+    margin-top: 0;
+  }
+
+  .phase-map__phase:nth-child(2n + 1):not(:nth-child(4n + 1))
+    .phase-map__arrow {
+    top: calc(50% - 6px);
+    right: calc(100% + 1px);
+    bottom: auto;
+    left: auto;
+    width: var(--map-gap);
+    transform: none;
+  }
+
+  .phase-map__phase:nth-child(2n):not(:last-child)::after,
+  .phase-map__phase:nth-child(2n + 3)::before {
+    content: none;
+  }
+
+  .phase-map__phase:nth-child(4n):not(:last-child)::after {
+    grid-row: 2;
+    grid-column: 1;
+    justify-self: center;
+    margin-bottom: calc(var(--map-drop) / -2);
+    border-left: var(--map-line);
+    content: "";
+  }
+
+  .phase-map__phase:nth-child(4n + 5)::before {
+    width: calc(300% + 3 * var(--map-gap) + 1.5px);
+    content: "";
+  }
+}
+
+/* On a touch screen a link takes a tap a line above and below its text; the
+   negative margin keeps the layout of every pointer. */
+@media (pointer: coarse) {
+  .phase-map__name a,
+  .phase-map__action a {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}
+
+/* In a forced palette the arrows take the text color, and the panel of the
+   next action has a second line around its border in the place of its
+   fill. */
+@media (forced-colors: active) {
+  .phase-map__arrow {
+    color: CanvasText;
+  }
+
+  .phase-map__phase[data-next] > .phase-map__panel {
+    outline: 1px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+/* The fills of the map are its signs, so paper keeps them. */
+@media print {
+  .phase-map__panel,
+  .phase-map__wait {
+    print-color-adjust: exact;
+  }
+}

@@ -1,0 +1,59 @@
+/* The status board of the overview: panels on a grid of twelve columns. A
+   panel takes the whole row: the phases with the key figures, then what
+   needs the reader, then the work and the latest runs, which stand beside
+   each other from 1200px. On a phone what needs the reader comes first, so
+   the first screen holds the headline and what to act on; the order of the
+   page stays that of the wide window. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.board > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 639.98px) {
+  .board__needs {
+    order: -1;
+  }
+}
+
+@media (min-width: 1200px) {
+  .board__work {
+    grid-column: span 5;
+  }
+
+  .board__activity {
+    grid-column: span 7;
+  }
+}
+
+/* A panel of the board is as high as the panel beside it, and the
+   explanation of its words stands at its foot. */
+.board > .page-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.board > .page-section > .state-legend:last-child {
+  margin-top: auto;
+}
+
+.board__work > .meter {
+  margin-bottom: var(--panel);
+}
+
+/* On paper the panels stand below each other. */
+@media print {
+  .board {
+    display: block;
+  }
+
+  .board > * + * {
+    margin-top: var(--sp-6);
+  }
+}

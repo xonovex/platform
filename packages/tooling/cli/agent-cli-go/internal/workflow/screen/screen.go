@@ -31,15 +31,18 @@ type Page struct {
 // Head is the head of a page: the eyebrow that names the kind of page, the
 // title, the lead sentence, the meta line, which starts with the state of
 // the document and ends with the link that shows the document in the flow,
-// and the action that the lead offers.
+// and the action that the lead offers. The head of the overview of a change
+// has a Headline: the one large line that says what comes next or where the
+// change stands, below the title as the name of the change.
 type Head struct {
-	Eyebrow []Value
-	Title   string
-	State   Value
-	Lead    []Value
-	Meta    []Value
-	Flow    Value
-	Action  Value
+	Eyebrow  []Value
+	Title    string
+	Headline []Value
+	State    Value
+	Lead     []Value
+	Meta     []Value
+	Flow     Value
+	Action   Value
 }
 
 // content is what a page builder returns: the head, the body and the parts

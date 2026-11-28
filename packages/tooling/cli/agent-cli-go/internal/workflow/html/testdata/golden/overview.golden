@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -88,85 +89,116 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#needs-you" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Needs you</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#phases" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Phases</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#needs-you" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Needs you</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#work-summary" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Work</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#activity" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Latest activity</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
-<header class="page-head">
+<div class="page-band">
+<header class="page-head page-head--standing">
 <p class="page-head__eyebrow eyebrow">Change <code>order-refunds</code></p>
 <h1 class="page-head__title">Order refunds</h1>
-<p class="page-head__lead">Next: settle 1 decision (<code>settling-questions</code>). Owner: finance.</p>
+<p class="page-head__headline">Next: settle 1 decision.</p>
+<p class="page-head__lead">Skill: <code>settling-questions</code>. Owner: finance.</p>
 </header>
-
-<section class="needs-panel" aria-labelledby="needs-you">
-<h2 class="needs-panel__title" id="needs-you"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg>Needs you <span class="needs-panel__count">7</span></h2>
-<ul class="needs-list">
-<li class="needs-list__group">
-<div class="needs-list__head"><h3 class="needs-list__heading">Settle 1 decision</h3><code class="needs-list__skill">settling-questions</code></div>
-<ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-09T10:00:00Z" title="2026-11-09 10:00 UTC" data-time="age" data-script-owns="title children">11 days ago</time></span></li>
+</div>
+<div class="layout__body">
+<div class="board">
+<section class="page-section" aria-labelledby="phases">
+<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="/flow/">Flow of the documents</a></div>
+<div class="phase-map">
+<ol class="phase-map__phases">
+<li class="phase-map__phase">
+<div class="phase-map__panel">
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><a href="/research/">Research</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">1 of 2</span> <span class="phase-map__unit">questions</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>answered: 1</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>the rest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--blue">needs you</span> <span class="phase-map__documents">3 documents</span></p>
+</div>
+<ul class="phase-map__waits">
+<li class="phase-map__wait" data-tone="attention"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="phase-map__action"><a href="#needs-question">Answer 1 research question</a></span><code class="phase-map__skill">settling-questions</code></li>
 </ul>
 </li>
-<li class="needs-list__group">
-<div class="needs-list__head"><h3 class="needs-list__heading">Fix 1 failing criterion</h3><code class="needs-list__skill">implementing-work-item</code></div>
-<ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/work/refund-ledger-q7wd#criterion-c2">A retried refund writes no second entry.</a></span><span class="needs-list__word"><span class="badge badge--red">fail</span></span><span class="needs-list__meta">changed <time datetime="2026-11-12T10:00:00Z" title="2026-11-12 10:00 UTC" data-time="age" data-script-owns="title children">8 days ago</time></span></li>
+<li class="phase-map__phase" data-next="true">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<p class="phase-map__next">Next action</p>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><a href="/decisions/">Decisions</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">2 of 3</span> <span class="phase-map__unit">decisions</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="66.67%" height="100%"><title>settled: 2</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="66.67%" width="33.33%" height="100%"><title>the rest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--blue">needs you</span> <span class="phase-map__documents">4 documents</span></p>
+</div>
+<ul class="phase-map__waits">
+<li class="phase-map__wait" data-tone="attention"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="phase-map__action"><a href="#needs-decision">Settle 1 decision</a></span><code class="phase-map__skill">settling-questions</code></li>
 </ul>
 </li>
-<li class="needs-list__group">
-<div class="needs-list__head"><h3 class="needs-list__heading">Answer 1 research question</h3><code class="needs-list__skill">settling-questions</code></div>
-<ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/research/refund-sources-4hki#question-ledger-owner">Which team owns the refund entries of the ledger?</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-08T10:00:00Z" title="2026-11-08 10:00 UTC" data-time="age" data-script-owns="title children">12 days ago</time></span></li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><a href="/plan">Plan</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">2 of 5</span> <span class="phase-map__unit">notes and corrections</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="40%" height="100%"><title>with a disposition: 2</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="40%" width="60%" height="100%"><title>the rest: 3</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--blue">needs you</span> <span class="phase-map__documents">1 document</span></p>
+</div>
+<ul class="phase-map__waits">
+<li class="phase-map__wait" data-tone="attention"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="phase-map__action"><a href="#needs-note">Apply 1 FIXME note</a></span><code class="phase-map__skill">revising-plan</code></li>
+<li class="phase-map__wait" data-tone="attention"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="phase-map__action"><a href="#needs-page-correction">Apply 1 page correction</a></span><code class="phase-map__skill">revising-plan</code></li>
+<li class="phase-map__wait" data-tone="attention"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="phase-map__action"><a href="#needs-research-correction">Apply 1 research correction</a></span><code class="phase-map__skill">revising-plan</code></li>
 </ul>
 </li>
-<li class="needs-list__group">
-<div class="needs-list__head"><h3 class="needs-list__heading">Resolve 1 critique finding</h3><code class="needs-list__skill">revising-plan</code></div>
-<ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/critiques/refund-plan-phue#finding-f2">A double refund is possible</a></span><span class="needs-list__word"><span class="badge">medium</span></span><span class="needs-list__meta">changed <time datetime="2026-11-11T10:00:00Z" title="2026-11-11 10:00 UTC" data-time="age" data-script-owns="title children">9 days ago</time></span></li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><a href="/critiques/">Critique</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">1 of 2</span> <span class="phase-map__unit">findings</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>with a disposition: 1</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>the rest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--blue">needs you</span> <span class="phase-map__documents">1 document</span></p>
+</div>
+<ul class="phase-map__waits">
+<li class="phase-map__wait" data-tone="attention"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="phase-map__action"><a href="#needs-finding">Resolve 1 critique finding</a></span><code class="phase-map__skill">revising-plan</code></li>
 </ul>
 </li>
-<li class="needs-list__group">
-<div class="needs-list__head"><h3 class="needs-list__heading">Apply 1 FIXME note</h3><code class="needs-list__skill">revising-plan</code></div>
-<ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/plan">FIXME: name the team that owns the refund window (line 25)</a></span><span class="needs-list__meta">changed <time datetime="2026-11-11T12:00:00Z" title="2026-11-11 12:00 UTC" data-time="age" data-script-owns="title children">9 days ago</time></span></li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg><a href="/work/">Work</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">3 of 4</span> <span class="phase-map__unit">work items</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="75%" height="100%"><title>ready: 3</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="75%" width="25%" height="100%"><title>the rest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge">in progress</span> <span class="phase-map__documents">4 documents</span></p>
+</div>
+</li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><a href="/verdicts/">Validation</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">0 of 4</span> <span class="phase-map__unit">work items</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>the rest: 4</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--blue">needs you</span> <span class="phase-map__documents">3 documents</span></p>
+</div>
+<ul class="phase-map__waits">
+<li class="phase-map__wait" data-tone="risk"><svg class="status-mark" data-mark="failing" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-failing"/></svg><span class="phase-map__action"><a href="#needs-criterion">Fix 1 failing criterion</a></span><code class="phase-map__skill">implementing-work-item</code></li>
 </ul>
 </li>
-<li class="needs-list__group">
-<div class="needs-list__head"><h3 class="needs-list__heading">Apply 1 page correction</h3><code class="needs-list__skill">revising-plan</code></div>
-<ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/research/refund-sources-4hki#correction-p2">The ledger page lists a refund table that no longer exists.</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-08T10:00:00Z" title="2026-11-08 10:00 UTC" data-time="age" data-script-owns="title children">12 days ago</time></span></li>
-</ul>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg><a href="/deliveries/">Delivery</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">1 of 4</span> <span class="phase-map__unit">work items</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="25%" height="100%"><title>with delivery text: 1</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="25%" width="75%" height="100%"><title>the rest: 3</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge">in progress</span> <span class="phase-map__documents">5 documents</span></p>
+</div>
 </li>
-<li class="needs-list__group">
-<div class="needs-list__head"><h3 class="needs-list__heading">Apply 1 research correction</h3><code class="needs-list__skill">revising-plan</code></div>
-<ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/research/refund-sources-again-r2d2">Refund sources again</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-10T09:00:00Z" title="2026-11-10 09:00 UTC" data-time="age" data-script-owns="title children">10 days ago</time></span></li>
-</ul>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><a href="/close-out">Close-out</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">1 of 2</span> <span class="phase-map__unit">criteria</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>met: 1</title><rect class="meter__fill" data-tone="positive"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>the rest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--green">done</span> <span class="phase-map__documents">1 document</span></p>
+</div>
 </li>
-</ul>
-</section>
-<dl class="stat-group">
+</ol>
+</div>
+<dl class="stat-group stat-group--band">
 <div class="stat"><dt class="stat__label">Phases done</dt><dd class="stat__value">1 <span class="stat__unit">of 8</span></dd></div>
 <div class="stat"><dt class="stat__label">Work items</dt><dd class="stat__value">4</dd></div>
 <div class="stat"><dt class="stat__label">Latest run</dt><dd class="stat__value"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC" data-time="age" data-script-owns="title children"><span class="stat__count" data-time-count>5</span> <span class="stat__unit" data-time-unit>days ago</span></time></dd></div>
 </dl>
-<section class="page-section" aria-labelledby="phases">
-<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="/flow/">Flow of the documents</a></div>
-<div class="pipeline">
-<ol class="pipeline__steps">
-<li class="pipeline__step" data-tone="attention"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="pipeline__name"><a href="/research/">Research</a></span><span class="pipeline__status">needs you</span><span class="pipeline__fact"><span class="pipeline__figure">1 of 2</span> <span class="pipeline__unit">questions</span></span></li>
-<li class="pipeline__step" data-tone="attention"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="pipeline__name"><a href="/decisions/">Decisions</a></span><span class="pipeline__status">needs you</span><span class="pipeline__fact"><span class="pipeline__figure">2 of 3</span> <span class="pipeline__unit">decisions</span></span></li>
-<li class="pipeline__step" data-tone="attention"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="pipeline__name"><a href="/plan">Plan</a></span><span class="pipeline__status">needs you</span><span class="pipeline__fact"><span class="pipeline__figure">2 of 5</span> <span class="pipeline__unit">notes and corrections</span></span></li>
-<li class="pipeline__step" data-tone="attention"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="pipeline__name"><a href="/critiques/">Critique</a></span><span class="pipeline__status">needs you</span><span class="pipeline__fact"><span class="pipeline__figure">1 of 2</span> <span class="pipeline__unit">findings</span></span></li>
-<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="pipeline__name"><a href="/work/">Work</a></span><span class="pipeline__status">in progress</span><span class="pipeline__fact"><span class="pipeline__figure">3 of 4</span> <span class="pipeline__unit">work items</span></span></li>
-<li class="pipeline__step" data-tone="attention"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="pipeline__name"><a href="/verdicts/">Validation</a></span><span class="pipeline__status">needs you</span><span class="pipeline__fact"><span class="pipeline__figure">0 of 4</span> <span class="pipeline__unit">work items</span></span></li>
-<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="in-progress" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-in-progress"/></svg></span><span class="pipeline__name"><a href="/deliveries/">Delivery</a></span><span class="pipeline__status">in progress</span><span class="pipeline__fact"><span class="pipeline__figure">1 of 4</span> <span class="pipeline__unit">work items</span></span></li>
-<li class="pipeline__step" data-tone="positive"><span class="pipeline__marker"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="pipeline__name"><a href="/close-out">Close-out</a></span><span class="pipeline__status">done</span><span class="pipeline__fact"><span class="pipeline__figure">1 of 2</span> <span class="pipeline__unit">criteria</span></span></li>
-</ol>
-</div>
 <details class="state-legend" id="phase-counts">
 <summary class="state-legend__summary">What the numbers count</summary>
 <dl class="state-legend__list">
@@ -181,7 +213,54 @@
 </dl>
 </details>
 </section>
-<section class="page-section" aria-labelledby="work-summary">
+<section class="needs-panel board__needs" aria-labelledby="needs-you">
+<h2 class="needs-panel__title" id="needs-you"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg>Needs you <span class="needs-panel__count">7</span></h2>
+<ul class="needs-list">
+<li class="needs-list__group" id="needs-decision">
+<div class="needs-list__head"><h3 class="needs-list__heading">Settle 1 decision</h3><code class="needs-list__skill">settling-questions</code></div>
+<ul class="needs-list__items">
+<li class="needs-list__item"><span class="needs-list__link"><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-09T10:00:00Z" title="2026-11-09 10:00 UTC" data-time="age" data-script-owns="title children">11 days ago</time></span></li>
+</ul>
+</li>
+<li class="needs-list__group" id="needs-criterion">
+<div class="needs-list__head"><h3 class="needs-list__heading">Fix 1 failing criterion</h3><code class="needs-list__skill">implementing-work-item</code></div>
+<ul class="needs-list__items">
+<li class="needs-list__item"><span class="needs-list__link"><a href="/work/refund-ledger-q7wd#criterion-c2">A retried refund writes no second entry.</a></span><span class="needs-list__word"><span class="badge badge--red">fail</span></span><span class="needs-list__meta">changed <time datetime="2026-11-12T10:00:00Z" title="2026-11-12 10:00 UTC" data-time="age" data-script-owns="title children">8 days ago</time></span></li>
+</ul>
+</li>
+<li class="needs-list__group" id="needs-question">
+<div class="needs-list__head"><h3 class="needs-list__heading">Answer 1 research question</h3><code class="needs-list__skill">settling-questions</code></div>
+<ul class="needs-list__items">
+<li class="needs-list__item"><span class="needs-list__link"><a href="/research/refund-sources-4hki#question-ledger-owner">Which team owns the refund entries of the ledger?</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-08T10:00:00Z" title="2026-11-08 10:00 UTC" data-time="age" data-script-owns="title children">12 days ago</time></span></li>
+</ul>
+</li>
+<li class="needs-list__group" id="needs-finding">
+<div class="needs-list__head"><h3 class="needs-list__heading">Resolve 1 critique finding</h3><code class="needs-list__skill">revising-plan</code></div>
+<ul class="needs-list__items">
+<li class="needs-list__item"><span class="needs-list__link"><a href="/critiques/refund-plan-phue#finding-f2">A double refund is possible</a></span><span class="needs-list__word"><span class="badge">medium</span></span><span class="needs-list__meta">changed <time datetime="2026-11-11T10:00:00Z" title="2026-11-11 10:00 UTC" data-time="age" data-script-owns="title children">9 days ago</time></span></li>
+</ul>
+</li>
+<li class="needs-list__group" id="needs-note">
+<div class="needs-list__head"><h3 class="needs-list__heading">Apply 1 FIXME note</h3><code class="needs-list__skill">revising-plan</code></div>
+<ul class="needs-list__items">
+<li class="needs-list__item"><span class="needs-list__link"><a href="/plan">FIXME: name the team that owns the refund window (line 25)</a></span><span class="needs-list__meta">changed <time datetime="2026-11-11T12:00:00Z" title="2026-11-11 12:00 UTC" data-time="age" data-script-owns="title children">9 days ago</time></span></li>
+</ul>
+</li>
+<li class="needs-list__group" id="needs-page-correction">
+<div class="needs-list__head"><h3 class="needs-list__heading">Apply 1 page correction</h3><code class="needs-list__skill">revising-plan</code></div>
+<ul class="needs-list__items">
+<li class="needs-list__item"><span class="needs-list__link"><a href="/research/refund-sources-4hki#correction-p2">The ledger page lists a refund table that no longer exists.</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-08T10:00:00Z" title="2026-11-08 10:00 UTC" data-time="age" data-script-owns="title children">12 days ago</time></span></li>
+</ul>
+</li>
+<li class="needs-list__group" id="needs-research-correction">
+<div class="needs-list__head"><h3 class="needs-list__heading">Apply 1 research correction</h3><code class="needs-list__skill">revising-plan</code></div>
+<ul class="needs-list__items">
+<li class="needs-list__item"><span class="needs-list__link"><a href="/research/refund-sources-again-r2d2">Refund sources again</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-10T09:00:00Z" title="2026-11-10 09:00 UTC" data-time="age" data-script-owns="title children">10 days ago</time></span></li>
+</ul>
+</li>
+</ul>
+</section>
+<section class="page-section board__work" aria-labelledby="work-summary">
 <div class="page-section__head"><h2 class="page-section__title" id="work-summary">Work</h2><a class="page-section__action" href="/work/">All work</a></div>
 <div class="meter">
 <svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>to validate: 2</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="50%" width="25%" height="100%"><title>failing: 1</title><rect class="meter__fill" data-tone="risk"/></svg><svg class="meter__segment" x="75%" width="25%" height="100%"><title>waiting: 1</title><rect class="meter__fill" data-tone="neutral"/></svg></svg>
@@ -220,7 +299,7 @@
 <li class="meter meter--row"><span class="meter__label"><a href="/work/#without-a-package">Work items without a package</a></span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>to validate: 2</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="50%" width="25%" height="100%"><title>failing: 1</title><rect class="meter__fill" data-tone="risk"/></svg><svg class="meter__segment" x="75%" width="25%" height="100%"><title>waiting: 1</title><rect class="meter__fill" data-tone="neutral"/></svg></svg><span class="meter__figure">0 of 4 work items delivered</span></li>
 </ul>
 </section>
-<section class="page-section" aria-labelledby="activity">
+<section class="page-section board__activity" aria-labelledby="activity">
 <div class="page-section__head"><h2 class="page-section__title" id="activity">Latest activity</h2><a class="page-section__action" href="/log/">Full log</a></div>
 <ol class="activity-list activity-list--brief">
 <li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-15T10:00:00Z" title="2026-11-15 10:00 UTC" data-time="age" data-script-owns="title children">5 days ago</time></span><span class="activity-list__target"><a href="/log/2026-11-15-validating-work-item-66cz">Validate the work items</a></span><span class="activity-list__skill">validating-work-item</span></li>
@@ -230,6 +309,8 @@
 <li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-11T10:00:00Z" title="2026-11-11 10:00 UTC" data-time="age" data-script-owns="title children">9 days ago</time></span><span class="activity-list__target"><a href="/log/2026-11-11-critiquing-plan-r2lm">Critique the plan</a></span><span class="activity-list__skill">critiquing-plan</span></li>
 </ol>
 </section>
+</div>
+</div>
 </main>
 </div>
 <footer class="page-footer">

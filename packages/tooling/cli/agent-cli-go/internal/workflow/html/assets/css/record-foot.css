@@ -1,12 +1,19 @@
-/* What a document page says about the document itself, after its text. */
+/* What the viewer knows about a document, apart from its text: one panel
+   whose rows open. The details, the trace links and the history each stay
+   behind a disclosure. */
 .record-foot {
-  margin-top: var(--sp-12);
-  padding-top: var(--sp-6);
-  border-top: 1px solid var(--border);
+  container-type: inline-size;
+  margin-top: var(--sp-4);
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
 }
 
 .record-foot__title {
-  margin: 0 0 var(--sp-3);
+  margin: 0;
+  padding: var(--sp-3) var(--panel);
+  border-bottom: 1px solid var(--border);
   color: var(--muted);
   font-family: var(--font-body);
   font-size: var(--fs-eyebrow);
@@ -16,12 +23,26 @@
 }
 
 .record-foot .disclosure {
-  margin: var(--sp-2) 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
 }
 
-/* On a narrow screen each fact of the file sets its value below its term, so
-   a value that does not wrap has the whole width. */
-@media (max-width: 35.99rem) {
+.record-foot__title + .disclosure {
+  border-top: 0;
+}
+
+.record-foot .disclosure__summary {
+  padding-inline: var(--panel);
+}
+
+.record-foot .disclosure__body {
+  padding: 0 var(--panel) var(--sp-4);
+}
+
+/* In a narrow panel each value stands below its term. */
+@container (max-width: 35.99rem) {
   .record-foot .facts {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-1);
@@ -30,18 +51,25 @@
   .record-foot .facts__item + .facts__item .facts__term {
     margin-top: var(--sp-2);
   }
+
+  .record-foot .activity-list__item > * {
+    flex-basis: auto;
+  }
 }
 
 .record-foot__empty {
-  margin: var(--sp-3) 0 0;
+  margin: 0;
+  padding: var(--sp-3) var(--panel);
+  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: var(--fs-sm);
 }
 
-/* The way back to the top of a long document, where the side column with
-   the outline is away. */
+/* The way back to the top of a long document, where the navigation is
+   behind its button. */
 .record-foot__top {
-  margin: var(--sp-6) 0 0;
+  margin: 0;
+  padding: 0 var(--panel);
   font-size: var(--fs-sm);
 }
 
@@ -57,8 +85,11 @@
   }
 }
 
-/* Paper has no top to go back to. */
 @media print {
+  .record-foot {
+    overflow: visible;
+  }
+
   .record-foot__top {
     display: none;
   }

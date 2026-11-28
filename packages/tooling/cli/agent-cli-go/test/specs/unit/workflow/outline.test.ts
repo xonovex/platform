@@ -107,6 +107,32 @@ describe("the part of a page that the reader has in view", () => {
     ).toBe("description");
   });
 
+  it("is never a part in a column beside the text", () => {
+    const about = {id: "record", top: 73, line, beside: true};
+    // A column that stays in view keeps its first part on the line.
+    expect(
+      partInView([{id: "scope", top: -300, line}, about], scrolling, "record"),
+    ).toBe("scope");
+    expect(partInView([about], scrolling, "")).toBeNull();
+    // At the end of the page the text has the last part of the window, also
+    // when the address names the part beside it.
+    const end = {height: 800, above: 1200, below: 0};
+    expect(
+      partInView([{id: "scope", top: 200, line}, about], end, "record"),
+    ).toBe("scope");
+    // In one column the same part follows the text and is reached as one.
+    expect(
+      partInView(
+        [
+          {id: "scope", top: -300, line},
+          {id: "record", top: 60, line, beside: false},
+        ],
+        scrolling,
+        "",
+      ),
+    ).toBe("record");
+  });
+
   it("is none on a page that does not scroll, until the address names a part", () => {
     const still = {height: 800, above: 0, below: 0};
     const places = [{id: "record", top: 500, line}];

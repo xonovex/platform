@@ -1,32 +1,66 @@
-/* One column below 960px, where the navigation stays behind its button in
-   the header; two columns from 960px, a breakpoint of the design system at
-   which the work rows still have room. The wide layout keeps one column at
-   every width, so a drawing has the whole container. */
+/* The frame of the application. The page is a well on the surface, and what
+   the reader works with stands in it as panels on the canvas, so the
+   structure shows without a heavy border. Below 960px the page is one
+   column and the navigation stays behind its button in the header. From
+   960px the navigation is a rail at the start edge of the window, with a
+   line between it and the content, and the content takes the rest. The wide
+   layout keeps one column at every width, so a drawing has the whole
+   window. */
+body {
+  background: var(--surface);
+}
+
+/* On a screen the page is as high as the window at least, and the frame
+   takes what the header and the footer leave: the footer of a short page
+   stands at the foot of the window, and a short page does not scroll. */
+@media screen {
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .layout {
+    flex: 1 0 auto;
+  }
+}
+
+/* The inline room of the well: the gutter of a page on a phone, the padding
+   of a card from 640px and a step more beside the rail. */
+:root {
+  --well: var(--sp-4);
+  --rail: 15rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --well: var(--sp-6);
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --well: var(--sp-8);
+  }
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  max-width: var(--container);
-  margin-inline: auto;
-  padding-inline: var(--sp-4);
-}
-
-@media (min-width: 640px) {
-  .layout {
-    padding-inline: var(--sp-6);
-  }
 }
 
 @media (min-width: 960px) {
   .layout {
-    grid-template-columns: minmax(13rem, 15rem) minmax(0, 1fr);
-    column-gap: var(--sp-8);
+    grid-template-columns: var(--rail) minmax(0, 1fr);
   }
 
   .layout__nav {
+    grid-row: 1 / span 2;
     grid-column: 1;
   }
 
+  .layout__banners,
   .layout__main {
     grid-column: 2;
   }
@@ -35,44 +69,61 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .layout--wide .layout__banners,
   .layout--wide .layout__main {
     grid-column: 1;
   }
 }
 
-/* The measure of a text: a line length that reads well. A document page
-   holds its main column to it, so its head, its text, its lists and its
-   tables end at one edge. */
+/* The line between the rail and the content runs down the whole frame, also
+   below a rail that is shorter than the page. Its box lies over the rail
+   and takes no pointer. The line is no anchor of the scroll: when the
+   content above the reader grows, the browser keeps the place by the
+   content. */
+@media screen and (min-width: 960px) {
+  .layout:not(.layout--wide)::before {
+    z-index: 1;
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    border-inline-end: 1px solid var(--border);
+    content: "";
+    overflow-anchor: none;
+    pointer-events: none;
+  }
+}
+
+/* The measure of a text: a line length that reads well. */
 :root {
   --measure: 46rem;
 }
 
-.layout--reading .layout__main {
-  max-width: var(--measure);
-}
-
-/* A page with the wide layout has a wider container, for the header, the
-   layout and the footer alike, so their ends stand in one line at every
-   width of the window. */
-:root {
-  --wide-container: calc(1.8 * var(--container));
-}
-
-body:has(> .layout--wide) {
-  --container: var(--wide-container);
-}
-
 .layout__banners {
   display: flex;
-  grid-column: 1 / -1;
   flex-direction: column;
   gap: var(--sp-3);
-  padding-block: var(--sp-4) 0;
+  padding: var(--sp-4) var(--well) 0;
 }
 
 .layout__main {
   min-width: 0;
-  padding-block: var(--sp-6) var(--sp-16);
+}
+
+/* The well below the band of the page. Its content ends at the width of
+   the container, so a line of a table stays readable in a wide window. A
+   page with the wide layout has the whole window. */
+.layout__body {
+  max-width: calc(var(--container) + 2 * var(--well));
+  padding: var(--sp-6) var(--well) var(--sp-16);
+}
+
+.layout--wide .layout__body {
+  max-width: none;
+}
+
+/* A document page holds its text to the measure; the facts of the document
+   stand in a column of their own beside it. */
+.layout--reading .layout__body {
+  max-width: calc(var(--measure) + 22rem + var(--sp-6) + 2 * var(--well));
 }
 
 /* What a link or the focus brings into view in the content stays clear of
@@ -84,25 +135,43 @@ body:has(> .layout--wide) {
   scroll-margin-top: var(--below-header);
 }
 
-/* On a phone the page starts closer to the header, so the first screen
-   holds more of the content. */
+/* On a phone the page starts closer to the band, so the first screen holds
+   more of the content. */
 @media (max-width: 639.98px) {
-  .layout__main {
+  .layout__body {
     padding-block-start: var(--sp-4);
   }
 }
 
-/* On paper the content has the width of the page: the column of the
-   navigation is away and the margin of the page is the gutter. */
+/* On paper the content has the width of the page: the rail is away, the
+   well is the paper and the margin of the page is the gutter. */
 @media print {
+  body {
+    background: none;
+  }
+
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    max-width: none;
-    padding-inline: 0;
   }
 
   .layout .layout__main {
     grid-column: 1;
-    padding-block-end: var(--sp-6);
+  }
+
+  .layout .layout__body {
+    max-width: none;
+    padding: var(--sp-4) 0 var(--sp-6);
+  }
+}
+
+/* The wide layout gives the drawing the width of the window, so its well
+   is narrower. */
+.layout--wide {
+  --well: var(--sp-4);
+}
+
+@media (min-width: 640px) {
+  .layout--wide {
+    --well: var(--sp-6);
   }
 }

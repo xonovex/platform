@@ -381,6 +381,25 @@ func TestPhasesOfADeliveredBundle(t *testing.T) {
 	}
 }
 
+func TestEachNeedWaitsInThePhaseWhoseStatusItTurns(t *testing.T) {
+	for need, want := range map[Need]PhaseName{
+		DecisionOpen:           Decisions,
+		CriterionFailing:       Validation,
+		FindingOpen:            Critique,
+		QuestionOpen:           Research,
+		PageCorrectionOpen:     Plan,
+		ResearchCorrectionOpen: Plan,
+		NoteOpen:               Plan,
+	} {
+		if got := need.Phase(); got != want {
+			t.Errorf("the need %q waits in the phase %q, want %q", need, got, want)
+		}
+	}
+	if got := Need("other").Phase(); got != "" {
+		t.Errorf("an unknown need waits in the phase %q", got)
+	}
+}
+
 func TestPhasesOfABundleThatHasJustStarted(t *testing.T) {
 	files := map[string]string{
 		"plan.md":                  document("Plan", "plan", "Feed", ""),

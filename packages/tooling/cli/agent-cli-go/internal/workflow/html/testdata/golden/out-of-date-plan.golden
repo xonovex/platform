@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -101,18 +102,23 @@
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<div class="page-band__path">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Shop</a></li>
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/payments-api/">Payments API</a></li>
 </ol>
 </nav>
+</div>
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Plan</p>
 <h1 class="page-head__title">Payments API</h1>
 <p class="page-head__lead">The shop takes payments through its own API.</p>
 <p class="page-head__meta"><span class="page-head__fact"><span class="badge">not verified</span></span><span class="visually-hidden">, </span><span class="page-head__fact">changed <time datetime="2026-11-03T10:00:00Z" data-time="clock" data-script-owns="title">2026-11-03 10:00 UTC</time> (<time datetime="2026-11-03T10:00:00Z" title="2026-11-03 10:00 UTC" data-time="age" data-script-owns="title children">17 days ago</time>)</span><span class="visually-hidden">, </span><a class="page-head__flow" href="/payments-api/flow/?focus=plan#flow-plan">Show in the flow</a></p>
 </header>
+</div>
+<div class="layout__body">
 
 
 <section class="record-summary" aria-labelledby="summary">
@@ -148,7 +154,8 @@
 </div>
 </details>
 </section>
-
+<div class="record-layout">
+<div class="record-layout__main">
 <section class="page-section document-text" aria-labelledby="description">
 <h2 class="page-section__title" id="description">Text</h2>
 <div class="prose">
@@ -157,6 +164,8 @@
 
 </div>
 </section>
+</div>
+<div class="record-layout__side" data-side-column>
 <section class="record-foot" aria-labelledby="record">
 <h2 class="record-foot__title" id="record">About this document</h2>
 <details class="disclosure" id="details">
@@ -175,6 +184,9 @@
 <p class="record-foot__empty">No run changed this document.</p>
 <p class="record-foot__top"><a href="#main">Back to the top</a></p>
 </section>
+</div>
+</div>
+</div>
 </main>
 </div>
 <footer class="page-footer">

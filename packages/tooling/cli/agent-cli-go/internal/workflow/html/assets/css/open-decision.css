@@ -2,16 +2,21 @@
 .open-decision {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  max-width: var(--content);
-  margin: var(--sp-4) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .open-decision__item {
   gap: var(--sp-2);
-  padding: var(--sp-5);
+  padding: var(--sp-4) var(--row-pad, var(--sp-4));
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.open-decision__item + .open-decision__item {
+  border-top: 1px solid var(--border);
 }
 
 .open-decision__head {

@@ -1,7 +1,7 @@
 /* The body of a document for reading: the measure of its page, a rule
    above each part, and tables in a box that scrolls on its own. */
 .document-text {
-  margin-top: var(--sp-12);
+  margin-top: var(--sp-4);
 }
 
 .document-text .prose {
@@ -13,6 +13,10 @@
    page, set as the title of a part and at its distance. */
 .document-text--parts {
   margin-top: 0;
+  padding: var(--sp-2) var(--panel) var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
 }
 
 .document-text--parts .prose h2:not([class]) {
@@ -116,4 +120,15 @@
   .document-text__table table:not([class]) td {
     min-width: 0;
   }
+}
+
+/* The first heading of the text starts at the padding of its panel. */
+.document-text .prose > :is(h2, h3):first-child {
+  margin-top: var(--sp-3);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.page-section.document-text .prose > :is(h2, h3, p):first-child {
+  margin-top: 0;
 }

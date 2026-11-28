@@ -279,7 +279,9 @@ describe("the workflow viewer under the preferences of the reader and on paper",
       await page.setViewportSize({width: 1280, height: 400});
       await page.emulateMedia({reducedMotion: "no-preference"});
       await visit(page, viewer.base + "/", "overview");
-      const link = page.locator('.layout__main a[href*="#"]').first();
+      const link = page
+        .locator('.layout__main a[href*="#"]:not([href^="#"])')
+        .first();
       const href = (await link.getAttribute("href")) ?? "";
       await link.click();
       await page.waitForURL("**" + href);
@@ -716,10 +718,11 @@ describe("the workflow viewer under the preferences of the reader and on paper",
           .map((side) => Math.round(Number(side))) ?? [];
       const upright = size(await page.pdf({preferCSSPageSize: true}));
       expect(upright[0]).toBeLessThan(upright[1] ?? 0);
-      // The page was light while the browser printed it, and is dark again.
+      // The page was light while the browser printed it, with the surface
+      // of the light mode as its ground, and is dark again.
       expect(
         await page.evaluate(() => (globalThis as {printed?: string[]}).printed),
-      ).toEqual(["rgb(255, 255, 255)"]);
+      ).toEqual(["rgb(249, 250, 251)"]);
       expect(await ground()).toBe(dark);
 
       await visit(page, viewer.base + "/flow/", "flow");

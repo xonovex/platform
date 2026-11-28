@@ -6,7 +6,7 @@
 // page that is half of one and half of another. A newer request replaces
 // the one that runs.
 
-import {answers, sameBuild} from "../core/update.js";
+import {answers, outOfView, sameBuild} from "../core/update.js";
 import {morph} from "./morph.js";
 import {shownTwin} from "./twin.js";
 
@@ -243,7 +243,8 @@ function refocus(page, around, target) {
 
 /**
  * Scrolls the element that holds the focus into view when another view of
- * the page put it outside.
+ * the page put it, or a part of it, outside the window or behind the sticky
+ * header.
  * @param {Document} page
  */
 function reveal(page) {
@@ -251,14 +252,15 @@ function reveal(page) {
   if (!element || element === page.body) {
     return;
   }
-  const box = element.getBoundingClientRect();
   const {clientWidth, clientHeight} = page.documentElement;
-  if (
-    box.bottom < 0 ||
-    box.top > clientHeight ||
-    box.right < 0 ||
-    box.left > clientWidth
-  ) {
+  const header = page.querySelector("[data-site-header]");
+  const room = {
+    top: header ? header.getBoundingClientRect().bottom : 0,
+    bottom: clientHeight,
+    left: 0,
+    right: clientWidth,
+  };
+  if (outOfView(element.getBoundingClientRect(), room)) {
     element.scrollIntoView({block: "nearest", inline: "nearest"});
   }
 }

@@ -1,10 +1,10 @@
 /* The sentence that a decision states, set apart from its reasons. */
 .statement {
-  margin: 0 0 var(--sp-8);
-  padding: var(--sp-5) var(--sp-6);
+  margin: 0;
+  padding: var(--sp-4) var(--panel) var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--canvas);
 }
 
 .statement__label {
@@ -18,8 +18,15 @@
 }
 
 .statement .prose {
-  font-size: var(--fs-body);
+  max-width: var(--measure);
+  font-size: var(--fs-lead);
   line-height: var(--lh-ui);
+}
+
+@media (max-width: 639.98px) {
+  .statement .prose {
+    font-size: var(--fs-body);
+  }
 }
 .statement .prose > p:first-child {
   margin-top: 0;
@@ -28,5 +35,5 @@
   margin-bottom: 0;
 }
 .statement code {
-  background: var(--canvas);
+  background: var(--surface);
 }

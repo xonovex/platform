@@ -204,7 +204,7 @@ describe.each(["light", "dark"] as const)(
         small.push(
           ...(
             await page.$$eval(
-              ".breadcrumb__link, .step-track__link, .work-list__title, .work-list__action, .work-list__cell--verdict a, .work-list__doc a, .title-list__item a, .flow-list__action, .flow-controls__link, .flow-phases__link, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link, .record-list__cell a, .bar-list__label a, .record-summary a, .open-decision a, .page-head__meta a, .sequence__link, .nav-toggle, .record-group__head, .record-foot__top a",
+              ".breadcrumb__link, .step-track__link, .work-list__title, .work-list__action, .work-list__cell--verdict a, .work-list__doc a, .title-list__item a, .flow-list__action, .flow-controls__link, .flow-phases__link, .phase-map__name a, .phase-map__action a, .page-section__action, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link, .record-list__cell a, .bar-list__label a, .record-summary a, .open-decision a, .page-head__meta a, .sequence__link, .nav-toggle, .record-group__head, .record-foot__top a",
               (links) =>
                 links
                   .filter((a) => a.getBoundingClientRect().height < 24)

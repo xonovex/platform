@@ -4,7 +4,9 @@
 // when its top edge is on that line or above it, and reads the part that
 // was reached last. At the end of a page the last parts cannot reach the
 // line, so the reader has in view the part that the address names, when
-// the window shows it, and else the last part of the window.
+// the window shows it, and else the last part of the window. A part in a
+// column beside the text is in view with the text and is reached by no
+// scroll of it, so the reader never has it in view in place of the text.
 
 /**
  * The place of a part of the page.
@@ -14,6 +16,8 @@
  * the window down to the top edge of the part.
  * @property {number} line The distance from the top edge of the window down
  * to the line where a link puts the top edge of the part.
+ * @property {boolean} [beside] Whether the part stands in a column beside
+ * the text of the page.
  */
 
 /**
@@ -39,10 +43,11 @@ const rounding = 1;
  * @returns {string | null}
  */
 export function partInView(places, scroll, aimed) {
+  const text = places.filter((place) => !place.beside);
   const atEnd = scroll.below <= rounding;
   if (
     atEnd &&
-    places.some(
+    text.some(
       (place) =>
         place.id === aimed && place.top >= 0 && place.top < scroll.height,
     )
@@ -50,7 +55,7 @@ export function partInView(places, scroll, aimed) {
     return aimed;
   }
   const last = atEnd && scroll.above > 0;
-  const candidates = places.filter((place) =>
+  const candidates = text.filter((place) =>
     last ? place.top < scroll.height : place.top <= place.line + rounding,
   );
   /** @type {Place | null} */

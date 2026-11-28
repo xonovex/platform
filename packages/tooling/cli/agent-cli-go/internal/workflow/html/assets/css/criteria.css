@@ -8,10 +8,8 @@
 }
 
 .criteria__list {
-  margin: var(--sp-4) 0 0;
+  margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
   line-height: var(--lh-ui);
   list-style: none;
 }
@@ -30,7 +28,15 @@
   gap: var(--sp-1) var(--sp-3);
   align-items: baseline;
   min-height: var(--touch-min);
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--sp-3) var(--row-pad, var(--sp-4));
+}
+
+/* A criterion that fails has the soft red fill on its whole row, with its
+   word; --muted on that fill is below 4.5 to 1 in the light scheme. */
+.criteria__item[data-result="fail"] {
+  --muted: var(--secondary);
+
+  background: var(--red-soft);
 }
 
 summary.criteria__row {
@@ -77,7 +83,7 @@ summary.criteria__row::after {
   grid-template-columns: calc(7rem + var(--sp-3)) minmax(0, 1fr);
   gap: var(--sp-2) var(--sp-3);
   margin: 0;
-  padding: 0 var(--sp-4) var(--sp-4);
+  padding: 0 var(--row-pad, var(--sp-4)) var(--sp-4);
   color: var(--secondary);
   font-size: var(--fs-sm);
 }

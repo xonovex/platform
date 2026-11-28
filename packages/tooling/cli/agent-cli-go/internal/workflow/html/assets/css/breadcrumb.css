@@ -1,8 +1,8 @@
 .breadcrumb__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-1) var(--sp-3);
-  margin: 0 0 var(--sp-4);
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
   padding: 0;
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
@@ -14,9 +14,15 @@
   overflow-wrap: break-word;
 }
 .breadcrumb__item + .breadcrumb__item::before {
-  margin-inline-end: var(--sp-3);
+  margin-inline-end: var(--sp-2);
   color: var(--muted);
   content: "/";
+}
+
+/* The link box has the height of its line, so the target is 24px high. */
+.breadcrumb__link {
+  display: inline-block;
+  min-height: var(--sp-6);
 }
 
 /* On a touch screen the link takes a tap a line above and below its text;

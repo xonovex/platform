@@ -60,7 +60,6 @@
   stroke-width: 1;
 }
 .flow-legend__swatch[data-tone="positive"] {
-  fill: var(--green-soft);
   stroke: var(--green-strong);
 }
 .flow-legend__swatch[data-tone="attention"] {

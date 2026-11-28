@@ -1,5 +1,15 @@
+/* A work package is a panel: a head with the name and the state of the
+   package, the sentence that says what happens next, the dependency graph
+   behind its disclosure, and the work items as rows that reach the edges
+   of the panel. */
 .work-package {
-  margin-block: var(--sp-8) 0;
+  --row-pad: var(--panel);
+
+  margin-block: var(--sp-4) 0;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
 }
 
 .work-package__head {
@@ -7,6 +17,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
+  min-height: calc(var(--sp-12) + 1px);
+  padding: var(--sp-3) var(--panel);
+  border-bottom: 1px solid var(--border);
 }
 
 .work-package__title {
@@ -21,22 +34,23 @@
 }
 
 .work-package__next {
-  max-width: var(--content);
-  margin: var(--sp-2) 0 var(--sp-4);
+  margin: 0;
+  padding: var(--sp-3) var(--panel);
+  border-bottom: 1px solid var(--border);
   color: var(--secondary);
 }
 
-/* The graph stands between the head of the package and its rows. Its
-   summary says what it holds, so a closed graph tells the reader whether to
-   open it. */
+/* The dependency graph is a row of the panel that opens. */
 .work-package__graph {
-  margin: var(--sp-3) 0 0;
+  margin: 0;
   border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
 }
 
 .work-package__graph-summary {
   flex-wrap: wrap;
-  padding-inline: 0;
+  padding-inline: var(--panel);
 }
 
 .work-package__graph-facts {
@@ -46,5 +60,12 @@
 }
 
 .work-package__graph > .dependency-graph {
-  margin: 0 0 var(--sp-4);
+  margin: 0 var(--panel) var(--sp-4);
+}
+
+@media print {
+  .work-package {
+    overflow: visible;
+    border: 0;
+  }
 }

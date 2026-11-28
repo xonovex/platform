@@ -161,36 +161,71 @@ func TestTheStatsShowACountWithItsUnitAValueInWordsOrTheAgeOfAnInstant(t *testin
 	if got := partial(t, "stats", []screen.Stat(nil)); got != "" {
 		t.Errorf("no stat is %q", got)
 	}
+	// The band of a panel holds the same stats.
+	band := partial(t, "stat-band", stats[:1])
+	if want := "<dl class=\"stat-group stat-group--band\">\n<div class=\"stat\"><dt class=\"stat__label\">Phases done</dt><dd class=\"stat__value\">7 <span class=\"stat__unit\">of 8</span></dd></div>\n</dl>"; band != want {
+		t.Errorf("the band of the stats is %q, want %q", band, want)
+	}
 }
 
-func TestAPipelineShowsEachStepWithItsMarkItsWordAndWhatItCounts(t *testing.T) {
+func TestAPipelineShowsTheMarkOfEachPhaseWithItsNameAndItsWordForAssistiveTechnology(t *testing.T) {
 	p := screen.Pipeline{Steps: []screen.PipelineStep{
-		{Name: screen.Value{Text: "Research", URL: "/research/"}, Mark: screen.MarkDone, Status: status("done", screen.Positive), Figure: "11 of 11", Unit: "questions"},
-		{Name: screen.Value{Text: "Decisions", URL: "/decisions/"}, Mark: screen.MarkDue, Status: status("needs you", screen.Attention), Figure: "1 of 2", Unit: "decisions"},
+		{Name: screen.Value{Text: "Research", URL: "/research/"}, Mark: screen.MarkDone, Status: status("done", screen.Positive)},
 		{Name: screen.Value{Text: "Close-out"}, Mark: screen.MarkPending, Status: status("not started", screen.Neutral)},
 	}}
 	got := partial(t, "pipeline", p)
-	golden(t, "partials/pipeline", []byte(got+"\n"+partial(t, "pipeline-marks", p)+"\n"))
+	golden(t, "partials/pipeline", []byte(got+"\n"))
 	for _, want := range []string{
-		"<div class=\"pipeline\">\n<ol class=\"pipeline__steps\">\n<li class=\"pipeline__step\" data-tone=\"positive\"><span class=\"pipeline__marker\">" + partial(t, "status-mark", screen.MarkDone) + `</span><span class="pipeline__name"><a href="/research/">Research</a></span><span class="pipeline__status">done</span><span class="pipeline__fact"><span class="pipeline__figure">11 of 11</span> <span class="pipeline__unit">questions</span></span></li>`,
-		`<li class="pipeline__step" data-tone="attention"><span class="pipeline__marker">` + partial(t, "status-mark", screen.MarkDue) + `</span><span class="pipeline__name"><a href="/decisions/">Decisions</a></span><span class="pipeline__status">needs you</span>`,
-		`<span class="pipeline__name">Close-out</span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>`,
+		"<ol class=\"pipeline\">\n<li class=\"pipeline__step\"><span class=\"pipeline__marker\">" + partial(t, "status-mark", screen.MarkDone) + `</span><span class="visually-hidden">Research, done</span></li>`,
+		`<span class="visually-hidden">Close-out, not started</span></li>`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the pipeline lacks %s:\n%s", want, got)
 		}
 	}
-	marksOnly := partial(t, "pipeline-marks", p)
+	if strings.Contains(got, "<a ") {
+		t.Errorf("the pipeline holds a link:\n%s", got)
+	}
+}
+
+func TestAPhaseMapShowsEachPhaseWithItsFactsAndTheActionsThatWaitInIt(t *testing.T) {
+	half := []screen.MeterSegment{{Word: "settled", Count: 1, Tone: screen.Positive, Width: 5000}, {Word: "the rest", Count: 1, Rest: true, Start: 5000, Width: 5000}}
+	p := screen.Pipeline{Steps: []screen.PipelineStep{
+		{Name: screen.Value{Text: "Research", URL: "/research/"}, Mark: screen.MarkDone, Status: status("done", screen.Positive), Figure: "11 of 11", Unit: "questions", Bar: []screen.MeterSegment{{Word: "answered", Count: 11, Tone: screen.Positive, Width: 10000}}, Documents: "1 document"},
+		{
+			Name: screen.Value{Text: "Decisions", URL: "/decisions/"}, Mark: screen.MarkDue, Status: status("needs you", screen.Attention), Figure: "1 of 2", Unit: "decisions", Bar: half, Documents: "2 documents", Next: true,
+			Waits: []screen.PhaseWait{{Words: []screen.Value{{Text: "Settle 1 decision", URL: "#needs-decision"}}, Skill: "settling-questions", Mark: screen.MarkDue, Tone: screen.Attention}},
+		},
+		{
+			Name: screen.Value{Text: "Validation", URL: "/verdicts/"}, Mark: screen.MarkDue, Status: status("needs you", screen.Attention), Figure: "0 of 4", Unit: "work items", Documents: "3 documents",
+			Waits: []screen.PhaseWait{{Words: []screen.Value{{Text: "Fix "}, {Text: "Refund ledger entry", URL: "/work/refund-ledger-q7wd"}}, Mark: screen.MarkFailing, Tone: screen.Risk}},
+		},
+		{Name: screen.Value{Text: "Close-out"}, Mark: screen.MarkPending, Status: status("not started", screen.Neutral), Documents: "0 documents"},
+	}}
+	got := partial(t, "phase-map", p)
+	golden(t, "partials/phase-map", []byte(got+"\n"))
+	arrow := `<svg class="phase-map__arrow" aria-hidden="true" focusable="false">`
 	for _, want := range []string{
-		"<div class=\"pipeline pipeline--marks\">\n<ol class=\"pipeline__steps\">\n<li class=\"pipeline__step\"><span class=\"pipeline__marker\">" + partial(t, "status-mark", screen.MarkDone) + `</span><span class="visually-hidden">Research, done</span></li>`,
-		`<span class="visually-hidden">Close-out, not started</span></li>`,
+		// The first phase has no arrow to it.
+		"<li class=\"phase-map__phase\">\n<div class=\"phase-map__panel\">\n<h3 class=\"phase-map__name\">" + partial(t, "status-mark", screen.MarkDone) + `<a href="/research/">Research</a></h3>` + "\n" + `<p class="phase-map__fact"><span class="phase-map__figure">11 of 11</span> <span class="phase-map__unit">questions</span></p>` + "\n" + partial(t, "meter-bar", p.Steps[0].Bar) + "\n" + `<p class="phase-map__state"><span class="badge badge--green">done</span> <span class="phase-map__documents">1 document</span></p>` + "\n</div>\n</li>",
+		// The phase of the next action says so before its name.
+		"<li class=\"phase-map__phase\" data-next=\"true\">\n<div class=\"phase-map__panel\">" + arrow,
+		"<p class=\"phase-map__next\">Next action</p>\n<h3 class=\"phase-map__name\">" + partial(t, "status-mark", screen.MarkDue) + `<a href="/decisions/">Decisions</a></h3>`,
+		"<ul class=\"phase-map__waits\">\n<li class=\"phase-map__wait\" data-tone=\"attention\">" + partial(t, "status-mark", screen.MarkDue) + `<span class="phase-map__action"><a href="#needs-decision">Settle 1 decision</a></span><code class="phase-map__skill">settling-questions</code></li>` + "\n</ul>",
+		// An action without a skill, on the fill of what fails.
+		`<li class="phase-map__wait" data-tone="risk">` + partial(t, "status-mark", screen.MarkFailing) + `<span class="phase-map__action">Fix <a href="/work/refund-ledger-q7wd">Refund ledger entry</a></span></li>`,
+		// A phase that counts nothing and has no page.
+		`<h3 class="phase-map__name">` + partial(t, "status-mark", screen.MarkPending) + "Close-out</h3>\n" + `<p class="phase-map__state"><span class="badge">not started</span> <span class="phase-map__documents">0 documents</span></p>`,
 	} {
-		if !strings.Contains(marksOnly, want) {
-			t.Errorf("the marks of the pipeline lack %s:\n%s", want, marksOnly)
+		if !strings.Contains(got, want) {
+			t.Errorf("the phase map lacks %s:\n%s", want, got)
 		}
 	}
-	if strings.Contains(marksOnly, "<a ") {
-		t.Errorf("the marks of the pipeline hold a link:\n%s", marksOnly)
+	if n := strings.Count(got, arrow); n != 3 {
+		t.Errorf("the phase map has %d arrows between its four phases", n)
+	}
+	if n := strings.Count(got, "data-next"); n != 1 {
+		t.Errorf("%d phases hold the next action", n)
 	}
 }
 

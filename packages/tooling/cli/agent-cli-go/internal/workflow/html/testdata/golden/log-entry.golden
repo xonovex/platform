@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -94,22 +95,27 @@
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<div class="page-band__path">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/log/">Log</a></li>
 </ol>
 </nav>
-<header class="page-head">
-<p class="page-head__eyebrow eyebrow">Log entry</p>
-<h1 class="page-head__title">Validate the work items</h1>
-<p class="page-head__lead">Validate the work items.</p>
-</header>
 <nav class="sequence" aria-label="Log: previous and next">
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Previous</span>
 <a class="sequence__link" href="/log/2026-11-14-implementing-work-item-6nh7" rel="next">Next<span class="visually-hidden">: Implement the work items</span></a>
 <p class="sequence__place">1 of 9</p>
 </nav>
+</div>
+<header class="page-head">
+<p class="page-head__eyebrow eyebrow">Log entry</p>
+<h1 class="page-head__title">Validate the work items</h1>
+<p class="page-head__lead">Validate the work items.</p>
+</header>
+</div>
+<div class="layout__body">
 
 
 <section class="record-summary" aria-labelledby="summary">
@@ -150,7 +156,8 @@
 </div>
 </section>
 
-
+<div class="record-layout">
+<div class="record-layout__main">
 <section class="page-section document-text" aria-labelledby="description">
 <h2 class="page-section__title" id="description">Text</h2>
 <div class="prose">
@@ -158,6 +165,8 @@
 
 </div>
 </section>
+</div>
+<div class="record-layout__side" data-side-column>
 <section class="record-foot" aria-labelledby="record">
 <h2 class="record-foot__title" id="record">About this document</h2>
 <details class="disclosure" id="details">
@@ -173,11 +182,14 @@
 </div>
 </details>
 </section>
+</div>
+</div>
 <nav class="sequence sequence--end" aria-label="Log: previous and next, at the end of the page">
 <span class="sequence__link sequence__link--absent" aria-hidden="true">Previous</span>
 <a class="sequence__link" href="/log/2026-11-14-implementing-work-item-6nh7" rel="next">Next<span class="visually-hidden">: Implement the work items</span></a>
 <p class="sequence__place">1 of 9</p>
 </nav>
+</div>
 </main>
 </div>
 <footer class="page-footer">

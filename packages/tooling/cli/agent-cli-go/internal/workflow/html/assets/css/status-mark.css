@@ -3,7 +3,9 @@
    a dot is due, a disc with a cross is failing, a ring with one half filled
    is in progress and an empty ring is pending. The symbols stand once in
    the layout as a sprite, and a mark draws one of them. A symbol takes the
-   text color of the mark that draws it. */
+   text color of the mark that draws it. The check and the cross of a disc
+   have the color of the ground below the mark: the canvas, or --mark-ground
+   where a block sets the mark on another fill. */
 .status-mark-sprite {
   position: absolute;
   width: 0;
@@ -47,7 +49,7 @@
 
 .status-mark__glyph {
   fill: none;
-  stroke: var(--canvas);
+  stroke: var(--mark-ground, var(--canvas));
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;

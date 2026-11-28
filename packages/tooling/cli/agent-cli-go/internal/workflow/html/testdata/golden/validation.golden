@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -93,15 +94,20 @@
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<div class="page-band__path">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
 </ol>
 </nav>
+</div>
 <header class="page-head">
 <h1 class="page-head__title">Validation</h1>
 <p class="page-head__lead">4 work items: 1 not validated, 1 failing, 1 self-checked and 1 changed.</p>
 </header>
+</div>
+<div class="layout__body">
 <div class="work-page">
 <section class="work-summary" aria-labelledby="summary">
 <h2 class="visually-hidden" id="summary">Summary</h2>
@@ -167,6 +173,7 @@
 <p class="work-list__shared">The same for all 3 verdicts: written by agent.</p>
 </div>
 </section>
+</div>
 </div>
 </main>
 </div>

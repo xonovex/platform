@@ -1,10 +1,26 @@
 {{define "main" -}}
+<div class="board">
+<section class="page-section" aria-labelledby="phases">
+<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="{{.Flow.URL}}">{{.Flow.Text}}</a></div>
+{{template "phase-map" .Phases}}
+{{template "stat-band" .Stats}}
+{{- with .Counts}}
+<details class="state-legend" id="phase-counts">
+<summary class="state-legend__summary">What the numbers count</summary>
+<dl class="state-legend__list">
+{{- range .}}
+<div class="state-legend__entry"><dt class="state-legend__term">{{.Phase}}</dt><dd class="state-legend__meaning">{{.Fact}}</dd></div>
+{{- end}}
+</dl>
+</details>
+{{- end}}
+</section>
 {{- with .Needs}}
-<section class="needs-panel" aria-labelledby="needs-you">
+<section class="needs-panel board__needs" aria-labelledby="needs-you">
 <h2 class="needs-panel__title" id="needs-you">{{template "status-mark" "due"}}Needs you <span class="needs-panel__count">{{$.Needing}}</span></h2>
 <ul class="needs-list">
 {{- range $group := .}}
-<li class="needs-list__group">
+<li class="needs-list__group" id="{{.ID}}">
 <div class="needs-list__head"><h3 class="needs-list__heading">{{.Heading}}</h3>{{with .Skill}}<code class="needs-list__skill">{{.}}</code>{{end}}</div>
 {{template "needs-entries" .Entries}}
 {{- with .More}}
@@ -18,22 +34,7 @@
 </ul>
 </section>
 {{- end}}
-{{- template "stats" .Stats}}
-<section class="page-section" aria-labelledby="phases">
-<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="{{.Flow.URL}}">{{.Flow.Text}}</a></div>
-{{template "pipeline" .Phases}}
-{{- with .Counts}}
-<details class="state-legend" id="phase-counts">
-<summary class="state-legend__summary">What the numbers count</summary>
-<dl class="state-legend__list">
-{{- range .}}
-<div class="state-legend__entry"><dt class="state-legend__term">{{.Phase}}</dt><dd class="state-legend__meaning">{{.Fact}}</dd></div>
-{{- end}}
-</dl>
-</details>
-{{- end}}
-</section>
-<section class="page-section" aria-labelledby="work-summary">
+<section class="page-section board__work" aria-labelledby="work-summary">
 <div class="page-section__head"><h2 class="page-section__title" id="work-summary">Work</h2><a class="page-section__action" href="{{.All.URL}}">{{.All.Text}}</a></div>
 {{- if .Work.Parts}}
 {{- template "meter" .Work}}
@@ -43,7 +44,7 @@
 {{- end}}
 {{- template "meter-list" .Packages}}
 </section>
-<section class="page-section" aria-labelledby="activity">
+<section class="page-section board__activity" aria-labelledby="activity">
 <div class="page-section__head"><h2 class="page-section__title" id="activity">Latest activity</h2><a class="page-section__action" href="{{.Log.URL}}">{{.Log.Text}}</a></div>
 {{- if .Activity}}
 <ol class="activity-list activity-list--brief">
@@ -55,6 +56,7 @@
 <p class="page-section__empty">No run is recorded yet.</p>
 {{- end}}
 </section>
+</div>
 {{- end}}
 
 {{define "needs-entries" -}}

@@ -1,5 +1,5 @@
 .state-legend {
-  margin: 0 0 var(--sp-6);
+  margin: 0;
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
 }

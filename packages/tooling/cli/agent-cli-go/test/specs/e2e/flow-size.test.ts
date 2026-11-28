@@ -151,7 +151,7 @@ for (const javaScript of [true, false]) {
           [
             page.getByRole("button", {name: "Navigation"}),
             page.getByRole("heading", {level: 1}),
-            page.locator("main > header p").last(),
+            page.locator("main > .page-band header p").last(),
             page.getByRole("figure"),
             page.getByRole("button", {name: /^(Dark|Light) mode$/}),
           ].map((part) => edges(part)),
@@ -167,19 +167,22 @@ for (const javaScript of [true, false]) {
         expect(card?.width, String(width)).toBe(room - 48);
         expect(lead?.width, String(width)).toBeLessThanOrEqual(46 * 16);
       }
-      // A page of text keeps the container of the design system.
+      // A page of text keeps the container of the design system, from the
+      // rail on, and the header keeps the width of the window.
       await go(page, viewer.base + "/", 1920);
-      const [main, tools] = await Promise.all(
+      const [rail, content, tools] = await Promise.all(
         [
-          page.getByRole("main"),
+          page.getByRole("navigation", {name: "Pages of this change"}),
+          page.locator(".layout__body > *").first(),
           page.getByRole("button", {name: /^(Dark|Light) mode$/}),
         ].map((part) => edges(part)),
       );
       const room = await page.evaluate(
         () => document.body.getBoundingClientRect().width,
       );
-      expect(main?.right).toBe(Math.round((room + 1280) / 2 - 24));
-      expect(tools?.right).toBe(main?.right);
+      expect(content?.width).toBe(1280);
+      expect(content?.left).toBe((rail?.right ?? 0) + 32);
+      expect(tools?.right).toBe(room - 24);
       // A wider window gives each box more room for its title.
       expect(sizes[1]?.box).toBeGreaterThan((sizes[0]?.box ?? 0) + 20);
       expect(sizes[2]?.box).toBeGreaterThan((sizes[1]?.box ?? 0) + 20);

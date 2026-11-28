@@ -5,34 +5,37 @@
    then the other cells, and a cell without a visible head shows its label. */
 .work-list {
   container-type: inline-size;
-  margin: var(--sp-3) 0 0;
+  margin: 0;
 }
 
 .work-list__frame {
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  overflow: hidden;
+  overflow: clip;
 }
 
 .work-list__table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   line-height: var(--lh-ui);
 }
 
 .work-list__head {
+  position: sticky;
+  top: var(--site-header);
+  z-index: 1;
   padding: var(--sp-2) var(--sp-3);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
-  color: var(--secondary);
-  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-size: var(--fs-eyebrow);
   font-weight: var(--fw-semibold);
   text-align: start;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .work-list__cell {
-  padding: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
   border-bottom: 1px solid var(--border);
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
@@ -51,12 +54,12 @@
 
 .work-list__head:first-child,
 .work-list__cell:first-child {
-  padding-inline-start: var(--sp-3);
+  padding-inline-start: var(--row-pad, var(--sp-3));
 }
 
 .work-list__head:last-child,
 .work-list__cell:last-child {
-  padding-inline-end: var(--sp-3);
+  padding-inline-end: var(--row-pad, var(--sp-3));
 }
 
 /* The soft red of the dark scheme is a saturated block behind a whole row,
@@ -170,7 +173,9 @@
 }
 
 .work-list__shared {
-  margin: var(--sp-3) 0 0;
+  margin: 0;
+  padding: var(--sp-3) var(--row-pad, 0);
+  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
@@ -203,7 +208,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--sp-2) var(--sp-3);
-    padding: var(--sp-3);
+    padding: var(--sp-3) var(--row-pad, var(--sp-3));
     border-bottom: 1px solid var(--border);
   }
 
@@ -274,6 +279,7 @@
   .work-list__cell--track .step-track--compact .step-track__step {
     flex-wrap: wrap;
     gap: 0 var(--sp-1);
+    padding: var(--sp-1);
   }
 
   .work-list__cell--track .step-track--compact .step-track__name {

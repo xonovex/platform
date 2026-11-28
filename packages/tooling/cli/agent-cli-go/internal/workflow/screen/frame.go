@@ -161,7 +161,6 @@ func (b *bundle) navigation(at place) (views, phases []NavEntry) {
 		}
 		return word(strconv.Itoa(n)+" "+state, tone)
 	}
-	m := v.Model
 	notes := map[snapshot.PhaseName]Value{
 		snapshot.Research:  note(open[snapshot.QuestionOpen]+open[snapshot.PageCorrectionOpen]+open[snapshot.ResearchCorrectionOpen], "open", Attention),
 		snapshot.Decisions: note(open[snapshot.DecisionOpen], "open", Attention),
@@ -169,16 +168,7 @@ func (b *bundle) navigation(at place) (views, phases []NavEntry) {
 		snapshot.Critique:  note(open[snapshot.FindingOpen], "open", Attention),
 		snapshot.Work:      note(v.Counts.States[snapshot.ItemFailing], "failing", Risk),
 	}
-	counts := map[*section]int{
-		researchSection:   len(m.Research),
-		decisionsSection:  len(m.Decisions),
-		critiquesSection:  len(m.Critiques),
-		workSection:       len(v.Items),
-		validationSection: len(m.Verdicts),
-		deliverySection:   len(m.CommitMessages) + len(m.PullRequests) + len(m.InlineComments),
-		logSection:        len(v.Activity),
-		diagramsSection:   len(v.Diagrams) + len(v.Extensions),
-	}
+	counts := b.listed()
 	current := 0
 	for _, d := range v.Flow.Documents {
 		if !d.Old {
@@ -197,6 +187,7 @@ func (b *bundle) navigation(at place) (views, phases []NavEntry) {
 	if len(b.Findings) > 0 || at.section == findingsSection {
 		views = append(views, findings)
 	}
+	m := v.Model
 	single := map[snapshot.PhaseName]workflow.ConceptID{}
 	if m.Plan != nil {
 		single[snapshot.Plan] = m.Plan.ID
@@ -215,4 +206,20 @@ func (b *bundle) navigation(at place) (views, phases []NavEntry) {
 		phases = append(phases, e)
 	}
 	return views, phases
+}
+
+// listed is the number of documents that the page of each section lists.
+func (b *bundle) listed() map[*section]int {
+	v := b.View
+	m := v.Model
+	return map[*section]int{
+		researchSection:   len(m.Research),
+		decisionsSection:  len(m.Decisions),
+		critiquesSection:  len(m.Critiques),
+		workSection:       len(v.Items),
+		validationSection: len(m.Verdicts),
+		deliverySection:   len(m.CommitMessages) + len(m.PullRequests) + len(m.InlineComments),
+		logSection:        len(v.Activity),
+		diagramsSection:   len(v.Diagrams) + len(v.Extensions),
+	}
 }

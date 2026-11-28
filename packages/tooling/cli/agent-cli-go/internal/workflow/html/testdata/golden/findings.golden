@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -89,17 +90,23 @@
 </ol>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<div class="page-band__path">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
 </ol>
 </nav>
+</div>
 <header class="page-head">
 <h1 class="page-head__title">Findings of Order refunds</h1>
 <p class="page-head__lead">The latest read has 0 findings.</p>
 </header>
+</div>
+<div class="layout__body">
 <div class="notice" data-tone="success">
 <p class="notice__body">The latest read is valid.</p>
+</div>
 </div>
 </main>
 </div>

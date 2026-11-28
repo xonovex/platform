@@ -369,9 +369,9 @@ describe("an update of a page of the workflow viewer in place", () => {
     await mark(page);
     await page
       .locator("[data-outline]")
-      .getByRole("link", {name: "Scope"})
+      .getByRole("link", {name: "Objective"})
       .click();
-    await expect.poll(() => located()).toEqual(["Scope"]);
+    await expect.poll(() => located()).toEqual(["Objective"]);
 
     const file = join(bundle, "plan.md");
     const plan = await readFile(file, "utf8");
@@ -381,7 +381,7 @@ describe("an update of a page of the workflow viewer in place", () => {
       .getByRole("link", {name: "Risks of the spec"});
     await added.waitFor({timeout: 5000});
     expect(await marked(page)).toBe(true);
-    expect(await located()).toEqual(["Scope"]);
+    expect(await located()).toEqual(["Objective"]);
     await added.click();
     await expect.poll(() => located()).toEqual(["Risks of the spec"]);
     await writeFile(file, plan);

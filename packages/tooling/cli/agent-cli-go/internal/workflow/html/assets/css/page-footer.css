@@ -1,14 +1,17 @@
+/* The foot of the frame: one quiet line on the canvas, as wide as the
+   window, that closes the well as the header opens it. */
 .page-footer {
+  position: relative;
   border-top: 1px solid var(--border);
+  background: var(--canvas);
   color: var(--muted);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   line-height: var(--lh-ui);
 }
 
 .page-footer__text {
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: var(--sp-6) var(--sp-4);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
 }
 
 @media (min-width: 640px) {
@@ -19,6 +22,10 @@
 
 /* On paper the line starts at the margin of the page, as the content does. */
 @media print {
+  .page-footer {
+    background: none;
+  }
+
   .page-footer__text {
     padding-inline: 0;
   }

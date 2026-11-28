@@ -49,6 +49,46 @@ const room = (place: Locator): Promise<number> =>
   );
 
 /**
+ * For each link of the outline, whether its part is in the page and the part
+ * of the next link follows it there: the order of the keyboard and of a
+ * screen reader.
+ */
+const inOrder = (page: Page): Promise<boolean[]> =>
+  page.locator("[data-outline] a").evaluateAll((all) => {
+    const parts = all.map((link) =>
+      document.querySelector(
+        `[id="${link.getAttribute("href")?.slice(1) ?? ""}"]`,
+      ),
+    );
+    return parts.map((part, i) => {
+      const next = parts[i + 1];
+      return (
+        part !== null &&
+        (next === undefined ||
+          (next !== null &&
+            (part.compareDocumentPosition(next) &
+              Node.DOCUMENT_POSITION_FOLLOWING) !==
+              0))
+      );
+    });
+  });
+
+/** How far down the window the part of each link of the outline starts. */
+const partTops = (page: Page): Promise<number[]> =>
+  page
+    .locator("[data-outline] a")
+    .evaluateAll((all) =>
+      all.map(
+        (link) =>
+          document
+            .querySelector(
+              `[id="${link.getAttribute("href")?.slice(1) ?? ""}"]`,
+            )
+            ?.getBoundingClientRect().top ?? Number.NaN,
+      ),
+    );
+
+/**
  * Whether the browser tells assistive technology that the button of the
  * navigation is expanded. The popover gives the button this state, with no
  * attribute in the page.
@@ -260,14 +300,14 @@ describe.each(["light", "dark"] as const)(
                 after ? `Next: ${after}` : "Next",
               ]);
             }
+            // The second one is the last part of the content of the page.
+            const last = page.locator("main > :last-child > :last-child");
             expect(await top(places(page, false))).toBeLessThan(
-              await top(page.locator("main > :last-child")),
+              await top(last),
             );
-            expect(
-              await page
-                .locator("main > :last-child")
-                .getAttribute("aria-label"),
-            ).toBe("Work: previous and next, at the end of the page");
+            expect(await last.getAttribute("aria-label")).toBe(
+              "Work: previous and next, at the end of the page",
+            );
             if (after) {
               await places(page, true).locator("a[rel='next']").click();
             }
@@ -559,28 +599,51 @@ describe.each(["light", "dark"] as const)(
         const criteria = outline(page).getByRole("link", {
           name: "Acceptance criteria",
         });
-        const plain = await criteria.evaluate(
-          (node) => getComputedStyle(node).color,
-        );
+        const look = (): Promise<string[]> =>
+          criteria.evaluate((node) => {
+            const style = getComputedStyle(node);
+            return [style.backgroundColor, style.fontWeight];
+          });
+        const plain = await look();
         await criteria.click();
         await expect.poll(() => located(page)).toEqual(["Acceptance criteria"]);
-        // The mark shows without a border on one side of the link.
+        // The mark is a fill and a weight of its own, inside a line that is
+        // the same on every side of the link: no border on one side.
+        const marked = await look();
+        expect(marked[0]).not.toBe(plain[0]);
+        expect(marked[1]).not.toBe(plain[1]);
         expect(
           await criteria.evaluate((node) => {
             const style = getComputedStyle(node);
-            return [style.color, style.borderLeftWidth, style.boxShadow];
+            return [style.borderLeftWidth, style.boxShadow];
           }),
-        ).toEqual([expect.not.stringMatching(plain), "0px", "none"]);
+        ).toEqual(["0px", expect.stringMatching(/ 0px 0px 0px 1px inset$/)]);
         await audit(page, `the outline with its mark, ${scheme}`);
 
-        // At the end of the page the last part of the window is in view,
-        // and a link to a part that the window shows there marks that part.
-        await page.evaluate(() => {
-          scrollTo(0, document.documentElement.scrollHeight);
-        });
-        await expect.poll(() => located(page)).toEqual(["About this document"]);
+        // At the end of the page the last part of the text is in view, and
+        // a link to a part that the window shows there marks that part.
+        // What stands beside the text is in view with it and has no mark.
+        const end = (): Promise<void> =>
+          page.evaluate(() => {
+            scrollTo(0, document.documentElement.scrollHeight);
+          });
+        await outline(page).getByRole("link", {name: "Status"}).click();
+        await expect.poll(() => located(page)).toEqual(["Status"]);
+        await end();
+        await expect.poll(() => located(page)).toEqual(["Objective"]);
         await outline(page).getByRole("link", {name: "Description"}).click();
         await expect.poll(() => located(page)).toEqual(["Description"]);
+        await outline(page)
+          .getByRole("link", {name: "About this document"})
+          .click();
+        await expect.poll(() => located(page)).toEqual(["Objective"]);
+        // In one column the part about the document follows the text, and
+        // it is the last part of the window at the end of the page.
+        await page.setViewportSize({width: 1100, height: wide.height});
+        await outline(page).getByRole("link", {name: "Status"}).click();
+        await end();
+        await expect.poll(() => located(page)).toEqual(["About this document"]);
+        await page.setViewportSize(wide);
         await page.evaluate(() => {
           scrollTo(0, 0);
         });
@@ -683,19 +746,17 @@ describe.each(["light", "dark"] as const)(
           "Answers",
           "About this document",
         ]);
-        // The parts stand on the page in the order of the outline.
-        const tops = await links.evaluateAll((all) =>
-          all.map(
-            (link) =>
-              document
-                .querySelector(
-                  `[id="${link.getAttribute("href")?.slice(1) ?? ""}"]`,
-                )
-                ?.getBoundingClientRect().top ?? Number.NaN,
-          ),
-        );
+        // The parts stand in the page in the order of the outline: a wide
+        // window shows what the decision applies to and answers beside its
+        // text, and they follow the text for the keyboard and a screen
+        // reader.
+        expect(await inOrder(page)).toEqual([true, true, true, true, true]);
+        // In one column they stand below each other in that order.
+        await page.setViewportSize({width: 1100, height: wide.height});
+        const tops = await partTops(page);
         expect(tops).toEqual(tops.toSorted((a, b) => a - b));
         expect(tops).not.toContain(Number.NaN);
+        await page.setViewportSize(wide);
         // The reader has the reason on the first screen.
         const reason = page.getByRole("heading", {name: "Reason"});
         expect(await top(reason)).toBeLessThan(wide.height);
@@ -706,6 +767,146 @@ describe.each(["light", "dark"] as const)(
         expect(
           await meta.getByRole("link", {name: "Show in the flow"}).count(),
         ).toBe(1);
+      });
+    });
+
+    describe("the layout of a document", () => {
+      const item = "/work/refund-api-k3ne";
+      const text = (page: Page): Locator =>
+        page.locator(".record-layout__main");
+      const side = (page: Page): Locator => page.locator("[data-side-column]");
+      const fits = async (page: Page): Promise<boolean> => {
+        const mark = await side(page).getAttribute("data-fits");
+        return mark !== null;
+      };
+      const end = (page: Page): Promise<void> =>
+        page.evaluate(() => {
+          scrollTo(0, document.documentElement.scrollHeight);
+        });
+      /** Whether the element has a scroll of its own, down or sideways. */
+      const scrolls = (place: Locator): Promise<boolean> =>
+        place.evaluate((node) => {
+          const style = getComputedStyle(node);
+          return (
+            style.overflowY !== "visible" ||
+            style.overflowX !== "visible" ||
+            node.scrollHeight > node.clientHeight
+          );
+        });
+
+      it("shows what stands beside the text in a column at the side, which stays in view while it has room in the window", async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(wide);
+        await visit(page, viewer.base + item, "item");
+        const [main, column] = await Promise.all([
+          text(page).boundingBox(),
+          side(page).boundingBox(),
+        ]);
+        expect(column?.x).toBeGreaterThan((main?.x ?? 0) + (main?.width ?? 0));
+        expect(column?.y).toBe(main?.y);
+        expect(column?.height).toBeLessThan(wide.height);
+        // The column has room, so it stays below the header at the end of
+        // the page.
+        await expect.poll(() => fits(page)).toBe(true);
+        await end(page);
+        expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+        expect(await top(side(page))).toBe((await headerEnd(page)) + 16);
+        expect(await scrolls(side(page))).toBe(false);
+
+        // In a window that is lower than the column, the column scrolls
+        // with the page: the reader reaches its end with the scroll of the
+        // page, and the column has no scroll of its own.
+        const low = {width: wide.width, height: 300};
+        await page.setViewportSize(low);
+        await expect.poll(() => fits(page)).toBe(false);
+        await page.evaluate(() => {
+          scrollTo(0, 0);
+        });
+        const start = await top(side(page));
+        expect(start).toBe(await top(text(page)));
+        await page.evaluate(() => {
+          scrollBy(0, 150);
+        });
+        expect(await top(side(page))).toBe(start - 150);
+        expect(await scrolls(side(page))).toBe(false);
+        await page
+          .getByRole("heading", {name: "About this document"})
+          .scrollIntoViewIfNeeded();
+        const last = await side(page).locator("> :last-child").boundingBox();
+        expect((last?.y ?? 0) + (last?.height ?? 0)).toBeGreaterThan(0);
+        await page.setViewportSize(wide);
+        await expect.poll(() => fits(page)).toBe(true);
+        await audit(page, `a document with its column, ${scheme}`);
+      });
+
+      it("keeps the order of the page for the keyboard: the state, the criteria and the text, then what stands beside them, then the facts about the document", async () => {
+        const {page, viewer} = session;
+        await page.setViewportSize(wide);
+        await visit(page, viewer.base + item, "item");
+        expect(
+          await page
+            .locator("[data-outline] a")
+            .evaluateAll((all) => all.map((link) => link.textContent.trim())),
+        ).toEqual([
+          "Status",
+          "Acceptance criteria",
+          "Description",
+          "Objective",
+          "Decisions applied",
+          "About this document",
+        ]);
+        expect(await inOrder(page)).toEqual([
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+        ]);
+        // The Tab key reaches the criteria before the links at the side.
+        const order = await page
+          .locator(".layout__main")
+          .locator("a[href], button, summary")
+          .evaluateAll((all) => all.map((node) => node.textContent.trim()));
+        expect(order.indexOf("Verdict, self check")).toBeGreaterThan(-1);
+        expect(order.indexOf("Verdict, self check")).toBeLessThan(
+          order.indexOf("Refund within one day"),
+        );
+        expect(order.indexOf("Refund within one day")).toBeLessThan(
+          order.indexOf("Details"),
+        );
+        // Below 1200px the page is one column in that order.
+        await page.setViewportSize({width: 1100, height: wide.height});
+        const tops = await partTops(page);
+        expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+        expect(tops).not.toContain(Number.NaN);
+        const [main, column] = await Promise.all([
+          text(page).boundingBox(),
+          side(page).boundingBox(),
+        ]);
+        expect(column?.y).toBeGreaterThanOrEqual(
+          (main?.y ?? 0) + (main?.height ?? 0),
+        );
+        expect(column?.x).toBe(main?.x);
+        await page.setViewportSize(wide);
+      });
+
+      it("scrolls the column with the page without a script", async () => {
+        const {page, viewer} = still;
+        await page.setViewportSize(wide);
+        await page.goto(viewer.base + item);
+        const [main, column] = await Promise.all([
+          text(page).boundingBox(),
+          side(page).boundingBox(),
+        ]);
+        expect(column?.x).toBeGreaterThan((main?.x ?? 0) + (main?.width ?? 0));
+        expect(await fits(page)).toBe(false);
+        const start = await top(side(page));
+        await page.evaluate(() => {
+          scrollBy(0, 150);
+        });
+        expect(await top(side(page))).toBe(start - 150);
+        expect(await scrolls(side(page))).toBe(false);
       });
     });
 
@@ -786,13 +987,16 @@ describe.each(["light", "dark"] as const)(
       });
     });
 
-    describe("the lead of the overview", () => {
-      it("names the next action and its owner, as the panel of what needs the reader does", async () => {
+    describe("the head of the overview", () => {
+      it("names the next action in its headline, then its skill and its owner, as the panel of what needs the reader does", async () => {
         const {page, viewer} = session;
         await page.setViewportSize(wide);
         await visit(page, viewer.base + "/", "overview");
+        expect(await page.locator(".page-head__headline").innerText()).toBe(
+          "Next: settle 1 decision.",
+        );
         expect(await page.locator(".page-head__lead").innerText()).toBe(
-          "Next: settle 1 decision (settling-questions). Owner: finance.",
+          "Skill: settling-questions. Owner: finance.",
         );
         const panel = page.getByRole("region", {name: /^Needs you/});
         expect(

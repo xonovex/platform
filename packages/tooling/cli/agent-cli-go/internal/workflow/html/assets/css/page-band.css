@@ -1,0 +1,34 @@
+/* The band of the page: the path, the place among the records and the head
+   on the canvas, between the header and the well. Every page starts with
+   it, so the title of every page stands at one place. */
+.page-band {
+  padding: var(--sp-4) var(--well) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--canvas);
+}
+
+/* The path at the start and the place among the records at the end, on one
+   line where the band has the room. */
+.page-band__path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-6);
+  min-height: var(--sp-8);
+  margin-bottom: var(--sp-3);
+}
+
+@media (min-width: 640px) {
+  .page-band {
+    padding-block: var(--sp-5) var(--sp-6);
+  }
+}
+
+/* On paper the band is the head of the document. */
+@media print {
+  .page-band {
+    padding-inline: 0;
+    background: none;
+  }
+}

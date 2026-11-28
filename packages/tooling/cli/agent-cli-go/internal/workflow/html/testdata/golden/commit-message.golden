@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -93,25 +94,31 @@
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<div class="page-band__path">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Overview</a></li>
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/deliveries/">Delivery</a></li>
 </ol>
 </nav>
+<nav class="sequence" aria-label="Delivery: previous and next">
+<a class="sequence__link" href="/deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm" rel="prev">Previous<span class="visually-hidden">: Rename the refund module</span></a>
+<a class="sequence__link" href="/deliveries/refund-api-k3ne/pull-request" rel="next">Next<span class="visually-hidden">: Pull request of refund-api-k3ne</span></a>
+<p class="sequence__place">2 of 5</p>
+</nav>
+</div>
 <header class="page-head">
 <p class="page-head__eyebrow eyebrow">Commit message</p>
 <h1 class="page-head__title">Commit message of refund-api-k3ne</h1>
 <p class="page-head__lead">The commit.</p>
 <p class="page-head__meta"><span class="page-head__fact">changed <time datetime="2026-11-16T10:00:00Z" data-time="clock" data-script-owns="title">2026-11-16 10:00 UTC</time> (<time datetime="2026-11-16T10:00:00Z" title="2026-11-16 10:00 UTC" data-time="age" data-script-owns="title children">4 days ago</time>)</span><span class="visually-hidden">, </span><a class="page-head__flow" href="/flow/?focus=deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt#flow-deliveries/refund-api-k3ne/commit-messages/start-a-refund-s7rt">Show in the flow</a></p>
 </header>
-<nav class="sequence" aria-label="Delivery: previous and next">
-<a class="sequence__link" href="/deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm" rel="prev">Previous<span class="visually-hidden">: Rename the refund module</span></a>
-<a class="sequence__link" href="/deliveries/refund-api-k3ne/pull-request" rel="next">Next<span class="visually-hidden">: Pull request of refund-api-k3ne</span></a>
-<p class="sequence__place">2 of 5</p>
-</nav>
+</div>
+<div class="layout__body">
 
-
+<div class="record-layout">
+<div class="record-layout__main">
 <section class="page-section document-text" aria-labelledby="description">
 <h2 class="page-section__title" id="description">Message</h2>
 <div class="code-block"><pre class="code-block__body" tabindex="0" aria-label="Message">feat(refunds): start a refund &lt;now&gt;
@@ -119,6 +126,8 @@
 The body *stays* text.
 </pre></div>
 </section>
+</div>
+<div class="record-layout__side" data-side-column>
 <section class="record-foot" aria-labelledby="record">
 <h2 class="record-foot__title" id="record">About this document</h2>
 <details class="disclosure" id="details">
@@ -149,11 +158,14 @@ The body *stays* text.
 </details>
 <p class="record-foot__empty">No run changed this document.</p>
 </section>
+</div>
+</div>
 <nav class="sequence sequence--end" aria-label="Delivery: previous and next, at the end of the page">
 <a class="sequence__link" href="/deliveries/refund-api-k3ne/commit-messages/rename-the-refund-module-r4nm" rel="prev">Previous<span class="visually-hidden">: Rename the refund module</span></a>
 <a class="sequence__link" href="/deliveries/refund-api-k3ne/pull-request" rel="next">Next<span class="visually-hidden">: Pull request of refund-api-k3ne</span></a>
 <p class="sequence__place">2 of 5</p>
 </nav>
+</div>
 </main>
 </div>
 <footer class="page-footer">

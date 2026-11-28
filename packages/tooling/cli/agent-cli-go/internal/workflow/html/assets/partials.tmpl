@@ -31,11 +31,14 @@
 {{- end}}
 
 {{define "page-head" -}}
-<header class="page-head">
+<header class="page-head{{if .Headline}} page-head--standing{{end}}">
 {{- with .Eyebrow}}
 <p class="page-head__eyebrow eyebrow">{{template "words" .}}</p>
 {{- end}}
 <h1 class="page-head__title">{{.Title}}</h1>
+{{- with .Headline}}
+<p class="page-head__headline">{{template "sentence" .}}</p>
+{{- end}}
 {{- with .Lead}}
 <p class="page-head__lead">{{template "sentence" .}}</p>
 {{- end}}
@@ -124,8 +127,14 @@
 {{- end}}
 
 {{define "record" -}}
-{{template "document-text" .}}
+<div class="record-layout">
+<div class="record-layout__main">
+{{- template "document-text" .}}
+</div>
+<div class="record-layout__side" data-side-column>
 {{template "record-foot" .}}
+</div>
+</div>
 {{- end}}
 
 {{define "document-text" -}}
@@ -389,14 +398,26 @@
 {{with .}}<svg class="status-mark" data-mark="{{.}}" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-{{.}}"/></svg>{{end}}
 {{- end}}
 
+{{define "stat" -}}
+<div class="stat"><dt class="stat__label">{{.Label}}</dt><dd class="stat__value{{if .Words}} stat__value--words{{end}}">{{if .Words}}{{template "words" .Words}}{{else if not .At.IsZero}}<time datetime="{{rfc3339 .At}}" title="{{clock .At}}" data-time="age" data-script-owns="title children"><span class="stat__count" data-time-count>{{with .Count}}{{.}}{{end}}</span> <span class="stat__unit" data-time-unit>{{.Unit}}</span></time>{{else}}{{.Count}}{{with .Unit}} <span class="stat__unit">{{.}}</span>{{end}}{{end}}{{with .Note}}<span class="stat__note">{{template "phrase" .}}</span>{{end}}</dd></div>
+{{- end}}
+
 {{define "stats" -}}
 {{with .}}
 <dl class="stat-group">
 {{- range .}}
-<div class="stat"><dt class="stat__label">{{.Label}}</dt><dd class="stat__value{{if .Words}} stat__value--words{{end}}">{{if .Words}}{{template "words" .Words}}{{else if not .At.IsZero}}<time datetime="{{rfc3339 .At}}" title="{{clock .At}}" data-time="age" data-script-owns="title children"><span class="stat__count" data-time-count>{{with .Count}}{{.}}{{end}}</span> <span class="stat__unit" data-time-unit>{{.Unit}}</span></time>{{else}}{{.Count}}{{with .Unit}} <span class="stat__unit">{{.}}</span>{{end}}{{end}}{{with .Note}}<span class="stat__note">{{template "phrase" .}}</span>{{end}}</dd></div>
+{{template "stat" .}}
 {{- end}}
 </dl>
 {{- end}}
+{{- end}}
+
+{{define "stat-band" -}}
+<dl class="stat-group stat-group--band">
+{{- range .}}
+{{template "stat" .}}
+{{- end}}
+</dl>
 {{- end}}
 
 {{define "meter-bar" -}}
@@ -429,20 +450,38 @@
 {{- end}}
 
 {{define "pipeline" -}}
-<div class="pipeline">
-<ol class="pipeline__steps">
-{{- range .Steps}}
-<li class="pipeline__step"{{with .Status.Tone}} data-tone="{{.}}"{{end}}><span class="pipeline__marker">{{template "status-mark" .Mark}}</span><span class="pipeline__name">{{template "value" .Name}}</span><span class="pipeline__status">{{.Status.Text}}</span><span class="pipeline__fact">{{if .Figure}}<span class="pipeline__figure">{{.Figure}}</span> <span class="pipeline__unit">{{.Unit}}</span>{{end}}</span></li>
-{{- end}}
-</ol>
-</div>
-{{- end}}
-
-{{define "pipeline-marks" -}}
-<div class="pipeline pipeline--marks">
-<ol class="pipeline__steps">
+<ol class="pipeline">
 {{- range .Steps}}
 <li class="pipeline__step"><span class="pipeline__marker">{{template "status-mark" .Mark}}</span><span class="visually-hidden">{{.Name.Text}}, {{.Status.Text}}</span></li>
+{{- end}}
+</ol>
+{{- end}}
+
+{{define "phase-map" -}}
+<div class="phase-map">
+<ol class="phase-map__phases">
+{{- range $i, $step := .Steps}}
+<li class="phase-map__phase"{{if .Next}} data-next="true"{{end}}>
+<div class="phase-map__panel">
+{{- if $i}}<svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>{{end}}
+{{- if .Next}}
+<p class="phase-map__next">Next action</p>
+{{- end}}
+<h3 class="phase-map__name">{{template "status-mark" .Mark}}{{template "value" .Name}}</h3>
+{{- if .Figure}}
+<p class="phase-map__fact"><span class="phase-map__figure">{{.Figure}}</span> <span class="phase-map__unit">{{.Unit}}</span></p>
+{{template "meter-bar" .Bar}}
+{{- end}}
+<p class="phase-map__state"><span class="{{badge .Status.Tone}}">{{.Status.Text}}</span> <span class="phase-map__documents">{{.Documents}}</span></p>
+</div>
+{{- with .Waits}}
+<ul class="phase-map__waits">
+{{- range .}}
+<li class="phase-map__wait" data-tone="{{.Tone}}">{{template "status-mark" .Mark}}<span class="phase-map__action">{{template "sentence" .Words}}</span>{{with .Skill}}<code class="phase-map__skill">{{.}}</code>{{end}}</li>
+{{- end}}
+</ul>
+{{- end}}
+</li>
 {{- end}}
 </ol>
 </div>

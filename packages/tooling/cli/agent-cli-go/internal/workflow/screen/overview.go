@@ -19,11 +19,11 @@ const latestRuns = 5
 // shows before it folds the others.
 const needsShown = 3
 
-// Overview is the overview of a change: what needs the reader, the key
-// numbers, the phases as a pipeline with what each figure counts and the
-// link to the flow of the documents, the work items by state with one row
-// for each work package, and the latest runs. Needs is empty when nothing
-// needs the reader, and Needing is the number of its entries. The lead of
+// Overview is the overview of a change: the phases as a map with what waits
+// in each, what each figure counts and the link to the flow of the documents,
+// the key numbers, what needs the reader, the work items by state with one
+// row for each work package, and the latest runs. Needs is empty when nothing
+// needs the reader, and Needing is the number of its entries. The headline of
 // the page names the next action.
 type Overview struct {
 	Needs    []NeedGroup
@@ -42,13 +42,15 @@ type Overview struct {
 
 // NeedGroup is what needs the reader for one action: the action with its
 // count, the skill that takes it, the entries that show at once and the
-// entries behind a disclosure.
+// entries behind a disclosure. need is the need of its entries, empty for the
+// findings of the read.
 type NeedGroup struct {
 	ID      string
 	Heading string
 	Skill   string
 	Entries []NeedEntry
 	More    []NeedEntry
+	need    snapshot.Need
 }
 
 // NeedEntry is one thing that needs the reader: the link to it, its word and
@@ -99,9 +101,10 @@ var phaseSections = map[snapshot.PhaseName]*section{
 func (s site) overview(b *bundle) content {
 	v := b.View
 	groups, owner := s.needGroups(b)
+	next, due := b.due(groups, owner)
 	page := Overview{
 		Needs:    groups,
-		Phases:   b.pipeline(),
+		Phases:   b.phaseMap(groups, next, due),
 		Counts:   phaseCounts(v.Phases),
 		Flow:     link("Flow of the documents", b.flowURL(route.FlowView{}, "")),
 		Work:     workMeter(v.Counts),
@@ -123,15 +126,16 @@ func (s site) overview(b *bundle) content {
 		}
 		page.Activity = append(page.Activity, s.run(b, e.At, e.Log, e.By))
 	}
-	var parts []NavEntry
 	for _, g := range groups {
 		page.Needing += len(g.Entries) + len(g.More)
 	}
+	parts := []NavEntry{part("Phases", "phases")}
 	if len(groups) > 0 {
 		parts = append(parts, part("Needs you", "needs-you"))
 	}
-	h := Head{Eyebrow: []Value{text("Change"), code(path.Base(b.Path))}, Title: b.title(), Lead: b.lead(groups, owner)}
-	parts = append(parts, part("Phases", "phases"), part("Work", "work-summary"), part("Latest activity", "activity"))
+	h := Head{Eyebrow: []Value{text("Change"), code(path.Base(b.Path))}, Title: b.title()}
+	h.Headline, h.Lead = b.standing(next, due)
+	parts = append(parts, part("Work", "work-summary"), part("Latest activity", "activity"))
 	return content{head: h, body: page, outline: parts}
 }
 
@@ -244,7 +248,7 @@ func (s site) needGroups(b *bundle) ([]NeedGroup, string) {
 			if len(out) == 0 {
 				owner = same(owners)
 			}
-			group := NeedGroup{ID: anchor("needs", string(n.need)), Heading: n.verb + " " + count(len(entries), n.singular, n.plural), Skill: n.skill, Entries: entries}
+			group := NeedGroup{ID: anchor("needs", string(n.need)), Heading: n.verb + " " + count(len(entries), n.singular, n.plural), Skill: n.skill, Entries: entries, need: n.need}
 			if len(entries) > needsShown+1 {
 				group.Entries, group.More = entries[:needsShown], entries[needsShown:]
 			}

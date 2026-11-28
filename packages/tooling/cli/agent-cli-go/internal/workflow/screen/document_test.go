@@ -206,6 +206,18 @@ func TestEachItemPageShowsItsTreeCheckWithTheTimeAndOffersANewCheck(t *testing.T
 	}
 }
 
+func TestTheOutlineOfAWorkItemFollowsThePageWithItsTextBeforeWhatStandsBesideIt(t *testing.T) {
+	for path, want := range map[string][]string{
+		"/work/refund-ledger-q7wd": {"Status", "Acceptance criteria", "Description", "Objective", "Dependencies", "About this document"},
+		"/work/refund-api-k3ne":    {"Status", "Acceptance criteria", "Description", "Objective", "Decisions applied", "Delivery", "About this document"},
+		"/work/refund-email-c5rt":  {"Status", "Acceptance criteria", "Description", "Objective", "About this document"},
+	} {
+		if got := entryTexts(build(t, refunds(t), path).Frame.Outline); !reflect.DeepEqual(got, want) {
+			t.Errorf("the outline of %s is %v, want %v", path, got, want)
+		}
+	}
+}
+
 func TestAWorkItemShowsTheDecisionsItAppliesAsItsOwnPartAndItsLastChangeInItsHead(t *testing.T) {
 	s := refunds(t)
 	page := build(t, s, "/work/refund-api-k3ne")

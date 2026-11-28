@@ -1,7 +1,8 @@
 .disclosure {
-  margin: var(--sp-6) 0;
+  margin: var(--sp-4) 0;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
+  background: var(--canvas);
 }
 
 .disclosure__summary {

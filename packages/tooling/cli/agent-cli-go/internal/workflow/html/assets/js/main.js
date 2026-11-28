@@ -16,6 +16,7 @@ import {neighbors} from "./dom/neighbors.js";
 import {outlineMark} from "./dom/outline.js";
 import {printOpen} from "./dom/print.js";
 import {relativeTimes} from "./dom/relative-time.js";
+import {sideColumn} from "./dom/side-column.js";
 import {twinTarget} from "./dom/twin.js";
 import {pageUpdates} from "./dom/update.js";
 
@@ -57,6 +58,21 @@ const clock = {
 };
 
 const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/**
+ * Tells of the size of the border box of an element, now and after each
+ * change.
+ * @param {Element} element
+ * @param {(height: number) => void} tell The height in CSS pixels.
+ */
+const sized = (element, tell) => {
+  new globalThis.ResizeObserver((entries) => {
+    const size = entries.at(-1)?.borderBoxSize[0];
+    if (size) {
+      tell(size.blockSize);
+    }
+  }).observe(element);
+};
 
 // The updates of the page in place. Each behavior that changes the page, or
 // that reads it, hears of an update through watch.
@@ -119,17 +135,18 @@ const behaviors = [
       refresh,
       watch,
     }),
+  () => headerHeight({root: document, sized}),
   () =>
-    headerHeight({
+    sideColumn({
       root: document,
-      sized: (element, tell) => {
-        new globalThis.ResizeObserver((entries) => {
-          const size = entries.at(-1)?.borderBoxSize[0];
-          if (size) {
-            tell(size.blockSize);
-          }
-        }).observe(element);
+      sized,
+      resized: (tell) => {
+        globalThis.addEventListener("resize", tell);
       },
+      room: (element) =>
+        document.documentElement.clientHeight -
+        Number.parseFloat(globalThis.getComputedStyle(element).scrollMarginTop),
+      watch,
     }),
   () => keepPlace({root: document, lifecycle: globalThis, visit, restore}),
   () =>

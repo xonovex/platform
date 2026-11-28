@@ -2,6 +2,7 @@ import {describe, expect, it} from "vitest";
 import {
   answers,
   follows,
+  outOfView,
   sameBuild,
 } from "../../../../internal/workflow/html/assets/js/core/update.js";
 
@@ -69,5 +70,38 @@ describe("a click on a link", () => {
 
   it("asks for nothing more when another listener took it", () => {
     expect(follows({...click, prevented: true})).toBe(false);
+  });
+});
+
+describe("a box that the reader lacks a part of", () => {
+  // A window of 1280 by 720 with a header of 57 pixels.
+  const room = {top: 57, bottom: 720, left: 0, right: 1280};
+  const box = {top: 200, bottom: 265, left: 400, right: 560};
+
+  it("is no box that the room shows whole", () => {
+    expect(outOfView(box, room)).toBe(false);
+    expect(outOfView({...box, top: 57, bottom: 122}, room)).toBe(false);
+  });
+
+  it("is a box with no part in the room", () => {
+    expect(outOfView({...box, top: -125, bottom: -60}, room)).toBe(true);
+    expect(outOfView({...box, top: -8, bottom: 57}, room)).toBe(true);
+    expect(outOfView({...box, top: 720, bottom: 785}, room)).toBe(true);
+    expect(outOfView({...box, left: -200, right: 0}, room)).toBe(true);
+    expect(outOfView({...box, left: 1280, right: 1440}, room)).toBe(true);
+  });
+
+  it("is a box that an edge of the room or the header cuts", () => {
+    expect(outOfView({...box, top: -42, bottom: 23}, room)).toBe(true);
+    expect(outOfView({...box, top: 30, bottom: 95}, room)).toBe(true);
+    expect(outOfView({...box, top: 700, bottom: 765}, room)).toBe(true);
+    expect(outOfView({...box, left: -40, right: 120}, room)).toBe(true);
+    expect(outOfView({...box, left: 1200, right: 1360}, room)).toBe(true);
+  });
+
+  it("is no box larger than the room while a part of it shows", () => {
+    expect(outOfView({...box, top: 20, bottom: 900}, room)).toBe(false);
+    expect(outOfView({...box, left: -100, right: 1400}, room)).toBe(false);
+    expect(outOfView({...box, top: 800, bottom: 1700}, room)).toBe(true);
   });
 });

@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
@@ -88,54 +89,95 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#needs-you" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Needs you</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#phases" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Phases</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#needs-you" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Needs you</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#work-summary" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Work</span></a></li>
 <li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#activity" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Latest activity</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<div class="page-band__path">
 <nav class="breadcrumb" aria-label="Breadcrumb">
 <ol class="breadcrumb__list">
 <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Shop</a></li>
 </ol>
 </nav>
-<header class="page-head">
+</div>
+<header class="page-head page-head--standing">
 <p class="page-head__eyebrow eyebrow">Change <code>checkout-ui</code></p>
 <h1 class="page-head__title">Checkout pages</h1>
-<p class="page-head__lead">Next: settle 1 decision (<code>settling-questions</code>). Owner: checkout.</p>
+<p class="page-head__headline">Next: settle 1 decision.</p>
+<p class="page-head__lead">Skill: <code>settling-questions</code>. Owner: checkout.</p>
 </header>
-
-<section class="needs-panel" aria-labelledby="needs-you">
-<h2 class="needs-panel__title" id="needs-you"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg>Needs you <span class="needs-panel__count">1</span></h2>
-<ul class="needs-list">
-<li class="needs-list__group">
-<div class="needs-list__head"><h3 class="needs-list__heading">Settle 1 decision</h3><code class="needs-list__skill">settling-questions</code></div>
-<ul class="needs-list__items">
-<li class="needs-list__item"><span class="needs-list__link"><a href="/checkout-ui/decisions/wallets-m3ab">Digital wallets</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-05T09:00:00Z" title="2026-11-05 09:00 UTC" data-time="age" data-script-owns="title children">15 days ago</time></span></li>
+</div>
+<div class="layout__body">
+<div class="board">
+<section class="page-section" aria-labelledby="phases">
+<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="/checkout-ui/flow/">Flow of the documents</a></div>
+<div class="phase-map">
+<ol class="phase-map__phases">
+<li class="phase-map__phase">
+<div class="phase-map__panel">
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><a href="/checkout-ui/research/">Research</a></h3>
+<p class="phase-map__state"><span class="badge">not started</span> <span class="phase-map__documents">0 documents</span></p>
+</div>
+</li>
+<li class="phase-map__phase" data-next="true">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<p class="phase-map__next">Next action</p>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><a href="/checkout-ui/decisions/">Decisions</a></h3>
+<p class="phase-map__fact"><span class="phase-map__figure">0 of 1</span> <span class="phase-map__unit">decision</span></p>
+<svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>the rest: 1</title><rect class="meter__fill" data-rest="true"/></svg></svg>
+<p class="phase-map__state"><span class="badge badge--blue">needs you</span> <span class="phase-map__documents">1 document</span></p>
+</div>
+<ul class="phase-map__waits">
+<li class="phase-map__wait" data-tone="attention"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg><span class="phase-map__action"><a href="#needs-decision">Settle 1 decision</a></span><code class="phase-map__skill">settling-questions</code></li>
 </ul>
 </li>
-</ul>
-</section>
-<dl class="stat-group">
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg><a href="/checkout-ui/plan">Plan</a></h3>
+<p class="phase-map__state"><span class="badge badge--green">done</span> <span class="phase-map__documents">1 document</span></p>
+</div>
+</li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><a href="/checkout-ui/critiques/">Critique</a></h3>
+<p class="phase-map__state"><span class="badge">not started</span> <span class="phase-map__documents">0 documents</span></p>
+</div>
+</li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><a href="/checkout-ui/work/">Work</a></h3>
+<p class="phase-map__state"><span class="badge">not started</span> <span class="phase-map__documents">0 documents</span></p>
+</div>
+</li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><a href="/checkout-ui/verdicts/">Validation</a></h3>
+<p class="phase-map__state"><span class="badge">not started</span> <span class="phase-map__documents">0 documents</span></p>
+</div>
+</li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg><a href="/checkout-ui/deliveries/">Delivery</a></h3>
+<p class="phase-map__state"><span class="badge">not started</span> <span class="phase-map__documents">0 documents</span></p>
+</div>
+</li>
+<li class="phase-map__phase">
+<div class="phase-map__panel"><svg class="phase-map__arrow" aria-hidden="true" focusable="false"><rect class="phase-map__line"/><svg x="100%" y="50%" overflow="visible"><path class="phase-map__point" d="M-8 -4.5L0 0l-8 4.5z"/></svg></svg>
+<h3 class="phase-map__name"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg>Close-out</h3>
+<p class="phase-map__state"><span class="badge">not started</span> <span class="phase-map__documents">0 documents</span></p>
+</div>
+</li>
+</ol>
+</div>
+<dl class="stat-group stat-group--band">
 <div class="stat"><dt class="stat__label">Phases done</dt><dd class="stat__value">1 <span class="stat__unit">of 8</span></dd></div>
 <div class="stat"><dt class="stat__label">Work items</dt><dd class="stat__value">0</dd></div>
 <div class="stat"><dt class="stat__label">Latest run</dt><dd class="stat__value"><time datetime="2026-11-02T09:00:00Z" title="2026-11-02 09:00 UTC" data-time="age" data-script-owns="title children"><span class="stat__count" data-time-count>18</span> <span class="stat__unit" data-time-unit>days ago</span></time></dd></div>
 </dl>
-<section class="page-section" aria-labelledby="phases">
-<div class="page-section__head"><h2 class="page-section__title" id="phases">Phases</h2><a class="page-section__action" href="/checkout-ui/flow/">Flow of the documents</a></div>
-<div class="pipeline">
-<ol class="pipeline__steps">
-<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name"><a href="/checkout-ui/research/">Research</a></span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
-<li class="pipeline__step" data-tone="attention"><span class="pipeline__marker"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg></span><span class="pipeline__name"><a href="/checkout-ui/decisions/">Decisions</a></span><span class="pipeline__status">needs you</span><span class="pipeline__fact"><span class="pipeline__figure">0 of 1</span> <span class="pipeline__unit">decision</span></span></li>
-<li class="pipeline__step" data-tone="positive"><span class="pipeline__marker"><svg class="status-mark" data-mark="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-done"/></svg></span><span class="pipeline__name"><a href="/checkout-ui/plan">Plan</a></span><span class="pipeline__status">done</span><span class="pipeline__fact"></span></li>
-<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name"><a href="/checkout-ui/critiques/">Critique</a></span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
-<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name"><a href="/checkout-ui/work/">Work</a></span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
-<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name"><a href="/checkout-ui/verdicts/">Validation</a></span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
-<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name"><a href="/checkout-ui/deliveries/">Delivery</a></span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
-<li class="pipeline__step" data-tone="neutral"><span class="pipeline__marker"><svg class="status-mark" data-mark="pending" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-pending"/></svg></span><span class="pipeline__name">Close-out</span><span class="pipeline__status">not started</span><span class="pipeline__fact"></span></li>
-</ol>
-</div>
 <details class="state-legend" id="phase-counts">
 <summary class="state-legend__summary">What the numbers count</summary>
 <dl class="state-legend__list">
@@ -143,16 +185,29 @@
 </dl>
 </details>
 </section>
-<section class="page-section" aria-labelledby="work-summary">
+<section class="needs-panel board__needs" aria-labelledby="needs-you">
+<h2 class="needs-panel__title" id="needs-you"><svg class="status-mark" data-mark="due" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#status-mark-due"/></svg>Needs you <span class="needs-panel__count">1</span></h2>
+<ul class="needs-list">
+<li class="needs-list__group" id="needs-decision">
+<div class="needs-list__head"><h3 class="needs-list__heading">Settle 1 decision</h3><code class="needs-list__skill">settling-questions</code></div>
+<ul class="needs-list__items">
+<li class="needs-list__item"><span class="needs-list__link"><a href="/checkout-ui/decisions/wallets-m3ab">Digital wallets</a></span><span class="needs-list__word"><span class="badge badge--blue">open</span></span><span class="needs-list__meta">changed <time datetime="2026-11-05T09:00:00Z" title="2026-11-05 09:00 UTC" data-time="age" data-script-owns="title children">15 days ago</time></span></li>
+</ul>
+</li>
+</ul>
+</section>
+<section class="page-section board__work" aria-labelledby="work-summary">
 <div class="page-section__head"><h2 class="page-section__title" id="work-summary">Work</h2><a class="page-section__action" href="/checkout-ui/work/">All work</a></div>
 <p class="page-section__empty">No work item is defined yet.</p>
 </section>
-<section class="page-section" aria-labelledby="activity">
+<section class="page-section board__activity" aria-labelledby="activity">
 <div class="page-section__head"><h2 class="page-section__title" id="activity">Latest activity</h2><a class="page-section__action" href="/checkout-ui/log/">Full log</a></div>
 <ol class="activity-list activity-list--brief">
 <li class="activity-list__item"><span class="activity-list__age"><time datetime="2026-11-02T09:00:00Z" title="2026-11-02 09:00 UTC" data-time="age" data-script-owns="title children">18 days ago</time></span><span class="activity-list__target"><a href="/checkout-ui/log/2026-11-02-recording-handoff-a2b3">Start the change</a></span><span class="activity-list__skill">recording-handoff</span></li>
 </ol>
 </section>
+</div>
+</div>
 </main>
 </div>
 <footer class="page-footer">

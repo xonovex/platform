@@ -4,11 +4,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-5);
-  margin: 0 0 var(--sp-3);
-  padding: var(--sp-5);
+  margin: 0;
+  padding: var(--sp-4) var(--panel) var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--canvas);
   container-type: inline-size;
 }
 
@@ -21,11 +21,12 @@
 
 .work-summary__title {
   margin: 0;
-  color: var(--secondary);
+  color: var(--muted);
   font-family: var(--font-body);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-eyebrow);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-ui);
+  text-transform: uppercase;
 }
 
 .work-summary__parts {
