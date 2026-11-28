@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
@@ -144,12 +145,16 @@ func (s Server) open(listener net.Listener) (*session, error) {
 
 // detect reads the bundle again on each change until ctx ends. A read that
 // fails keeps the last Snapshot, and a detector that fails leaves the viewer
-// at its last Snapshot, each with a warning.
+// at its last Snapshot, each with a warning. The first call of the detector
+// is the only sign that its watch is in place, because a read that shows
+// nothing new publishes no version, so it is announced on Log.
 func (s Server) detect(ctx context.Context, viewer *live, bundle string) {
+	var begun sync.Once
 	err := s.Detector.Detect(ctx, filepath.FromSlash(bundle), func() {
 		if err := viewer.refresh(); err != nil {
 			s.Log.Warning("Reading " + bundle + " failed, so the viewer keeps the last read: " + err.Error())
 		}
+		begun.Do(func() { s.Log.Info("The viewer follows the changes of " + bundle + ".") })
 	})
 	if err != nil {
 		s.Log.Warning("Changes of " + bundle + " are no longer followed: " + err.Error())

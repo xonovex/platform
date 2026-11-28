@@ -20,6 +20,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -29,7 +30,38 @@ type viewer struct {
 	url  *url.URL
 	base string
 	port string
-	log  *bytes.Buffer
+	log  *stderr
+}
+
+// stderr is the standard error of a viewer, which the test reads while the
+// viewer writes it.
+type stderr struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (s *stderr) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.buf.Write(p)
+}
+
+func (s *stderr) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.buf.String()
+}
+
+// following waits until the viewer announces that its detector watches the
+// bundle, so a change from then on is seen.
+func (v viewer) following(t *testing.T) {
+	t.Helper()
+	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
+		if strings.Contains(v.log.String(), "The viewer follows the changes of ") {
+			return
+		}
+	}
+	t.Fatalf("the detector did not start\n%s", v.log)
 }
 
 // startViewer runs workflow serve on the bundle and reads the URL it prints.
@@ -42,7 +74,7 @@ func startViewer(t *testing.T, bundle string) viewer {
 	if err != nil {
 		t.Fatal(err)
 	}
-	log := &bytes.Buffer{}
+	log := &stderr{}
 	cmd.Stderr = log
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
@@ -300,14 +332,10 @@ func watchEvents(t *testing.T, client *http.Client, v viewer) func(time.Duration
 		}
 	}
 
-	// The detector reports a change when its watch is in place, so a version
-	// after the first read shows that a change from now on is seen.
-	for version := uint64(0); version < 2; {
-		var open bool
-		if version, open = next(10 * time.Second); !open {
-			t.Fatalf("the detector did not start\n%s", v.log)
-		}
+	if _, open := next(10 * time.Second); !open {
+		t.Fatalf("the event stream sent no version\n%s", v.log)
 	}
+	v.following(t)
 	for drained := true; drained; {
 		_, drained = next(300 * time.Millisecond)
 	}

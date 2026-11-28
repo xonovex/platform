@@ -21,18 +21,21 @@ import (
 
 // detector reports once when it begins and again for each value the test
 // sends on changes, then fails with err once changes is closed, or returns
-// nil when its context ends. It hands its root to the test.
+// nil when its context ends. It hands its root to the test and closes ended
+// when it returns.
 type detector struct {
 	roots   chan string
 	changes chan struct{}
+	ended   chan struct{}
 	err     error
 }
 
 func newDetector() *detector {
-	return &detector{roots: make(chan string, 1), changes: make(chan struct{})}
+	return &detector{roots: make(chan string, 1), changes: make(chan struct{}), ended: make(chan struct{})}
 }
 
 func (d *detector) Detect(ctx context.Context, root string, changed func()) error {
+	defer close(d.ended)
 	d.roots <- root
 	changed()
 	for {
@@ -144,6 +147,9 @@ func TestAChangeReachesAnOpenEventStream(t *testing.T) {
 	if err := r.stop(); err != nil {
 		t.Errorf("Run = %v", err)
 	}
+	if log := r.log.String(); strings.Count(log, "The viewer follows the changes of /work/plans/refunds.") != 1 {
+		t.Errorf("the log does not announce the start of the detector once:\n%s", log)
+	}
 }
 
 // event reads the stream up to the id of the next event.
@@ -179,6 +185,8 @@ func TestADetectorThatFailsIsReported(t *testing.T) {
 	<-r.detector.roots
 	r.detector.err = errors.New("watch limit")
 	close(r.detector.changes)
+	// A stop before the detector returns would end it without its error.
+	<-r.detector.ended
 	if err := r.stop(); err != nil {
 		t.Errorf("Run = %v", err)
 	}
