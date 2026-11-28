@@ -1,5 +1,5 @@
 <details class="work-package__graph disclosure">
-<summary class="disclosure__summary">Dependency graph of no-edges</summary>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph of no-edges</summary>
 <figure class="dependency-graph" aria-labelledby="graph-no-edges-caption" aria-describedby="items-no-edges">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-no-edges-caption">Dependency graph of no-edges</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-no-edges-caption">

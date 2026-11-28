@@ -50,6 +50,7 @@ var blocks = []string{
 	"state-legend",
 	"work-package",
 	"work-row",
+	"dependency",
 	"work-track",
 	"status-panel",
 	"dependency-graph",

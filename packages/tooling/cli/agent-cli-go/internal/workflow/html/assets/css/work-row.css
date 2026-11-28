@@ -59,11 +59,6 @@
   color: var(--secondary);
 }
 
-.work-row__dep[data-done="false"] {
-  color: var(--text);
-  font-weight: var(--fw-medium);
-}
-
 @container (min-width: 36rem) {
   .work-row {
     grid-template-columns: 9rem minmax(0, 1fr);

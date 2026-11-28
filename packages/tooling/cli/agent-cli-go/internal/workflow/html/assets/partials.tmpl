@@ -238,7 +238,7 @@
 {{- end}}
 
 {{define "deps" -}}
-{{range $i, $d := .}}{{if $i}}; {{end}}<span class="work-row__dep" data-done="{{$d.Done}}">{{template "value" $d.Name}}: {{$d.Word}}</span>{{end}}
+{{range $i, $d := .}}{{if $i}}; {{end}}<span class="dependency" data-done="{{$d.Done}}">{{template "value" $d.Name}}: {{$d.Word}}</span>{{end}}
 {{- end}}
 
 {{define "work-row" -}}
@@ -270,7 +270,7 @@
 
 {{define "graph" -}}
 <details class="work-package__graph disclosure"{{if .Edges}} open{{end}}>
-<summary class="disclosure__summary">{{.Caption}}</summary>
+<summary class="disclosure__summary work-package__graph-summary">{{.Caption}}</summary>
 <figure class="dependency-graph" aria-labelledby="{{.ID}}-caption" aria-describedby="{{.Describes}}">
 <figcaption class="dependency-graph__caption visually-hidden" id="{{.ID}}-caption">{{.Caption}}</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="{{.ID}}-caption">

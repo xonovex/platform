@@ -134,11 +134,11 @@
 </ol>
 </div></div>
 <p class="work-row__next">Implement the item (<code>implementing-work-item</code>).</p>
-<p class="work-row__deps">Depends on: <span class="work-row__dep" data-done="true"><a href="/work/points-api-r2xk">Points API</a>: done (accepted)</span></p>
+<p class="work-row__deps">Depends on: <span class="dependency" data-done="true"><a href="/work/points-api-r2xk">Points API</a>: done (accepted)</span></p>
 </li>
 </ol>
 <details class="work-package__graph disclosure" open>
-<summary class="disclosure__summary">Dependency graph of Points rollout</summary>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph of Points rollout</summary>
 <figure class="dependency-graph" aria-labelledby="graph-package-work-points-rollout-h4nb-caption" aria-describedby="items-package-work-points-rollout-h4nb">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-package-work-points-rollout-h4nb-caption">Dependency graph of Points rollout</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-package-work-points-rollout-h4nb-caption">

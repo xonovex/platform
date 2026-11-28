@@ -1,5 +1,5 @@
 <details class="work-package__graph disclosure" open>
-<summary class="disclosure__summary">Dependency graph of long-titles</summary>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph of long-titles</summary>
 <figure class="dependency-graph" aria-labelledby="graph-long-titles-caption" aria-describedby="items-long-titles">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-long-titles-caption">Dependency graph of long-titles</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-long-titles-caption">

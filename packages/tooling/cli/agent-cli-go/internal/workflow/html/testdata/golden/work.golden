@@ -180,11 +180,11 @@
 </ol>
 </div></div>
 <p class="work-row__next">Settle the decisions it waits on (<code>settling-questions</code>): <a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a>.</p>
-<p class="work-row__deps">Depends on: <span class="work-row__dep" data-done="false"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a>: not done (failing)</span></p>
+<p class="work-row__deps">Depends on: <span class="dependency" data-done="false"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a>: not done (failing)</span></p>
 </li>
 </ol>
 <details class="work-package__graph disclosure" open>
-<summary class="disclosure__summary">Dependency graph of the work items without a package</summary>
+<summary class="disclosure__summary work-package__graph-summary">Dependency graph of the work items without a package</summary>
 <figure class="dependency-graph" aria-labelledby="graph-without-a-package-caption" aria-describedby="items-without-a-package">
 <figcaption class="dependency-graph__caption visually-hidden" id="graph-without-a-package-caption">Dependency graph of the work items without a package</figcaption>
 <div class="dependency-graph__canvas" role="region" tabindex="0" aria-labelledby="graph-without-a-package-caption">

@@ -1,0 +1,6 @@
+/* One dependency of a work item with its state word. A dependency that is
+   not done stands out from the secondary text around it. */
+.dependency[data-done="false"] {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}

@@ -42,6 +42,6 @@
   margin: var(--sp-4) 0 0;
   border: 0;
 }
-.work-package__graph > .disclosure__summary {
+.work-package__graph-summary {
   padding-inline: 0;
 }
