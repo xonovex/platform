@@ -1,30 +1,36 @@
-/* Below 960px the navigation is a closed disclosure at the top of the main
-   column, and from 960px a sticky column with a scroll of its own. The page
-   holds both copies and shows one, because the content of a closed details
-   element is hidden from assistive technology and from the keyboard however
-   it is styled. The wide layout keeps the disclosure at every width. The
-   phases are a list of their own with the mark of each status, so the
-   navigation shows where the change stands, and the summary of the
-   disclosure shows the marks while it is closed. */
+/* The navigation of the page is one element. Below 960px, and at every
+   width in the wide layout, it is a popover that the button in the header
+   opens, below the sticky header. From 960px it is a sticky column with a
+   scroll of its own, in view with no action of the reader. The phases are
+   a list of their own with the mark of each status, so the navigation
+   shows where the change stands. A browser without the popover shows the
+   navigation in the flow of the page, above the content. */
 .sidebar-nav {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--surface);
+  color: var(--text);
 }
 
-.sidebar-nav__summary {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-height: var(--touch-min);
-  padding: var(--sp-2) var(--sp-4);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-ui);
-  cursor: pointer;
+@supports selector(:popover-open) {
+  .sidebar-nav {
+    position: fixed;
+    inset: calc(var(--site-header) + var(--sp-2)) auto auto var(--sp-4);
+    width: min(22rem, calc(100vw - 2 * var(--sp-4)));
+    max-height: calc(100dvh - var(--site-header) - var(--sp-6));
+    margin: 0;
+    padding: var(--sp-1) var(--sp-2) var(--sp-3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: var(--shadow-lg);
+  }
 }
 
-.sidebar-nav__body {
-  padding: 0 var(--sp-2) var(--sp-3);
+@supports not selector(:popover-open) {
+  .sidebar-nav {
+    margin-block-start: var(--sp-6);
+    padding: var(--sp-1) var(--sp-2) var(--sp-3);
+  }
 }
 
 .sidebar-nav__heading {
@@ -35,19 +41,6 @@
   font-weight: var(--fw-semibold);
   line-height: var(--lh-ui);
   text-transform: uppercase;
-}
-
-.sidebar-nav__summary::before {
-  flex: none;
-  width: 0.5em;
-  height: 0.5em;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  content: "";
-  transform: rotate(-45deg);
-}
-.sidebar-nav[open] > .sidebar-nav__summary::before {
-  transform: rotate(45deg);
 }
 
 .sidebar-nav__list {
@@ -137,42 +130,38 @@
   grid-column: -3 / -2;
 }
 
-/* The marks of the phases at the end of the summary. */
-.sidebar-nav__glance {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-inline-start: auto;
+/* How many phases are done, beside the heading of the phases. */
+.sidebar-nav__progress {
+  margin-inline-start: var(--sp-2);
+  font-weight: var(--fw-regular);
+  text-transform: none;
 }
 
-.sidebar-nav__glance .status-mark {
-  width: 12px;
-  height: 12px;
-}
-
-.sidebar-nav--column {
-  display: none;
-}
-
+/* The column shows without the popover: the rule of the browser that
+   hides a closed popover does not apply to it. An open popover keeps the
+   look of a popover at every width, so a reader who widens the window
+   closes it as on a narrow screen. The text of the links stands below the
+   name of the change in the header, and the fill of the current page
+   reaches into the page margin. */
 @media (min-width: 960px) {
-  .sidebar-nav--narrow {
-    display: none;
-  }
-
-  /* The text of the links stands below the name of the change in the
-     header, and the fill of the current page reaches into the page margin. */
-  .sidebar-nav--column {
+  .sidebar-nav--column:not(:popover-open) {
     display: block;
     position: sticky;
-    top: calc(var(--sp-20) + var(--live-row, 0px));
-    max-height: calc(100vh - var(--sp-20) - var(--live-row, 0px) - var(--sp-4));
+    inset: auto;
+    top: calc(var(--site-header) + var(--sp-6));
+    align-self: start;
+    width: auto;
+    max-height: calc(100vh - var(--site-header) - var(--sp-6) - var(--sp-4));
+    margin-block: var(--sp-6) 0;
     margin-inline-start: calc(-1 * var(--sp-3));
+    padding: 0;
     overflow-y: auto;
     border: 0;
     background: none;
+    box-shadow: none;
   }
 
-  .sidebar-nav--column .sidebar-nav__link {
+  .sidebar-nav--column:not(:popover-open) .sidebar-nav__link {
     min-height: 0;
     padding-block: 6px;
   }

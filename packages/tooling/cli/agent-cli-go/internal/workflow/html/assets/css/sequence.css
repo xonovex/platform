@@ -1,0 +1,38 @@
+/* The place of a document among the records of its list: the links to the
+   record before and after it, then the position. The links stand first,
+   so each one keeps its place from page to page and the reader can follow
+   one many times without a move of the pointer. */
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-4);
+  margin: 0 0 var(--sp-5);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.sequence__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-weight: var(--fw-semibold);
+}
+
+/* The first record has no record before it and the last none after it. */
+.sequence__link--absent {
+  color: var(--muted);
+  font-weight: var(--fw-regular);
+}
+
+.sequence__place {
+  margin: 0;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sequence--end {
+  margin: var(--sp-12) 0 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}

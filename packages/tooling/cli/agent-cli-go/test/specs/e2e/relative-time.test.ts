@@ -2,7 +2,13 @@ import {readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import type {Locator} from "playwright-core";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
-import {fixtures, harness, visit, type Session} from "./support/viewer.js";
+import {
+  fixtures,
+  harness,
+  liveUpdates,
+  visit,
+  type Session,
+} from "./support/viewer.js";
 
 const minute = 60_000;
 const hour = 60 * minute;
@@ -97,14 +103,14 @@ describe("the instants of the workflow viewer", () => {
   it("stay correct while the reader pauses the live updates", async () => {
     const {page, viewer} = session;
     await visit(page, viewer.base + "/log/", "log");
-    await page.getByRole("button", {name: "Pause live updates"}).click();
+    await page.getByRole("button", {name: liveUpdates}).click();
     const age = page
       .locator(`time[data-time="age"][datetime="${run}"]`)
       .first();
     const before = await days(age);
     await page.clock.fastForward(24 * hour);
     expect(await days(age)).toBe(before + 1);
-    await page.getByRole("button", {name: "Pause live updates"}).click();
+    await page.getByRole("button", {name: liveUpdates}).click();
   });
 
   // The server reads the bundle on its own clock, which the spec did not

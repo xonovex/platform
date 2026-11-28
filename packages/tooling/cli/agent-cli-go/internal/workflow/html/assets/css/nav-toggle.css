@@ -1,0 +1,20 @@
+/* The button in the header that opens the navigation of the page. It shows
+   where the navigation is a popover: below 960px, and at every width on a
+   page that keeps the navigation behind it. A browser without the popover
+   shows the navigation in the page, so the button has nothing to open. */
+.nav-toggle {
+  flex: none;
+  margin-inline-start: calc(-1 * var(--sp-2));
+}
+
+@media (min-width: 960px) {
+  .nav-toggle--narrow {
+    display: none;
+  }
+}
+
+@supports not selector(:popover-open) {
+  .nav-toggle {
+    display: none;
+  }
+}

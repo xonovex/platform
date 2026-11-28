@@ -24,11 +24,6 @@
   border-bottom: 0;
 }
 
-.criteria__item:target {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
 .criteria__row {
   display: grid;
   grid-template-columns: 5rem 2rem minmax(0, 1fr) auto;

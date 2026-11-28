@@ -27,7 +27,7 @@ func TestTheNavigationListsTheViewsOfTheChangeApartFromItsEightPhases(t *testing
 	if f.Nav[1].Count != "23" || f.Nav[2] != (NavEntry{Text: "Log", URL: "/log/", Count: "9"}) || !f.Nav[0].Current {
 		t.Errorf("the views are %+v", f.Nav)
 	}
-	if f.Progress != "1 of 8 phases done" {
+	if f.Progress != "1 of 8 done" {
 		t.Errorf("the progress is %q", f.Progress)
 	}
 }

@@ -27,21 +27,14 @@ var functions = template.FuncMap{
 	"part":    func(id, title string) part { return part{ID: id, Title: title} },
 	"lines":   func(class string, lines []graph.Line) textLines { return textLines{Class: class, Lines: lines} },
 	"pill":    pillOf,
-	"navLists": func(prefix string, f screen.Frame) navLists {
-		return navLists{Prefix: prefix, Nav: f.Nav, Phases: f.Phases, Outline: f.Outline}
-	},
-	// The navigation that a narrow screen folds lists the pages only: the
-	// page shows its own outline below its head.
-	"pageLists": func(f screen.Frame) navLists { return navLists{Prefix: "narrow", Nav: f.Nav} },
+	"place":   func(s *screen.Sequence, end bool) place { return place{Sequence: s, End: end} },
 }
 
-// navLists are the lists of one copy of the side navigation. Prefix keeps
-// the IDs of its headings apart from those of the other copy.
-type navLists struct {
-	Prefix  string
-	Nav     []screen.NavEntry
-	Phases  []screen.NavEntry
-	Outline []screen.NavEntry
+// place is one of the two copies of the links to the previous and the next
+// record of a document page. End is the copy at the end of the page.
+type place struct {
+	*screen.Sequence
+	End bool
 }
 
 // textLines are the lines of text of one part of a box with the element

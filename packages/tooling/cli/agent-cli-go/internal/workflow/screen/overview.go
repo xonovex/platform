@@ -23,9 +23,11 @@ const needsShown = 3
 // numbers, the phases as a pipeline with what each figure counts and the
 // link to the flow of the documents, the work items by state with one row
 // for each work package, and the latest runs. Needs is empty when nothing
-// needs the reader, and the lead of the page says so.
+// needs the reader, and Needing is the number of its entries. The lead of
+// the page names the next action.
 type Overview struct {
 	Needs    []NeedGroup
+	Needing  int
 	Stats    []Stat
 	Phases   Pipeline
 	Counts   []PhaseCount
@@ -96,8 +98,9 @@ var phaseSections = map[snapshot.PhaseName]*section{
 
 func (s site) overview(b *bundle) content {
 	v := b.View
+	groups, owner := s.needGroups(b)
 	page := Overview{
-		Needs:    s.needGroups(b),
+		Needs:    groups,
 		Phases:   b.pipeline(),
 		Counts:   phaseCounts(v.Phases),
 		Flow:     link("Flow of the documents", b.flowURL(route.FlowView{}, "")),
@@ -120,16 +123,14 @@ func (s site) overview(b *bundle) content {
 		}
 		page.Activity = append(page.Activity, s.run(b, e.At, e.Log, e.By))
 	}
-	needing := 0
 	var parts []NavEntry
-	for _, g := range page.Needs {
-		needing += len(g.Entries) + len(g.More)
+	for _, g := range groups {
+		page.Needing += len(g.Entries) + len(g.More)
 	}
-	if needing > 0 {
+	if len(groups) > 0 {
 		parts = append(parts, part("Needs you", "needs-you"))
 	}
-	lead := []Value{text(progressSentence(v.Phases) + " " + needSentence(needing))}
-	h := Head{Eyebrow: []Value{text("Change"), code(path.Base(b.Path))}, Title: b.title(), Lead: lead}
+	h := Head{Eyebrow: []Value{text("Change"), code(path.Base(b.Path))}, Title: b.title(), Lead: b.lead(groups, owner)}
 	parts = append(parts, part("Phases", "phases"), part("Work", "work-summary"), part("Latest activity", "activity"))
 	return content{head: h, body: page, outline: parts}
 }
@@ -225,17 +226,24 @@ func needSentence(n int) string {
 // needGroups groups what needs the reader by the action it asks for, and
 // adds the findings of the latest read last. A group shows its first entries
 // and folds the others; one entry more than it shows stays in sight, because
-// the disclosure takes the room of an entry.
-func (s site) needGroups(b *bundle) []NeedGroup {
+// the disclosure takes the room of an entry. The second result is the one
+// owner of every document of the first group, empty when the bundle names
+// none or more than one.
+func (s site) needGroups(b *bundle) ([]NeedGroup, string) {
 	var out []NeedGroup
+	owner := ""
 	for _, n := range needs {
 		var entries []NeedEntry
+		var owners []string
 		for _, a := range b.View.Attention {
 			if a.Need == n.need {
-				entries = append(entries, s.needEntry(b, a))
+				entries, owners = append(entries, s.needEntry(b, a)), append(owners, b.owner(a.Document))
 			}
 		}
 		if len(entries) > 0 {
+			if len(out) == 0 {
+				owner = same(owners)
+			}
 			group := NeedGroup{ID: anchor("needs", string(n.need)), Heading: n.verb + " " + count(len(entries), n.singular, n.plural), Skill: n.skill, Entries: entries}
 			if len(entries) > needsShown+1 {
 				group.Entries, group.More = entries[:needsShown], entries[needsShown:]
@@ -246,7 +254,7 @@ func (s site) needGroups(b *bundle) []NeedGroup {
 	if n := len(b.Findings); n > 0 {
 		out = append(out, NeedGroup{ID: "needs-findings", Heading: "Fix " + count(n, "finding", "findings") + " of the bundle", Entries: []NeedEntry{{Link: link("Findings of the latest read", b.sectionURL(findingsSection))}}})
 	}
-	return out
+	return out, owner
 }
 
 // needEntry is one entry of the "needs you" list: the link to the row of the

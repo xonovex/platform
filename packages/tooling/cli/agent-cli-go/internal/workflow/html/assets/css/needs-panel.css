@@ -22,3 +22,13 @@
   width: 20px;
   height: 20px;
 }
+
+/* How many things need the reader. The count stands on the fill of the
+   panel, so it takes the secondary color. */
+.needs-panel__count {
+  color: var(--secondary);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+}

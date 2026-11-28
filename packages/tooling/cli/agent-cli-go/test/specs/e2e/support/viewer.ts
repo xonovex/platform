@@ -67,6 +67,12 @@ export async function serve(bundle: string, home: string): Promise<Viewer> {
   return {process: child, token, base: new URL(token).origin};
 }
 
+/**
+ * The name of the button that pauses and resumes the live updates: the
+ * button names the action that it performs, so its name changes with it.
+ */
+export const liveUpdates = /^(Pause|Resume) live updates$/;
+
 /** Checks the page against the success criteria of WCAG 2.2 AA. */
 export async function audit(page: Page, label: string): Promise<void> {
   const result = await new AxeBuilder({page}).withTags(tags).analyze();
@@ -80,7 +86,7 @@ export async function audit(page: Page, label: string): Promise<void> {
   ).toContain("color-contrast");
 }
 
-/** Opens a viewer page and waits for the pause switch of its live updates. */
+/** Opens a viewer page and waits for the pause button of its live updates. */
 export async function visit(
   page: Page,
   url: string,

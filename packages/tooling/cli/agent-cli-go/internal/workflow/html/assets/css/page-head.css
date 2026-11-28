@@ -58,9 +58,14 @@
   margin: var(--sp-2) 0 0;
 }
 
-/* On a phone the title and the lead are one step smaller, so the head leaves
-   the first screen to what follows it. */
+/* On a phone the title and the lead are one step smaller and the head
+   stands closer to what follows it, so the head leaves the first screen to
+   that. */
 @media (max-width: 639.98px) {
+  .page-head {
+    margin-bottom: var(--sp-4);
+  }
+
   .page-head__title {
     font-size: var(--fs-h2);
   }

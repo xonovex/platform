@@ -1,0 +1,20 @@
+/* The page of the work items. On a phone the rows of the packages come
+   before the summary panel, so the first row starts on the first screen;
+   the lead of the page already says where the items stand. The panel holds
+   no control, so the order of the focus stays the order of the page. */
+@media (max-width: 639.98px) {
+  .work-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The margins of the parts of a flex container do not collapse. */
+  .work-page > .state-legend {
+    margin-bottom: 0;
+  }
+
+  .work-page > .work-summary {
+    order: 1;
+    margin-block: var(--sp-8) 0;
+  }
+}

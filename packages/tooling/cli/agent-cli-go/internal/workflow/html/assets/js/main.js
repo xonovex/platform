@@ -6,9 +6,10 @@
 
 import {changeMarks} from "./dom/change-mark.js";
 import {disclosureMemory} from "./dom/disclosure.js";
+import {headerHeight} from "./dom/header-height.js";
 import {keepPlace} from "./dom/keep-place.js";
-import {liveRow} from "./dom/live-row.js";
 import {liveUpdates} from "./dom/live.js";
+import {navPopover} from "./dom/nav-popover.js";
 import {relativeTimes} from "./dom/relative-time.js";
 import {pageUpdates} from "./dom/update.js";
 
@@ -107,7 +108,7 @@ const behaviors = [
       watch,
     }),
   () =>
-    liveRow({
+    headerHeight({
       root: document,
       sized: (element, tell) => {
         new globalThis.ResizeObserver((entries) => {
@@ -119,6 +120,7 @@ const behaviors = [
       },
     }),
   () => keepPlace({root: document, lifecycle: globalThis, visit, restore}),
+  () => navPopover({root: document}),
 ];
 
 for (const start of behaviors) {

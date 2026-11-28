@@ -136,7 +136,7 @@ func (s site) workPage(b *bundle) content {
 	if len(page.Deprecated) > 0 {
 		c.outline = append(c.outline, part("Deprecated work items", "deprecated"))
 	}
-	c.head = Head{Eyebrow: []Value{text("Change: " + b.title())}, Title: workSection.label, Lead: []Value{text(workLead(v.Counts.States))}}
+	c.head = Head{Title: workSection.label, Lead: []Value{text(workLead(v.Counts.States))}}
 	c.body = page
 	return c
 }

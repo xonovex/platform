@@ -172,7 +172,7 @@ func (s site) sectionPage(b *bundle, sec *section) content {
 	default:
 		c = s.diagramsSection(b)
 	}
-	c.head.Eyebrow, c.head.Title = []Value{text("Change: " + b.title())}, sec.label
+	c.head.Title = sec.label
 	return c
 }
 

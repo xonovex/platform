@@ -12,12 +12,13 @@ import (
 
 // Frame is what every page shows around its head and body: the title of the
 // browser tab, the name of the change or family in the header, the
-// breadcrumb, the pages of the change, the parts of this page, the banners
-// and the instant of the read. Nav holds the views of the whole change, and
-// Phases the eight phases in the order of the workflow with Progress, the
-// sentence that counts the phases that are done; both are empty while no
-// read of the change has been valid. Wide gives the main column the whole
-// width, so the pages of the change stay a disclosure at every width.
+// breadcrumb, the pages of the change, the parts of this page, the place of
+// a document among the records of its list, the banners and the instant of
+// the read. Nav holds the views of the whole change, and Phases the eight
+// phases in the order of the workflow with Progress, the words that count
+// the phases that are done; both are empty while no read of the change has
+// been valid. Wide gives the main column the whole width, so the navigation
+// stays behind its button at every width.
 type Frame struct {
 	Title     string
 	Site      string
@@ -27,6 +28,7 @@ type Frame struct {
 	Phases    []NavEntry
 	Progress  string
 	Outline   []NavEntry
+	Sequence  *Sequence
 	OutOfDate *OutOfDate
 	Running   bool
 	Read      Value
@@ -78,7 +80,10 @@ func (s site) within(b *bundle, at place, c content) Page {
 	f.Crumbs = s.crumbs(b, at)
 	f.Nav, f.Phases = b.navigation(at)
 	if b.View != nil {
-		f.Progress = phasesDone(b.View.Phases)
+		f.Progress = itoa(donePhases(b.View.Phases)) + " of " + itoa(len(b.View.Phases)) + " done"
+	}
+	if at.document != nil {
+		f.Sequence = s.sequence(b, *at.document)
 	}
 	if b.State() == snapshot.OutOfDate {
 		f.OutOfDate = &OutOfDate{Since: instant(b.OutOfDateSince, s.snapshot.At), Findings: count(len(b.Findings), "finding", "findings"), URL: b.sectionURL(findingsSection)}

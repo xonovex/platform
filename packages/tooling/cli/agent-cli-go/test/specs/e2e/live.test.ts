@@ -6,6 +6,7 @@ import {
   audit,
   fixtures,
   harness,
+  liveUpdates,
   mark,
   marked,
   visit,
@@ -98,11 +99,18 @@ describe("the live updates of the workflow viewer", () => {
     const {page, viewer} = session;
     await visit(page, viewer.base + "/plan", "plan");
     await mark(page);
-    const pause = page.getByRole("button", {name: "Pause live updates"});
+    const pause = page.getByRole("button", {name: liveUpdates});
     const status = page.getByRole("status");
     const offer = page.getByRole("button", {name: "Show the change"});
+    expect(await pause.innerText()).toBe("Pause live updates");
+    expect(await pause.locator(".live__bars").isVisible()).toBe(true);
+    expect(await pause.locator(".live__play").isVisible()).toBe(false);
     await pause.click();
-    expect(await pause.getAttribute("aria-pressed")).toBe("true");
+    // The button names the action that it performs and has no pressed state.
+    expect(await pause.innerText()).toBe("Resume live updates");
+    expect(await pause.locator(".live__play").isVisible()).toBe(true);
+    expect(await pause.locator(".live__bars").isVisible()).toBe(false);
+    expect(await pause.getAttribute("aria-pressed")).toBeNull();
     expect(await status.innerText()).toBe("Live updates are paused.");
     expect(await offer.isHidden()).toBe(true);
     const shown = await version(page);
@@ -117,18 +125,18 @@ describe("the live updates of the workflow viewer", () => {
     await page.getByText(text).waitFor();
     expect(await marked(page)).toBe(true);
     // The pause stays, and the offer goes with the change that it showed.
-    expect(await pause.getAttribute("aria-pressed")).toBe("true");
+    expect(await pause.innerText()).toBe("Resume live updates");
     expect(await offer.isHidden()).toBe(true);
     expect(await status.innerText()).toMatch(oneRowPaused);
     await pause.click();
-    expect(await pause.getAttribute("aria-pressed")).toBe("false");
+    expect(await pause.innerText()).toBe("Pause live updates");
     expect(await status.innerText()).toMatch(oneRow);
   });
 
   it("keep the navigation that stays below the header clear of the status row", async () => {
     const {page, viewer} = session;
     await visit(page, viewer.base + "/plan", "plan");
-    const pause = page.getByRole("button", {name: "Pause live updates"});
+    const pause = page.getByRole("button", {name: liveUpdates});
     const pages = page
       .getByRole("navigation", {name: "Pages of this change"})
       .filter({visible: true});
@@ -152,20 +160,20 @@ describe("the live updates of the workflow viewer", () => {
     const {page, viewer} = session;
     await visit(page, viewer.base + "/plan", "plan");
     await mark(page);
-    const pause = page.getByRole("button", {name: "Pause live updates"});
+    const pause = page.getByRole("button", {name: liveUpdates});
     await pause.click();
     const text = await change();
     await page.getByRole("button", {name: "Show the change"}).waitFor();
     await pause.click();
     await page.getByText(text).waitFor();
     expect(await marked(page)).toBe(true);
-    expect(await pause.getAttribute("aria-pressed")).toBe("false");
+    expect(await pause.innerText()).toBe("Pause live updates");
   });
 
   it("answer the reader who asks for a change that is on another page", async () => {
     const {page, viewer} = session;
     await visit(page, viewer.base + "/decisions/", "decisions");
-    const pause = page.getByRole("button", {name: "Pause live updates"});
+    const pause = page.getByRole("button", {name: liveUpdates});
     const offer = page.getByRole("button", {name: "Show the change"});
     await pause.click();
     const shown = await version(page);
@@ -212,8 +220,8 @@ describe("the live updates of the workflow viewer", () => {
     expect(opened).toEqual([
       `${viewer.base}/_/events?since=${String(await version(page))}`,
     ]);
-    const pause = page.getByRole("button", {name: "Pause live updates"});
-    expect(await pause.getAttribute("aria-pressed")).toBe("true");
+    const pause = page.getByRole("button", {name: liveUpdates});
+    expect(await pause.innerText()).toBe("Resume live updates");
 
     const text = await change();
     await page.getByRole("button", {name: "Show the change"}).waitFor();
@@ -238,7 +246,7 @@ describe("the live updates of the workflow viewer", () => {
       it("keep the header to one row and offer the change in a row below it", async () => {
         const {page, viewer} = narrow;
         await visit(page, viewer.base + "/plan", "plan");
-        const pause = page.getByRole("button", {name: "Pause live updates"});
+        const pause = page.getByRole("button", {name: liveUpdates});
         const offer = page.getByRole("button", {name: "Show the change"});
         const header = page.getByRole("banner");
         const brand = header.getByRole("link", {name: "Order refunds"});
@@ -249,7 +257,7 @@ describe("the live updates of the workflow viewer", () => {
         const text = await change();
         await offer.waitFor();
 
-        // The name of the change, the pause switch and the mode switch
+        // The name of the change, the pause button and the mode switch
         // share the one row of the header.
         const row = await brand.boundingBox();
         const tools = [
@@ -262,7 +270,7 @@ describe("the live updates of the workflow viewer", () => {
             row && tool && Math.abs(row.y + row.height / 2 - (tool.y + 22)),
           ).toBeLessThan(4);
         }
-        // The pause switch shows the play icon in place of the pause icon.
+        // The pause button shows the play icon in place of the pause icon.
         expect(await pause.locator(".live__play").isVisible()).toBe(true);
         expect(await pause.locator(".live__bars").isVisible()).toBe(false);
 
@@ -303,23 +311,28 @@ describe("the live updates of the workflow viewer", () => {
       it("keep what a link brings into view clear of a status line of more than one row", async () => {
         const {page, viewer} = narrow;
         await visit(page, viewer.base + "/plan", "plan");
-        const pause = page.getByRole("button", {name: "Pause live updates"});
+        const pause = page.getByRole("button", {name: liveUpdates});
         const header = page.getByRole("banner");
         const row = page.locator("[data-live]");
         const height = async (): Promise<number> =>
           (await row.boundingBox())?.height ?? 0;
-        /** The room that the page keeps free at the top of the window. */
+        const heading = page.getByRole("heading", {name: "Scope"});
+        /** The room that the heading keeps free above it in the window. */
         const room = (): Promise<number> =>
-          page.evaluate(() =>
-            Number.parseFloat(
-              getComputedStyle(document.documentElement).scrollPaddingTop,
-            ),
+          heading.evaluate((node) =>
+            Number.parseFloat(getComputedStyle(node).scrollMarginTop),
           );
-        await expect.poll(room).toBe(0);
+        // The room is the height of the header, with the status row when
+        // it shows, and a line of room below it.
+        const line = 16;
+        const short = (await header.boundingBox())?.height ?? 0;
+        const apart = async (rows: number): Promise<number> =>
+          Math.abs((await room()) - (short + rows + line));
+        await expect.poll(() => apart(0)).toBeLessThan(0.5);
 
         await pause.click();
         expect(await height()).toBe(41);
-        await expect.poll(room).toBe(41);
+        await expect.poll(() => apart(41)).toBeLessThan(0.5);
 
         // The line of a change that the reader asked for is longer than
         // the screen is wide.
@@ -331,16 +344,15 @@ describe("the live updates of the workflow viewer", () => {
         );
         const tall = await height();
         expect(tall).toBeGreaterThan(41);
-        await expect.poll(room).toBe(tall);
+        await expect.poll(() => apart(tall)).toBeLessThan(0.5);
 
-        const heading = page.getByRole("heading", {name: "Scope"});
         await heading.evaluate((node) => {
           location.hash = node.id;
         });
         const bar = await header.boundingBox();
         const place = await heading.boundingBox();
         const clear = (place?.y ?? 0) - ((bar?.y ?? 0) + (bar?.height ?? 0));
-        expect(clear).toBeGreaterThanOrEqual(0);
+        expect(clear).toBeGreaterThanOrEqual(line - 1);
         expect(clear).toBeLessThan(80);
         await pause.click();
       });

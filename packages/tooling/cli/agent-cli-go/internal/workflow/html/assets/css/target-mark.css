@@ -1,0 +1,16 @@
+/* The mark of the row that a link with a fragment leads to: a soft fill
+   that takes no room and moves nothing. A row is an item of a list or a
+   row of a table; a section or a heading that a link leads to stands at
+   the top of the window and needs no mark. The small text of the row takes
+   the secondary color, as on every soft fill. The page element in the
+   selector lets the mark win over the fill of the tone of a row. A list
+   whose rows have no room at their sides sets --target-reach, and the fill
+   then reaches that far past the text on both sides. */
+:root :is(li, tr):target {
+  --muted: var(--secondary);
+
+  background-color: var(--blue-soft);
+  box-shadow:
+    calc(-1 * var(--target-reach, 0px)) 0 0 var(--blue-soft),
+    var(--target-reach, 0px) 0 0 var(--blue-soft);
+}

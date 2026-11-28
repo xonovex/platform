@@ -70,7 +70,7 @@ describe("a version that the server publishes", () => {
   });
 });
 
-describe("the pause switch", () => {
+describe("the pause button", () => {
   it("pauses a page that follows", () => {
     expect(advance(following, {type: "pause"}, "7")).toEqual({
       state: paused,
@@ -147,7 +147,8 @@ describe("an update of the page", () => {
 describe("the controls", () => {
   it("say nothing on a page that follows and has no update", () => {
     expect(view(following, "7")).toEqual({
-      pressed: false,
+      action: "pause",
+      label: "Pause live updates",
       offer: false,
       status: "",
     });
@@ -155,7 +156,8 @@ describe("the controls", () => {
 
   it("say that the updates are paused", () => {
     expect(view(paused, "7")).toEqual({
-      pressed: true,
+      action: "resume",
+      label: "Resume live updates",
       offer: false,
       status: "Live updates are paused.",
     });
@@ -163,7 +165,8 @@ describe("the controls", () => {
 
   it("offer the change that waits", () => {
     expect(view({...waiting, last: update}, "7")).toEqual({
-      pressed: true,
+      action: "resume",
+      label: "Resume live updates",
       offer: true,
       status: "The bundle changed.",
     });

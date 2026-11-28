@@ -153,8 +153,11 @@ func TestAGroupOfNeedsShowsItsFirstEntriesAndFoldsTheOthers(t *testing.T) {
 		if heading := "Settle " + count(n, "decision", "decisions"); group.Heading != heading {
 			t.Errorf("%d decisions: the heading is %q", n, group.Heading)
 		}
-		if lead := needSentence(n + 6); page.Head.Lead[0].Text != "Close-out is done. "+lead {
-			t.Errorf("%d decisions: the lead is %q", n, page.Head.Lead[0].Text)
+		if lead := "settle " + count(n, "decision", "decisions"); page.Head.Lead[1].Text != lead {
+			t.Errorf("%d decisions: the lead is %q", n, page.Head.Lead[1].Text)
+		}
+		if got := page.Body.(Overview).Needing; got != n+6 {
+			t.Errorf("%d decisions: %d things need the reader", n, got)
 		}
 	}
 }
@@ -168,8 +171,8 @@ func TestTheOutlineOfAnOverviewNamesTheNeedsOnlyWhenSomethingNeedsTheReader(t *t
 	if got := entryTexts(quiet.Frame.Outline); !reflect.DeepEqual(got, []string{"Phases", "Work", "Latest activity"}) {
 		t.Errorf("the outline is %v", got)
 	}
-	if o := quiet.Body.(Overview); o.Needs != nil || quiet.Head.Lead[0].Text != "Validation is in progress. Nothing needs you now." {
-		t.Errorf("the quiet overview shows %+v under %q", o.Needs, quiet.Head.Lead[0].Text)
+	if o := quiet.Body.(Overview); o.Needs != nil {
+		t.Errorf("the quiet overview shows %+v", o.Needs)
 	}
 }
 
@@ -186,5 +189,8 @@ func TestTheProgressSentenceNamesTheFurthestPhaseThatHasStarted(t *testing.T) {
 	}
 	if got := phasesDone([]snapshot.Phase{{Status: snapshot.Done}, {Status: snapshot.NeedsYou}, {Status: snapshot.Done}}); got != "2 of 3 phases done" {
 		t.Errorf("the phases done are %q", got)
+	}
+	if needSentence(0) != "Nothing needs you now." || needSentence(1) != "1 thing needs you." || needSentence(3) != "3 things need you." {
+		t.Errorf("the sentences are %q, %q and %q", needSentence(0), needSentence(1), needSentence(3))
 	}
 }

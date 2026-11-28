@@ -4,6 +4,7 @@ import {
   audit,
   fixtures,
   harness,
+  liveUpdates,
   pages,
   visit,
   type Session,
@@ -50,10 +51,10 @@ describe.each(["light", "dark"] as const)(
       }
     });
 
-    it("keeps the header to one row with the pause switch as an icon", async () => {
+    it("keeps the header to one row with the pause button as an icon", async () => {
       const {page, viewer} = session;
       await visit(page, viewer.base + "/work/points-api-r2xk", "item");
-      const pause = page.getByRole("button", {name: "Pause live updates"});
+      const pause = page.getByRole("button", {name: liveUpdates});
       const box = await pause.boundingBox();
       const brand = await page
         .getByRole("link", {name: "Loyalty points", exact: true})
@@ -67,7 +68,7 @@ describe.each(["light", "dark"] as const)(
           Math.abs(brand.y + brand.height / 2 - (box.y + box.height / 2)),
       ).toBeLessThan(4);
       await pause.click();
-      expect(await pause.getAttribute("aria-pressed")).toBe("true");
+      expect(await pause.innerText()).toBe("Resume live updates");
       await pause.click();
     });
 
@@ -162,7 +163,7 @@ describe.each(["light", "dark"] as const)(
         small.push(
           ...(
             await page.$$eval(
-              ".breadcrumb__link, .step-track__link, .work-list__title, .work-list__action, .work-list__cell--verdict a, .work-list__doc a, .title-list__item a, .flow-list__action, .flow-controls__link, .flow-phases__link, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link, .record-list__cell a, .bar-list__label a, .record-summary a, .open-decision a, .page-head__meta a, .doc-contents__summary, .doc-contents__link, .record-group__head, .record-foot__top a",
+              ".breadcrumb__link, .step-track__link, .work-list__title, .work-list__action, .work-list__cell--verdict a, .work-list__doc a, .title-list__item a, .flow-list__action, .flow-controls__link, .flow-phases__link, .pipeline__name a, .meter__label a, .needs-list__link a, .item-list__main a, .activity-list__target a, .facts__value a, .flow-graph__column-link, .flow-graph__cluster-link, .record-list__cell a, .bar-list__label a, .record-summary a, .open-decision a, .page-head__meta a, .sequence__link, .nav-toggle, .record-group__head, .record-foot__top a",
               (links) =>
                 links
                   .filter((a) => a.getBoundingClientRect().height < 24)

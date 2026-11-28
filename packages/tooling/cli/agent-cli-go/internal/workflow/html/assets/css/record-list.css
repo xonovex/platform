@@ -12,6 +12,10 @@
   line-height: var(--lh-ui);
 }
 
+.record-list__row {
+  --target-reach: var(--sp-2);
+}
+
 .record-list__head {
   padding: var(--sp-2) var(--sp-4) var(--sp-2) 0;
   border-bottom: 1px solid var(--border);
@@ -34,11 +38,6 @@
 .record-list__cell:last-child,
 .record-list__head:last-child {
   padding-right: 0;
-}
-
-.record-list__row:target {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
 }
 
 /* The title keeps a width that reads well beside wide columns. */

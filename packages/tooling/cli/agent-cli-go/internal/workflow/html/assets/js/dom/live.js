@@ -1,7 +1,9 @@
 // Shows the change when the server publishes a Snapshot that the page does
-// not show. The page holds the pause switch and the status row under
-// data-live, hidden until this behavior runs, with the URL of the event
-// stream; a pause lasts for the browser tab. The status line is the one
+// not show. The page holds the pause button, with its name under
+// data-live-label, and the status row under data-live, hidden until this
+// behavior runs, with the URL of the event stream; a pause lasts for the
+// browser tab. The button says the action in data-live-action, which picks
+// its icon. The status line is the one
 // live region of the page, so it also says what an update of another
 // behavior announces.
 
@@ -54,9 +56,10 @@ export function liveUpdates(ports) {
   const {root, lifecycle, store, clock, connect, refresh, watch} = ports;
   const controls = element(root, "[data-live]");
   const pause = element(root, "[data-live-pause]");
+  const label = element(root, "[data-live-label]");
   const status = element(root, "[data-live-status]");
   const offer = element(root, "[data-live-show]");
-  if (!controls || !pause || !status || !offer) {
+  if (!controls || !pause || !label || !status || !offer) {
     return;
   }
   const timeOfDay = timeOfDayIn(ports.timeZone);
@@ -67,7 +70,10 @@ export function liveUpdates(ports) {
 
   const render = () => {
     const controlsSay = view(state, shown());
-    pause.setAttribute("aria-pressed", String(controlsSay.pressed));
+    pause.dataset.liveAction = controlsSay.action;
+    if (label.textContent !== controlsSay.label) {
+      label.textContent = controlsSay.label;
+    }
     offer.hidden = !controlsSay.offer;
     // A live region that gets the text it has can say it again.
     if (status.textContent !== controlsSay.status) {

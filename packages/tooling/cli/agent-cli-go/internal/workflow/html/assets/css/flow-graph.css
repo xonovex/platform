@@ -67,7 +67,7 @@
    summary of the disclosure in view above them. */
 .flow-graph__controls {
   padding: var(--sp-1) var(--sp-4) var(--sp-4);
-  scroll-margin-top: var(--sp-28);
+  scroll-margin-top: calc(var(--below-header) + var(--sp-10));
 }
 
 .flow-graph__reset {
@@ -137,7 +137,7 @@
 /* The head of a column is the target of a step of the phases: the step
    brings the whole width of the column into view below the sticky header. */
 .flow-graph__column {
-  scroll-margin: var(--sp-20) var(--sp-4);
+  scroll-margin: calc(var(--below-header) + var(--sp-2)) var(--sp-4);
 }
 .flow-graph__column-area {
   fill: none;
@@ -256,9 +256,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A fragment brings a box into view below the sticky header of the site. */
+/* A fragment brings a box into view below the sticky header of the site,
+   with room around it in the drawing. */
 .flow-graph__node {
-  scroll-margin: var(--sp-20) var(--sp-8) var(--sp-8);
+  scroll-margin: calc(var(--below-header) + var(--sp-2)) var(--sp-8) var(--sp-8);
   text-decoration: none;
 }
 .flow-graph__node:focus-visible {

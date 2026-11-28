@@ -2,8 +2,10 @@
 // that it publishes. A page that does not show the latest version shows it
 // at once, or, while the reader pauses the updates, offers it until the
 // reader asks for it. A person can pause the updates, as WCAG 2.2.2 asks of
-// content that updates by itself. The status line says what the last update
-// did at a time on the clock, so it stays the same until the next one.
+// content that updates by itself. The pause button names the action that it
+// performs, so its name and its icon never say a state. The status line
+// says what the last update did at a time on the clock, so it stays the
+// same until the next one.
 
 /**
  * What an update did to the page.
@@ -26,7 +28,7 @@
 
 /**
  * What happens to the page: the server publishes a version, the reader
- * presses the pause switch, or the reader asks for the pending change.
+ * presses the pause button, or the reader asks for the pending change.
  * @typedef {{type: "change", version: string} | {type: "pause"} | {type: "show"}} LiveEvent
  */
 
@@ -38,7 +40,9 @@
 
 /**
  * @typedef {object} LiveView
- * @property {boolean} pressed Whether the pause switch is on.
+ * @property {"pause" | "resume"} action What the pause button does when
+ * the reader presses it.
+ * @property {string} label The name of the pause button.
  * @property {boolean} offer Whether the page offers the pending change.
  * @property {string} status The sentence of the status line.
  */
@@ -115,7 +119,8 @@ export function updated(state, update) {
 export function view(state, shown) {
   const offer = state.paused && pending(state, shown);
   return {
-    pressed: state.paused,
+    action: state.paused ? "resume" : "pause",
+    label: state.paused ? "Resume live updates" : "Pause live updates",
     offer,
     status: offer ? "The bundle changed." : sentences(state).join(" "),
   };

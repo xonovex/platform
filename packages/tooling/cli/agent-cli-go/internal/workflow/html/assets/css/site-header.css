@@ -1,3 +1,14 @@
+/* The height of the sticky header with the status row of the live updates
+   below it. The script that measures the header sets --site-header on the
+   page element; the value here is the height of the header alone, for a
+   page without that script. --below-header is the room that the content
+   keeps free at the top of the window when a link or the focus brings it
+   into view: the header and a line of room. */
+:root {
+  --site-header: 3.5625rem;
+  --below-header: calc(var(--site-header) + var(--sp-4));
+}
+
 /* The name of the change is the way home, not the title of the page, so it
    is smaller than the title. */
 .site-header__inner {
@@ -21,6 +32,10 @@
    wraps inside it, so the tools stay on the first line beside it and the
    sticky header stays one short row on a phone. */
 @media (max-width: 639.98px) {
+  :root {
+    --site-header: 3.8125rem;
+  }
+
   .site-header__inner {
     gap: var(--sp-3);
     min-height: 52px;

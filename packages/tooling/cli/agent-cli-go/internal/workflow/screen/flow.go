@@ -338,7 +338,7 @@ func (s site) flowPage(b *bundle, view route.FlowView) (content, bool) {
 	if sel.view.Focus != "" {
 		page.Focus = f.focus()
 	}
-	h := Head{Eyebrow: []Value{text("Change: " + b.title())}, Title: "Flow", Lead: []Value{text(f.lead())}}
+	h := Head{Title: "Flow", Lead: []Value{text(f.lead())}}
 	return content{head: h, body: page}, true
 }
 

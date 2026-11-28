@@ -6,6 +6,8 @@
 }
 
 .criteria-list__item {
+  --target-reach: var(--sp-2);
+
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr);
   gap: 0 var(--sp-3);
@@ -13,10 +15,6 @@
   padding: var(--sp-3) 0;
   border-top: 1px solid var(--border);
   line-height: var(--lh-ui);
-}
-.criteria-list__item:target {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .criteria-list__id {

@@ -194,19 +194,6 @@
 </section>
 {{- end}}
 
-{{define "doc-contents" -}}
-<details class="doc-contents" id="contents">
-<summary class="doc-contents__summary">On this page<span class="doc-contents__count">{{len .}} {{if eq (len .) 1}}part{{else}}parts{{end}}</span></summary>
-<nav aria-label="On this page">
-<ol class="doc-contents__list">
-{{- range .}}
-<li class="doc-contents__item{{if gt .Level 1}} doc-contents__item--nested{{end}}"><a class="doc-contents__link" href="{{.URL}}">{{.Text}}</a></li>
-{{- end}}
-</ol>
-</nav>
-</details>
-{{- end}}
-
 {{define "phrase" -}}
 {{range spaced .}}{{if .Space}} {{end}}{{if .Value.At.IsZero}}{{template "value" .Value}}{{else}}{{template "age" .Value}}{{end}}{{end}}
 {{- end}}

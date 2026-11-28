@@ -133,7 +133,7 @@ func entryOf(f Flow, key string) (FlowEntry, bool) {
 
 func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 	page, f := flowAt(t, loyalty(t), "")
-	if page.Head.Title != "Flow" || page.Head.Eyebrow[0].Text != "Change: Loyalty points" || page.Frame.Title != "Flow: Loyalty points" {
+	if page.Head.Title != "Flow" || page.Head.Eyebrow != nil || page.Frame.Title != "Flow: Loyalty points" {
 		t.Errorf("the head is %+v, the frame title %q", page.Head, page.Frame.Title)
 	}
 	if got := page.Frame.Crumbs; len(got) != 1 || got[0] != link("Overview", "/") {

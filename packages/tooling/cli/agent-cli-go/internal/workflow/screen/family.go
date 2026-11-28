@@ -207,7 +207,7 @@ func (s site) findingsPage(b *bundle) content {
 		}
 		return b.fileURL(p)
 	})
-	h := Head{Eyebrow: []Value{text("Change: " + b.title())}, Title: "Findings of " + b.title(), Lead: []Value{text(page.Levels)}}
+	h := Head{Title: "Findings of " + b.title(), Lead: []Value{text(page.Levels)}}
 	var parts []NavEntry
 	if len(page.Files) > 0 {
 		parts = []NavEntry{part("Findings", "findings")}

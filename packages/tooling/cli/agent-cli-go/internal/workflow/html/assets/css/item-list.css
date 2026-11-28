@@ -13,10 +13,6 @@
   border-bottom: 1px solid var(--border);
   line-height: var(--lh-ui);
 }
-.item-list__item:target {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
 
 .item-list__main {
   overflow-wrap: break-word;

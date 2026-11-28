@@ -1,7 +1,7 @@
 {{define "main" -}}
 {{- with .Needs}}
 <section class="needs-panel" aria-labelledby="needs-you">
-<h2 class="needs-panel__title" id="needs-you">{{template "status-mark" "due"}}Needs you</h2>
+<h2 class="needs-panel__title" id="needs-you">{{template "status-mark" "due"}}Needs you <span class="needs-panel__count">{{$.Needing}}</span></h2>
 <ul class="needs-list">
 {{- range $group := .}}
 <li class="needs-list__group">

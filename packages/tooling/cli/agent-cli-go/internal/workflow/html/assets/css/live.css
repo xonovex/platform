@@ -1,4 +1,4 @@
-/* The pause switch of the live updates in the header, and the status row
+/* The pause button of the live updates in the header, and the status row
    below the header. Both stay hidden until the script that works them runs. */
 .live[hidden],
 .live [hidden],
@@ -10,13 +10,6 @@
    the page, so assistive technology hears the first sentence it gets. */
 .live:has(.live__status:not(:empty)) {
   border-top: 1px solid var(--border);
-}
-
-/* The room that the row takes below the header: what stands below the
-   header, and what a link brings into view there, stays clear of the row.
-   The script that measures the row sets --live-row on the page element. */
-:root {
-  scroll-padding-top: var(--live-row, 0px);
 }
 
 .live__inner {
@@ -61,26 +54,20 @@
   color: var(--text);
 }
 
-/* The pressed switch takes the fill of the option in force of the flow
-   controls, and shows the play icon in place of the pause icon. */
-.live__pause[aria-pressed="true"] {
-  border-color: var(--blue-strong);
-  background: var(--blue-soft);
-  color: var(--blue-strong);
-}
-
 .live__icon {
   flex: none;
   width: 20px;
   height: 20px;
 }
 
+/* The icon is the icon of the action that the button performs: the bars
+   pause the updates, and the triangle resumes them. */
 .live__play,
-.live__pause[aria-pressed="true"] .live__bars {
+.live__pause[data-live-action="resume"] .live__bars {
   display: none;
 }
 
-.live__pause[aria-pressed="true"] .live__play {
+.live__pause[data-live-action="resume"] .live__play {
   display: inline;
 }
 
@@ -90,7 +77,7 @@
   }
 }
 
-/* Below 640px the switch shows only its icon, in the size and the border
+/* Below 640px the button shows only its icon, in the size and the border
    of the mode switch beside it; the label stays its accessible name. */
 @media (max-width: 639.98px) {
   .live__pause {
