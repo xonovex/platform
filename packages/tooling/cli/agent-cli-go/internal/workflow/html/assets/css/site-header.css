@@ -1,0 +1,17 @@
+/* Below 640px the name of the change takes the room the tools leave and
+   wraps inside it, so the tools stay on the first line beside it and the
+   sticky header stays one short row on a phone. */
+@media (max-width: 639.98px) {
+  .site-header__inner {
+    gap: var(--sp-3);
+    min-height: 56px;
+    padding-block: var(--sp-2);
+  }
+
+  .site-header__brand {
+    flex: 1 1 8rem;
+    min-width: 0;
+    font-size: var(--fs-h3);
+    overflow-wrap: anywhere;
+  }
+}

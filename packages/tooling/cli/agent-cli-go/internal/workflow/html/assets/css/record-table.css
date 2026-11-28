@@ -1,6 +1,9 @@
 /* A wide table scrolls in its own focusable region, so a cell breaks only a
-   word that cannot fit, never an ordinary word. */
+   word that cannot fit, never an ordinary word. Below 32rem of container
+   each row stacks its cells, every value beside the name of its column, so
+   a phone shows every column without a sideways scroll. */
 .record-table {
+  container-type: inline-size;
   margin: var(--sp-4) 0;
 }
 
@@ -56,4 +59,59 @@
   font-family: var(--font-body);
   font-weight: var(--fw-semibold);
   white-space: nowrap;
+}
+
+.record-table__label {
+  display: none;
+}
+
+/* The table keeps its roles in every display, as the cells only change how
+   they flow; the column name of a cell repeats only for the eye. */
+@container (max-width: 31.99rem) {
+  .record-table__table,
+  .record-table__table tbody,
+  .record-table__table tr {
+    display: block;
+  }
+
+  .record-table__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .record-table__table tr {
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .record-table__table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .record-table__cell,
+  .record-table__table tbody tr:last-child > .record-table__cell {
+    display: grid;
+    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
+    gap: var(--sp-3);
+    min-width: 0;
+    padding: var(--sp-1) 0;
+    border-bottom: 0;
+    white-space: normal;
+  }
+
+  .record-table__label {
+    display: block;
+    color: var(--secondary);
+    font-family: var(--font-body);
+    font-weight: var(--fw-semibold);
+  }
+
+  .record-table__value {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 }

@@ -92,3 +92,12 @@
 .flow-list__hidden-label {
   font-weight: var(--fw-semibold);
 }
+
+/* On a touch screen the link takes a tap a line above and below its text;
+   the negative margin keeps the layout of every pointer. */
+@media (pointer: coarse) {
+  .flow-list__action {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}

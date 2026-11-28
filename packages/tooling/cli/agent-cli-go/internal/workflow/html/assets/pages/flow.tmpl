@@ -56,7 +56,7 @@
 {{- $band := .}}
 <text class="flow-graph__column-title" x="{{.TitleAt.X}}" y="{{.TitleAt.Y}}">{{.Title}} <tspan class="flow-graph__column-count">{{.Count}}</tspan></text>
 {{- with .Fold}}
-<a class="flow-graph__column-link" href="{{.Href}}" aria-label="{{.Name}}"><text x="{{$band.FoldAt.X}}" y="{{$band.FoldAt.Y}}">{{.Text}}</text></a>
+<a class="flow-graph__column-link" href="{{.Href}}" aria-label="{{.Name}}"><rect class="flow-graph__target" x="{{$band.Target.X}}" y="{{$band.Target.Y}}" width="{{$band.Target.Width}}" height="{{$band.Target.Height}}"/><text x="{{$band.FoldAt.X}}" y="{{$band.FoldAt.Y}}">{{.Text}}</text></a>
 {{- end}}
 {{- end}}
 <g transform="translate(0 {{.Head}})">
@@ -64,6 +64,7 @@
 <g class="flow-graph__cluster">
 <rect class="flow-graph__cluster-frame" x="{{.Box.X}}" y="{{.Box.Y}}" width="{{.Box.Width}}" height="{{.Box.Height}}" rx="8"/>
 <a class="flow-graph__cluster-link" href="{{.Fold.Href}}" aria-label="{{.Fold.Name}}">
+<rect class="flow-graph__target" x="{{.Target.X}}" y="{{.Target.Y}}" width="{{.Target.Width}}" height="{{.Target.Height}}"/>
 {{- range .Box.Title}}
 <text class="flow-graph__cluster-title" x="{{.At.X}}" y="{{.At.Y}}">{{.Text}}</text>
 {{- end}}

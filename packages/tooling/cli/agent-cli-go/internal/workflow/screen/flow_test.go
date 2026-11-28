@@ -151,6 +151,10 @@ func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 	if band := f.Graph.Bands[1]; band.TitleAt != (graph.Point{X: band.X + flowTitleInset, Y: flowTitleLine}) || band.FoldAt.Y != flowFoldLine {
 		t.Errorf("the titles of a band sit at %+v and %+v", band.TitleAt, band.FoldAt)
 	}
+	// The fold link takes a tap on the whole foot of the head, below the title.
+	if band := f.Graph.Bands[1]; band.Target.X != band.X || band.Target.Width != band.Width || band.Target.Y+band.Target.Height != flowHead || band.Target.Height < 24 || band.Target.Y <= flowTitleLine {
+		t.Errorf("the fold link of a band takes a tap on %+v", band.Target)
+	}
 }
 
 func TestEveryDocumentOfTheFlowLinksItsFocusView(t *testing.T) {
@@ -363,6 +367,10 @@ func TestTheLoyaltyPointsFlowShowsTheAcceptedItemInItsPackage(t *testing.T) {
 	inside := api.Layout.X >= c.Box.X && api.Layout.X+api.Layout.Width <= c.Box.X+c.Box.Width && api.Layout.Y >= c.Box.Y && api.Layout.Y+api.Layout.Height <= c.Box.Y+c.Box.Height
 	if c.Title != "Points rollout (package)" || !inside || c.Fold.Href != "/flow/?closed=work:work/points-rollout-h4nb#flow-work:work/points-rollout-h4nb" {
 		t.Errorf("the cluster %+v holds Points API at %+v: %v", c, api.Layout, inside)
+	}
+	// The fold link of the cluster takes a tap on the strip above its items.
+	if c.Target.X != c.Box.X || c.Target.Y != c.Box.Y || c.Target.Width != c.Box.Width || c.Target.Height != graph.ClusterTop || c.Target.Height < 24 || c.Target.Y+c.Target.Height > api.Layout.Y {
+		t.Errorf("the fold link of the cluster takes a tap on %+v above Points API at %+v", c.Target, api.Layout)
 	}
 	verdict, _ := boxOf(f, "verdicts/points-api-r2xk")
 	if verdict.State[0] != word("accepted", Positive) || verdict.Tone != Positive {

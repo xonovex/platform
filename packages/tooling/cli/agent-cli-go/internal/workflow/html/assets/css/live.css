@@ -14,3 +14,43 @@
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
 }
+
+/* The pressed switch takes the fill of the option in force of the flow
+   controls, so a pause shows without the status line. */
+.live__pause[aria-pressed="true"] {
+  border-color: var(--blue-strong);
+  background: var(--blue-soft);
+  color: var(--blue-strong);
+}
+
+.live__icon {
+  display: none;
+}
+
+/* Below 640px the switch shows only its icon, in the size and the border
+   of the mode switch beside it; the label stays its accessible name. */
+@media (max-width: 639.98px) {
+  .live__pause {
+    width: var(--touch-min);
+    height: var(--touch-min);
+    padding: 0;
+    border-width: 1px;
+    border-color: var(--border);
+  }
+
+  .live__icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .live__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

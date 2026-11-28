@@ -33,6 +33,7 @@ var designSystem = []string{
 // load in the components layer of the design system after intro.css.
 var blocks = []string{
 	"flat",
+	"site-header",
 	"layout",
 	"sidebar-nav",
 	"header-tools",

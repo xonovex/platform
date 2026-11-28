@@ -37,3 +37,12 @@
   flex: 1 1 12rem;
   overflow-wrap: break-word;
 }
+
+/* On a touch screen the link takes a tap a line above and below its text;
+   the negative margin keeps the layout of every pointer. */
+@media (pointer: coarse) {
+  .activity-list__target a {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}

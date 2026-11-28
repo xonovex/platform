@@ -54,6 +54,11 @@
   fill: var(--blue-strong);
   text-decoration: underline;
 }
+/* The area of a fold link is larger than its text, for a finger. */
+.flow-graph__target {
+  fill: transparent;
+}
+
 .flow-graph__column-link:focus-visible,
 .flow-graph__cluster-link:focus-visible {
   outline: 2px solid var(--focus);

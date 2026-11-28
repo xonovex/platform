@@ -18,7 +18,7 @@
 <div class="live" data-live hidden>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
-<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<button class="live__pause button button--secondary button--sm" type="button" data-live-pause aria-pressed="false"><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="live__label">Pause live updates</span></button>
 </div>
 <div class="site-header__actions">
 <button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
@@ -117,8 +117,8 @@
 <tr><th class="record-table__head record-table__cell record-table__cell--key" scope="col">ID</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Criterion</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Close-out</th></tr>
 </thead>
 <tbody>
-<tr id="criterion-s1"><td class="record-table__cell record-table__cell--key"><code>s1</code></td><td class="record-table__cell record-table__cell--prose">A returned order is refunded within one day.</td><td class="record-table__cell record-table__cell--status"><span class="badge badge--green">met</span></td></tr>
-<tr id="criterion-s2"><td class="record-table__cell record-table__cell--key"><code>s2</code></td><td class="record-table__cell record-table__cell--prose">The ledger records every refund once.</td><td class="record-table__cell record-table__cell--status"><span class="badge">gated</span></td></tr>
+<tr id="criterion-s1"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>s1</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">A returned order is refunded within one day.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Close-out</span><span class="record-table__value"><span class="badge badge--green">met</span></span></td></tr>
+<tr id="criterion-s2"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>s2</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">The ledger records every refund once.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Close-out</span><span class="record-table__value"><span class="badge">gated</span></span></td></tr>
 </tbody>
 </table>
 </div>

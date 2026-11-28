@@ -105,7 +105,7 @@
 </thead>
 <tbody>
 {{- range .Rows}}
-<tr{{with .ID}} id="{{.}}"{{end}}>{{range $i, $c := .Cells}}<td class="{{cell (index $.Columns $i).Kind}}">{{with $c.Result}}{{template "result" .}}{{else}}{{template "values" $c.Values}}{{end}}</td>{{end}}</tr>
+<tr{{with .ID}} id="{{.}}"{{end}}>{{range $i, $c := .Cells}}<td class="{{cell (index $.Columns $i).Kind}}"><span class="record-table__label" aria-hidden="true">{{(index $.Columns $i).Text}}</span><span class="record-table__value">{{with $c.Result}}{{template "result" .}}{{else}}{{template "values" $c.Values}}{{end}}</span></td>{{end}}</tr>
 {{- end}}
 </tbody>
 </table>

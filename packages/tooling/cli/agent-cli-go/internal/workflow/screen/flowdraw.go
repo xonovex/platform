@@ -202,10 +202,11 @@ func (f flowBuilder) graph() FlowGraph {
 				n += len(b.items)
 			}
 		}
-		out.Bands = append(out.Bands, FlowBand{Column: c, Title: columnTitles[c], Count: n, Fold: f.columnFold(c), X: lay.Bands[i].Start, Width: lay.Bands[i].Size, TitleAt: graph.Point{X: lay.Bands[i].Start + flowTitleInset, Y: flowTitleLine}, FoldAt: graph.Point{X: lay.Bands[i].Start + flowTitleInset, Y: flowFoldLine}, Alternate: i%2 == 1})
+		out.Bands = append(out.Bands, FlowBand{Column: c, Title: columnTitles[c], Count: n, Fold: f.columnFold(c), X: lay.Bands[i].Start, Width: lay.Bands[i].Size, TitleAt: graph.Point{X: lay.Bands[i].Start + flowTitleInset, Y: flowTitleLine}, FoldAt: graph.Point{X: lay.Bands[i].Start + flowTitleInset, Y: flowFoldLine}, Target: graph.Box{X: lay.Bands[i].Start, Y: flowHead - flowTarget, Width: lay.Bands[i].Size, Height: flowTarget}, Alternate: i%2 == 1})
 	}
 	for i, c := range clusters {
-		out.Clusters = append(out.Clusters, FlowCluster{Title: c.Title, Fold: folds[i], Box: lay.Clusters[i]})
+		frame := lay.Clusters[i]
+		out.Clusters = append(out.Clusters, FlowCluster{Title: c.Title, Fold: folds[i], Box: frame, Target: graph.Box{X: frame.X, Y: frame.Y, Width: frame.Width, Height: graph.ClusterTop}})
 	}
 	for i := range f.boxes {
 		f.boxes[i].Layout = lay.Boxes[i]

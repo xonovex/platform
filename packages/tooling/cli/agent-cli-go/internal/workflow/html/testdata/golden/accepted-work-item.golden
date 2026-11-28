@@ -18,7 +18,7 @@
 <div class="live" data-live hidden>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
-<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<button class="live__pause button button--secondary button--sm" type="button" data-live-pause aria-pressed="false"><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="live__label">Pause live updates</span></button>
 </div>
 <div class="site-header__actions">
 <button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
@@ -139,18 +139,18 @@
 <tr><th class="record-table__head record-table__cell record-table__cell--key" scope="col">ID</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Criterion</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Verification</th><th class="record-table__head record-table__cell record-table__cell--status" scope="col">Result</th><th class="record-table__head record-table__cell record-table__cell--prose" scope="col">Evidence</th></tr>
 </thead>
 <tbody>
-<tr id="criterion-c1"><td class="record-table__cell record-table__cell--key"><code>c1</code></td><td class="record-table__cell record-table__cell--prose">A refund becomes store credit.</td><td class="record-table__cell record-table__cell--prose">Run the credit tests.</td><td class="record-table__cell record-table__cell--status"><span class="result">
+<tr id="criterion-c1"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>c1</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">A refund becomes store credit.</span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Verification</span><span class="record-table__value">Run the credit tests.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Result</span><span class="record-table__value"><span class="result">
 <span class="result__word badge badge--green">pass</span>
-</span></td><td class="record-table__cell record-table__cell--prose">the credit tests pass</td></tr>
-<tr id="criterion-c2"><td class="record-table__cell record-table__cell--key"><code>c2</code></td><td class="record-table__cell record-table__cell--prose">The credit API answers within 50 ms.</td><td class="record-table__cell record-table__cell--prose">Run the load test.</td><td class="record-table__cell record-table__cell--status"><span class="result">
+</span></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Evidence</span><span class="record-table__value">the credit tests pass</span></td></tr>
+<tr id="criterion-c2"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>c2</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">The credit API answers within 50 ms.</span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Verification</span><span class="record-table__value">Run the load test.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Result</span><span class="record-table__value"><span class="result">
 <span class="result__word badge badge--green">accepted</span>
 <span class="result__verdict">verdict: fail</span>
 <span class="result__by">by <a href="/decisions/credit-latency-kept-k4wd">The slow credit API ships as it is</a></span>
-</span></td><td class="record-table__cell record-table__cell--prose">the load test answers in 80 ms</td></tr>
-<tr id="criterion-c3"><td class="record-table__cell record-table__cell--key"><code>c3</code></td><td class="record-table__cell record-table__cell--prose">The credit shows in the shopper&#39;s wallet.</td><td class="record-table__cell record-table__cell--prose">Run the wallet tests.</td><td class="record-table__cell record-table__cell--status"><span class="result">
+</span></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Evidence</span><span class="record-table__value">the load test answers in 80 ms</span></td></tr>
+<tr id="criterion-c3"><td class="record-table__cell record-table__cell--key"><span class="record-table__label" aria-hidden="true">ID</span><span class="record-table__value"><code>c3</code></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Criterion</span><span class="record-table__value">The credit shows in the shopper&#39;s wallet.</span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Verification</span><span class="record-table__value">Run the wallet tests.</span></td><td class="record-table__cell record-table__cell--status"><span class="record-table__label" aria-hidden="true">Result</span><span class="record-table__value"><span class="result">
 <span class="result__word badge badge--red">blocked</span>
 <span class="result__by">acceptance withdrawn: <a href="/decisions/credit-latency-first-m2qd">The slow credit API and the wallet ship as they are</a></span>
-</span></td><td class="record-table__cell record-table__cell--prose">the wallet service is down</td></tr>
+</span></span></td><td class="record-table__cell record-table__cell--prose"><span class="record-table__label" aria-hidden="true">Evidence</span><span class="record-table__value">the wallet service is down</span></td></tr>
 </tbody>
 </table>
 </div>

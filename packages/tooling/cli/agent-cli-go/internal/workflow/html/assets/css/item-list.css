@@ -26,3 +26,12 @@
   color: var(--secondary);
   font-size: var(--fs-sm);
 }
+
+/* On a touch screen the link takes a tap a line above and below its text;
+   the negative margin keeps the layout of every pointer. */
+@media (pointer: coarse) {
+  .item-list__main a {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}

@@ -71,3 +71,20 @@
 .flow-controls__reset {
   margin: 0;
 }
+
+/* Below 640px each row of options stays one line that scrolls sideways, so
+   the controls take a few lines of a phone before the drawing; the padding
+   keeps the focus ring of an option inside the scroll. */
+@media (max-width: 639.98px) {
+  .flow-controls__list {
+    flex-wrap: nowrap;
+    margin: calc(-1 * var(--sp-1));
+    padding: var(--sp-1);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .flow-controls__link {
+    white-space: nowrap;
+  }
+}

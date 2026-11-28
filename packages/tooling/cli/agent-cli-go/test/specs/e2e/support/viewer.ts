@@ -122,7 +122,7 @@ export interface Harness {
   open: (
     bundle: string,
     scheme: Scheme,
-    options?: {javaScript?: boolean},
+    options?: {javaScript?: boolean; phone?: boolean},
   ) => Promise<Session>;
 }
 
@@ -156,9 +156,15 @@ export function harness(): Harness {
     },
     async open(bundle, scheme, options) {
       const viewer = await self.serve(bundle);
+      // A phone is the narrowest common screen, held upright, with touch.
       const context = await need(browser).newContext({
         colorScheme: scheme,
         javaScriptEnabled: options?.javaScript ?? true,
+        ...(options?.phone && {
+          viewport: {width: 320, height: 640},
+          isMobile: true,
+          hasTouch: true,
+        }),
       });
       const page = await context.newPage();
       await page.goto(viewer.token);

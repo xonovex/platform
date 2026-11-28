@@ -151,6 +151,9 @@ const (
 	// and clusterHead the room for its title above them.
 	clusterPad  = 8
 	clusterHead = lineHeight + 2
+	// ClusterTop is the height of the strip of a cluster frame above its
+	// members, which holds the title.
+	ClusterTop = clusterPad + clusterHead
 )
 
 // config is what the options resolve to.

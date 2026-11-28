@@ -28,3 +28,12 @@
 .facts--stacked .facts__item + .facts__item .facts__term {
   margin-top: var(--sp-2);
 }
+
+/* On a touch screen a link of a value takes a tap a little above and below
+   its text, less than a row gap, so two rows never share a tap. */
+@media (pointer: coarse) {
+  .facts__value a {
+    margin-block: calc(-1 * var(--sp-1));
+    padding-block: var(--sp-1);
+  }
+}

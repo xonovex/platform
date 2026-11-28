@@ -8,8 +8,10 @@
 .page-head__eyebrow {
   margin: 0;
 }
-/* Concept IDs keep their case in the eyebrow, which sets words in capitals. */
+/* Concept IDs keep their case in the eyebrow, which sets words in capitals,
+   and the size of small text, as a smaller one is hard to read on a phone. */
 .page-head__eyebrow code {
+  font-size: var(--fs-xs);
   text-transform: none;
 }
 

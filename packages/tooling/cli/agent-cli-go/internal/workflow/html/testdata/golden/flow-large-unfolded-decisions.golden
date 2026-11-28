@@ -18,7 +18,7 @@
 <div class="live" data-live hidden>
 <span class="live__status" data-live-status role="status"></span>
 <button class="button button--primary button--sm" type="button" data-live-reload hidden>Show the change</button>
-<button class="button button--secondary button--sm" type="button" data-live-pause aria-pressed="false">Pause live updates</button>
+<button class="live__pause button button--secondary button--sm" type="button" data-live-pause aria-pressed="false"><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="live__label">Pause live updates</span></button>
 </div>
 <div class="site-header__actions">
 <button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch>
@@ -126,12 +126,12 @@
 </g>
 <text class="flow-graph__column-title" x="12" y="20">Research <tspan class="flow-graph__column-count">1</tspan></text>
 <text class="flow-graph__column-title" x="260" y="20">Decisions <tspan class="flow-graph__column-count">39</tspan></text>
-<a class="flow-graph__column-link" href="/flow/#flow-decisions:settled" aria-label="Fold Decisions"><text x="260" y="38">Fold</text></a>
+<a class="flow-graph__column-link" href="/flow/#flow-decisions:settled" aria-label="Fold Decisions"><rect class="flow-graph__target" x="248" y="24" width="264" height="24"/><text x="260" y="38">Fold</text></a>
 <text class="flow-graph__column-title" x="524" y="20">Plan <tspan class="flow-graph__column-count">1</tspan></text>
 <text class="flow-graph__column-title" x="788" y="20">Critiques <tspan class="flow-graph__column-count">2</tspan></text>
-<a class="flow-graph__column-link" href="/flow/?open=decisions:settled&amp;closed=critiques:settled#flow-critiques:settled" aria-label="Fold Critiques"><text x="788" y="38">Fold</text></a>
+<a class="flow-graph__column-link" href="/flow/?open=decisions:settled&amp;closed=critiques:settled#flow-critiques:settled" aria-label="Fold Critiques"><rect class="flow-graph__target" x="776" y="24" width="264" height="24"/><text x="788" y="38">Fold</text></a>
 <text class="flow-graph__column-title" x="1052" y="20">Work <tspan class="flow-graph__column-count">17</tspan></text>
-<a class="flow-graph__column-link" href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk" aria-label="Unfold Work"><text x="1052" y="38">Unfold</text></a>
+<a class="flow-graph__column-link" href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk" aria-label="Unfold Work"><rect class="flow-graph__target" x="1040" y="24" width="264" height="24"/><text x="1052" y="38">Unfold</text></a>
 <text class="flow-graph__column-title" x="1316" y="20">Implementation notes <tspan class="flow-graph__column-count">17</tspan></text>
 <text class="flow-graph__column-title" x="1580" y="20">Verdicts <tspan class="flow-graph__column-count">17</tspan></text>
 <text class="flow-graph__column-title" x="1844" y="20">Close-out <tspan class="flow-graph__column-count">1</tspan></text>

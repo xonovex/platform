@@ -71,8 +71,8 @@ type FlowGraph struct {
 
 // FlowBand is one column of the drawing: its title, the number of documents
 // it shows, the link that folds or unfolds its groups, its place, the
-// baselines of its title and its fold link above the boxes, and whether it
-// takes the second fill.
+// baselines of its title and its fold link above the boxes, the area that
+// takes a tap on the fold link, and whether it takes the second fill.
 type FlowBand struct {
 	Column    snapshot.Column
 	Title     string
@@ -82,15 +82,18 @@ type FlowBand struct {
 	Width     int
 	TitleAt   graph.Point
 	FoldAt    graph.Point
+	Target    graph.Box
 	Alternate bool
 }
 
 // FlowCluster is the frame of an unfolded work package around its work
-// items, with the link that folds it again.
+// items, with the link that folds it again and the strip of the frame above
+// the items that takes a tap on that link.
 type FlowCluster struct {
-	Title string
-	Fold  Control
-	Box   graph.Box
+	Title  string
+	Fold   Control
+	Box    graph.Box
+	Target graph.Box
 }
 
 // BoxKind is what a box of the flow stands for.
@@ -214,6 +217,10 @@ const (
 	flowTitleLine  = 20
 	flowFoldLine   = 38
 	flowTitleInset = 12
+	// flowTarget is the height of the area that takes a tap on the fold link
+	// of a column, at the foot of the head: the least size of a target in
+	// WCAG 2.5.8, as a line of text is shorter.
+	flowTarget = 24
 )
 
 // columnTitles are the titles of the columns.
