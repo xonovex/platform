@@ -111,8 +111,8 @@ type selection struct {
 	columns    []snapshot.Column
 	visible    map[string]bool
 	path       map[string]bool
-	upstream   int
-	downstream int
+	upstream   map[string]bool
+	downstream map[string]bool
 	boxes      []selBox
 	boxOf      map[string]int
 	lines      []selLine
@@ -350,7 +350,7 @@ func (s *selection) reach(links []trace.Link) {
 	for k := range downs {
 		s.path[k] = true
 	}
-	s.upstream, s.downstream = len(ups), len(downs)
+	s.upstream, s.downstream = ups, downs
 }
 
 // groupKey is the key of a group of a column.

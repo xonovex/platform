@@ -47,6 +47,13 @@ export const runs: Record<number, string[]> = {
   7: ["researching-change", "researching-change"],
 };
 
+/**
+ * The place in the code that lengthen names in the notes of Refund API for
+ * the decision Refund within one day: a path that has no space to break at.
+ */
+export const codePlace =
+  "packages/shop-app/internal/refunds/ledger/adapters/postgres/refund_ledger_entry_repository.go:128";
+
 /** The number of work items, findings and questions that lengthen adds. */
 export const added = {items: 10, findings: 12, questions: 12};
 
@@ -124,7 +131,8 @@ Run ${String(at + 1)} of ${skill}.
 /**
  * Lengthens a copy of the order-refunds bundle, so each of its lists has
  * more records than a reader finds by reading: decisions, runs, work items,
- * findings and questions of research.
+ * findings and questions of research. The notes of Refund API also name a
+ * place in the code for a decision.
  */
 export async function lengthen(bundle: string): Promise<void> {
   let at = 0;
@@ -179,6 +187,14 @@ export async function lengthen(bundle: string): Promise<void> {
     reviewed.replace(
       "\n---\n\n# Findings",
       `\n${findings.join("")}---\n\n# Findings`,
+    ),
+  );
+  const notes = join(bundle, "implementation", "refund-api-k3ne", "notes.md");
+  await writeFile(
+    notes,
+    (await readFile(notes, "utf8")).replace(
+      "decision_notes: []\n",
+      `decision_notes:\n  - decision: decisions/refund-window-7k2f\n    location: ${codePlace}\n    note: The window of one day starts with the return scan.\n`,
     ),
   );
   const research = join(bundle, "research", "refund-sources-4hki.md");

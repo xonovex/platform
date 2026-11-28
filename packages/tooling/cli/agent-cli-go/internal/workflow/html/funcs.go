@@ -27,6 +27,7 @@ var functions = template.FuncMap{
 	"part":    func(id, title string) part { return part{ID: id, Title: title} },
 	"lines":   func(class string, lines []graph.Line) textLines { return textLines{Class: class, Lines: lines} },
 	"pill":    pillOf,
+	"grown":   grown,
 	"place":   func(s *screen.Sequence, end bool) place { return place{Sequence: s, End: end} },
 }
 
@@ -64,6 +65,16 @@ type pill struct {
 func pillOf(at graph.Point, label string) pill {
 	width := pillDigit*len(label) + 2*pillPad
 	return pill{X: at.X - width/2, Y: at.Y - pillHeight/2, Width: width, Height: pillHeight, Radius: pillHeight / 2, Baseline: at.Y + pillDrop}
+}
+
+// flowGrowth is how far the page enlarges a sheet of the flow that fits its
+// box: the text of a small drawing grows from 12px to 18px at most.
+const flowGrowth = 1.5
+
+// grown writes a size of a sheet of the flow at its largest, as an SVG
+// length: 1206 is "1809" and 315 is "472.5".
+func grown(size int) string {
+	return strconv.FormatFloat(float64(size)*flowGrowth, 'f', -1, 64)
 }
 
 // part is a part of a page: the id of its heading and the heading.

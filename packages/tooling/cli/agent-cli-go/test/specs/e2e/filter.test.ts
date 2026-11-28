@@ -279,6 +279,61 @@ describe("the filter of a long list", () => {
     expect(asked(page)).toBe("");
   });
 
+  it("says in the outline that a section without a match is not available", async () => {
+    const {page, viewer} = session;
+    await visit(page, viewer.base + "/decisions/", "decisions");
+    const outline = page.locator("[data-outline]");
+    const link = (name: string): Locator =>
+      outline.getByRole("link", {name, exact: true});
+    /** The names of the links that the Tab key reaches in the outline. */
+    const reached = (): Promise<string[]> =>
+      outline
+        .locator("a")
+        .evaluateAll((links) =>
+          links
+            .filter((a) => (a as HTMLElement).tabIndex === 0)
+            .map((a) => a.textContent.trim()),
+        );
+    expect(await reached()).toEqual(["Needs you", "Settled", "Deprecated"]);
+    expect(await outline.locator("[aria-disabled]").count()).toBe(0);
+    const plain = await link("Settled").evaluate(
+      (node) => getComputedStyle(node).color,
+    );
+
+    // Only the deprecated decisions match, so the page hides the two other
+    // sections.
+    await value(page, "State", "deprecated").click();
+    await expect.poll(reached).toEqual(["Deprecated"]);
+    for (const name of ["Needs you", "Settled"]) {
+      expect(await link(name).isDisabled(), name).toBe(true);
+    }
+    expect(await link("Deprecated").isDisabled()).toBe(false);
+    expect(
+      await link("Settled").evaluate((node) => getComputedStyle(node).color),
+    ).not.toBe(plain);
+    // The link leads nowhere while its section is hidden.
+    const before = asked(page);
+    await link("Settled").evaluate((node: HTMLElement) => {
+      node.click();
+    });
+    expect(asked(page)).toBe(before);
+    await link("Deprecated").click();
+    expect(asked(page)).toBe(before + "#deprecated");
+    await audit(page, "the outline of a filtered list");
+
+    // A page that the address filters starts in the same state.
+    await page.reload();
+    await page.locator("[data-live-pause]:not([hidden])").waitFor();
+    await expect.poll(reached).toEqual(["Deprecated"]);
+
+    // Without the filter every link leads to its section again.
+    await value(page, "State", "deprecated").click();
+    await expect.poll(reached).toEqual(["Needs you", "Settled", "Deprecated"]);
+    expect(await outline.locator("[aria-disabled]").count()).toBe(0);
+    await link("Settled").click();
+    expect(asked(page)).toBe("#settled");
+  });
+
   it("leaves a group as the reader chose it", async () => {
     const {page, viewer} = session;
     await page.evaluate(() => {

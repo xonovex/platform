@@ -87,6 +87,14 @@
   font-weight: var(--fw-semibold);
 }
 
+/* A link to a part that a filter of the page hides: quiet, and nothing to
+   follow. */
+.sidebar-nav__link[aria-disabled="true"],
+.sidebar-nav__link[aria-disabled="true"]:hover {
+  color: var(--muted);
+  cursor: default;
+}
+
 .sidebar-nav__link--nested {
   padding-inline-start: var(--sp-6);
 }

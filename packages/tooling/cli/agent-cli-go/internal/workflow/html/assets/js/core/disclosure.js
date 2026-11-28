@@ -74,6 +74,20 @@ export function chosen(choices, id, open) {
 }
 
 /**
+ * Whether a disclosure starts open, before a choice of the reader. The
+ * server opens a disclosure that is the main view of a narrow window for
+ * every window, because it does not know the window: in a wide window such
+ * a disclosure starts closed.
+ * @param {boolean} rendered Whether the server rendered it open.
+ * @param {boolean} narrowOnly Whether it is open for a narrow window only.
+ * @param {boolean} narrow Whether the window is narrow.
+ * @returns {boolean}
+ */
+export function startsOpen(rendered, narrowOnly, narrow) {
+  return rendered && (narrow || !narrowOnly);
+}
+
+/**
  * Whether the disclosure is open: by the choice of the reader, or else as
  * the server rendered it.
  * @param {Choices} choices

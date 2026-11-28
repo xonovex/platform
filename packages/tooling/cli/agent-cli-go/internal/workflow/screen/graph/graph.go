@@ -177,13 +177,11 @@ const (
 	barGap    = 3
 )
 
-// typeface is the sizes of the text of a box: the font size of the title and the
-// status, that of the eyebrow, the most lines of the eyebrow and of the
-// title, the height of a line, the distance from its top to its baseline, and
-// the padding of the box around the text.
+// typeface is the sizes of the text of a box: its font size, the most lines of
+// the eyebrow and of the title, the height of a line, the distance from its
+// top to its baseline, and the padding of the box around the text.
 type typeface struct {
 	size         int
-	eyebrow      int
 	eyebrowLines int
 	titleLines   int
 	line         int
@@ -197,9 +195,9 @@ type typeface struct {
 // faceOf is the text of the default size, or of the compact size.
 func faceOf(compact bool) typeface {
 	if compact {
-		return typeface{size: 12, eyebrow: 11, eyebrowLines: 2, titleLines: 3, line: 15, baseline: 11, padLeft: 8, padRight: 8, padY: 7, statusGap: 2}
+		return typeface{size: 12, eyebrowLines: 2, titleLines: 3, line: 15, baseline: 11, padLeft: 8, padRight: 8, padY: 7, statusGap: 2}
 	}
-	return typeface{size: FontSize, eyebrow: FontSize, eyebrowLines: 1, titleLines: titleLines, line: lineHeight, baseline: baseline, padLeft: padX, padRight: padRight, padY: padY, statusGap: statusGap}
+	return typeface{size: FontSize, eyebrowLines: 1, titleLines: titleLines, line: lineHeight, baseline: baseline, padLeft: padX, padRight: padRight, padY: padY, statusGap: statusGap}
 }
 
 // fitted is the width of a box and the gap between two layers that keep a

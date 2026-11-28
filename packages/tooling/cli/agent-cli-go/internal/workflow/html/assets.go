@@ -107,6 +107,7 @@ var modules = []string{
 	"core/filter.js",
 	"core/live.js",
 	"core/morph.js",
+	"core/neighbors.js",
 	"core/outline.js",
 	"core/owned.js",
 	"core/relative-time.js",
@@ -119,9 +120,11 @@ var modules = []string{
 	"dom/live.js",
 	"dom/morph.js",
 	"dom/nav-popover.js",
+	"dom/neighbors.js",
 	"dom/outline.js",
 	"dom/owned.js",
 	"dom/relative-time.js",
+	"dom/twin.js",
 	"dom/update.js",
 }
 

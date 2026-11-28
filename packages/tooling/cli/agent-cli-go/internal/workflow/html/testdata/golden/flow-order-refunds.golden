@@ -11,6 +11,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
@@ -23,9 +24,11 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
 </head>
@@ -94,17 +97,6 @@
 <p class="page-head__lead">15 current documents in 7 phases, with 11 links.</p>
 </header>
 
-<nav class="flow-phases" data-fits="true" aria-label="Phases of the drawing">
-<ol class="flow-phases__list">
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aresearch">Research <span class="flow-phases__count">1</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3adecisions">Decisions <span class="flow-phases__count">2</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aplan">Plan <span class="flow-phases__count">1</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3acritiques">Critiques <span class="flow-phases__count">1</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3awork">Work <span class="flow-phases__count">4</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aimplementation">Implementation notes <span class="flow-phases__count">3</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3averdicts">Verdicts <span class="flow-phases__count">3</span></a></li>
-</ol>
-</nav>
 <figure class="flow-graph" aria-labelledby="flow-graph-caption">
 <div class="flow-graph__head">
 <details class="flow-graph__view disclosure" id="flow-view">
@@ -152,16 +144,31 @@
 </div>
 <a class="flow-graph__skip" href="#flow-list">Skip the drawing to the list of links</a>
 <figcaption class="flow-graph__caption visually-hidden" id="flow-graph-caption">Flow of the documents</figcaption>
-<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="Flow of the documents. The list below gives every link in words.">
-<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="1208" height="433" viewBox="0 0 1208 433" font-size="12">
+<div class="flow-graph__picture">
+<div class="flow-graph__sheet" data-widths="1212" data-fits="true">
+<nav class="flow-phases" aria-label="Phases of the drawing">
+<ol class="flow-phases__list">
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aresearch">Research <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3adecisions">Decisions <span class="flow-phases__count">2</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aplan">Plan <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3acritiques">Critiques <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3awork">Work <span class="flow-phases__count">4</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aimplementation">Implementation notes <span class="flow-phases__count">3</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3averdicts">Verdicts <span class="flow-phases__count">3</span></a></li>
+</ol>
+</nav>
+<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="Flow of the documents. The list of links gives every link in words.">
+<div class="flow-graph__heads">
+<svg class="flow-graph__frame" width="1812" height="66" viewBox="0 0 1208 44" aria-hidden="true"></svg>
+<svg class="flow-graph__strip" role="group" aria-label="Phases" width="1208" height="44" viewBox="0 0 1208 44" font-size="12">
 <g aria-hidden="true">
-<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="169" height="433"/>
-<rect class="flow-graph__band" data-alternate="true" x="169" y="0" width="174" height="433"/>
-<rect class="flow-graph__band" data-alternate="false" x="343" y="0" width="174" height="433"/>
-<rect class="flow-graph__band" data-alternate="true" x="517" y="0" width="174" height="433"/>
-<rect class="flow-graph__band" data-alternate="false" x="691" y="0" width="174" height="433"/>
-<rect class="flow-graph__band" data-alternate="true" x="865" y="0" width="174" height="433"/>
-<rect class="flow-graph__band" data-alternate="false" x="1039" y="0" width="169" height="433"/>
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="169" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="169" y="0" width="174" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="343" y="0" width="174" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="517" y="0" width="174" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="691" y="0" width="174" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="865" y="0" width="174" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="1039" y="0" width="169" height="44"/>
 </g>
 <g class="flow-graph__column" id="flow-column:research">
 <rect class="flow-graph__column-area" x="0" y="0" width="169" height="44"/>
@@ -196,28 +203,61 @@
 <rect class="flow-graph__column-area" x="1039" y="0" width="169" height="44"/>
 <text class="flow-graph__column-title"><tspan x="1049" y="18">Verdicts <tspan class="flow-graph__column-count">3</tspan></tspan></text>
 </g>
-<g transform="translate(0 44)">
+</svg>
+</div>
+<div class="flow-graph__plate">
+<svg class="flow-graph__frame" width="1812" height="583.5" viewBox="0 0 1208 389" aria-hidden="true"></svg>
+<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="1208" height="389" viewBox="0 0 1208 389" font-size="12" data-neighbors>
 <g aria-hidden="true">
-<path class="flow-graph__edge" data-family="feeds" d="M148 209 C169 209 169 209 190 209"><title>Refund sources leads to Refund within one day: answers</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="181,214 190,209 181,204"/>
-<path class="flow-graph__edge" data-family="applies" d="M322 125 C343 125 343 127 364 127 C430 127 430 127 496 127 C517 127 517 130 538 130 C604 130 604 130 670 130 C691 130 691 131 712 131"><title>Owner of the refund ledger entries leads to Refund report: waits on</title></path>
-<polygon class="flow-graph__arrow" data-family="applies" points="703,136 712,131 703,126"/>
-<path class="flow-graph__edge" data-family="applies" d="M322 209 C343 209 343 209 364 209 C430 209 430 209 496 209 C517 209 517 209 538 209 C604 209 604 209 670 209 C691 209 691 209 712 209"><title>Refund within one day leads to Refund API: applies</title></path>
-<polygon class="flow-graph__arrow" data-family="applies" points="703,214 712,209 703,204"/>
-<path class="flow-graph__edge" data-family="feeds" d="M496 88 C517 88 517 84 538 84"><title>Order refunds leads to Refund plan, round one: reviews</title></path>
-<polygon class="flow-graph__arrow" data-family="feeds" points="529,89 538,84 529,79"/>
-<path class="flow-graph__edge" data-family="chain" d="M844 201 C865 201 865 181 886 181"><title>Refund API leads to Notes for refund-api-k3ne: implements</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="877,186 886,181 877,176"/>
-<path class="flow-graph__edge" data-family="chain" d="M844 216 C865 216 865 227 886 227 C952 227 952 227 1018 227 C1039 227 1039 227 1060 227"><title>Refund API leads to Verdict of refund-api-k3ne: validates</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="1051,232 1060,227 1051,222"/>
-<path class="flow-graph__edge" data-family="chain" d="M844 61 C865 61 865 46 886 46"><title>Refund email leads to Notes for refund-email-c5rt: implements</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="877,51 886,46 877,41"/>
-<path class="flow-graph__edge" data-family="chain" d="M844 76 C865 76 865 92 886 92 C952 92 952 92 1018 92 C1039 92 1039 92 1060 92"><title>Refund email leads to Verdict of refund-email-c5rt: validates</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="1051,97 1060,92 1051,87"/>
-<path class="flow-graph__edge" data-family="chain" d="M844 293 C865 293 865 281 886 281"><title>Refund ledger entry leads to Notes for refund-ledger-q7wd: implements</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="877,286 886,281 877,276"/>
-<path class="flow-graph__edge" data-family="chain" d="M844 313 C865 313 865 335 886 335 C952 335 952 335 1018 335 C1039 335 1039 335 1060 335"><title>Refund ledger entry leads to Verdict of refund-ledger-q7wd: validates</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="1051,340 1060,335 1051,330"/>
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="169" height="389"/>
+<rect class="flow-graph__band" data-alternate="true" x="169" y="0" width="174" height="389"/>
+<rect class="flow-graph__band" data-alternate="false" x="343" y="0" width="174" height="389"/>
+<rect class="flow-graph__band" data-alternate="true" x="517" y="0" width="174" height="389"/>
+<rect class="flow-graph__band" data-alternate="false" x="691" y="0" width="174" height="389"/>
+<rect class="flow-graph__band" data-alternate="true" x="865" y="0" width="174" height="389"/>
+<rect class="flow-graph__band" data-alternate="false" x="1039" y="0" width="169" height="389"/>
+</g>
+<g aria-hidden="true">
+<g class="flow-graph__line" data-family="feeds" data-from="flow-research/refund-sources-4hki" data-to="flow-decisions/refund-window-7k2f">
+<path class="flow-graph__edge" d="M148 209 C169 209 169 209 190 209"><title>Refund sources leads to Refund within one day: answers</title></path>
+<polygon class="flow-graph__arrow" points="181,214 190,209 181,204"/>
+</g>
+<g class="flow-graph__line" data-family="applies" data-from="flow-decisions/ledger-owner-m3ab" data-to="flow-work/refund-report-x4dn">
+<path class="flow-graph__edge" d="M322 125 C343 125 343 127 364 127 C430 127 430 127 496 127 C517 127 517 130 538 130 C604 130 604 130 670 130 C691 130 691 131 712 131"><title>Owner of the refund ledger entries leads to Refund report: waits on</title></path>
+<polygon class="flow-graph__arrow" points="703,136 712,131 703,126"/>
+</g>
+<g class="flow-graph__line" data-family="applies" data-from="flow-decisions/refund-window-7k2f" data-to="flow-work/refund-api-k3ne">
+<path class="flow-graph__edge" d="M322 209 C343 209 343 209 364 209 C430 209 430 209 496 209 C517 209 517 209 538 209 C604 209 604 209 670 209 C691 209 691 209 712 209"><title>Refund within one day leads to Refund API: applies</title></path>
+<polygon class="flow-graph__arrow" points="703,214 712,209 703,204"/>
+</g>
+<g class="flow-graph__line" data-family="feeds" data-from="flow-plan" data-to="flow-critiques/refund-plan-phue">
+<path class="flow-graph__edge" d="M496 88 C517 88 517 84 538 84"><title>Order refunds leads to Refund plan, round one: reviews</title></path>
+<polygon class="flow-graph__arrow" points="529,89 538,84 529,79"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow-work/refund-api-k3ne" data-to="flow-implementation/refund-api-k3ne/notes">
+<path class="flow-graph__edge" d="M844 201 C865 201 865 181 886 181"><title>Refund API leads to Notes for refund-api-k3ne: implements</title></path>
+<polygon class="flow-graph__arrow" points="877,186 886,181 877,176"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow-work/refund-api-k3ne" data-to="flow-verdicts/refund-api-k3ne">
+<path class="flow-graph__edge" d="M844 216 C865 216 865 227 886 227 C952 227 952 227 1018 227 C1039 227 1039 227 1060 227"><title>Refund API leads to Verdict of refund-api-k3ne: validates</title></path>
+<polygon class="flow-graph__arrow" points="1051,232 1060,227 1051,222"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow-work/refund-email-c5rt" data-to="flow-implementation/refund-email-c5rt/notes">
+<path class="flow-graph__edge" d="M844 61 C865 61 865 46 886 46"><title>Refund email leads to Notes for refund-email-c5rt: implements</title></path>
+<polygon class="flow-graph__arrow" points="877,51 886,46 877,41"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow-work/refund-email-c5rt" data-to="flow-verdicts/refund-email-c5rt">
+<path class="flow-graph__edge" d="M844 76 C865 76 865 92 886 92 C952 92 952 92 1018 92 C1039 92 1039 92 1060 92"><title>Refund email leads to Verdict of refund-email-c5rt: validates</title></path>
+<polygon class="flow-graph__arrow" points="1051,97 1060,92 1051,87"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow-work/refund-ledger-q7wd" data-to="flow-implementation/refund-ledger-q7wd/notes">
+<path class="flow-graph__edge" d="M844 293 C865 293 865 281 886 281"><title>Refund ledger entry leads to Notes for refund-ledger-q7wd: implements</title></path>
+<polygon class="flow-graph__arrow" points="877,286 886,281 877,276"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow-work/refund-ledger-q7wd" data-to="flow-verdicts/refund-ledger-q7wd">
+<path class="flow-graph__edge" d="M844 313 C865 313 865 335 886 335 C952 335 952 335 1018 335 C1039 335 1039 335 1060 335"><title>Refund ledger entry leads to Verdict of refund-ledger-q7wd: validates</title></path>
+<polygon class="flow-graph__arrow" points="1051,340 1060,335 1051,330"/>
+</g>
 </g>
 <a class="flow-graph__node" id="flow-research/refund-sources-4hki" href="/flow/?focus=research/refund-sources-4hki#flow-research/refund-sources-4hki" data-keep-place data-box="document" data-tone="attention">
 <title>Research: Refund sources. 1 open question. Focus on the document.</title>
@@ -322,8 +362,437 @@
 <text class="flow-graph__title" x="1068" y="345">q7wd</text>
 <text class="flow-graph__state" x="1068" y="362">failing</text>
 </a>
+</svg>
+</div>
+</div>
+</div>
+<div class="flow-graph__sheet" data-widths="1520" data-fits="true">
+<nav class="flow-phases" aria-label="Phases of the drawing">
+<ol class="flow-phases__list">
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1520-column%3aresearch">Research <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1520-column%3adecisions">Decisions <span class="flow-phases__count">2</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1520-column%3aplan">Plan <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1520-column%3acritiques">Critiques <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1520-column%3awork">Work <span class="flow-phases__count">4</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1520-column%3aimplementation">Implementation notes <span class="flow-phases__count">3</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1520-column%3averdicts">Verdicts <span class="flow-phases__count">3</span></a></li>
+</ol>
+</nav>
+<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="Flow of the documents. The list of links gives every link in words.">
+<div class="flow-graph__heads">
+<svg class="flow-graph__frame" width="2278.5" height="66" viewBox="0 0 1519 44" aria-hidden="true"></svg>
+<svg class="flow-graph__strip" role="group" aria-label="Phases" width="1519" height="44" viewBox="0 0 1519 44" font-size="12">
+<g aria-hidden="true">
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="209" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="209" y="0" width="220" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="429" y="0" width="220" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="649" y="0" width="220" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="869" y="0" width="220" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="1089" y="0" width="220" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="1309" y="0" width="210" height="44"/>
+</g>
+<g class="flow-graph__column" id="flow1520-column:research">
+<rect class="flow-graph__column-area" x="0" y="0" width="209" height="44"/>
+<text class="flow-graph__column-title"><tspan x="10" y="18">Research <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1520-column:decisions">
+<rect class="flow-graph__column-area" x="209" y="0" width="220" height="44"/>
+<text class="flow-graph__column-title"><tspan x="219" y="18">Decisions <tspan class="flow-graph__column-count">2</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1520-column:plan">
+<rect class="flow-graph__column-area" x="429" y="0" width="220" height="44"/>
+<text class="flow-graph__column-title"><tspan x="439" y="18">Plan <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1520-column:critiques">
+<rect class="flow-graph__column-area" x="649" y="0" width="220" height="44"/>
+<text class="flow-graph__column-title"><tspan x="659" y="18">Critiques <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1520-column:work">
+<rect class="flow-graph__column-area" x="869" y="0" width="220" height="44"/>
+<text class="flow-graph__column-title"><tspan x="879" y="18">Work <tspan class="flow-graph__column-count">4</tspan></tspan></text>
+<a class="flow-graph__column-link" href="/flow/?closed=work:none#flow-work:none" aria-label="Fold Work" data-keep-place>
+<title>Fold Work</title>
+<rect class="flow-graph__target" x="1061" y="4" width="24" height="24" rx="4"/>
+<path class="flow-graph__mark" transform="translate(1073 16)" d="M-4 0H4"/>
+</a>
+</g>
+<g class="flow-graph__column" id="flow1520-column:implementation">
+<rect class="flow-graph__column-area" x="1089" y="0" width="220" height="44"/>
+<text class="flow-graph__column-title"><tspan x="1099" y="18">Implementation notes <tspan class="flow-graph__column-count">3</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1520-column:verdicts">
+<rect class="flow-graph__column-area" x="1309" y="0" width="210" height="44"/>
+<text class="flow-graph__column-title"><tspan x="1319" y="18">Verdicts <tspan class="flow-graph__column-count">3</tspan></tspan></text>
 </g>
 </svg>
+</div>
+<div class="flow-graph__plate">
+<svg class="flow-graph__frame" width="2278.5" height="535.5" viewBox="0 0 1519 357" aria-hidden="true"></svg>
+<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="1519" height="357" viewBox="0 0 1519 357" font-size="12" data-neighbors>
+<g aria-hidden="true">
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="209" height="357"/>
+<rect class="flow-graph__band" data-alternate="true" x="209" y="0" width="220" height="357"/>
+<rect class="flow-graph__band" data-alternate="false" x="429" y="0" width="220" height="357"/>
+<rect class="flow-graph__band" data-alternate="true" x="649" y="0" width="220" height="357"/>
+<rect class="flow-graph__band" data-alternate="false" x="869" y="0" width="220" height="357"/>
+<rect class="flow-graph__band" data-alternate="true" x="1089" y="0" width="220" height="357"/>
+<rect class="flow-graph__band" data-alternate="false" x="1309" y="0" width="210" height="357"/>
+</g>
+<g aria-hidden="true">
+<g class="flow-graph__line" data-family="feeds" data-from="flow1520-research/refund-sources-4hki" data-to="flow1520-decisions/refund-window-7k2f">
+<path class="flow-graph__edge" d="M183 200 C209 200 209 200 236 200"><title>Refund sources leads to Refund within one day: answers</title></path>
+<polygon class="flow-graph__arrow" points="227,205 236,200 227,195"/>
+</g>
+<g class="flow-graph__line" data-family="applies" data-from="flow1520-decisions/ledger-owner-m3ab" data-to="flow1520-work/refund-report-x4dn">
+<path class="flow-graph__edge" d="M403 131 C429 131 429 133 456 133 C539 133 539 133 623 133 C649 133 649 133 676 133 C759 133 759 133 843 133 C869 133 869 133 896 133"><title>Owner of the refund ledger entries leads to Refund report: waits on</title></path>
+<polygon class="flow-graph__arrow" points="887,138 896,133 887,128"/>
+</g>
+<g class="flow-graph__line" data-family="applies" data-from="flow1520-decisions/refund-window-7k2f" data-to="flow1520-work/refund-api-k3ne">
+<path class="flow-graph__edge" d="M403 200 C429 200 429 200 456 200 C539 200 539 200 623 200 C649 200 649 200 676 200 C759 200 759 200 843 200 C869 200 869 200 896 200"><title>Refund within one day leads to Refund API: applies</title></path>
+<polygon class="flow-graph__arrow" points="887,205 896,200 887,195"/>
+</g>
+<g class="flow-graph__line" data-family="feeds" data-from="flow1520-plan" data-to="flow1520-critiques/refund-plan-phue">
+<path class="flow-graph__edge" d="M623 94 C649 94 649 94 676 94"><title>Order refunds leads to Refund plan, round one: reviews</title></path>
+<polygon class="flow-graph__arrow" points="667,99 676,94 667,89"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1520-work/refund-api-k3ne" data-to="flow1520-implementation/refund-api-k3ne/notes">
+<path class="flow-graph__edge" d="M1063 192 C1089 192 1089 173 1116 173"><title>Refund API leads to Notes for refund-api-k3ne: implements</title></path>
+<polygon class="flow-graph__arrow" points="1107,178 1116,173 1107,168"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1520-work/refund-api-k3ne" data-to="flow1520-verdicts/refund-api-k3ne">
+<path class="flow-graph__edge" d="M1063 207 C1089 207 1089 219 1116 219 C1199 219 1199 219 1283 219 C1309 219 1309 219 1336 219"><title>Refund API leads to Verdict of refund-api-k3ne: validates</title></path>
+<polygon class="flow-graph__arrow" points="1327,224 1336,219 1327,214"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1520-work/refund-email-c5rt" data-to="flow1520-implementation/refund-email-c5rt/notes">
+<path class="flow-graph__edge" d="M1063 61 C1089 61 1089 46 1116 46"><title>Refund email leads to Notes for refund-email-c5rt: implements</title></path>
+<polygon class="flow-graph__arrow" points="1107,51 1116,46 1107,41"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1520-work/refund-email-c5rt" data-to="flow1520-verdicts/refund-email-c5rt">
+<path class="flow-graph__edge" d="M1063 76 C1089 76 1089 92 1116 92 C1199 92 1199 92 1283 92 C1309 92 1309 92 1336 92"><title>Refund email leads to Verdict of refund-email-c5rt: validates</title></path>
+<polygon class="flow-graph__arrow" points="1327,97 1336,92 1327,87"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1520-work/refund-ledger-q7wd" data-to="flow1520-implementation/refund-ledger-q7wd/notes">
+<path class="flow-graph__edge" d="M1063 277 C1089 277 1089 265 1116 265"><title>Refund ledger entry leads to Notes for refund-ledger-q7wd: implements</title></path>
+<polygon class="flow-graph__arrow" points="1107,270 1116,265 1107,260"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1520-work/refund-ledger-q7wd" data-to="flow1520-verdicts/refund-ledger-q7wd">
+<path class="flow-graph__edge" d="M1063 292 C1089 292 1089 311 1116 311 C1199 311 1199 311 1283 311 C1309 311 1309 311 1336 311"><title>Refund ledger entry leads to Verdict of refund-ledger-q7wd: validates</title></path>
+<polygon class="flow-graph__arrow" points="1327,316 1336,311 1327,306"/>
+</g>
+</g>
+<a class="flow-graph__node" id="flow1520-research/refund-sources-4hki" data-twin="flow-research/refund-sources-4hki" href="/flow/?focus=research/refund-sources-4hki#flow-research/refund-sources-4hki" data-keep-place data-box="document" data-tone="attention">
+<title>Research: Refund sources. 1 open question. Focus on the document.</title>
+<rect class="flow-graph__box" x="16" y="177" width="167" height="46" rx="6"/>
+<text class="flow-graph__title" x="24" y="195">Refund sources</text>
+<text class="flow-graph__state" x="24" y="212">1 open question</text>
+</a>
+<a class="flow-graph__node" id="flow1520-decisions/ledger-owner-m3ab" data-twin="flow-decisions/ledger-owner-m3ab" href="/flow/?focus=decisions/ledger-owner-m3ab#flow-decisions/ledger-owner-m3ab" data-keep-place data-box="document" data-tone="attention">
+<title>Decision: Owner of the refund ledger entries. open. Focus on the document.</title>
+<rect class="flow-graph__box" x="236" y="101" width="167" height="61" rx="6"/>
+<text class="flow-graph__title" x="244" y="119">Owner of the refund</text>
+<text class="flow-graph__title" x="244" y="134">ledger entries</text>
+<text class="flow-graph__state" x="244" y="151">open</text>
+</a>
+<a class="flow-graph__node" id="flow1520-decisions/refund-window-7k2f" data-twin="flow-decisions/refund-window-7k2f" href="/flow/?focus=decisions/refund-window-7k2f#flow-decisions/refund-window-7k2f" data-keep-place data-box="document" data-tone="positive">
+<title>Decision: Refund within one day. settled. Focus on the document.</title>
+<rect class="flow-graph__box" x="236" y="177" width="167" height="46" rx="6"/>
+<text class="flow-graph__title" x="244" y="195">Refund within one day</text>
+<text class="flow-graph__state" x="244" y="212">settled</text>
+</a>
+<a class="flow-graph__node" id="flow1520-plan" data-twin="flow-plan" href="/flow/?focus=plan#flow-plan" data-keep-place data-box="document" data-tone="positive">
+<title>Plan: Order refunds. verified. Focus on the document.</title>
+<rect class="flow-graph__box" x="456" y="71" width="167" height="46" rx="6"/>
+<text class="flow-graph__title" x="464" y="89">Order refunds</text>
+<text class="flow-graph__state" x="464" y="106">verified</text>
+</a>
+<a class="flow-graph__node" id="flow1520-critiques/refund-plan-phue" data-twin="flow-critiques/refund-plan-phue" href="/flow/?focus=critiques/refund-plan-phue#flow-critiques/refund-plan-phue" data-keep-place data-box="document" data-tone="attention">
+<title>Critique: Refund plan, round one. 1 open finding. Focus on the document.</title>
+<rect class="flow-graph__box" x="676" y="71" width="167" height="46" rx="6"/>
+<text class="flow-graph__title" x="684" y="89">Refund plan, round one</text>
+<text class="flow-graph__state" x="684" y="106">1 open finding</text>
+</a>
+<a class="flow-graph__node" id="flow1520-work/refund-api-k3ne" data-twin="flow-work/refund-api-k3ne" href="/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne" data-keep-place data-box="document" data-tone="attention">
+<title>Work item: Refund API. to validate. Focus on the document.</title>
+<rect class="flow-graph__box" x="896" y="177" width="167" height="46" rx="6"/>
+<text class="flow-graph__title" x="904" y="195">Refund API</text>
+<text class="flow-graph__state" x="904" y="212">to validate</text>
+</a>
+<a class="flow-graph__node" id="flow1520-work/refund-email-c5rt" data-twin="flow-work/refund-email-c5rt" href="/flow/?focus=work/refund-email-c5rt#flow-work/refund-email-c5rt" data-keep-place data-box="document" data-tone="attention">
+<title>Work item: Refund email. to deliver. Focus on the document.</title>
+<rect class="flow-graph__box" x="896" y="46" width="167" height="46" rx="6"/>
+<text class="flow-graph__title" x="904" y="64">Refund email</text>
+<text class="flow-graph__state" x="904" y="81">to deliver</text>
+</a>
+<a class="flow-graph__node" id="flow1520-work/refund-ledger-q7wd" data-twin="flow-work/refund-ledger-q7wd" href="/flow/?focus=work/refund-ledger-q7wd#flow-work/refund-ledger-q7wd" data-keep-place data-box="document" data-tone="risk">
+<title>Work item: Refund ledger entry. failing. 1 link in this phase. Focus on the document.</title>
+<rect class="flow-graph__box" x="896" y="262" width="167" height="46" rx="6"/>
+<text class="flow-graph__title" x="904" y="280">Refund ledger entry</text>
+<text class="flow-graph__state" x="904" y="297">failing</text>
+</a>
+<a class="flow-graph__node" id="flow1520-work/refund-report-x4dn" data-twin="flow-work/refund-report-x4dn" href="/flow/?focus=work/refund-report-x4dn#flow-work/refund-report-x4dn" data-keep-place data-box="document" data-tone="neutral">
+<title>Work item: Refund report. waiting. Focus on the document.</title>
+<rect class="flow-graph__box" x="896" y="110" width="167" height="46" rx="6"/>
+<text class="flow-graph__title" x="904" y="128">Refund report</text>
+<text class="flow-graph__state" x="904" y="145">waiting</text>
+</a>
+<a class="flow-graph__node" id="flow1520-implementation/refund-api-k3ne/notes" data-twin="flow-implementation/refund-api-k3ne/notes" href="/flow/?focus=implementation/refund-api-k3ne/notes#flow-implementation/refund-api-k3ne/notes" data-keep-place data-box="document" data-tone="positive">
+<title>Implementation notes: Notes for refund-api-k3ne. done. Focus on the document.</title>
+<rect class="flow-graph__box" x="1116" y="143" width="167" height="61" rx="6"/>
+<text class="flow-graph__title" x="1124" y="161">Notes for</text>
+<text class="flow-graph__title" x="1124" y="176">refund-api-k3ne</text>
+<text class="flow-graph__state" x="1124" y="193">done</text>
+</a>
+<a class="flow-graph__node" id="flow1520-implementation/refund-email-c5rt/notes" data-twin="flow-implementation/refund-email-c5rt/notes" href="/flow/?focus=implementation/refund-email-c5rt/notes#flow-implementation/refund-email-c5rt/notes" data-keep-place data-box="document" data-tone="positive">
+<title>Implementation notes: Notes for refund-email-c5rt. done. Focus on the document.</title>
+<rect class="flow-graph__box" x="1116" y="16" width="167" height="61" rx="6"/>
+<text class="flow-graph__title" x="1124" y="34">Notes for</text>
+<text class="flow-graph__title" x="1124" y="49">refund-email-c5rt</text>
+<text class="flow-graph__state" x="1124" y="66">done</text>
+</a>
+<a class="flow-graph__node" id="flow1520-implementation/refund-ledger-q7wd/notes" data-twin="flow-implementation/refund-ledger-q7wd/notes" href="/flow/?focus=implementation/refund-ledger-q7wd/notes#flow-implementation/refund-ledger-q7wd/notes" data-keep-place data-box="document" data-tone="positive">
+<title>Implementation notes: Notes for refund-ledger-q7wd. done. Focus on the document.</title>
+<rect class="flow-graph__box" x="1116" y="235" width="167" height="61" rx="6"/>
+<text class="flow-graph__title" x="1124" y="253">Notes for</text>
+<text class="flow-graph__title" x="1124" y="268">refund-ledger-q7wd</text>
+<text class="flow-graph__state" x="1124" y="285">done</text>
+</a>
+<a class="flow-graph__node" id="flow1520-verdicts/refund-api-k3ne" data-twin="flow-verdicts/refund-api-k3ne" href="/flow/?focus=verdicts/refund-api-k3ne#flow-verdicts/refund-api-k3ne" data-keep-place data-box="document" data-tone="attention">
+<title>Verdict: Verdict of refund-api-k3ne. self-checked. Focus on the document.</title>
+<rect class="flow-graph__box" x="1336" y="189" width="167" height="61" rx="6"/>
+<text class="flow-graph__title" x="1344" y="207">Verdict of</text>
+<text class="flow-graph__title" x="1344" y="222">refund-api-k3ne</text>
+<text class="flow-graph__state" x="1344" y="239">self-checked</text>
+</a>
+<a class="flow-graph__node" id="flow1520-verdicts/refund-email-c5rt" data-twin="flow-verdicts/refund-email-c5rt" href="/flow/?focus=verdicts/refund-email-c5rt#flow-verdicts/refund-email-c5rt" data-keep-place data-box="document" data-tone="positive">
+<title>Verdict: Verdict of refund-email-c5rt. passed. Focus on the document.</title>
+<rect class="flow-graph__box" x="1336" y="62" width="167" height="61" rx="6"/>
+<text class="flow-graph__title" x="1344" y="80">Verdict of</text>
+<text class="flow-graph__title" x="1344" y="95">refund-email-c5rt</text>
+<text class="flow-graph__state" x="1344" y="112">passed</text>
+</a>
+<a class="flow-graph__node" id="flow1520-verdicts/refund-ledger-q7wd" data-twin="flow-verdicts/refund-ledger-q7wd" href="/flow/?focus=verdicts/refund-ledger-q7wd#flow-verdicts/refund-ledger-q7wd" data-keep-place data-box="document" data-tone="risk">
+<title>Verdict: Verdict of refund-ledger-q7wd. failing. Focus on the document.</title>
+<rect class="flow-graph__box" x="1336" y="281" width="167" height="61" rx="6"/>
+<text class="flow-graph__title" x="1344" y="299">Verdict of</text>
+<text class="flow-graph__title" x="1344" y="314">refund-ledger-q7wd</text>
+<text class="flow-graph__state" x="1344" y="331">failing</text>
+</a>
+</svg>
+</div>
+</div>
+</div>
+<div class="flow-graph__sheet" data-widths="1840" data-fits="true">
+<nav class="flow-phases" aria-label="Phases of the drawing">
+<ol class="flow-phases__list">
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1840-column%3aresearch">Research <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1840-column%3adecisions">Decisions <span class="flow-phases__count">2</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1840-column%3aplan">Plan <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1840-column%3acritiques">Critiques <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1840-column%3awork">Work <span class="flow-phases__count">4</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1840-column%3aimplementation">Implementation notes <span class="flow-phases__count">3</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow1840-column%3averdicts">Verdicts <span class="flow-phases__count">3</span></a></li>
+</ol>
+</nav>
+<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="Flow of the documents. The list of links gives every link in words.">
+<div class="flow-graph__heads">
+<svg class="flow-graph__frame" width="2400" height="66" viewBox="0 0 1600 44" aria-hidden="true"></svg>
+<svg class="flow-graph__strip" role="group" aria-label="Phases" width="1600" height="44" viewBox="0 0 1600 44" font-size="12">
+<g aria-hidden="true">
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="220" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="220" y="0" width="232" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="452" y="0" width="232" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="684" y="0" width="232" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="916" y="0" width="232" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="1148" y="0" width="232" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="1380" y="0" width="220" height="44"/>
+</g>
+<g class="flow-graph__column" id="flow1840-column:research">
+<rect class="flow-graph__column-area" x="0" y="0" width="220" height="44"/>
+<text class="flow-graph__column-title"><tspan x="10" y="18">Research <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1840-column:decisions">
+<rect class="flow-graph__column-area" x="220" y="0" width="232" height="44"/>
+<text class="flow-graph__column-title"><tspan x="230" y="18">Decisions <tspan class="flow-graph__column-count">2</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1840-column:plan">
+<rect class="flow-graph__column-area" x="452" y="0" width="232" height="44"/>
+<text class="flow-graph__column-title"><tspan x="462" y="18">Plan <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1840-column:critiques">
+<rect class="flow-graph__column-area" x="684" y="0" width="232" height="44"/>
+<text class="flow-graph__column-title"><tspan x="694" y="18">Critiques <tspan class="flow-graph__column-count">1</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1840-column:work">
+<rect class="flow-graph__column-area" x="916" y="0" width="232" height="44"/>
+<text class="flow-graph__column-title"><tspan x="926" y="18">Work <tspan class="flow-graph__column-count">4</tspan></tspan></text>
+<a class="flow-graph__column-link" href="/flow/?closed=work:none#flow-work:none" aria-label="Fold Work" data-keep-place>
+<title>Fold Work</title>
+<rect class="flow-graph__target" x="1120" y="4" width="24" height="24" rx="4"/>
+<path class="flow-graph__mark" transform="translate(1132 16)" d="M-4 0H4"/>
+</a>
+</g>
+<g class="flow-graph__column" id="flow1840-column:implementation">
+<rect class="flow-graph__column-area" x="1148" y="0" width="232" height="44"/>
+<text class="flow-graph__column-title"><tspan x="1158" y="18">Implementation notes <tspan class="flow-graph__column-count">3</tspan></tspan></text>
+</g>
+<g class="flow-graph__column" id="flow1840-column:verdicts">
+<rect class="flow-graph__column-area" x="1380" y="0" width="220" height="44"/>
+<text class="flow-graph__column-title"><tspan x="1390" y="18">Verdicts <tspan class="flow-graph__column-count">3</tspan></tspan></text>
+</g>
+</svg>
+</div>
+<div class="flow-graph__plate">
+<svg class="flow-graph__frame" width="2400" height="529.5" viewBox="0 0 1600 353" aria-hidden="true"></svg>
+<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="1600" height="353" viewBox="0 0 1600 353" font-size="12" data-neighbors>
+<g aria-hidden="true">
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="220" height="353"/>
+<rect class="flow-graph__band" data-alternate="true" x="220" y="0" width="232" height="353"/>
+<rect class="flow-graph__band" data-alternate="false" x="452" y="0" width="232" height="353"/>
+<rect class="flow-graph__band" data-alternate="true" x="684" y="0" width="232" height="353"/>
+<rect class="flow-graph__band" data-alternate="false" x="916" y="0" width="232" height="353"/>
+<rect class="flow-graph__band" data-alternate="true" x="1148" y="0" width="232" height="353"/>
+<rect class="flow-graph__band" data-alternate="false" x="1380" y="0" width="220" height="353"/>
+</g>
+<g aria-hidden="true">
+<g class="flow-graph__line" data-family="feeds" data-from="flow1840-research/refund-sources-4hki" data-to="flow1840-decisions/refund-window-7k2f">
+<path class="flow-graph__edge" d="M192 199 C220 199 220 199 248 199"><title>Refund sources leads to Refund within one day: answers</title></path>
+<polygon class="flow-graph__arrow" points="239,204 248,199 239,194"/>
+</g>
+<g class="flow-graph__line" data-family="applies" data-from="flow1840-decisions/ledger-owner-m3ab" data-to="flow1840-work/refund-report-x4dn">
+<path class="flow-graph__edge" d="M424 130 C452 130 452 132 480 132 C568 132 568 132 656 132 C684 132 684 132 712 132 C800 132 800 132 888 132 C916 132 916 132 944 132"><title>Owner of the refund ledger entries leads to Refund report: waits on</title></path>
+<polygon class="flow-graph__arrow" points="935,137 944,132 935,127"/>
+</g>
+<g class="flow-graph__line" data-family="applies" data-from="flow1840-decisions/refund-window-7k2f" data-to="flow1840-work/refund-api-k3ne">
+<path class="flow-graph__edge" d="M424 199 C452 199 452 199 480 199 C568 199 568 199 656 199 C684 199 684 199 712 199 C800 199 800 199 888 199 C916 199 916 199 944 199"><title>Refund within one day leads to Refund API: applies</title></path>
+<polygon class="flow-graph__arrow" points="935,204 944,199 935,194"/>
+</g>
+<g class="flow-graph__line" data-family="feeds" data-from="flow1840-plan" data-to="flow1840-critiques/refund-plan-phue">
+<path class="flow-graph__edge" d="M656 93 C684 93 684 93 712 93"><title>Order refunds leads to Refund plan, round one: reviews</title></path>
+<polygon class="flow-graph__arrow" points="703,98 712,93 703,88"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1840-work/refund-api-k3ne" data-to="flow1840-implementation/refund-api-k3ne/notes">
+<path class="flow-graph__edge" d="M1120 191 C1148 191 1148 176 1176 176"><title>Refund API leads to Notes for refund-api-k3ne: implements</title></path>
+<polygon class="flow-graph__arrow" points="1167,181 1176,176 1167,171"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1840-work/refund-api-k3ne" data-to="flow1840-verdicts/refund-api-k3ne">
+<path class="flow-graph__edge" d="M1120 206 C1148 206 1148 215 1176 215 C1264 215 1264 215 1352 215 C1380 215 1380 215 1408 215"><title>Refund API leads to Verdict of refund-api-k3ne: validates</title></path>
+<polygon class="flow-graph__arrow" points="1399,220 1408,215 1399,210"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1840-work/refund-email-c5rt" data-to="flow1840-implementation/refund-email-c5rt/notes">
+<path class="flow-graph__edge" d="M1120 61 C1148 61 1148 46 1176 46"><title>Refund email leads to Notes for refund-email-c5rt: implements</title></path>
+<polygon class="flow-graph__arrow" points="1167,51 1176,46 1167,41"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1840-work/refund-email-c5rt" data-to="flow1840-verdicts/refund-email-c5rt">
+<path class="flow-graph__edge" d="M1120 76 C1148 76 1148 92 1176 92 C1264 92 1264 92 1352 92 C1380 92 1380 92 1408 92"><title>Refund email leads to Verdict of refund-email-c5rt: validates</title></path>
+<polygon class="flow-graph__arrow" points="1399,97 1408,92 1399,87"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1840-work/refund-ledger-q7wd" data-to="flow1840-implementation/refund-ledger-q7wd/notes">
+<path class="flow-graph__edge" d="M1120 273 C1148 273 1148 261 1176 261"><title>Refund ledger entry leads to Notes for refund-ledger-q7wd: implements</title></path>
+<polygon class="flow-graph__arrow" points="1167,266 1176,261 1167,256"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow1840-work/refund-ledger-q7wd" data-to="flow1840-verdicts/refund-ledger-q7wd">
+<path class="flow-graph__edge" d="M1120 288 C1148 288 1148 307 1176 307 C1264 307 1264 307 1352 307 C1380 307 1380 307 1408 307"><title>Refund ledger entry leads to Verdict of refund-ledger-q7wd: validates</title></path>
+<polygon class="flow-graph__arrow" points="1399,312 1408,307 1399,302"/>
+</g>
+</g>
+<a class="flow-graph__node" id="flow1840-research/refund-sources-4hki" data-twin="flow-research/refund-sources-4hki" href="/flow/?focus=research/refund-sources-4hki#flow-research/refund-sources-4hki" data-keep-place data-box="document" data-tone="attention">
+<title>Research: Refund sources. 1 open question. Focus on the document.</title>
+<rect class="flow-graph__box" x="16" y="176" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="24" y="194">Refund sources</text>
+<text class="flow-graph__state" x="24" y="211">1 open question</text>
+</a>
+<a class="flow-graph__node" id="flow1840-decisions/ledger-owner-m3ab" data-twin="flow-decisions/ledger-owner-m3ab" href="/flow/?focus=decisions/ledger-owner-m3ab#flow-decisions/ledger-owner-m3ab" data-keep-place data-box="document" data-tone="attention">
+<title>Decision: Owner of the refund ledger entries. open. Focus on the document.</title>
+<rect class="flow-graph__box" x="248" y="100" width="176" height="61" rx="6"/>
+<text class="flow-graph__title" x="256" y="118">Owner of the refund ledger</text>
+<text class="flow-graph__title" x="256" y="133">entries</text>
+<text class="flow-graph__state" x="256" y="150">open</text>
+</a>
+<a class="flow-graph__node" id="flow1840-decisions/refund-window-7k2f" data-twin="flow-decisions/refund-window-7k2f" href="/flow/?focus=decisions/refund-window-7k2f#flow-decisions/refund-window-7k2f" data-keep-place data-box="document" data-tone="positive">
+<title>Decision: Refund within one day. settled. Focus on the document.</title>
+<rect class="flow-graph__box" x="248" y="176" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="256" y="194">Refund within one day</text>
+<text class="flow-graph__state" x="256" y="211">settled</text>
+</a>
+<a class="flow-graph__node" id="flow1840-plan" data-twin="flow-plan" href="/flow/?focus=plan#flow-plan" data-keep-place data-box="document" data-tone="positive">
+<title>Plan: Order refunds. verified. Focus on the document.</title>
+<rect class="flow-graph__box" x="480" y="70" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="488" y="88">Order refunds</text>
+<text class="flow-graph__state" x="488" y="105">verified</text>
+</a>
+<a class="flow-graph__node" id="flow1840-critiques/refund-plan-phue" data-twin="flow-critiques/refund-plan-phue" href="/flow/?focus=critiques/refund-plan-phue#flow-critiques/refund-plan-phue" data-keep-place data-box="document" data-tone="attention">
+<title>Critique: Refund plan, round one. 1 open finding. Focus on the document.</title>
+<rect class="flow-graph__box" x="712" y="70" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="720" y="88">Refund plan, round one</text>
+<text class="flow-graph__state" x="720" y="105">1 open finding</text>
+</a>
+<a class="flow-graph__node" id="flow1840-work/refund-api-k3ne" data-twin="flow-work/refund-api-k3ne" href="/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne" data-keep-place data-box="document" data-tone="attention">
+<title>Work item: Refund API. to validate. Focus on the document.</title>
+<rect class="flow-graph__box" x="944" y="176" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="952" y="194">Refund API</text>
+<text class="flow-graph__state" x="952" y="211">to validate</text>
+</a>
+<a class="flow-graph__node" id="flow1840-work/refund-email-c5rt" data-twin="flow-work/refund-email-c5rt" href="/flow/?focus=work/refund-email-c5rt#flow-work/refund-email-c5rt" data-keep-place data-box="document" data-tone="attention">
+<title>Work item: Refund email. to deliver. Focus on the document.</title>
+<rect class="flow-graph__box" x="944" y="46" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="952" y="64">Refund email</text>
+<text class="flow-graph__state" x="952" y="81">to deliver</text>
+</a>
+<a class="flow-graph__node" id="flow1840-work/refund-ledger-q7wd" data-twin="flow-work/refund-ledger-q7wd" href="/flow/?focus=work/refund-ledger-q7wd#flow-work/refund-ledger-q7wd" data-keep-place data-box="document" data-tone="risk">
+<title>Work item: Refund ledger entry. failing. 1 link in this phase. Focus on the document.</title>
+<rect class="flow-graph__box" x="944" y="258" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="952" y="276">Refund ledger entry</text>
+<text class="flow-graph__state" x="952" y="293">failing</text>
+</a>
+<a class="flow-graph__node" id="flow1840-work/refund-report-x4dn" data-twin="flow-work/refund-report-x4dn" href="/flow/?focus=work/refund-report-x4dn#flow-work/refund-report-x4dn" data-keep-place data-box="document" data-tone="neutral">
+<title>Work item: Refund report. waiting. Focus on the document.</title>
+<rect class="flow-graph__box" x="944" y="109" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="952" y="127">Refund report</text>
+<text class="flow-graph__state" x="952" y="144">waiting</text>
+</a>
+<a class="flow-graph__node" id="flow1840-implementation/refund-api-k3ne/notes" data-twin="flow-implementation/refund-api-k3ne/notes" href="/flow/?focus=implementation/refund-api-k3ne/notes#flow-implementation/refund-api-k3ne/notes" data-keep-place data-box="document" data-tone="positive">
+<title>Implementation notes: Notes for refund-api-k3ne. done. Focus on the document.</title>
+<rect class="flow-graph__box" x="1176" y="153" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="1184" y="171">Notes for refund-api-k3ne</text>
+<text class="flow-graph__state" x="1184" y="188">done</text>
+</a>
+<a class="flow-graph__node" id="flow1840-implementation/refund-email-c5rt/notes" data-twin="flow-implementation/refund-email-c5rt/notes" href="/flow/?focus=implementation/refund-email-c5rt/notes#flow-implementation/refund-email-c5rt/notes" data-keep-place data-box="document" data-tone="positive">
+<title>Implementation notes: Notes for refund-email-c5rt. done. Focus on the document.</title>
+<rect class="flow-graph__box" x="1176" y="16" width="176" height="61" rx="6"/>
+<text class="flow-graph__title" x="1184" y="34">Notes for</text>
+<text class="flow-graph__title" x="1184" y="49">refund-email-c5rt</text>
+<text class="flow-graph__state" x="1184" y="66">done</text>
+</a>
+<a class="flow-graph__node" id="flow1840-implementation/refund-ledger-q7wd/notes" data-twin="flow-implementation/refund-ledger-q7wd/notes" href="/flow/?focus=implementation/refund-ledger-q7wd/notes#flow-implementation/refund-ledger-q7wd/notes" data-keep-place data-box="document" data-tone="positive">
+<title>Implementation notes: Notes for refund-ledger-q7wd. done. Focus on the document.</title>
+<rect class="flow-graph__box" x="1176" y="231" width="176" height="61" rx="6"/>
+<text class="flow-graph__title" x="1184" y="249">Notes for</text>
+<text class="flow-graph__title" x="1184" y="264">refund-ledger-q7wd</text>
+<text class="flow-graph__state" x="1184" y="281">done</text>
+</a>
+<a class="flow-graph__node" id="flow1840-verdicts/refund-api-k3ne" data-twin="flow-verdicts/refund-api-k3ne" href="/flow/?focus=verdicts/refund-api-k3ne#flow-verdicts/refund-api-k3ne" data-keep-place data-box="document" data-tone="attention">
+<title>Verdict: Verdict of refund-api-k3ne. self-checked. Focus on the document.</title>
+<rect class="flow-graph__box" x="1408" y="192" width="176" height="46" rx="6"/>
+<text class="flow-graph__title" x="1416" y="210">Verdict of refund-api-k3ne</text>
+<text class="flow-graph__state" x="1416" y="227">self-checked</text>
+</a>
+<a class="flow-graph__node" id="flow1840-verdicts/refund-email-c5rt" data-twin="flow-verdicts/refund-email-c5rt" href="/flow/?focus=verdicts/refund-email-c5rt#flow-verdicts/refund-email-c5rt" data-keep-place data-box="document" data-tone="positive">
+<title>Verdict: Verdict of refund-email-c5rt. passed. Focus on the document.</title>
+<rect class="flow-graph__box" x="1408" y="62" width="176" height="61" rx="6"/>
+<text class="flow-graph__title" x="1416" y="80">Verdict of</text>
+<text class="flow-graph__title" x="1416" y="95">refund-email-c5rt</text>
+<text class="flow-graph__state" x="1416" y="112">passed</text>
+</a>
+<a class="flow-graph__node" id="flow1840-verdicts/refund-ledger-q7wd" data-twin="flow-verdicts/refund-ledger-q7wd" href="/flow/?focus=verdicts/refund-ledger-q7wd#flow-verdicts/refund-ledger-q7wd" data-keep-place data-box="document" data-tone="risk">
+<title>Verdict: Verdict of refund-ledger-q7wd. failing. Focus on the document.</title>
+<rect class="flow-graph__box" x="1408" y="277" width="176" height="61" rx="6"/>
+<text class="flow-graph__title" x="1416" y="295">Verdict of</text>
+<text class="flow-graph__title" x="1416" y="310">refund-ledger-q7wd</text>
+<text class="flow-graph__state" x="1416" y="327">failing</text>
+</a>
+</svg>
+</div>
+</div>
 </div>
 <div class="flow-legend">
 <ul class="flow-legend__list" aria-label="Key of the drawing">
@@ -352,14 +821,13 @@
 </ul>
 </details>
 </div>
-</figure>
-<details class="flow-list disclosure" id="flow-links" aria-labelledby="flow-list-title">
+</div>
+<details class="flow-list disclosure" id="flow-links" aria-labelledby="flow-list-title" open data-open-narrow>
 <summary class="disclosure__summary flow-list__summary" id="flow-list"><h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2> <span class="flow-list__size">15 boxes, 10 lines</span></summary>
 <section class="flow-list__column" aria-labelledby="flow-list-0">
 <h3 class="flow-list__heading" id="flow-list-0">Research</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/research/refund-sources-4hki">Refund sources</a> <span class="flow-list__kind">Research</span> <span class="flow-list__state"><span class="badge badge--blue">1 open question</span></span> <a class="flow-list__action" href="/flow/?focus=research/refund-sources-4hki#flow-research/refund-sources-4hki" data-keep-place>Focus<span class="visually-hidden"> on Refund sources</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/research/refund-sources-4hki">Refund sources</a> <span class="flow-list__kind">Research</span> <span class="flow-list__state"><span class="badge badge--blue">1 open question</span></span> <a class="flow-list__action" href="/flow/?focus=research/refund-sources-4hki#flow-research/refund-sources-4hki" data-keep-place>Focus<span class="visually-hidden"> on Refund sources</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/refund-window-7k2f">Refund within one day</a>: answers; refund-window.</li>
 </ul>
@@ -369,14 +837,12 @@
 <section class="flow-list__column" aria-labelledby="flow-list-1">
 <h3 class="flow-list__heading" id="flow-list-1">Decisions</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--blue">open</span></span> <a class="flow-list__action" href="/flow/?focus=decisions/ledger-owner-m3ab#flow-decisions/ledger-owner-m3ab" data-keep-place>Focus<span class="visually-hidden"> on Owner of the refund ledger entries</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--blue">open</span></span> <a class="flow-list__action" href="/flow/?focus=decisions/ledger-owner-m3ab#flow-decisions/ledger-owner-m3ab" data-keep-place>Focus<span class="visually-hidden"> on Owner of the refund ledger entries</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/work/refund-report-x4dn">Refund report</a>: waits on.</li>
 </ul>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/decisions/refund-window-7k2f">Refund within one day</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?focus=decisions/refund-window-7k2f#flow-decisions/refund-window-7k2f" data-keep-place>Focus<span class="visually-hidden"> on Refund within one day</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/decisions/refund-window-7k2f">Refund within one day</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?focus=decisions/refund-window-7k2f#flow-decisions/refund-window-7k2f" data-keep-place>Focus<span class="visually-hidden"> on Refund within one day</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/work/refund-api-k3ne">Refund API</a>: applies.</li>
 </ul>
@@ -386,8 +852,7 @@
 <section class="flow-list__column" aria-labelledby="flow-list-2">
 <h3 class="flow-list__heading" id="flow-list-2">Plan</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/plan">Order refunds</a> <span class="flow-list__kind">Plan</span> <span class="flow-list__state"><span class="badge badge--green">verified</span></span> <a class="flow-list__action" href="/flow/?focus=plan#flow-plan" data-keep-place>Focus<span class="visually-hidden"> on Order refunds</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/plan">Order refunds</a> <span class="flow-list__kind">Plan</span> <span class="flow-list__state"><span class="badge badge--green">verified</span></span> <a class="flow-list__action" href="/flow/?focus=plan#flow-plan" data-keep-place>Focus<span class="visually-hidden"> on Order refunds</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/critiques/refund-plan-phue">Refund plan, round one</a>: reviews.</li>
 </ul>
@@ -397,30 +862,26 @@
 <section class="flow-list__column" aria-labelledby="flow-list-3">
 <h3 class="flow-list__heading" id="flow-list-3">Critiques</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/critiques/refund-plan-phue">Refund plan, round one</a> <span class="flow-list__kind">Critique</span> <span class="flow-list__state"><span class="badge badge--blue">1 open finding</span></span> <a class="flow-list__action" href="/flow/?focus=critiques/refund-plan-phue#flow-critiques/refund-plan-phue" data-keep-place>Focus<span class="visually-hidden"> on Refund plan, round one</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/critiques/refund-plan-phue">Refund plan, round one</a> <span class="flow-list__kind">Critique</span> <span class="flow-list__state"><span class="badge badge--blue">1 open finding</span></span> <a class="flow-list__action" href="/flow/?focus=critiques/refund-plan-phue#flow-critiques/refund-plan-phue" data-keep-place>Focus<span class="visually-hidden"> on Refund plan, round one</span></a></p>
 </li>
 </ul>
 </section>
 <section class="flow-list__column" aria-labelledby="flow-list-4">
 <h3 class="flow-list__heading" id="flow-list-4">Work</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/work/refund-api-k3ne">Refund API</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to validate</span></span> <a class="flow-list__action" href="/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne" data-keep-place>Focus<span class="visually-hidden"> on Refund API</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/work/refund-api-k3ne">Refund API</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to validate</span></span> <a class="flow-list__action" href="/flow/?focus=work/refund-api-k3ne#flow-work/refund-api-k3ne" data-keep-place>Focus<span class="visually-hidden"> on Refund API</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/implementation/refund-api-k3ne/notes">Notes for refund-api-k3ne</a>: implements.</li>
 <li class="flow-list__link">Leads to <a href="/verdicts/refund-api-k3ne">Verdict of refund-api-k3ne</a>: validates.</li>
 </ul>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/work/refund-email-c5rt">Refund email</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to deliver</span></span> <a class="flow-list__action" href="/flow/?focus=work/refund-email-c5rt#flow-work/refund-email-c5rt" data-keep-place>Focus<span class="visually-hidden"> on Refund email</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/work/refund-email-c5rt">Refund email</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to deliver</span></span> <a class="flow-list__action" href="/flow/?focus=work/refund-email-c5rt#flow-work/refund-email-c5rt" data-keep-place>Focus<span class="visually-hidden"> on Refund email</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/implementation/refund-email-c5rt/notes">Notes for refund-email-c5rt</a>: implements.</li>
 <li class="flow-list__link">Leads to <a href="/verdicts/refund-email-c5rt">Verdict of refund-email-c5rt</a>: validates.</li>
 </ul>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--red">failing</span></span> <a class="flow-list__action" href="/flow/?focus=work/refund-ledger-q7wd#flow-work/refund-ledger-q7wd" data-keep-place>Focus<span class="visually-hidden"> on Refund ledger entry</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/work/refund-ledger-q7wd">Refund ledger entry</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--red">failing</span></span> <a class="flow-list__action" href="/flow/?focus=work/refund-ledger-q7wd#flow-work/refund-ledger-q7wd" data-keep-place>Focus<span class="visually-hidden"> on Refund ledger entry</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/work/refund-report-x4dn">Refund report</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/implementation/refund-ledger-q7wd/notes">Notes for refund-ledger-q7wd</a>: implements.</li>
@@ -428,40 +889,34 @@
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/work/refund-report-x4dn">Refund report</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge">waiting</span></span> <a class="flow-list__action" href="/flow/?focus=work/refund-report-x4dn#flow-work/refund-report-x4dn" data-keep-place>Focus<span class="visually-hidden"> on Refund report</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/work/refund-report-x4dn">Refund report</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge">waiting</span></span> <a class="flow-list__action" href="/flow/?focus=work/refund-report-x4dn#flow-work/refund-report-x4dn" data-keep-place>Focus<span class="visually-hidden"> on Refund report</span></a></p>
 </li>
 </ul>
 </section>
 <section class="flow-list__column" aria-labelledby="flow-list-5">
 <h3 class="flow-list__heading" id="flow-list-5">Implementation notes</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/implementation/refund-api-k3ne/notes">Notes for refund-api-k3ne</a> <span class="flow-list__kind">Implementation notes</span> <span class="flow-list__state"><span class="badge badge--green">done</span></span> <a class="flow-list__action" href="/flow/?focus=implementation/refund-api-k3ne/notes#flow-implementation/refund-api-k3ne/notes" data-keep-place>Focus<span class="visually-hidden"> on Notes for refund-api-k3ne</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/implementation/refund-api-k3ne/notes">Notes for refund-api-k3ne</a> <span class="flow-list__kind">Implementation notes</span> <span class="flow-list__state"><span class="badge badge--green">done</span></span> <a class="flow-list__action" href="/flow/?focus=implementation/refund-api-k3ne/notes#flow-implementation/refund-api-k3ne/notes" data-keep-place>Focus<span class="visually-hidden"> on Notes for refund-api-k3ne</span></a></p>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/implementation/refund-email-c5rt/notes">Notes for refund-email-c5rt</a> <span class="flow-list__kind">Implementation notes</span> <span class="flow-list__state"><span class="badge badge--green">done</span></span> <a class="flow-list__action" href="/flow/?focus=implementation/refund-email-c5rt/notes#flow-implementation/refund-email-c5rt/notes" data-keep-place>Focus<span class="visually-hidden"> on Notes for refund-email-c5rt</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/implementation/refund-email-c5rt/notes">Notes for refund-email-c5rt</a> <span class="flow-list__kind">Implementation notes</span> <span class="flow-list__state"><span class="badge badge--green">done</span></span> <a class="flow-list__action" href="/flow/?focus=implementation/refund-email-c5rt/notes#flow-implementation/refund-email-c5rt/notes" data-keep-place>Focus<span class="visually-hidden"> on Notes for refund-email-c5rt</span></a></p>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/implementation/refund-ledger-q7wd/notes">Notes for refund-ledger-q7wd</a> <span class="flow-list__kind">Implementation notes</span> <span class="flow-list__state"><span class="badge badge--green">done</span></span> <a class="flow-list__action" href="/flow/?focus=implementation/refund-ledger-q7wd/notes#flow-implementation/refund-ledger-q7wd/notes" data-keep-place>Focus<span class="visually-hidden"> on Notes for refund-ledger-q7wd</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/implementation/refund-ledger-q7wd/notes">Notes for refund-ledger-q7wd</a> <span class="flow-list__kind">Implementation notes</span> <span class="flow-list__state"><span class="badge badge--green">done</span></span> <a class="flow-list__action" href="/flow/?focus=implementation/refund-ledger-q7wd/notes#flow-implementation/refund-ledger-q7wd/notes" data-keep-place>Focus<span class="visually-hidden"> on Notes for refund-ledger-q7wd</span></a></p>
 </li>
 </ul>
 </section>
 <section class="flow-list__column" aria-labelledby="flow-list-6">
 <h3 class="flow-list__heading" id="flow-list-6">Verdicts</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/verdicts/refund-api-k3ne">Verdict of refund-api-k3ne</a> <span class="flow-list__kind">Verdict</span> <span class="flow-list__state"><span class="badge badge--blue">self-checked</span></span> <a class="flow-list__action" href="/flow/?focus=verdicts/refund-api-k3ne#flow-verdicts/refund-api-k3ne" data-keep-place>Focus<span class="visually-hidden"> on Verdict of refund-api-k3ne</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/verdicts/refund-api-k3ne">Verdict of refund-api-k3ne</a> <span class="flow-list__kind">Verdict</span> <span class="flow-list__state"><span class="badge badge--blue">self-checked</span></span> <a class="flow-list__action" href="/flow/?focus=verdicts/refund-api-k3ne#flow-verdicts/refund-api-k3ne" data-keep-place>Focus<span class="visually-hidden"> on Verdict of refund-api-k3ne</span></a></p>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/verdicts/refund-email-c5rt">Verdict of refund-email-c5rt</a> <span class="flow-list__kind">Verdict</span> <span class="flow-list__state"><span class="badge badge--green">passed</span></span> <a class="flow-list__action" href="/flow/?focus=verdicts/refund-email-c5rt#flow-verdicts/refund-email-c5rt" data-keep-place>Focus<span class="visually-hidden"> on Verdict of refund-email-c5rt</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/verdicts/refund-email-c5rt">Verdict of refund-email-c5rt</a> <span class="flow-list__kind">Verdict</span> <span class="flow-list__state"><span class="badge badge--green">passed</span></span> <a class="flow-list__action" href="/flow/?focus=verdicts/refund-email-c5rt#flow-verdicts/refund-email-c5rt" data-keep-place>Focus<span class="visually-hidden"> on Verdict of refund-email-c5rt</span></a></p>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/verdicts/refund-ledger-q7wd">Verdict of refund-ledger-q7wd</a> <span class="flow-list__kind">Verdict</span> <span class="flow-list__state"><span class="badge badge--red">failing</span></span> <a class="flow-list__action" href="/flow/?focus=verdicts/refund-ledger-q7wd#flow-verdicts/refund-ledger-q7wd" data-keep-place>Focus<span class="visually-hidden"> on Verdict of refund-ledger-q7wd</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/verdicts/refund-ledger-q7wd">Verdict of refund-ledger-q7wd</a> <span class="flow-list__kind">Verdict</span> <span class="flow-list__state"><span class="badge badge--red">failing</span></span> <a class="flow-list__action" href="/flow/?focus=verdicts/refund-ledger-q7wd#flow-verdicts/refund-ledger-q7wd" data-keep-place>Focus<span class="visually-hidden"> on Verdict of refund-ledger-q7wd</span></a></p>
 </li>
 </ul>
 </section>
 </details>
+</figure>
 </main>
 </div>
 <footer class="page-footer">

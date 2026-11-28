@@ -11,6 +11,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
@@ -23,9 +24,11 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
 </head>
@@ -84,22 +87,22 @@
 </ol>
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#findings-of-critique" data-script-owns="aria-current"><span class="sidebar-nav__text">Findings</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#findings-of-critique" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Findings</span></a></li>
 <li class="sidebar-nav__item"><details class="sidebar-nav__fold" id="outline-findings-high" open>
 <summary class="sidebar-nav__link sidebar-nav__link--nested sidebar-nav__summary"><span class="sidebar-nav__text">high</span><span class="sidebar-nav__count">1</span></summary>
 <ul class="sidebar-nav__list">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--folded" href="#finding-text-f1" data-script-owns="aria-current"><span class="sidebar-nav__text"><code class="sidebar-nav__key">f1</code> The refund window has no owner</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--folded" href="#finding-text-f1" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text"><code class="sidebar-nav__key">f1</code> The refund window has no owner</span></a></li>
 </ul>
 </details></li>
 <li class="sidebar-nav__item"><details class="sidebar-nav__fold" id="outline-findings-medium" open>
 <summary class="sidebar-nav__link sidebar-nav__link--nested sidebar-nav__summary"><span class="sidebar-nav__text">medium</span><span class="sidebar-nav__count">1</span></summary>
 <ul class="sidebar-nav__list">
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--folded" href="#finding-text-f2" data-script-owns="aria-current"><span class="sidebar-nav__text"><code class="sidebar-nav__key">f2</code> A double refund is possible</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--folded" href="#finding-text-f2" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text"><code class="sidebar-nav__key">f2</code> A double refund is possible</span></a></li>
 </ul>
 </details></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description" data-script-owns="aria-current"><span class="sidebar-nav__text">Text</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-findings" data-script-owns="aria-current"><span class="sidebar-nav__text">Findings</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record" data-script-owns="aria-current"><span class="sidebar-nav__text">About this document</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#description" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Text</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--nested" href="#section-findings" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Findings</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#record" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">About this document</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">

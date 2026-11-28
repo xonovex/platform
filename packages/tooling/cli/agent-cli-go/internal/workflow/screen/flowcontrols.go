@@ -182,10 +182,10 @@ func (f flowBuilder) focus() *FlowFocus {
 	box := f.boxes[s.boxOf[key]]
 	var parts []string
 	if s.view.Around != route.AroundDown {
-		parts = append(parts, itoa(s.upstream)+" upstream")
+		parts = append(parts, itoa(len(s.upstream))+" upstream")
 	}
 	if s.view.Around != route.AroundUp {
-		parts = append(parts, itoa(s.downstream)+" downstream")
+		parts = append(parts, itoa(len(s.downstream))+" downstream")
 	}
 	off := len(s.visible) - len(s.path)
 	if s.view.DimRest {
@@ -194,6 +194,20 @@ func (f flowBuilder) focus() *FlowFocus {
 		parts = append(parts, itoa(off)+" hidden")
 	}
 	out := &FlowFocus{Box: box, Page: link("Open the document", box.Href), Counts: strings.Join(parts, ", ")}
+	for _, side := range []struct {
+		title string
+		keys  map[string]bool
+	}{{"Leads to it", s.upstream}, {"Follows from it", s.downstream}} {
+		var boxes []FlowBox
+		for i, b := range s.boxes {
+			if side.keys[b.key] {
+				boxes = append(boxes, f.boxes[i])
+			}
+		}
+		if len(boxes) > 0 {
+			out.Sides = append(out.Sides, FlowSide{Title: side.title, Boxes: boxes})
+		}
+	}
 	around, steps, rest := ControlRow{Label: "Around", Choice: true}, ControlRow{Label: "Steps", Choice: true}, ControlRow{Label: "Rest", Choice: true}
 	for _, a := range []struct {
 		around route.Around

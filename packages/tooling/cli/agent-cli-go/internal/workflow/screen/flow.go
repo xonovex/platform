@@ -54,34 +54,50 @@ type Control struct {
 
 // FlowFocus is the panel of a focus view: the focused document, its page,
 // how many documents its path holds on each side and how many the view hides
-// or dims, the rows of the options of the path (around, steps and rest) and
-// the link that clears the focus.
+// or dims, the sides of the path that hold a document, the rows of the
+// options of the path (around, steps and rest) and the link that clears the
+// focus.
 type FlowFocus struct {
 	Box     FlowBox
 	Page    Value
 	Counts  string
+	Sides   []FlowSide
 	Options []ControlRow
 	Clear   Value
 }
 
-// FlowGraph is the drawing of a view: its caption, the size of its text, its
-// size, the height of the column titles above the boxes, the bands of the
-// columns, the clusters of the work packages, the boxes and the lines. The
-// layout of the boxes, clusters and lines starts below the column titles.
-// Fits reports that the drawing is no wider than the width it is fitted to.
-// MarkRadius is the radius of the unfold mark of a group box.
+// FlowSide is one side of the path of a focus: its title and the boxes of
+// its documents, in the order of the phases.
+type FlowSide struct {
+	Title string
+	Boxes []FlowBox
+}
+
+// FlowGraph is the drawing of a view: its caption, the height of the heads
+// of the columns, the radius of the unfold mark of a group box, and its
+// sheets from the one for the least width. A view without a box has no
+// sheet.
 type FlowGraph struct {
 	Caption    string
-	FontSize   int
-	Fits       bool
-	Width      int
-	Height     int
 	Head       int
 	MarkRadius int
-	Bands      []FlowBand
-	Clusters   []FlowCluster
-	Boxes      []FlowBox
-	Lines      []FlowLine
+	Sheets     []FlowSheet
+}
+
+// FlowSheet is the drawing in one layout: the widths of flowWidths that it
+// serves, whether it is no wider than the least of them, the size of its
+// text, its size without the heads of the columns, the bands of the columns,
+// the clusters of the work packages, the boxes and the lines.
+type FlowSheet struct {
+	Widths   []int
+	Fits     bool
+	FontSize int
+	Width    int
+	Height   int
+	Bands    []FlowBand
+	Clusters []FlowCluster
+	Boxes    []FlowBox
+	Lines    []FlowLine
 }
 
 // FlowBand is one column of the drawing: the element ID of its head, its
@@ -131,7 +147,8 @@ const (
 )
 
 // FlowBox is one box of the drawing. Key names it in the view, Anchor is its
-// element ID. Href leads to the page of the document, or to the view with the
+// element ID, and Twin is the element ID of the same box in the sheet of the
+// least width, which the links to the box name: empty in that sheet. Href leads to the page of the document, or to the view with the
 // group unfolded, and FocusAt to the view focused on the document. Action is
 // where the box leads in the drawing: the focus view of a document, the page
 // of the focused document or of the close-out of a seed, or the view with the
@@ -147,6 +164,7 @@ const (
 type FlowBox struct {
 	Key     string
 	Anchor  string
+	Twin    string
 	Kind    BoxKind
 	Eyebrow string
 	Label   string
@@ -178,13 +196,15 @@ type FlowShare struct {
 	Height int
 }
 
-// FlowLine is one line of the drawing: the keys of its boxes, the family of
-// its links, their kinds and their number, the count that it shows, its
-// title, whether it lies on the path of the focus or in its rest, and its
-// route.
+// FlowLine is one line of the drawing: the keys of its boxes and their
+// element IDs in its sheet, the family of its links, their kinds and their
+// number, the count that it shows, its title, whether it lies on the path of
+// the focus or in its rest, and its route.
 type FlowLine struct {
 	From   string
 	To     string
+	FromAt string
+	ToAt   string
 	Family route.LinkFamily
 	Kinds  []string
 	Count  int
@@ -247,13 +267,16 @@ type FlowLeads struct {
 	Inside bool
 }
 
+// flowWidths are the widths that a drawing aims to stay within, one sheet for
+// each: the box of the drawing in a window of 1280px, of 1600px and of 1920px
+// with a scroll bar. The boxes and the gaps shrink from their most to their
+// least size until the layers fit the width. The styles of the page show the
+// sheet of the widest of them that the box of the drawing holds, and the
+// sheet of the least in a narrower box.
+var flowWidths = []int{1212, 1520, 1840}
+
 // The sizes of the drawing of the flow, in pixels.
 const (
-	// flowFit is the width the drawing aims to stay within: the content of
-	// the page in a window of 1280px with a scroll bar, less the border of
-	// the card. The boxes and the gaps shrink from their most to their least
-	// size until the layers fit.
-	flowFit         = 1212
 	flowBoxWidth    = 176
 	flowMinBoxWidth = 96
 	flowLayerGap    = 56
@@ -331,10 +354,10 @@ func (s site) flowPage(b *bundle, view route.FlowView) (content, bool) {
 		f.boxes[i] = f.box(i)
 	}
 	page.Graph = f.graph()
-	page.Legend = f.legend(len(page.Graph.Clusters) > 0)
+	page.Legend = f.legend()
 	page.Hidden = f.hidden()
 	page.List = f.list()
-	page.Size = count(len(page.Graph.Boxes), "box", "boxes") + ", " + count(len(page.Graph.Lines), "line", "lines")
+	page.Size = count(len(f.boxes), "box", "boxes") + ", " + count(len(sel.drawnLines()), "line", "lines")
 	if sel.view.Focus != "" {
 		page.Focus = f.focus()
 	}

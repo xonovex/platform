@@ -4,7 +4,14 @@
    shows the navigation in the page, so the button has nothing to open. */
 .nav-toggle {
   flex: none;
-  margin-inline-start: calc(-1 * var(--sp-2));
+}
+
+/* Below 960px the button starts in the gutter, so the header keeps the title
+   and its tools in one row on a phone. */
+@media (max-width: 959.98px) {
+  .nav-toggle {
+    margin-inline-start: calc(-1 * var(--sp-2));
+  }
 }
 
 @media (min-width: 960px) {

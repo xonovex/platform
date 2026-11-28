@@ -51,6 +51,17 @@
   max-width: var(--measure);
 }
 
+/* A page with the wide layout has a wider container, for the header, the
+   layout and the footer alike, so their ends stand in one line at every
+   width of the window. */
+:root {
+  --wide-container: calc(1.8 * var(--container));
+}
+
+body:has(> .layout--wide) {
+  --container: var(--wide-container);
+}
+
 .layout__banners {
   display: flex;
   grid-column: 1 / -1;

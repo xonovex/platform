@@ -1,8 +1,10 @@
-/* The phases of the drawing as one row of steps. Each step scrolls the
-   drawing to its column, so the row shows where the drawing is wider than
-   the window: below 1280px, and above it for a drawing that does not fit. */
+/* The phases of a sheet of the drawing as one row of steps above it. Each
+   step scrolls the sheet to its column, so the row shows where the sheet
+   scrolls: in a card narrower than the least width of a drawing, and in a
+   wider card for a sheet that does not fit. */
 .flow-phases {
-  margin: 0 0 var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--border);
 }
 
 .flow-phases__list {
@@ -68,8 +70,8 @@
   }
 }
 
-@media (min-width: 1280px) {
-  .flow-phases[data-fits="true"] {
+@container flow (min-width: 1212px) {
+  [data-fits="true"] > .flow-phases {
     display: none;
   }
 }

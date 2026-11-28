@@ -11,6 +11,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
@@ -23,9 +24,11 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
 </head>
@@ -66,9 +69,9 @@
 <nav class="layout__nav sidebar-nav sidebar-nav--column" id="site-nav" popover aria-label="On this page" data-nav="column">
 <h2 class="sidebar-nav__heading" id="nav-page">On this page</h2>
 <ul class="sidebar-nav__list" aria-labelledby="nav-page" data-outline>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#changes" data-script-owns="aria-current"><span class="sidebar-nav__text">Changes</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap-findings" data-script-owns="aria-current"><span class="sidebar-nav__text">Roadmap findings</span></a></li>
-<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap" data-script-owns="aria-current"><span class="sidebar-nav__text">Roadmap</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#changes" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Changes</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap-findings" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Roadmap findings</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link" href="#roadmap" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">Roadmap</span></a></li>
 </ul>
 </nav>
 <main class="layout__main" id="main" tabindex="-1">

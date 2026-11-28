@@ -4,6 +4,7 @@ import {
   choicesText,
   chosen,
   isOpen,
+  startsOpen,
   storedChoices,
 } from "../../../../internal/workflow/html/assets/js/core/disclosure.js";
 
@@ -43,6 +44,21 @@ describe("a choice of the reader", () => {
     const after = chosen(before, "details", false);
     expect(before.get("details")).toBe(true);
     expect(after.get("details")).toBe(false);
+  });
+});
+
+describe("the start of a disclosure", () => {
+  it("is the state of the server", () => {
+    for (const narrow of [true, false]) {
+      expect(startsOpen(true, false, narrow)).toBe(true);
+      expect(startsOpen(false, false, narrow)).toBe(false);
+    }
+  });
+
+  it("is closed in a wide window for a disclosure of a narrow window", () => {
+    expect(startsOpen(true, true, true)).toBe(true);
+    expect(startsOpen(true, true, false)).toBe(false);
+    expect(startsOpen(false, true, true)).toBe(false);
   });
 });
 

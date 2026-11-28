@@ -11,6 +11,7 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
@@ -23,9 +24,11 @@
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/neighbors.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
 <link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
 <script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
 </head>
@@ -94,15 +97,6 @@
 <p class="page-head__lead">8 current documents in 5 phases, with 4 links.</p>
 </header>
 
-<nav class="flow-phases" data-fits="true" aria-label="Phases of the drawing">
-<ol class="flow-phases__list">
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3adecisions">Decisions <span class="flow-phases__count">1</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aplan">Plan <span class="flow-phases__count">1</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3awork">Work <span class="flow-phases__count">4</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aimplementation">Implementation notes <span class="flow-phases__count">1</span></a></li>
-<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3averdicts">Verdicts <span class="flow-phases__count">1</span></a></li>
-</ol>
-</nav>
 <figure class="flow-graph" aria-labelledby="flow-graph-caption">
 <div class="flow-graph__head">
 <details class="flow-graph__view disclosure" id="flow-view">
@@ -148,14 +142,27 @@
 </div>
 <a class="flow-graph__skip" href="#flow-list">Skip the drawing to the list of links</a>
 <figcaption class="flow-graph__caption visually-hidden" id="flow-graph-caption">Flow of the documents</figcaption>
-<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="Flow of the documents. The list below gives every link in words.">
-<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="1136" height="370" viewBox="0 0 1136 370" font-size="12">
+<div class="flow-graph__picture">
+<div class="flow-graph__sheet" data-widths="1212 1520 1840" data-fits="true">
+<nav class="flow-phases" aria-label="Phases of the drawing">
+<ol class="flow-phases__list">
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3adecisions">Decisions <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aplan">Plan <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3awork">Work <span class="flow-phases__count">4</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3aimplementation">Implementation notes <span class="flow-phases__count">1</span></a></li>
+<li class="flow-phases__step"><a class="flow-phases__link" href="#flow-column%3averdicts">Verdicts <span class="flow-phases__count">1</span></a></li>
+</ol>
+</nav>
+<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="Flow of the documents. The list of links gives every link in words.">
+<div class="flow-graph__heads">
+<svg class="flow-graph__frame" width="1704" height="66" viewBox="0 0 1136 44" aria-hidden="true"></svg>
+<svg class="flow-graph__strip" role="group" aria-label="Phases" width="1136" height="44" viewBox="0 0 1136 44" font-size="12">
 <g aria-hidden="true">
-<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="220" height="370"/>
-<rect class="flow-graph__band" data-alternate="true" x="220" y="0" width="232" height="370"/>
-<rect class="flow-graph__band" data-alternate="false" x="452" y="0" width="232" height="370"/>
-<rect class="flow-graph__band" data-alternate="true" x="684" y="0" width="232" height="370"/>
-<rect class="flow-graph__band" data-alternate="false" x="916" y="0" width="220" height="370"/>
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="220" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="220" y="0" width="232" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="452" y="0" width="232" height="44"/>
+<rect class="flow-graph__band" data-alternate="true" x="684" y="0" width="232" height="44"/>
+<rect class="flow-graph__band" data-alternate="false" x="916" y="0" width="220" height="44"/>
 </g>
 <g class="flow-graph__column" id="flow-column:decisions">
 <rect class="flow-graph__column-area" x="0" y="0" width="220" height="44"/>
@@ -182,7 +189,18 @@
 <rect class="flow-graph__column-area" x="916" y="0" width="220" height="44"/>
 <text class="flow-graph__column-title"><tspan x="926" y="18">Verdicts <tspan class="flow-graph__column-count">1</tspan></tspan></text>
 </g>
-<g transform="translate(0 44)">
+</svg>
+</div>
+<div class="flow-graph__plate">
+<svg class="flow-graph__frame" width="1704" height="489" viewBox="0 0 1136 326" aria-hidden="true"></svg>
+<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="1136" height="326" viewBox="0 0 1136 326" font-size="12" data-neighbors>
+<g aria-hidden="true">
+<rect class="flow-graph__band" data-alternate="false" x="0" y="0" width="220" height="326"/>
+<rect class="flow-graph__band" data-alternate="true" x="220" y="0" width="232" height="326"/>
+<rect class="flow-graph__band" data-alternate="false" x="452" y="0" width="232" height="326"/>
+<rect class="flow-graph__band" data-alternate="true" x="684" y="0" width="232" height="326"/>
+<rect class="flow-graph__band" data-alternate="false" x="916" y="0" width="220" height="326"/>
+</g>
 <g class="flow-graph__cluster">
 <rect class="flow-graph__cluster-frame" x="472" y="16" width="192" height="232" rx="8"/>
 <a class="flow-graph__cluster-link" href="/flow/?closed=work:work/points-rollout-h4nb#flow-work:work/points-rollout-h4nb" aria-label="Points rollout (package). Fold the package." data-keep-place>
@@ -191,12 +209,18 @@
 </a>
 </g>
 <g aria-hidden="true">
-<path class="flow-graph__edge" data-family="applies" d="M192 157 C220 157 220 157 248 157 C336 157 336 157 424 157 C452 157 452 155 480 155"><title>The slow points API ships as it is leads to Points API: accepts</title></path>
-<polygon class="flow-graph__arrow" data-family="applies" points="471,160 480,155 471,150"/>
-<path class="flow-graph__edge" data-family="chain" d="M656 147 C684 147 684 135 712 135"><title>Points API leads to Notes for points-api-r2xk: implements</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="703,140 712,135 703,130"/>
-<path class="flow-graph__edge" data-family="chain" d="M656 162 C684 162 684 174 712 174 C800 174 800 174 888 174 C916 174 916 174 944 174"><title>Points API leads to Verdict of points-api-r2xk: validates</title></path>
-<polygon class="flow-graph__arrow" data-family="chain" points="935,179 944,174 935,169"/>
+<g class="flow-graph__line" data-family="applies" data-from="flow-decisions/points-latency-kept-q3fa" data-to="flow-work/points-api-r2xk">
+<path class="flow-graph__edge" d="M192 157 C220 157 220 157 248 157 C336 157 336 157 424 157 C452 157 452 155 480 155"><title>The slow points API ships as it is leads to Points API: accepts</title></path>
+<polygon class="flow-graph__arrow" points="471,160 480,155 471,150"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow-work/points-api-r2xk" data-to="flow-implementation/points-api-r2xk/notes">
+<path class="flow-graph__edge" d="M656 147 C684 147 684 135 712 135"><title>Points API leads to Notes for points-api-r2xk: implements</title></path>
+<polygon class="flow-graph__arrow" points="703,140 712,135 703,130"/>
+</g>
+<g class="flow-graph__line" data-family="chain" data-from="flow-work/points-api-r2xk" data-to="flow-verdicts/points-api-r2xk">
+<path class="flow-graph__edge" d="M656 162 C684 162 684 174 712 174 C800 174 800 174 888 174 C916 174 916 174 944 174"><title>Points API leads to Verdict of points-api-r2xk: validates</title></path>
+<polygon class="flow-graph__arrow" points="935,179 944,174 935,169"/>
+</g>
 </g>
 <a class="flow-graph__node" id="flow-decisions/points-latency-kept-q3fa" href="/flow/?focus=decisions/points-latency-kept-q3fa#flow-decisions/points-latency-kept-q3fa" data-keep-place data-box="document" data-tone="positive">
 <title>Decision: The slow points API ships as it is. settled. Focus on the document.</title>
@@ -248,8 +272,9 @@
 <text class="flow-graph__title" x="952" y="169">Verdict of points-api-r2xk</text>
 <text class="flow-graph__state" x="952" y="186">accepted</text>
 </a>
-</g>
 </svg>
+</div>
+</div>
 </div>
 <div class="flow-legend">
 <ul class="flow-legend__list" aria-label="Key of the drawing">
@@ -275,14 +300,13 @@
 </ul>
 </details>
 </div>
-</figure>
-<details class="flow-list disclosure" id="flow-links" aria-labelledby="flow-list-title">
+</div>
+<details class="flow-list disclosure" id="flow-links" aria-labelledby="flow-list-title" open data-open-narrow>
 <summary class="disclosure__summary flow-list__summary" id="flow-list"><h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2> <span class="flow-list__size">8 boxes, 3 lines</span></summary>
 <section class="flow-list__column" aria-labelledby="flow-list-0">
 <h3 class="flow-list__heading" id="flow-list-0">Decisions</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/decisions/points-latency-kept-q3fa">The slow points API ships as it is</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?focus=decisions/points-latency-kept-q3fa#flow-decisions/points-latency-kept-q3fa" data-keep-place>Focus<span class="visually-hidden"> on The slow points API ships as it is</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/decisions/points-latency-kept-q3fa">The slow points API ships as it is</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?focus=decisions/points-latency-kept-q3fa#flow-decisions/points-latency-kept-q3fa" data-keep-place>Focus<span class="visually-hidden"> on The slow points API ships as it is</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/work/points-api-r2xk">Points API</a>: accepts; c2, in force.</li>
 </ul>
@@ -292,19 +316,16 @@
 <section class="flow-list__column" aria-labelledby="flow-list-1">
 <h3 class="flow-list__heading" id="flow-list-1">Plan</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/plan">Loyalty points</a> <span class="flow-list__kind">Plan</span> <span class="flow-list__state"><span class="badge badge--green">verified</span></span> <a class="flow-list__action" href="/flow/?focus=plan#flow-plan" data-keep-place>Focus<span class="visually-hidden"> on Loyalty points</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/plan">Loyalty points</a> <span class="flow-list__kind">Plan</span> <span class="flow-list__state"><span class="badge badge--green">verified</span></span> <a class="flow-list__action" href="/flow/?focus=plan#flow-plan" data-keep-place>Focus<span class="visually-hidden"> on Loyalty points</span></a></p>
 </li>
 </ul>
 </section>
 <section class="flow-list__column" aria-labelledby="flow-list-2">
 <h3 class="flow-list__heading" id="flow-list-2">Work</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/work/points-rollout-h4nb">Points rollout</a> <span class="flow-list__kind">Work package</span> <span class="flow-list__state"><span class="badge">waiting</span></span> <a class="flow-list__action" href="/flow/?focus=work/points-rollout-h4nb#flow-work/points-rollout-h4nb" data-keep-place>Focus<span class="visually-hidden"> on Points rollout</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/work/points-rollout-h4nb">Points rollout</a> <span class="flow-list__kind">Work package</span> <span class="flow-list__state"><span class="badge">waiting</span></span> <a class="flow-list__action" href="/flow/?focus=work/points-rollout-h4nb#flow-work/points-rollout-h4nb" data-keep-place>Focus<span class="visually-hidden"> on Points rollout</span></a></p>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/work/points-api-r2xk">Points API</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to deliver</span>, accepted</span> <a class="flow-list__action" href="/flow/?focus=work/points-api-r2xk#flow-work/points-api-r2xk" data-keep-place>Focus<span class="visually-hidden"> on Points API</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/work/points-api-r2xk">Points API</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to deliver</span>, accepted</span> <a class="flow-list__action" href="/flow/?focus=work/points-api-r2xk#flow-work/points-api-r2xk" data-keep-place>Focus<span class="visually-hidden"> on Points API</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/work/points-email-t6jw">Points email</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/implementation/points-api-r2xk/notes">Notes for points-api-r2xk</a>: implements.</li>
@@ -312,31 +333,28 @@
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/work/points-email-t6jw">Points email</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to implement</span></span> <a class="flow-list__action" href="/flow/?focus=work/points-email-t6jw#flow-work/points-email-t6jw" data-keep-place>Focus<span class="visually-hidden"> on Points email</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/work/points-email-t6jw">Points email</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to implement</span></span> <a class="flow-list__action" href="/flow/?focus=work/points-email-t6jw#flow-work/points-email-t6jw" data-keep-place>Focus<span class="visually-hidden"> on Points email</span></a></p>
 </li>
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/work/points-help-w3ms">Points help page</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to implement</span></span> <a class="flow-list__action" href="/flow/?focus=work/points-help-w3ms#flow-work/points-help-w3ms" data-keep-place>Focus<span class="visually-hidden"> on Points help page</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/work/points-help-w3ms">Points help page</a> <span class="flow-list__kind">Work item</span> <span class="flow-list__state"><span class="badge badge--blue">to implement</span></span> <a class="flow-list__action" href="/flow/?focus=work/points-help-w3ms#flow-work/points-help-w3ms" data-keep-place>Focus<span class="visually-hidden"> on Points help page</span></a></p>
 </li>
 </ul>
 </section>
 <section class="flow-list__column" aria-labelledby="flow-list-3">
 <h3 class="flow-list__heading" id="flow-list-3">Implementation notes</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/implementation/points-api-r2xk/notes">Notes for points-api-r2xk</a> <span class="flow-list__kind">Implementation notes</span> <span class="flow-list__state"><span class="badge badge--green">done</span></span> <a class="flow-list__action" href="/flow/?focus=implementation/points-api-r2xk/notes#flow-implementation/points-api-r2xk/notes" data-keep-place>Focus<span class="visually-hidden"> on Notes for points-api-r2xk</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/implementation/points-api-r2xk/notes">Notes for points-api-r2xk</a> <span class="flow-list__kind">Implementation notes</span> <span class="flow-list__state"><span class="badge badge--green">done</span></span> <a class="flow-list__action" href="/flow/?focus=implementation/points-api-r2xk/notes#flow-implementation/points-api-r2xk/notes" data-keep-place>Focus<span class="visually-hidden"> on Notes for points-api-r2xk</span></a></p>
 </li>
 </ul>
 </section>
 <section class="flow-list__column" aria-labelledby="flow-list-4">
 <h3 class="flow-list__heading" id="flow-list-4">Verdicts</h3>
 <ul class="flow-list__entries">
-<li class="flow-list__entry">
-<p class="flow-list__name"><a href="/verdicts/points-api-r2xk">Verdict of points-api-r2xk</a> <span class="flow-list__kind">Verdict</span> <span class="flow-list__state"><span class="badge badge--green">accepted</span></span> <a class="flow-list__action" href="/flow/?focus=verdicts/points-api-r2xk#flow-verdicts/points-api-r2xk" data-keep-place>Focus<span class="visually-hidden"> on Verdict of points-api-r2xk</span></a></p>
+<li class="flow-list__entry"><p class="flow-list__name"><a href="/verdicts/points-api-r2xk">Verdict of points-api-r2xk</a> <span class="flow-list__kind">Verdict</span> <span class="flow-list__state"><span class="badge badge--green">accepted</span></span> <a class="flow-list__action" href="/flow/?focus=verdicts/points-api-r2xk#flow-verdicts/points-api-r2xk" data-keep-place>Focus<span class="visually-hidden"> on Verdict of points-api-r2xk</span></a></p>
 </li>
 </ul>
 </section>
 </details>
+</figure>
 </main>
 </div>
 <footer class="page-footer">

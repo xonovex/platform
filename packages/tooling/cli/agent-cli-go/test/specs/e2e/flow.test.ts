@@ -63,7 +63,11 @@ function list(page: Page): Locator {
   return page.getByRole("group", {name: "Documents and links in this view"});
 }
 
-/** The list of the view, shown: the disclosure starts closed. */
+/**
+ * The list of the view, shown: with JavaScript on the disclosure starts
+ * closed in a wide window, and the browser tab keeps it as the reader left
+ * it.
+ */
 async function openList(page: Page): Promise<Locator> {
   await unfold(list(page));
   return list(page);
@@ -362,7 +366,14 @@ for (const javaScript of [true, false]) {
       await view(page).locator("> summary").focus();
       await page.keyboard.press("Tab");
       expect(await focused(skip)).toBe(true);
-      await page.keyboard.press("Tab");
+      // A window that does not hold the drawing has the steps to its phases
+      // before it.
+      const steps = await page
+        .getByRole("navigation", {name: "Phases of the drawing"})
+        .getByRole("link")
+        .count();
+      expect(steps).toBeGreaterThan(1);
+      for (let i = 0; i <= steps; i++) await page.keyboard.press("Tab");
       const region = drawing(page);
       expect(await focused(region)).toBe(true);
       const size = await region.evaluate((e) => ({
@@ -374,7 +385,7 @@ for (const javaScript of [true, false]) {
       await expect
         .poll(() => region.evaluate((e) => e.scrollLeft))
         .toBeGreaterThan(0);
-      await page.keyboard.press("Shift+Tab");
+      for (let i = 0; i <= steps; i++) await page.keyboard.press("Shift+Tab");
       expect(await focused(skip)).toBe(true);
       await page.keyboard.press("Enter");
       await page.waitForURL(/#flow-list$/);

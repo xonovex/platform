@@ -147,3 +147,18 @@ func TestTheAnchorOfABoxEscapesItsKey(t *testing.T) {
 		}
 	}
 }
+
+func TestTheTwinOfABoxOfTheFlowHasAnElementIDOfItsOwnForEachWidth(t *testing.T) {
+	for key, want := range map[string]string{
+		"work/alpha-a1b2": "flow1520-work/alpha-a1b2",
+		"column:research": "flow1520-column:research",
+		"a b#c":           "flow1520-a%20b%23c",
+	} {
+		if got := FlowTwin(key, 1520); got != want || got == FlowAnchor(key) {
+			t.Errorf("FlowTwin(%q, 1520) = %q, want %q", key, got, want)
+		}
+	}
+	if FlowTwin("work/alpha-a1b2", 1520) == FlowTwin("work/alpha-a1b2", 1840) {
+		t.Error("the twins of a box for two widths have one element ID")
+	}
+}

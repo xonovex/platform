@@ -2,6 +2,7 @@ package screen
 
 import (
 	"cmp"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -194,9 +195,14 @@ func (f flowBuilder) bands() []snapshot.Column {
 }
 
 // graph lays out the boxes and the drawn lines of the view in bands, one for
-// each column, with the unfolded work packages as clusters. The drawing is
-// compact and fitted to the width of the page.
+// each column, with the unfolded work packages as clusters: one compact sheet
+// for each width of flowWidths, and one sheet for the widths that give the
+// same layout.
 func (f flowBuilder) graph() FlowGraph {
+	out := FlowGraph{Caption: "Flow of the documents", Head: flowHead, MarkRadius: flowMark}
+	if len(f.boxes) == 0 {
+		return out
+	}
 	s := f.sel
 	columns := f.bands()
 	nodes := make([]graph.Node, len(f.boxes))
@@ -211,8 +217,31 @@ func (f flowBuilder) graph() FlowGraph {
 		edges[i] = graph.Edge{From: s.lines[at].from, To: s.lines[at].to}
 	}
 	clusters, folds := f.clusters()
-	lay := graph.Lay(nodes, edges, graph.Options{Direction: graph.LeftToRight, Band: band, Clusters: clusters, Compact: true, Fit: flowFit, BoxWidth: flowBoxWidth, MinBoxWidth: flowMinBoxWidth, LayerGap: flowLayerGap, MinLayerGap: flowMinLayerGap, NodeGap: flowNodeGap})
-	out := FlowGraph{Caption: "Flow of the documents", FontSize: lay.FontSize, Fits: lay.Width <= flowFit, Width: lay.Width, Height: lay.Height + flowHead, Head: flowHead, MarkRadius: flowMark}
+	var last graph.Layout
+	for _, width := range flowWidths {
+		lay := graph.Lay(nodes, edges, graph.Options{Direction: graph.LeftToRight, Band: band, Clusters: clusters, Compact: true, Fit: width, BoxWidth: flowBoxWidth, MinBoxWidth: flowMinBoxWidth, LayerGap: flowLayerGap, MinLayerGap: flowMinLayerGap, NodeGap: flowNodeGap})
+		fits := lay.Width <= width
+		if n := len(out.Sheets); n > 0 && out.Sheets[n-1].Fits == fits && reflect.DeepEqual(lay, last) {
+			out.Sheets[n-1].Widths = append(out.Sheets[n-1].Widths, width)
+			continue
+		}
+		last = lay
+		out.Sheets = append(out.Sheets, f.sheet(lay, width, fits, columns, folds))
+	}
+	return out
+}
+
+// sheet is the drawing in one layout, for the least of the widths that show
+// it. The boxes and the column heads of the sheet of the least width have
+// the element IDs that the links of the pages name; those of every other
+// sheet have IDs of their own.
+func (f flowBuilder) sheet(lay graph.Layout, width int, fits bool, columns []snapshot.Column, folds []Control) FlowSheet {
+	s := f.sel
+	anchor := route.FlowAnchor
+	if width != flowWidths[0] {
+		anchor = func(key string) string { return route.FlowTwin(key, width) }
+	}
+	out := FlowSheet{Widths: []int{width}, Fits: fits, FontSize: lay.FontSize, Width: lay.Width, Height: lay.Height}
 	for i, c := range columns {
 		n := 0
 		for _, b := range s.boxes {
@@ -220,21 +249,28 @@ func (f flowBuilder) graph() FlowGraph {
 				n += len(b.items)
 			}
 		}
-		out.Bands = append(out.Bands, f.band(c, n, lay.Bands[i], lay.FontSize, i%2 == 1))
+		head := f.band(c, n, lay.Bands[i], lay.FontSize, i%2 == 1)
+		head.Anchor = anchor("column:" + string(c))
+		out.Bands = append(out.Bands, head)
 	}
-	for i, c := range clusters {
-		frame := lay.Clusters[i]
-		out.Clusters = append(out.Clusters, FlowCluster{Title: c.Title, Fold: folds[i], Box: frame, Target: graph.Box{X: frame.X, Y: frame.Y, Width: frame.Width, Height: graph.ClusterTop}})
+	for i, frame := range lay.Clusters {
+		out.Clusters = append(out.Clusters, FlowCluster{Title: folds[i].Text, Fold: folds[i], Box: frame, Target: graph.Box{X: frame.X, Y: frame.Y, Width: frame.Width, Height: graph.ClusterTop}})
 	}
-	for i := range f.boxes {
-		f.boxes[i].Layout = lay.Boxes[i]
-		if f.boxes[i].Kind == GroupBox {
-			f.boxes[i] = stacked(f.boxes[i])
+	out.Boxes = slices.Clone(f.boxes)
+	for i := range out.Boxes {
+		b := &out.Boxes[i]
+		b.Layout = lay.Boxes[i]
+		if b.Anchor = anchor(b.Key); b.Anchor != f.boxes[i].Anchor {
+			b.Twin = f.boxes[i].Anchor
+		}
+		if b.Kind == GroupBox {
+			*b = stacked(*b)
 		}
 	}
-	out.Boxes = f.boxes
-	for i, at := range drawn {
-		line := f.line(s.lines[at])
+	for i, at := range s.drawnLines() {
+		l := s.lines[at]
+		line := f.line(l)
+		line.FromAt, line.ToAt = out.Boxes[l.from].Anchor, out.Boxes[l.to].Anchor
 		line.Route = lay.Routes[i]
 		out.Lines = append(out.Lines, line)
 	}
@@ -245,7 +281,7 @@ func (f flowBuilder) graph() FlowGraph {
 // number of its documents: the title wraps beside the fold link, in the font
 // size of the drawing.
 func (f flowBuilder) band(c snapshot.Column, documents int, span graph.Span, size int, alternate bool) FlowBand {
-	out := FlowBand{Column: c, Anchor: route.FlowAnchor("column:" + string(c)), Title: columnTitles[c], Count: documents, X: span.Start, Width: span.Size, Alternate: alternate}
+	out := FlowBand{Column: c, Title: columnTitles[c], Count: documents, X: span.Start, Width: span.Size, Alternate: alternate}
 	room := span.Size - 2*flowTitleInset
 	if out.Fold, out.Unfolds = f.columnFold(c); out.Fold != nil {
 		room -= flowTarget
@@ -491,9 +527,10 @@ func (f flowBuilder) leads(l selLine) FlowLeads {
 // drawing draws and of each role that a box of the view has, and the
 // sentences that say how to read them, the groups, the frame of a package
 // when the drawing has one, and the path of a focus.
-func (f flowBuilder) legend(clusters bool) FlowLegend {
+func (f flowBuilder) legend() FlowLegend {
 	var out FlowLegend
 	s := f.sel
+	clusters, _ := f.clusters()
 	drawn := map[route.LinkFamily]bool{}
 	for _, at := range s.drawnLines() {
 		drawn[s.lines[at].family] = true
@@ -533,7 +570,7 @@ func (f flowBuilder) legend(clusters bool) FlowLegend {
 	note("Select a document to focus on it: the drawing then shows the path of that document.", has(func(b FlowBox) bool { return b.FocusAt != "" }))
 	note("A box with a second edge and a plus mark is a folded group: select it to unfold it. Its bar shows the share of each state, and it has the tone of its most urgent document.", has(func(b FlowBox) bool { return b.Kind == GroupBox }))
 	note("Groups with more than "+itoa(foldAbove)+" documents are folded.", s.byRule)
-	note("A dotted frame holds the work items of one package.", clusters)
+	note("A dotted frame holds the work items of one package.", len(clusters) > 0)
 	note("A box names its kind only when the title of its phase does not give it.", true)
 	note("A number on a line: the line stands for that many links.", true)
 	note("An arrowhead marks the downstream document, also on a line that leads back to an earlier phase.", true)

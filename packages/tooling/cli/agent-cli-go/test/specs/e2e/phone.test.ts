@@ -2,6 +2,7 @@ import {join} from "node:path";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
 import {
   audit,
+  crawl,
   fixtures,
   harness,
   liveUpdates,
@@ -30,7 +31,7 @@ describe.each(["light", "dark"] as const)(
       await viewers.stop();
     });
 
-    it("fits every page in the width of the screen", async () => {
+    it("fits every page in the width of the screen", crawl, async () => {
       const {page, viewer} = session;
       const all = await pages(page, viewer.base);
       expect(all.length).toBeGreaterThan(15);

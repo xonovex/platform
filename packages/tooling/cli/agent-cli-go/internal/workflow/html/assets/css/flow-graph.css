@@ -1,10 +1,12 @@
-/* One card holds the head with the controls of the view, the drawing and the
-   key. The drawing keeps the size its text is laid out for and scrolls
-   sideways in its own focusable region. The columns alternate between the
-   canvas and the surface, the only fills under muted text. A box takes the
-   fill and the uniform border of the role of its tone; the family of a line
-   shows in its pattern alone, so the colors of the lines stay neutral. */
+/* One card holds the head with the controls of the view, the drawing, the
+   key and the list of links. The drawing has one sheet for each width that
+   the view model lays it out for, and the card shows the sheet for its own
+   width. The columns alternate between the canvas and the surface, the only
+   fills under muted text. A box takes the fill and the uniform border of the
+   role of its tone; the family of a line shows in its pattern alone, so the
+   colors of the lines stay neutral. */
 .flow-graph {
+  container: flow / inline-size;
   margin: 0;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -111,20 +113,121 @@
   font-size: var(--fs-sm);
 }
 
+/* Below 640px the list of links comes before the drawing: the list is the
+   view that a narrow window holds whole. */
+@media (max-width: 639.98px) {
+  .flow-graph {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .flow-graph__picture {
+    order: 1;
+  }
+}
+
+/* The card shows the sheet for the widest width that it holds, and the sheet
+   for the least width when it is narrower than that. */
+.flow-graph__sheet:not([data-widths~="1212"]) {
+  display: none;
+}
+
+@container flow (min-width: 1520px) and (max-width: 1839.98px) {
+  .flow-graph__sheet:not([data-widths~="1520"]) {
+    display: none;
+  }
+
+  .flow-graph__sheet[data-widths~="1520"] {
+    display: block;
+  }
+}
+
+@container flow (min-width: 1840px) {
+  .flow-graph__sheet:not([data-widths~="1840"]) {
+    display: none;
+  }
+
+  .flow-graph__sheet[data-widths~="1840"] {
+    display: block;
+  }
+}
+
+/* A sheet that is wider than the card keeps the size its text is laid out
+   for and scrolls in its own focusable region. The region is no taller than
+   the window below the header and scrolls down too, so the heads of the
+   columns stay at its top edge. */
 .flow-graph__canvas {
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
+  max-height: calc(100dvh - var(--site-header) - var(--sp-4));
+  overflow: auto;
 }
 .flow-graph__canvas:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
+.flow-graph__heads {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.flow-graph__heads,
+.flow-graph__plate {
+  width: max-content;
+  margin-inline: auto;
+}
+
+.flow-graph__plate {
+  position: relative;
+}
+
+.flow-graph__frame {
+  display: none;
+}
+
+.flow-graph__strip,
 .flow-graph__drawing {
   display: block;
-  margin-inline: auto;
   font-family: var(--font-body);
+}
+
+/* A sheet that fits the card grows with it, up to the size of its frame: an
+   empty drawing of the same shape with that size, which gives the heads and
+   the plate their height at the width of the card. The region does not
+   scroll then, and the heads stay below the header of the site while the
+   page scrolls. */
+@container flow (min-width: 1212px) {
+  .flow-graph__sheet[data-fits="true"] .flow-graph__canvas {
+    width: fit-content;
+    max-height: none;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .flow-graph__sheet[data-fits="true"] .flow-graph__heads {
+    top: var(--site-header);
+  }
+
+  .flow-graph__sheet[data-fits="true"] .flow-graph__heads,
+  .flow-graph__sheet[data-fits="true"] .flow-graph__plate {
+    width: auto;
+  }
+
+  .flow-graph__sheet[data-fits="true"] .flow-graph__frame {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .flow-graph__sheet[data-fits="true"] .flow-graph__strip,
+  .flow-graph__sheet[data-fits="true"] .flow-graph__drawing {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .flow-graph__band {
@@ -198,7 +301,6 @@
 }
 
 .flow-graph__cluster-title {
-  font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
 }
 
@@ -207,27 +309,27 @@
   stroke: var(--secondary);
   stroke-width: 1.5;
 }
-.flow-graph__edge[data-family="applies"] {
+.flow-graph__line[data-family="applies"] .flow-graph__edge {
   stroke-dasharray: 8 4;
 }
-.flow-graph__edge[data-family="chain"] {
+.flow-graph__line[data-family="chain"] .flow-graph__edge {
   stroke: var(--border-strong);
   stroke-width: 1;
 }
-.flow-graph__edge[data-family="order"] {
+.flow-graph__line[data-family="order"] .flow-graph__edge {
   stroke-dasharray: 2 4;
   stroke-linecap: round;
 }
-.flow-graph__edge[data-family="revisions"] {
+.flow-graph__line[data-family="revisions"] .flow-graph__edge {
   stroke: var(--border-strong);
   stroke-width: 1;
   stroke-dasharray: 8 3 2 3;
 }
-.flow-graph__edge[data-path="on"] {
+.flow-graph__line[data-path="on"] .flow-graph__edge {
   stroke: var(--strong);
   stroke-width: 2.5;
 }
-.flow-graph__edge[data-path="rest"] {
+.flow-graph__line[data-path="rest"] .flow-graph__edge {
   stroke: var(--border-strong);
   stroke-width: 1;
 }
@@ -235,12 +337,12 @@
 .flow-graph__arrow {
   fill: var(--secondary);
 }
-.flow-graph__arrow[data-family="chain"],
-.flow-graph__arrow[data-family="revisions"],
-.flow-graph__arrow[data-path="rest"] {
+.flow-graph__line[data-family="chain"] .flow-graph__arrow,
+.flow-graph__line[data-family="revisions"] .flow-graph__arrow,
+.flow-graph__line[data-path="rest"] .flow-graph__arrow {
   fill: var(--border-strong);
 }
-.flow-graph__arrow[data-path="on"] {
+.flow-graph__line[data-path="on"] .flow-graph__arrow {
   fill: var(--strong);
 }
 
@@ -252,14 +354,15 @@
 
 .flow-graph__label {
   fill: var(--text);
-  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
 
-/* A fragment brings a box into view below the sticky header of the site,
-   with room around it in the drawing. */
+/* A fragment or the focus brings a box into view below the sticky header of
+   the site and the heads of the columns at their largest, with room around
+   it in the drawing. */
 .flow-graph__node {
-  scroll-margin: calc(var(--below-header) + var(--sp-2)) var(--sp-8) var(--sp-8);
+  scroll-margin: calc(var(--below-header) + var(--sp-16) + var(--sp-2))
+    var(--sp-8) var(--sp-8);
   text-decoration: none;
 }
 .flow-graph__node:focus-visible {
@@ -301,6 +404,47 @@
   stroke: var(--strong);
   stroke-width: 2;
 }
+
+/* The box that the reader points at or that holds the focus stands out with
+   its neighbors: the lines to and from it and the boxes at their other ends,
+   which the neighbors behavior marks with data-near. They take a thick line
+   and a thick border, and the rest takes the look of the rest of a focus
+   view. */
+.flow-graph__line[data-near] .flow-graph__edge {
+  stroke: var(--strong);
+  stroke-width: 2.5;
+}
+.flow-graph__line[data-near] .flow-graph__arrow {
+  fill: var(--strong);
+}
+.flow-graph__drawing:has([data-near])
+  .flow-graph__line:not([data-near])
+  .flow-graph__edge {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.flow-graph__drawing:has([data-near])
+  .flow-graph__line:not([data-near])
+  .flow-graph__arrow {
+  fill: var(--border-strong);
+}
+.flow-graph__drawing:has([data-near])
+  .flow-graph__node:not([data-near])
+  .flow-graph__box {
+  fill: var(--canvas);
+  stroke: var(--border-strong);
+  stroke-dasharray: none;
+  stroke-width: 1;
+}
+.flow-graph__drawing:has([data-near])
+  .flow-graph__node:not([data-near])
+  :is(.flow-graph__title, .flow-graph__state) {
+  fill: var(--secondary);
+}
+.flow-graph__node[data-near] .flow-graph__box {
+  stroke-width: 2;
+}
+
 .flow-graph__node:focus-visible .flow-graph__box {
   stroke: var(--focus);
   stroke-width: 3;
@@ -317,7 +461,6 @@
 
 .flow-graph__eyebrow {
   fill: var(--secondary);
-  font-size: var(--fs-eyebrow);
   font-weight: var(--fw-semibold);
 }
 

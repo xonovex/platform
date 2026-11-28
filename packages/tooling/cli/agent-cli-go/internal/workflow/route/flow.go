@@ -347,3 +347,10 @@ func steps(value string) (int, bool) {
 // FlowAnchor is the element ID of the box of a document, a group or a seed
 // in the drawing of the flow, which the fragment of a control link names.
 func FlowAnchor(key string) string { return "flow-" + escapeValue(key) }
+
+// FlowTwin is the element ID of the same box, or of the head of a column, in
+// the drawing that the flow lays out for a wider window. No fragment names
+// it: a link to the box names its FlowAnchor.
+func FlowTwin(key string, width int) string {
+	return "flow" + strconv.Itoa(width) + "-" + escapeValue(key)
+}

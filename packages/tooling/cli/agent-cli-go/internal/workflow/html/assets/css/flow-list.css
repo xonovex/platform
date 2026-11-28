@@ -1,8 +1,21 @@
 /* The list says in words what the drawing shows: each box of the view under
-   its column, with every line that leaves it. It is a disclosure that is
-   closed at first, and its summary gives the size of the view. */
+   its column, with every line that leaves it. It is the last part of the
+   card of the drawing, a disclosure that stands open at first, and its
+   summary gives the size of the view. Below 640px, where it comes before
+   the drawing, its line parts it from the drawing. */
 .flow-list {
-  margin: var(--sp-4) 0 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+
+@media (max-width: 639.98px) {
+  .flow-list {
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+  }
 }
 
 .flow-list__summary {
@@ -93,6 +106,11 @@
   list-style: disc;
 }
 
+/* A link names files of the code by their paths, which have no space to
+   break at. */
+.flow-list__link {
+  overflow-wrap: anywhere;
+}
 .flow-list__link + .flow-list__link {
   margin-top: var(--sp-1);
 }

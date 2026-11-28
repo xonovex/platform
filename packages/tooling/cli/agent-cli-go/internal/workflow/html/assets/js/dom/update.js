@@ -8,6 +8,7 @@
 
 import {answers, sameBuild} from "../core/update.js";
 import {morph} from "./morph.js";
+import {shownTwin} from "./twin.js";
 
 /**
  * Why the page asks for a page: the server published a change ("refresh"),
@@ -198,8 +199,9 @@ function held(page) {
 }
 
 /**
- * The element that a fragment names. An id of the pages holds characters
- * that a selector must escape, so the search compares the ids themselves.
+ * The element that a fragment names, or the copy of it that the window
+ * shows. An id of the pages holds characters that a selector must escape,
+ * so the search compares the ids themselves.
  * @param {Document} page
  * @param {string} hash
  * @returns {Element | null}
@@ -207,7 +209,8 @@ function held(page) {
 function named(page, hash) {
   try {
     const id = decodeURIComponent(hash.slice(1));
-    return [...page.querySelectorAll("[id]")].find((e) => e.id === id) ?? null;
+    const element = [...page.querySelectorAll("[id]")].find((e) => e.id === id);
+    return element ? shownTwin(page, element) : null;
   } catch {
     return null;
   }

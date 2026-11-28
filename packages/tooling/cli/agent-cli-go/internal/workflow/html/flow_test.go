@@ -2,20 +2,58 @@ package html
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/route"
 )
 
-func TestADrawingWiderThanItsFitKeepsItsPhaseStepsAndSaysThatItScrolls(t *testing.T) {
-	steps, fitted := `<nav class="flow-phases" aria-label="Phases of the drawing">`, `<nav class="flow-phases" data-fits="true" aria-label="Phases of the drawing">`
-	scrolls := `aria-label="Flow of the documents. It scrolls sideways. The list below gives every link in words."`
+func TestASheetWiderThanItsFitIsNotMarkedAndSaysThatItScrolls(t *testing.T) {
+	scrolls := `aria-label="Flow of the documents. It scrolls sideways. The list of links gives every link in words."`
 	wide := rendered(t, large(), "/flow/?inner=draw&fold=none")
-	if !strings.Contains(wide, steps) || !strings.Contains(wide, scrolls) {
-		t.Errorf("the page of a drawing wider than its fit has no phase steps for every width or does not say that the drawing scrolls")
+	if !strings.Contains(wide, `<div class="flow-graph__sheet" data-widths="1212 1520 1840">`) || !strings.Contains(wide, scrolls) || strings.Contains(wide, `data-fits`) {
+		t.Errorf("the page of a drawing wider than every width marks a sheet as one that fits or does not say that the drawing scrolls")
 	}
 	fits := rendered(t, large(), "/flow/")
-	if !strings.Contains(fits, fitted) || strings.Contains(fits, scrolls) {
-		t.Errorf("the page of a drawing that fits does not mark its phase steps or says that the drawing scrolls")
+	if !strings.Contains(fits, `<div class="flow-graph__sheet" data-widths="1212" data-fits="true">`) || strings.Contains(fits, scrolls) {
+		t.Errorf("the page of a drawing that fits does not mark its sheet or says that the drawing scrolls")
+	}
+}
+
+func TestTheStylesheetShowsTheSheetOfEachWidthOfTheViewModel(t *testing.T) {
+	style, _, _ := (Renderer{}).Asset(strings.TrimPrefix(siteAssets.style, route.Assets))
+	page := rendered(t, large(), "/flow/?fold=none")
+	widths := regexp.MustCompile(`<div class="flow-graph__sheet" data-widths="(\d+)"`).FindAllStringSubmatch(page, -1)
+	if len(widths) != 3 {
+		t.Fatalf("the page has the sheets %v", widths)
+	}
+	for i, width := range widths {
+		for _, want := range []string{`.flow-graph__sheet:not([data-widths~="` + width[1] + `"])`, `@container flow (min-width: ` + width[1] + `px)`} {
+			if !strings.Contains(string(style), want) {
+				t.Errorf("the stylesheet lacks %s for the sheet %d", want, i)
+			}
+		}
+	}
+}
+
+func TestTheFrameOfASheetIsItsLargestSize(t *testing.T) {
+	for size, want := range map[int]string{1206: "1809", 315: "472.5", 44: "66"} {
+		if got := grown(size); got != want {
+			t.Errorf("grown(%d) = %q, want %q", size, got, want)
+		}
+	}
+	page := rendered(t, loyalty(t), "/flow/")
+	frame := regexp.MustCompile(`<svg class="flow-graph__frame" width="([0-9.]+)" height="([0-9.]+)" viewBox="0 0 (\d+) (\d+)" aria-hidden="true"></svg>\n<svg class="flow-graph__(strip|drawing)" [^>]*width="(\d+)" height="(\d+)" viewBox="0 0 (\d+) (\d+)"`).FindAllStringSubmatch(page, -1)
+	if len(frame) != 2 {
+		t.Fatalf("the page has the frames %v", frame)
+	}
+	for _, f := range frame {
+		width, _ := strconv.Atoi(f[6])
+		height, _ := strconv.Atoi(f[7])
+		if f[1] != grown(width) || f[2] != grown(height) || f[3] != f[6] || f[4] != f[7] || f[8] != f[6] || f[9] != f[7] {
+			t.Errorf("the frame of the %s is %s by %s in the box %s by %s, for a drawing of %s by %s", f[5], f[1], f[2], f[3], f[4], f[6], f[7])
+		}
 	}
 }
 

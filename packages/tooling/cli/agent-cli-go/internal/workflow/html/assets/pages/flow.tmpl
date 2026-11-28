@@ -24,6 +24,13 @@
 {{- end}}
 {{- end}}
 
+{{define "flow-name" -}}
+<p class="flow-list__name">{{if eq .Kind "group"}}<span class="flow-list__title-text">{{.Title}}</span>{{else if .Href}}<a href="{{.Href}}">{{.Title}}</a>{{else}}<code>{{.Title}}</code>{{end}} <span class="flow-list__kind">{{.Eyebrow}}</span> <span class="flow-list__state">{{template "values" .State}}</span>{{if eq .Focus "rest"}} <span class="flow-list__kind">off the path</span>{{end}}
+{{- if eq .Kind "group"}} <a class="flow-list__action" href="{{.Href}}" data-keep-place>Unfold<span class="visually-hidden"> the group {{.Title}}</span></a>
+{{- else if .FocusAt}} <a class="flow-list__action" href="{{.FocusAt}}" data-keep-place>Focus<span class="visually-hidden"> on {{.Title}}</span></a>
+{{- end}}</p>
+{{- end}}
+
 {{define "main" -}}
 {{template "notices" .Notices}}
 {{- with .Focus}}
@@ -40,23 +47,28 @@
 <div class="flow-controls flow-controls--inline">
 {{- template "flow-rows" .Options}}
 </div>
+{{- range $i, $side := .Sides}}
+<section class="flow-focus__side" aria-labelledby="flow-focus-side-{{$i}}">
+<h3 class="flow-list__heading" id="flow-focus-side-{{$i}}">{{.Title}}</h3>
+<ul class="flow-list__entries">
+{{- range .Boxes}}
+<li class="flow-list__entry">
+{{- template "flow-name" .}}
+</li>
+{{- end}}
+</ul>
+</section>
+{{- end}}
 </section>
 {{- end}}
 {{- $changes := .Changes}}
 {{- $controls := .Controls}}
 {{- $reset := .Reset}}
 {{- $legend := .Legend}}
+{{- $list := .List}}
+{{- $size := .Size}}
 {{- with .Graph}}
 {{- $graph := .}}
-{{- if .Boxes}}
-<nav class="flow-phases"{{if .Fits}} data-fits="true"{{end}} aria-label="Phases of the drawing">
-<ol class="flow-phases__list">
-{{- range .Bands}}
-<li class="flow-phases__step"><a class="flow-phases__link" href="#{{.Anchor}}">{{.Title}} <span class="flow-phases__count">{{.Count}}</span></a></li>
-{{- end}}
-</ol>
-</nav>
-{{- end}}
 <figure class="flow-graph" aria-labelledby="flow-graph-caption">
 <div class="flow-graph__head">
 <details class="flow-graph__view disclosure" id="flow-view">
@@ -71,12 +83,24 @@
 </div>
 <a class="flow-graph__skip" href="#flow-list">Skip the drawing to the list of links</a>
 <figcaption class="flow-graph__caption visually-hidden" id="flow-graph-caption">{{.Caption}}</figcaption>
-{{- if .Boxes}}
-<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="{{.Caption}}.{{if not .Fits}} It scrolls sideways.{{end}} The list below gives every link in words.">
-<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" font-size="{{.FontSize}}">
+<div class="flow-graph__picture">
+{{- range .Sheets}}
+{{- $sheet := .}}
+<div class="flow-graph__sheet" data-widths="{{range $i, $width := .Widths}}{{if $i}} {{end}}{{$width}}{{end}}"{{if .Fits}} data-fits="true"{{end}}>
+<nav class="flow-phases" aria-label="Phases of the drawing">
+<ol class="flow-phases__list">
+{{- range .Bands}}
+<li class="flow-phases__step"><a class="flow-phases__link" href="#{{.Anchor}}">{{.Title}} <span class="flow-phases__count">{{.Count}}</span></a></li>
+{{- end}}
+</ol>
+</nav>
+<div class="flow-graph__canvas" role="region" tabindex="0" aria-label="{{$graph.Caption}}.{{if not .Fits}} It scrolls sideways.{{end}} The list of links gives every link in words.">
+<div class="flow-graph__heads">
+<svg class="flow-graph__frame" width="{{grown .Width}}" height="{{grown $graph.Head}}" viewBox="0 0 {{.Width}} {{$graph.Head}}" aria-hidden="true"></svg>
+<svg class="flow-graph__strip" role="group" aria-label="Phases" width="{{.Width}}" height="{{$graph.Head}}" viewBox="0 0 {{.Width}} {{$graph.Head}}" font-size="{{.FontSize}}">
 <g aria-hidden="true">
 {{- range .Bands}}
-<rect class="flow-graph__band" data-alternate="{{.Alternate}}" x="{{.X}}" y="0" width="{{.Width}}" height="{{$graph.Height}}"/>
+<rect class="flow-graph__band" data-alternate="{{.Alternate}}" x="{{.X}}" y="0" width="{{.Width}}" height="{{$graph.Head}}"/>
 {{- end}}
 </g>
 {{- range .Bands}}
@@ -95,7 +119,16 @@
 {{- end}}
 </g>
 {{- end}}
-<g transform="translate(0 {{.Head}})">
+</svg>
+</div>
+<div class="flow-graph__plate">
+<svg class="flow-graph__frame" width="{{grown .Width}}" height="{{grown .Height}}" viewBox="0 0 {{.Width}} {{.Height}}" aria-hidden="true"></svg>
+<svg class="flow-graph__drawing" role="group" aria-labelledby="flow-graph-caption" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" font-size="{{.FontSize}}" data-neighbors>
+<g aria-hidden="true">
+{{- range .Bands}}
+<rect class="flow-graph__band" data-alternate="{{.Alternate}}" x="{{.X}}" y="0" width="{{.Width}}" height="{{$sheet.Height}}"/>
+{{- end}}
+</g>
 {{- range .Clusters}}
 <g class="flow-graph__cluster">
 <rect class="flow-graph__cluster-frame" x="{{.Box.X}}" y="{{.Box.Y}}" width="{{.Box.Width}}" height="{{.Box.Height}}" rx="8"/>
@@ -109,8 +142,10 @@
 {{- end}}
 <g aria-hidden="true">
 {{- range .Lines}}
-<path class="flow-graph__edge" data-family="{{.Family}}"{{if .OnPath}} data-path="on"{{else if .Rest}} data-path="rest"{{end}} d="{{path .Route}}"><title>{{.Title}}</title></path>
-<polygon class="flow-graph__arrow" data-family="{{.Family}}"{{if .OnPath}} data-path="on"{{else if .Rest}} data-path="rest"{{end}} points="{{points .Route.Head}}"/>
+<g class="flow-graph__line" data-family="{{.Family}}"{{if .OnPath}} data-path="on"{{else if .Rest}} data-path="rest"{{end}} data-from="{{.FromAt}}" data-to="{{.ToAt}}">
+<path class="flow-graph__edge" d="{{path .Route}}"><title>{{.Title}}</title></path>
+<polygon class="flow-graph__arrow" points="{{points .Route.Head}}"/>
+</g>
 {{- end}}
 {{- range .Lines}}
 {{- if .Label}}
@@ -122,9 +157,9 @@
 </g>
 {{- range .Boxes}}
 {{- if .Action}}
-<a class="flow-graph__node" id="{{.Anchor}}" href="{{.Action}}"{{if .Stays}} data-keep-place{{end}} data-box="{{.Kind}}" data-tone="{{.Tone}}"{{with .Focus}} data-focus="{{.}}"{{end}}{{if .Old}} data-old="true"{{end}}>
+<a class="flow-graph__node" id="{{.Anchor}}"{{with .Twin}} data-twin="{{.}}"{{end}} href="{{.Action}}"{{if .Stays}} data-keep-place{{end}} data-box="{{.Kind}}" data-tone="{{.Tone}}"{{with .Focus}} data-focus="{{.}}"{{end}}{{if .Old}} data-old="true"{{end}}>
 {{- else}}
-<g class="flow-graph__node" id="{{.Anchor}}" data-box="{{.Kind}}" data-tone="{{.Tone}}"{{with .Focus}} data-focus="{{.}}"{{end}}{{if .Old}} data-old="true"{{end}}>
+<g class="flow-graph__node" id="{{.Anchor}}"{{with .Twin}} data-twin="{{.}}"{{end}} data-box="{{.Kind}}" data-tone="{{.Tone}}"{{with .Focus}} data-focus="{{.}}"{{end}}{{if .Old}} data-old="true"{{end}}>
 {{- end}}
 <title>{{.Name}}</title>
 {{- if eq .Kind "group"}}
@@ -146,8 +181,9 @@
 </g>
 {{- end}}
 {{- end}}
-</g>
 </svg>
+</div>
+</div>
 </div>
 {{- else}}
 <div class="empty-state"><p class="empty-state__title">The view shows no documents.</p></div>
@@ -172,23 +208,16 @@
 </details>
 </div>
 {{- end}}
-</figure>
-{{- end}}
-{{- with .Hidden}}
-<p class="flow-graph__hidden">{{template "sentence" .}}</p>
-{{- end}}
-<details class="flow-list disclosure" id="flow-links" aria-labelledby="flow-list-title">
-<summary class="disclosure__summary flow-list__summary" id="flow-list"><h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2> <span class="flow-list__size">{{.Size}}</span></summary>
-{{- range $i, $column := .List}}
+</div>
+<details class="flow-list disclosure" id="flow-links" aria-labelledby="flow-list-title" open data-open-narrow>
+<summary class="disclosure__summary flow-list__summary" id="flow-list"><h2 class="flow-list__title" id="flow-list-title">Documents and links in this view</h2> <span class="flow-list__size">{{$size}}</span></summary>
+{{- range $i, $column := $list}}
 <section class="flow-list__column" aria-labelledby="flow-list-{{$i}}">
 <h3 class="flow-list__heading" id="flow-list-{{$i}}">{{.Title}}</h3>
 <ul class="flow-list__entries">
 {{- range .Entries}}
 <li class="flow-list__entry"{{with .Box.Focus}} data-focus="{{.}}"{{end}}>
-<p class="flow-list__name">{{if eq .Box.Kind "group"}}<span class="flow-list__title-text">{{.Box.Title}}</span>{{else if .Box.Href}}<a href="{{.Box.Href}}">{{.Box.Title}}</a>{{else}}<code>{{.Box.Title}}</code>{{end}} <span class="flow-list__kind">{{.Box.Eyebrow}}</span> <span class="flow-list__state">{{template "values" .Box.State}}</span>{{if eq .Box.Focus "rest"}} <span class="flow-list__kind">off the path</span>{{end}}
-{{- if eq .Box.Kind "group"}} <a class="flow-list__action" href="{{.Box.Href}}" data-keep-place>Unfold<span class="visually-hidden"> the group {{.Box.Title}}</span></a>
-{{- else if .Box.FocusAt}} <a class="flow-list__action" href="{{.Box.FocusAt}}" data-keep-place>Focus<span class="visually-hidden"> on {{.Box.Title}}</span></a>
-{{- end}}</p>
+{{- template "flow-name" .Box}}
 {{- with .LeadsTo}}
 <ul class="flow-list__links">
 {{- range .}}
@@ -205,4 +234,9 @@
 </section>
 {{- end}}
 </details>
+</figure>
+{{- end}}
+{{- with .Hidden}}
+<p class="flow-graph__hidden">{{template "sentence" .}}</p>
+{{- end}}
 {{- end}}

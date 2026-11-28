@@ -56,9 +56,22 @@
   margin: 0 0 0 auto;
 }
 
+/* The documents on one side of the path, as a list. Below 640px the reader
+   goes from one document to the next through these lists; a wider window
+   shows the same path in the drawing. */
+.flow-focus__side {
+  display: none;
+}
+
 @media (max-width: 639.98px) {
   .flow-focus {
     padding: var(--sp-3);
+  }
+
+  .flow-focus__side {
+    display: block;
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--border);
   }
 
   .flow-focus__actions {

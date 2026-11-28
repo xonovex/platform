@@ -125,12 +125,12 @@
 <summary class="sidebar-nav__link sidebar-nav__link--nested sidebar-nav__summary"><span class="sidebar-nav__text">{{.Text}}</span><span class="sidebar-nav__count">{{.Count}}</span></summary>
 <ul class="sidebar-nav__list">
 {{- range .Folded}}
-<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--folded" href="{{.URL}}" data-script-owns="aria-current"><span class="sidebar-nav__text"><code class="sidebar-nav__key">{{.Key}}</code> {{.Text}}</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link sidebar-nav__link--folded" href="{{.URL}}" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text"><code class="sidebar-nav__key">{{.Key}}</code> {{.Text}}</span></a></li>
 {{- end}}
 </ul>
 </details></li>
 {{- else}}
-<li class="sidebar-nav__item"><a class="sidebar-nav__link{{if gt .Level 1}} sidebar-nav__link--nested{{end}}" href="{{.URL}}" data-script-owns="aria-current"><span class="sidebar-nav__text">{{.Text}}</span></a></li>
+<li class="sidebar-nav__item"><a class="sidebar-nav__link{{if gt .Level 1}} sidebar-nav__link--nested{{end}}" href="{{.URL}}" data-script-owns="aria-current aria-disabled tabindex"><span class="sidebar-nav__text">{{.Text}}</span></a></li>
 {{- end}}
 {{- end}}
 </ul>

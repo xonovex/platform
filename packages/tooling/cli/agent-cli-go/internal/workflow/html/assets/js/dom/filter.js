@@ -7,6 +7,8 @@
 // group with a match open, says how many records show in the output of the
 // form, and keeps what the reader asks in the query of the address at each
 // change, so a reload, the way back and a copied link show the same records.
+// It tells which records and groups it hides, for a behavior that leads to
+// them.
 // The button with data-filter-more folds and unfolds the facets, which the
 // styles show only in a narrow window. A link with data-filter-set sets one
 // facet. Without this behavior the lists are whole and such a link leads to
@@ -54,12 +56,15 @@ const pause = 400;
  * @property {(delay: number, run: () => void) => void} clock.after
  * @property {(listener: (shown: Shown) => void) => void} watch Tells of
  * every update of the page.
+ * @property {(parts: readonly Element[]) => void} hides Takes the records
+ * and the groups that the filter hides, each time the lists show what the
+ * reader asks.
  */
 
 /**
  * @param {FilterPorts} ports
  */
-export function listFilter({root, address, lifecycle, clock, watch}) {
+export function listFilter({root, address, lifecycle, clock, watch, hides}) {
   let asked = nothing;
   // A narrow window folds the facets behind their button.
   let unfolded = false;
@@ -107,6 +112,10 @@ export function listFilter({root, address, lifecycle, clock, watch}) {
         letGo(group);
       }
     }
+    hides([
+      ...rows.filter((_, at) => !shown.records[at]),
+      ...groups.filter((_, at) => !shown.groups[at]),
+    ]);
     const asking = isAsking(asked);
     for (const form of all(place, "[data-filter-form]")) {
       form.hidden = false;

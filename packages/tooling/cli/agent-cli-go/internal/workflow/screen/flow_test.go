@@ -93,7 +93,7 @@ func oddities() snapshot.Snapshot {
 }
 
 func boxOf(f Flow, key string) (FlowBox, bool) {
-	for _, b := range f.Graph.Boxes {
+	for _, b := range f.Graph.Sheets[0].Boxes {
 		if b.Key == key {
 			return b, true
 		}
@@ -102,7 +102,7 @@ func boxOf(f Flow, key string) (FlowBox, bool) {
 }
 
 func lineOf(f Flow, from, to string) (FlowLine, bool) {
-	for _, l := range f.Graph.Lines {
+	for _, l := range f.Graph.Sheets[0].Lines {
 		if l.From == from && l.To == to {
 			return l, true
 		}
@@ -112,7 +112,7 @@ func lineOf(f Flow, from, to string) (FlowLine, bool) {
 
 func keys(f Flow) []string {
 	var out []string
-	for _, b := range f.Graph.Boxes {
+	for _, b := range f.Graph.Sheets[0].Boxes {
 		out = append(out, b.Key)
 	}
 	return out
@@ -149,7 +149,7 @@ func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 	if f.Size != "8 boxes, 3 lines" {
 		t.Errorf("the size of the view is %q", f.Size)
 	}
-	if f.Graph.Caption != "Flow of the documents" || f.Graph.Head != flowHead || f.Graph.Height <= f.Graph.Head || f.Graph.Width == 0 || f.Graph.FontSize != 12 || !f.Graph.Fits || f.Graph.MarkRadius != flowMark {
+	if f.Graph.Caption != "Flow of the documents" || f.Graph.Head != flowHead || f.Graph.Sheets[0].Height == 0 || f.Graph.Sheets[0].Width == 0 || f.Graph.Sheets[0].FontSize != 12 || !f.Graph.Sheets[0].Fits || f.Graph.MarkRadius != flowMark {
 		t.Errorf("the drawing is %+v", f.Graph)
 	}
 	if !page.Frame.Wide || !reflect.DeepEqual(page.Frame.Nav[1], NavEntry{Text: "Flow", URL: "/flow/", Count: "8", Current: true}) || page.Frame.Nav[0].Current {
@@ -159,7 +159,7 @@ func TestTheFlowPageSitsUnderTheOverviewOfItsBundle(t *testing.T) {
 
 func TestTheHeadOfAColumnHoldsItsTitleItsCountAndItsFoldButton(t *testing.T) {
 	_, f := flowAt(t, loyalty(t), "")
-	plan, work := f.Graph.Bands[1], f.Graph.Bands[2]
+	plan, work := f.Graph.Sheets[0].Bands[1], f.Graph.Sheets[0].Bands[2]
 	if plan.Anchor != "flow-column:plan" || plan.Title != "Plan" || plan.Count != 1 || len(plan.Lines) != 1 || plan.Lines[0] != (graph.Line{Text: "Plan", At: graph.Point{X: plan.X + flowTitleInset, Y: flowTitleLine}}) {
 		t.Errorf("the head of the plan column is %+v", plan)
 	}
@@ -175,7 +175,7 @@ func TestTheHeadOfAColumnHoldsItsTitleItsCountAndItsFoldButton(t *testing.T) {
 		t.Errorf("the mark of the fold button is at %+v in %+v", work.FoldAt, work.Target)
 	}
 	_, folded := flowAt(t, loyalty(t), "fold=all")
-	if got := folded.Graph.Bands[2]; got.Fold == nil || !got.Unfolds {
+	if got := folded.Graph.Sheets[0].Bands[2]; got.Fold == nil || !got.Unfolds {
 		t.Errorf("the button of a column with a folded group is %+v, unfolds %v", got.Fold, got.Unfolds)
 	}
 }
@@ -203,12 +203,55 @@ func TestTheTitleOfAColumnWrapsBesideItsCount(t *testing.T) {
 
 func TestADrawingWiderThanItsFitSaysSo(t *testing.T) {
 	_, f := flowAt(t, large(t), "fold=none&inner=draw")
-	if f.Graph.Fits || f.Graph.Width <= flowFit {
-		t.Errorf("the drawing of every box is %dpx wide and fits: %v", f.Graph.Width, f.Graph.Fits)
+	if f.Graph.Sheets[0].Fits || f.Graph.Sheets[0].Width <= flowWidths[0] {
+		t.Errorf("the drawing of every box is %dpx wide and fits: %v", f.Graph.Sheets[0].Width, f.Graph.Sheets[0].Fits)
 	}
 	_, nine := flowAt(t, large(t), "")
-	if !nine.Graph.Fits || nine.Graph.Width > flowFit || len(nine.Graph.Bands) != 9 {
-		t.Errorf("the drawing of %d phases is %dpx wide", len(nine.Graph.Bands), nine.Graph.Width)
+	if !nine.Graph.Sheets[0].Fits || nine.Graph.Sheets[0].Width > flowWidths[0] || len(nine.Graph.Sheets[0].Bands) != 9 {
+		t.Errorf("the drawing of %d phases is %dpx wide", len(nine.Graph.Sheets[0].Bands), nine.Graph.Sheets[0].Width)
+	}
+}
+
+func TestTheDrawingHasOneSheetForEachWidthThatChangesItsLayout(t *testing.T) {
+	_, small := flowAt(t, loyalty(t), "")
+	if got := small.Graph.Sheets; len(got) != 1 || !slices.Equal(got[0].Widths, flowWidths) || !got[0].Fits {
+		t.Fatalf("a drawing that every width holds at its full size has the sheets %+v", got)
+	}
+	_, f := flowAt(t, large(t), "fold=none")
+	sheets := f.Graph.Sheets
+	if len(sheets) != len(flowWidths) {
+		t.Fatalf("the drawing of the large bundle has %d sheets", len(sheets))
+	}
+	for i, sheet := range sheets {
+		width := flowWidths[i]
+		if !slices.Equal(sheet.Widths, []int{width}) || !sheet.Fits || sheet.Width > width || sheet.FontSize != 12 {
+			t.Errorf("the sheet for %dpx serves %v, is %dpx wide with text of %dpx and fits: %v", width, sheet.Widths, sheet.Width, sheet.FontSize, sheet.Fits)
+		}
+		if i > 0 && (sheet.Width <= sheets[i-1].Width || sheet.Boxes[0].Layout.Width <= sheets[i-1].Boxes[0].Layout.Width) {
+			t.Errorf("the sheet for %dpx is %dpx wide with boxes of %dpx, after %dpx and %dpx", width, sheet.Width, sheet.Boxes[0].Layout.Width, sheets[i-1].Width, sheets[i-1].Boxes[0].Layout.Width)
+		}
+		if len(sheet.Boxes) != len(sheets[0].Boxes) || len(sheet.Lines) != len(sheets[0].Lines) || len(sheet.Bands) != len(sheets[0].Bands) {
+			t.Errorf("the sheet for %dpx holds %d boxes, %d lines and %d bands", width, len(sheet.Boxes), len(sheet.Lines), len(sheet.Bands))
+		}
+	}
+	// The links of the pages name the boxes of the first sheet. Every other
+	// sheet has element IDs of its own and names the box that it copies.
+	first, second := sheets[0], sheets[1]
+	for i, b := range second.Boxes {
+		if at := first.Boxes[i]; at.Anchor != route.FlowAnchor(b.Key) || at.Twin != "" || b.Anchor != route.FlowTwin(b.Key, flowWidths[1]) || b.Twin != at.Anchor {
+			t.Fatalf("the box %s has the IDs %q and %q, with the twin %q", b.Key, at.Anchor, b.Anchor, b.Twin)
+		}
+	}
+	if first.Bands[0].Anchor != "flow-column:research" || second.Bands[0].Anchor != route.FlowTwin("column:research", flowWidths[1]) {
+		t.Errorf("the heads of the first column have the IDs %q and %q", first.Bands[0].Anchor, second.Bands[0].Anchor)
+	}
+	for _, sheet := range sheets {
+		for _, l := range sheet.Lines {
+			from, to := slices.IndexFunc(sheet.Boxes, func(b FlowBox) bool { return b.Key == l.From }), slices.IndexFunc(sheet.Boxes, func(b FlowBox) bool { return b.Key == l.To })
+			if l.FromAt != sheet.Boxes[from].Anchor || l.ToAt != sheet.Boxes[to].Anchor {
+				t.Fatalf("the line from %s to %s names the elements %q and %q", l.From, l.To, l.FromAt, l.ToAt)
+			}
+		}
 	}
 }
 
@@ -244,8 +287,8 @@ func TestEveryDocumentOfTheFlowLinksItsFocusView(t *testing.T) {
 func TestTheFocusedDocumentKeepsItsColumn(t *testing.T) {
 	s := loyalty(t)
 	_, f := flowAt(t, s, "phases=plan&phases=work&focus=decisions/points-latency-kept-q3fa")
-	if _, found := boxOf(f, "decisions/points-latency-kept-q3fa"); !found || f.Graph.Bands[0].Column != snapshot.DecisionsColumn {
-		t.Errorf("a focus in a hidden phase gives the bands %+v", f.Graph.Bands)
+	if _, found := boxOf(f, "decisions/points-latency-kept-q3fa"); !found || f.Graph.Sheets[0].Bands[0].Column != snapshot.DecisionsColumn {
+		t.Errorf("a focus in a hidden phase gives the bands %+v", f.Graph.Sheets[0].Bands)
 	}
 	hide := f.Controls[0].Options[0]
 	if hide.Text != "Decisions" || hide.Name != "Decisions: shown. Hide Decisions and clear the focus." || hide.Href != "/flow/?phases=plan&phases=work#flow-controls" {
@@ -302,13 +345,13 @@ func TestAViewOfAPhaseOrAGroupTheFlowDoesNotHaveIsNotFound(t *testing.T) {
 
 func TestAColumnShowsUpToEightDocumentsAndFoldsItsGroupsAboveThat(t *testing.T) {
 	_, eight := flowAt(t, settled(8), "")
-	if len(eight.Graph.Boxes) != 8 || strings.Contains(eight.Graph.Bands[0].Fold.Name, "Unfold") {
-		t.Errorf("eight decisions give the boxes %v and the fold %+v", keys(eight), eight.Graph.Bands[0].Fold)
+	if len(eight.Graph.Sheets[0].Boxes) != 8 || strings.Contains(eight.Graph.Sheets[0].Bands[0].Fold.Name, "Unfold") {
+		t.Errorf("eight decisions give the boxes %v and the fold %+v", keys(eight), eight.Graph.Sheets[0].Bands[0].Fold)
 	}
 	page, nine := flowAt(t, settled(9), "")
 	group, found := boxOf(nine, "decisions:settled")
-	if len(nine.Graph.Boxes) != 1 || !found || group.Kind != GroupBox || group.Title != "Settled decisions" || group.Eyebrow != "Group of 9 decisions" || stateText(group.State) != "9 settled" || group.Tone != Positive {
-		t.Errorf("nine decisions give %+v", nine.Graph.Boxes)
+	if len(nine.Graph.Sheets[0].Boxes) != 1 || !found || group.Kind != GroupBox || group.Title != "Settled decisions" || group.Eyebrow != "Group of 9 decisions" || stateText(group.State) != "9 settled" || group.Tone != Positive {
+		t.Errorf("nine decisions give %+v", nine.Graph.Sheets[0].Boxes)
 	}
 	if group.Href != "/flow/?open=decisions:settled#flow-decisions/d00-aaaa" || group.Action != group.Href || !group.Stays || group.Name != "Group of 9 decisions: Settled decisions. 9 settled. Unfold the group." {
 		t.Errorf("the group leads to %q and is named %q", group.Href, group.Name)
@@ -320,7 +363,7 @@ func TestAColumnShowsUpToEightDocumentsAndFoldsItsGroupsAboveThat(t *testing.T) 
 	if !slices.Contains(nine.Legend.Help, rule) || slices.Contains(eight.Legend.Help, rule) {
 		t.Errorf("the key of nine decisions says %q, the key of eight %q", nine.Legend.Help, eight.Legend.Help)
 	}
-	if fold := nine.Graph.Bands[0].Fold; fold == nil || fold.Text != "Unfold" || fold.Name != "Unfold Decisions" || fold.Href != group.Href {
+	if fold := nine.Graph.Sheets[0].Bands[0].Fold; fold == nil || fold.Text != "Unfold" || fold.Name != "Unfold Decisions" || fold.Href != group.Href {
 		t.Errorf("the fold of the column is %+v", fold)
 	}
 }
@@ -331,8 +374,8 @@ func TestTheDefaultViewOfTheLargeBundleFoldsItsLargeColumns(t *testing.T) {
 	if got := keys(f); !slices.Equal(got, want) {
 		t.Errorf("the boxes are %v", got)
 	}
-	if len(f.Graph.Lines) != 15 {
-		t.Errorf("%d lines", len(f.Graph.Lines))
+	if len(f.Graph.Sheets[0].Lines) != 15 {
+		t.Errorf("%d lines", len(f.Graph.Sheets[0].Lines))
 	}
 	if got := page.Head.Lead[0].Text; got != "95 current documents and 4 follow-up seeds in 9 phases, with 279 links." {
 		t.Errorf("the lead is %q", got)
@@ -367,7 +410,7 @@ func TestTheDefaultViewOfTheLargeBundleFoldsItsLargeColumns(t *testing.T) {
 func TestTheWorkChainFoldsAndUnfoldsWithItsWorkItems(t *testing.T) {
 	_, f := flowAt(t, large(t), "open=work:none")
 	columns := map[string]int{}
-	for _, b := range f.Graph.Boxes {
+	for _, b := range f.Graph.Sheets[0].Boxes {
 		if b.Kind == DocumentBox {
 			columns[strings.SplitN(b.Key, "/", 2)[0]]++
 		}
@@ -375,11 +418,11 @@ func TestTheWorkChainFoldsAndUnfoldsWithItsWorkItems(t *testing.T) {
 	if columns["work"] != flowtest.Items || columns["implementation"] != flowtest.Items || columns["verdicts"] != flowtest.Items {
 		t.Errorf("the unfolded work group shows %v", columns)
 	}
-	if fold := f.Graph.Bands[4].Fold; fold == nil || fold.Name != "Fold Work" || fold.Href != "/flow/#flow-work:none" {
+	if fold := f.Graph.Sheets[0].Bands[4].Fold; fold == nil || fold.Name != "Fold Work" || fold.Href != "/flow/#flow-work:none" {
 		t.Errorf("the fold of the work column is %+v", fold)
 	}
 	_, alone := flowAt(t, large(t), "phases=implementation")
-	if len(alone.Graph.Boxes) != 1 {
+	if len(alone.Graph.Sheets[0].Boxes) != 1 {
 		t.Errorf("the notes without their work items fold by their own count: %v", keys(alone))
 	}
 }
@@ -391,19 +434,19 @@ func TestFoldOpenAndClosedChangeTheFoldingRule(t *testing.T) {
 	if !found || pack.Title != "Points rollout" || pack.Eyebrow != "Work package" || pack.Href != "/flow/?fold=all&open=work:work/points-rollout-h4nb#flow-work/points-rollout-h4nb" {
 		t.Errorf("fold=all gives %v, the package %+v", keys(all), pack)
 	}
-	if got := all.Graph.Bands[2].Fold; got == nil || got.Href != pack.Href {
+	if got := all.Graph.Sheets[0].Bands[2].Fold; got == nil || got.Href != pack.Href {
 		t.Errorf("the fold of the work column is %+v", got)
 	}
 	if all.Changes != "Every group folded" {
 		t.Errorf("the changes of fold=all are %q", all.Changes)
 	}
 	_, closed := flowAt(t, s, "closed=work:work/points-rollout-h4nb")
-	if _, found := boxOf(closed, "work:work/points-rollout-h4nb"); !found || len(closed.Graph.Clusters) != 0 {
+	if _, found := boxOf(closed, "work:work/points-rollout-h4nb"); !found || len(closed.Graph.Sheets[0].Clusters) != 0 {
 		t.Errorf("closed gives %v", keys(closed))
 	}
 	_, l := flowAt(t, large(t), "fold=none")
-	if len(l.Graph.Boxes) != 99 || len(l.Graph.Lines) != 204 {
-		t.Errorf("fold=none gives %d boxes and %d lines", len(l.Graph.Boxes), len(l.Graph.Lines))
+	if len(l.Graph.Sheets[0].Boxes) != 99 || len(l.Graph.Sheets[0].Lines) != 204 {
+		t.Errorf("fold=none gives %d boxes and %d lines", len(l.Graph.Sheets[0].Boxes), len(l.Graph.Sheets[0].Lines))
 	}
 	if l.Changes != "Every group unfolded" {
 		t.Errorf("the changes of fold=none are %q", l.Changes)
@@ -427,10 +470,10 @@ func TestTheLoyaltyPointsFlowShowsTheAcceptedItemInItsPackage(t *testing.T) {
 	if stateText(api.State) != "to deliver, accepted" || api.Tone != Attention || api.Old || api.FocusAt != "/flow/?focus=work/points-api-r2xk#flow-work/points-api-r2xk" || api.Action != api.FocusAt || !api.Stays {
 		t.Errorf("Points API is %+v", api)
 	}
-	if len(f.Graph.Clusters) != 1 {
-		t.Fatalf("clusters %+v", f.Graph.Clusters)
+	if len(f.Graph.Sheets[0].Clusters) != 1 {
+		t.Fatalf("clusters %+v", f.Graph.Sheets[0].Clusters)
 	}
-	c := f.Graph.Clusters[0]
+	c := f.Graph.Sheets[0].Clusters[0]
 	inside := api.Layout.X >= c.Box.X && api.Layout.X+api.Layout.Width <= c.Box.X+c.Box.Width && api.Layout.Y >= c.Box.Y && api.Layout.Y+api.Layout.Height <= c.Box.Y+c.Box.Height
 	if c.Title != "Points rollout (package)" || !inside || c.Fold.Href != "/flow/?closed=work:work/points-rollout-h4nb#flow-work:work/points-rollout-h4nb" {
 		t.Errorf("the cluster %+v holds Points API at %+v: %v", c, api.Layout, inside)
@@ -503,7 +546,7 @@ func TestTheFocusPathReachesItsStepsWithTheWorkChainFree(t *testing.T) {
 	path := func(query string) []string {
 		_, f := flowAt(t, s, query)
 		var out []string
-		for _, b := range f.Graph.Boxes {
+		for _, b := range f.Graph.Sheets[0].Boxes {
 			if b.Focus == FocusSelf || b.Focus == FocusPath {
 				out = append(out, b.Key)
 			}
@@ -558,7 +601,7 @@ func TestTheRestOfAFocusIsHiddenOrDimmed(t *testing.T) {
 	if got := hidden.Hidden; len(got) != 5 || got[0].Text != "3 documents off the path are hidden." || got[2].Text != "Show the rest dimmed." || got[4].Text != "Show 2 steps." {
 		t.Errorf("the hidden sentence is %+v", got)
 	}
-	for _, l := range hidden.Graph.Lines {
+	for _, l := range hidden.Graph.Sheets[0].Lines {
 		if !l.OnPath || l.Rest {
 			t.Errorf("the line %s to %s is off the path", l.From, l.To)
 		}
@@ -572,8 +615,29 @@ func TestTheRestOfAFocusIsHiddenOrDimmed(t *testing.T) {
 	if _, unchained := flowAt(t, s, "focus=work/points-api-r2xk&links=applies&links=feeds&links=order"); slices.Contains(unchained.Legend.Help, chain) {
 		t.Errorf("the key of a focus view without the work chain says %q", unchained.Legend.Help)
 	}
+	sides := func(f Flow) [][]string {
+		var out [][]string
+		for _, side := range f.Focus.Sides {
+			line := []string{side.Title}
+			for _, b := range side.Boxes {
+				line = append(line, b.Key)
+			}
+			out = append(out, line)
+		}
+		return out
+	}
+	if got, want := sides(hidden), [][]string{{"Leads to it", "decisions/points-latency-kept-q3fa"}, {"Follows from it", "work/points-email-t6jw", "implementation/points-api-r2xk/notes", "verdicts/points-api-r2xk"}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("the sides of the path are %v, want %v", got, want)
+	}
+	// A side without a document is left out.
+	if _, down := flowAt(t, s, "focus=decisions/points-latency-kept-q3fa&around=down"); len(sides(down)) != 1 || sides(down)[0][0] != "Follows from it" {
+		t.Errorf("the sides of the downstream path of a decision are %v", sides(down))
+	}
+	if email, _ := boxOf(hidden, "work/points-email-t6jw"); !reflect.DeepEqual(hidden.Focus.Sides[1].Boxes[0].State, email.State) || hidden.Focus.Sides[1].Boxes[0].FocusAt != email.FocusAt || email.FocusAt == "" {
+		t.Errorf("a document of a side is %+v, and its box %+v", hidden.Focus.Sides[1].Boxes[0], email)
+	}
 	page, dimmed := flowAt(t, s, "focus=work/points-api-r2xk&rest=dim")
-	if len(dimmed.Graph.Boxes) != 8 || dimmed.Hidden != nil || dimmed.Focus.Counts != "1 upstream, 3 downstream, 3 dimmed" {
+	if len(dimmed.Graph.Sheets[0].Boxes) != 8 || dimmed.Hidden != nil || dimmed.Focus.Counts != "1 upstream, 3 downstream, 3 dimmed" {
 		t.Errorf("the dimmed view has %v and the counts %q", keys(dimmed), dimmed.Focus.Counts)
 	}
 	if page.Head.Lead[0].Text != "5 documents on the path of Points API." || !slices.Contains(dimmed.Legend.Boxes, rest) || !slices.Contains(dimmed.Legend.Help, "Dimmed box: Off the path of the focus.") {
@@ -698,7 +762,7 @@ func TestTheOdditiesOfABundleShowInTheFlow(t *testing.T) {
 	if len(verdict.LeadsTo) != 1 || !slices.Equal(verdict.LeadsTo[0].Detail, []string{"does not match"}) {
 		t.Errorf("the verdict leads %+v", verdict.LeadsTo)
 	}
-	for _, b := range f.Graph.Boxes {
+	for _, b := range f.Graph.Sheets[0].Boxes {
 		if strings.HasPrefix(b.Key, "notes/") {
 			t.Errorf("a file outside the flow has the box %+v", b)
 		}
@@ -736,7 +800,7 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 		t.Errorf("showing the last hidden phase gives the default view: %+v", got)
 	}
 	_, empty := flowAt(t, refunds(t), "phases=")
-	if len(empty.Graph.Boxes) != 0 || len(empty.List) != 0 || empty.Controls[0].Options[0].Href != "/flow/?phases=research#flow-controls" {
+	if len(empty.Graph.Sheets) != 0 || len(empty.List) != 0 || empty.Controls[0].Options[0].Href != "/flow/?phases=research#flow-controls" {
 		t.Errorf("a view without phases has %v and the phases %+v", keys(empty), empty.Controls[0].Options[0])
 	}
 	_, single := flowAt(t, credit(t), "phases=decisions&phases=plan&phases=work")
@@ -752,8 +816,8 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 		t.Errorf("the old control is %+v", got)
 	}
 	_, noLinks := flowAt(t, credit(t), "links=")
-	if len(noLinks.Graph.Lines) != 0 || len(noLinks.Legend.Lines) != 0 || noLinks.Controls[1].Options[0].Href != "/flow/?links=feeds#flow-controls" {
-		t.Errorf("a view without families has %d lines and %+v", len(noLinks.Graph.Lines), noLinks.Controls[1].Options[0])
+	if len(noLinks.Graph.Sheets[0].Lines) != 0 || len(noLinks.Legend.Lines) != 0 || noLinks.Controls[1].Options[0].Href != "/flow/?links=feeds#flow-controls" {
+		t.Errorf("a view without families has %d lines and %+v", len(noLinks.Graph.Sheets[0].Lines), noLinks.Controls[1].Options[0])
 	}
 }
 
@@ -952,15 +1016,15 @@ func TestABoxOfTheDrawingLeadsToItsFocusViewItsPageOrItsUnfoldedGroup(t *testing
 
 func TestAClusterNeedsTwoBoxesOfItsPackage(t *testing.T) {
 	_, f := flowAt(t, loyalty(t), "focus=decisions/points-latency-kept-q3fa")
-	if len(f.Graph.Clusters) != 0 {
-		t.Errorf("a package with one box on the path has the cluster %+v", f.Graph.Clusters)
+	if len(f.Graph.Sheets[0].Clusters) != 0 {
+		t.Errorf("a package with one box on the path has the cluster %+v", f.Graph.Sheets[0].Clusters)
 	}
 	_, dimmed := flowAt(t, loyalty(t), "focus=work/points-api-r2xk&rest=dim")
-	if fold := dimmed.Graph.Bands[2].Fold; fold != nil {
+	if fold := dimmed.Graph.Sheets[0].Bands[2].Fold; fold != nil {
 		t.Errorf("a work column whose groups keep one box off the path folds with %+v", fold)
 	}
 	_, path := flowAt(t, loyalty(t), "focus=work/points-api-r2xk")
-	if fold := path.Graph.Bands[1].Fold; fold != nil {
+	if fold := path.Graph.Sheets[0].Bands[1].Fold; fold != nil {
 		t.Errorf("a column of path documents only folds with %+v", fold)
 	}
 }
@@ -979,7 +1043,7 @@ func TestEveryLineOfTheDrawingIsInTheList(t *testing.T) {
 	} {
 		_, f := flowAt(t, tc.s, tc.query)
 		drawn := map[string]bool{}
-		for _, l := range f.Graph.Lines {
+		for _, l := range f.Graph.Sheets[0].Lines {
 			drawn[l.From+" "+l.To+" "+l.Title] = true
 		}
 		listed := map[string]bool{}
@@ -995,8 +1059,8 @@ func TestEveryLineOfTheDrawingIsInTheList(t *testing.T) {
 				}
 			}
 		}
-		if boxes != len(f.Graph.Boxes) || len(drawn) != len(listed) || len(drawn) != len(f.Graph.Lines) {
-			t.Errorf("%s ?%s: %d boxes and %d entries, %d lines and %d leads", tc.s.Path, tc.query, len(f.Graph.Boxes), boxes, len(drawn), len(listed))
+		if boxes != len(f.Graph.Sheets[0].Boxes) || len(drawn) != len(listed) || len(drawn) != len(f.Graph.Sheets[0].Lines) {
+			t.Errorf("%s ?%s: %d boxes and %d entries, %d lines and %d leads", tc.s.Path, tc.query, len(f.Graph.Sheets[0].Boxes), boxes, len(drawn), len(listed))
 		}
 		for k := range drawn {
 			if !listed[k] {
@@ -1009,13 +1073,13 @@ func TestEveryLineOfTheDrawingIsInTheList(t *testing.T) {
 func TestEveryBoxStaysInTheBandOfItsColumn(t *testing.T) {
 	_, f := flowAt(t, large(t), "fold=none")
 	band := map[string]FlowBand{}
-	for i, b := range f.Graph.Bands {
+	for i, b := range f.Graph.Sheets[0].Bands {
 		band[string(b.Column)] = b
 		if b.Alternate != (i%2 == 1) || b.Title != columnTitles[b.Column] {
 			t.Errorf("the band %+v", b)
 		}
 	}
-	for _, b := range f.Graph.Boxes {
+	for _, b := range f.Graph.Sheets[0].Boxes {
 		column := strings.SplitN(b.Key, "/", 2)[0]
 		column = strings.SplitN(column, ":", 2)[0]
 		at, found := band[column]

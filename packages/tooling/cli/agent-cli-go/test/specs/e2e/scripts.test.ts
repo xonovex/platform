@@ -1,6 +1,7 @@
 import {join} from "node:path";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
 import {
+  crawl,
   fixtures,
   harness,
   pages,
@@ -25,19 +26,23 @@ describe("the scripts of the workflow viewer", () => {
     await viewers.stop();
   });
 
-  it("run on every page without an error or a refusal of the policy", async () => {
-    const {page, viewer} = session;
-    const faults: string[] = [];
-    page.on("pageerror", (error) => {
-      faults.push(error.message);
-    });
-    page.on("console", (message) => {
-      if (message.type() === "error") faults.push(message.text());
-    });
-    const all = await pages(page, viewer.base);
-    expect(all.length).toBeGreaterThan(15);
-    expect(faults).toEqual([]);
-  });
+  it(
+    "run on every page without an error or a refusal of the policy",
+    crawl,
+    async () => {
+      const {page, viewer} = session;
+      const faults: string[] = [];
+      page.on("pageerror", (error) => {
+        faults.push(error.message);
+      });
+      page.on("console", (message) => {
+        if (message.type() === "error") faults.push(message.text());
+      });
+      const all = await pages(page, viewer.base);
+      expect(all.length).toBeGreaterThan(15);
+      expect(faults).toEqual([]);
+    },
+  );
 
   it("load as modules of one digest that the browser may keep", async () => {
     const {page, viewer} = session;
@@ -67,6 +72,7 @@ describe("the scripts of the workflow viewer", () => {
       `${root}/js/core/filter.js`,
       `${root}/js/core/live.js`,
       `${root}/js/core/morph.js`,
+      `${root}/js/core/neighbors.js`,
       `${root}/js/core/outline.js`,
       `${root}/js/core/owned.js`,
       `${root}/js/core/relative-time.js`,
@@ -79,9 +85,11 @@ describe("the scripts of the workflow viewer", () => {
       `${root}/js/dom/live.js`,
       `${root}/js/dom/morph.js`,
       `${root}/js/dom/nav-popover.js`,
+      `${root}/js/dom/neighbors.js`,
       `${root}/js/dom/outline.js`,
       `${root}/js/dom/owned.js`,
       `${root}/js/dom/relative-time.js`,
+      `${root}/js/dom/twin.js`,
       `${root}/js/dom/update.js`,
       `${root}/js/main.js`,
     ]);

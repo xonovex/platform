@@ -24,8 +24,9 @@ const scrolled = (page: Page): Promise<number> =>
   page.evaluate(() => Math.round(scrollY));
 
 /**
- * A link of a disclosure of the flow page, shown: the disclosure starts
- * closed, and with script the browser tab keeps it as the reader left it.
+ * A link of a disclosure of the flow page, shown: the controls of the view
+ * start closed, and with script the browser tab keeps a disclosure as the
+ * reader left it.
  */
 const linkIn = async (
   page: Page,

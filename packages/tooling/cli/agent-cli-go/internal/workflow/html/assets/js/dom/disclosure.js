@@ -5,12 +5,18 @@
 // update of the page leaves it; every other one follows the server. Another
 // behavior can hold a closed disclosure open for a time, which is no choice
 // of the reader: the memory leaves a held disclosure as it is.
+// A disclosure that the page marks with data-open-narrow is the main view of
+// a narrow window only. The server renders it open for every window, and
+// without a choice of the reader this behavior closes it in a wide window.
+// The behavior decides that one time, when it first reads the disclosure, so
+// the disclosure does not move when the window changes its width.
 
 import {
   choicesKey,
   choicesText,
   chosen,
   isOpen,
+  startsOpen,
   storedChoices,
 } from "../core/disclosure.js";
 import {ownedNames, ownsAttribute} from "../core/owned.js";
@@ -22,6 +28,8 @@ const open = "open";
 // whether the hold took the open state from the server, or found it owned.
 const held = "data-held-open";
 const taken = "taken";
+
+const narrowOnly = "data-open-narrow";
 
 /**
  * Opens a closed disclosure for a time, as no choice of the reader. An
@@ -72,14 +80,17 @@ export function letGo(details) {
  * @property {string} path The path of the page.
  * @property {(listener: () => void) => void} watch Tells of every update of
  * the page.
+ * @property {() => boolean} narrow Whether the window is as narrow as the
+ * styles need to show a disclosure for a narrow window as the main view.
  */
 
 /**
  * @param {DisclosurePorts} ports
  */
-export function disclosureMemory({root, store, path, watch}) {
+export function disclosureMemory({root, store, path, watch, narrow}) {
   const key = choicesKey(path);
   let choices = storedChoices(store.read(key));
+  // The state of each disclosure without a choice of the reader.
   /** @type {Map<string, boolean>} */
   const rendered = new Map();
   // Reads what the server rendered and applies the choices of the reader:
@@ -90,11 +101,17 @@ export function disclosureMemory({root, store, path, watch}) {
         continue;
       }
       const choice = choices.get(details.id);
-      if (choice === undefined) {
-        rendered.set(details.id, details.open);
-      } else {
+      if (choice !== undefined) {
         own(details, open);
         details.open = choice;
+      } else if (details.hasAttribute(narrowOnly)) {
+        const starts =
+          rendered.get(details.id) ?? startsOpen(details.open, true, narrow());
+        rendered.set(details.id, starts);
+        own(details, open);
+        details.open = starts;
+      } else {
+        rendered.set(details.id, details.open);
       }
     }
   };

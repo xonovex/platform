@@ -3,14 +3,20 @@
 // links leads to a part of the same page. The mark is aria-current with the
 // value location on each link to that part, which the page says this
 // behavior owns. The navigation is one element in the side column and in
-// the popover, so the mark shows in both. Without this behavior the outline
-// is a list of links.
+// the popover, so the mark shows in both. A link to a part that a filter
+// of the page hides leads nowhere: the behavior says that the link is not
+// available with aria-disabled, takes it out of the order of the Tab key and
+// does not follow it, until the filter shows the part again. The page says
+// that this behavior owns those attributes too. Without this behavior the
+// outline is a list of links.
 
 import {partInView, partNamed} from "../core/outline.js";
 
 /** @import {Place, Scroll} from "../core/outline.js" */
 
 const mark = "aria-current";
+const disabled = "aria-disabled";
+const order = "tabindex";
 
 /**
  * @typedef {object} OutlinePorts
@@ -25,16 +31,21 @@ const mark = "aria-current";
  * @property {() => Scroll} scroll
  * @property {() => string} hash The fragment of the address of the page
  * with its number sign, or the empty string.
+ * @property {(tell: (parts: readonly Element[]) => void) => void} hidden
+ * Tells the parts of the page that a filter hides, at each change of them.
  */
 
 /**
  * @param {OutlinePorts} ports
  */
-export function outlineMark({root, watch, moved, frame, place, scroll, hash}) {
+export function outlineMark(ports) {
+  const {root, watch, moved, frame, place, scroll, hash, hidden} = ports;
   /** @type {HTMLAnchorElement[]} */
   let links = [];
   /** @type {Map<string, Element>} */
   let parts = new Map();
+  /** @type {ReadonlySet<Element>} */
+  let gone = new Set();
   // The links of the outline and the parts that they lead to, as the page
   // has them now.
   const find = () => {
@@ -67,6 +78,13 @@ export function outlineMark({root, watch, moved, frame, place, scroll, hash}) {
       } else {
         link.removeAttribute(mark);
       }
+      if (within(parts.get(partOf(link)), gone)) {
+        link.setAttribute(disabled, "true");
+        link.setAttribute(order, "-1");
+      } else {
+        link.removeAttribute(disabled);
+        link.removeAttribute(order);
+      }
     }
   };
   // The places are read one time for each paint, however often the page
@@ -88,6 +106,31 @@ export function outlineMark({root, watch, moved, frame, place, scroll, hash}) {
     find();
     later();
   });
+  hidden((hides) => {
+    gone = new Set(hides);
+    later();
+  });
+  root.addEventListener("click", (event) => {
+    const at = /** @type {Partial<Element> | null} */ (event.target);
+    if (at?.closest?.('[data-outline] a[aria-disabled="true"]')) {
+      event.preventDefault();
+    }
+  });
+}
+
+/**
+ * Whether the part is one of the hidden parts or lies in one of them.
+ * @param {Element | undefined} part
+ * @param {ReadonlySet<Element>} hidden
+ * @returns {boolean}
+ */
+function within(part, hidden) {
+  for (let at = part ?? null; at; at = at.parentElement) {
+    if (hidden.has(at)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**

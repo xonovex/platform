@@ -111,6 +111,14 @@ export function marked(page: Page): Promise<boolean> {
   );
 }
 
+/**
+ * The limit of a specification that visits every page of a bundle. A bundle
+ * of the fixtures has about 25 pages, a specification visits each of them
+ * one or two times, and a visit takes up to a second while other
+ * specifications run.
+ */
+export const crawl = {timeout: 60_000};
+
 /** Every page of the viewer that a link of the bundle leads to. */
 export async function pages(page: Page, base: string): Promise<string[]> {
   const seen = new Set(["/"]);

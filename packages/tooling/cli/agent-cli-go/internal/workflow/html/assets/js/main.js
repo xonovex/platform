@@ -12,8 +12,10 @@ import {headerHeight} from "./dom/header-height.js";
 import {keepPlace} from "./dom/keep-place.js";
 import {liveUpdates} from "./dom/live.js";
 import {navPopover} from "./dom/nav-popover.js";
+import {neighbors} from "./dom/neighbors.js";
 import {outlineMark} from "./dom/outline.js";
 import {relativeTimes} from "./dom/relative-time.js";
+import {twinTarget} from "./dom/twin.js";
 import {pageUpdates} from "./dom/update.js";
 
 const {document, location, history} = globalThis;
@@ -78,6 +80,10 @@ const {refresh, visit, restore, watch} = pageUpdates({
   },
 });
 
+// The hook from the filter of the lists to the outline: the filter gives
+// the parts that it hides, and the outline hears of them.
+const hiddenParts = hook();
+
 const behaviors = [
   () =>
     disclosureMemory({
@@ -85,6 +91,7 @@ const behaviors = [
       store,
       path: location.pathname,
       watch,
+      narrow: () => globalThis.matchMedia("(max-width: 639.98px)").matches,
     }),
   () => relativeTimes({root: document, clock, timeZone, watch}),
   () =>
@@ -146,6 +153,7 @@ const behaviors = [
       lifecycle: globalThis,
       clock,
       watch,
+      hides: hiddenParts.tell,
     }),
   () =>
     navPopover({
@@ -190,6 +198,14 @@ const behaviors = [
         };
       },
       hash: () => location.hash,
+      hidden: hiddenParts.hear,
+    }),
+  () => neighbors({root: document, watch}),
+  () =>
+    twinTarget({
+      root: document,
+      lifecycle: globalThis,
+      hash: () => location.hash,
     }),
 ];
 
@@ -199,4 +215,44 @@ for (const start of behaviors) {
   } catch (error) {
     globalThis.console.error(error);
   }
+}
+
+/**
+ * A hook from one behavior to another for parts of the page: what the one
+ * tells, each listener of the other hears, and a listener that comes later
+ * hears what the one told last, so the order in which the behaviors start
+ * does not matter. A listener that fails reports its error, and the others
+ * still hear.
+ * @returns {{
+ *   tell: (parts: readonly Element[]) => void,
+ *   hear: (listener: (parts: readonly Element[]) => void) => void,
+ * }}
+ */
+function hook() {
+  /** @type {((parts: readonly Element[]) => void)[]} */
+  const listeners = [];
+  /** @type {readonly Element[]} */
+  let last = [];
+  /**
+   * @param {(parts: readonly Element[]) => void} listener
+   */
+  const send = (listener) => {
+    try {
+      listener(last);
+    } catch (error) {
+      globalThis.console.error(error);
+    }
+  };
+  return {
+    tell(parts) {
+      last = parts;
+      for (const listener of listeners) {
+        send(listener);
+      }
+    },
+    hear(listener) {
+      listeners.push(listener);
+      send(listener);
+    },
+  };
 }

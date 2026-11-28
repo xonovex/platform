@@ -355,7 +355,7 @@ func boxOf(n Node, boxWidth int, f typeface) Box {
 		}
 		return out
 	}
-	b.Eyebrow = lines(Wrap(n.Eyebrow, room, f.eyebrowLines, f.eyebrow))
+	b.Eyebrow = lines(Wrap(n.Eyebrow, room, f.eyebrowLines, f.size))
 	b.Title = lines(Wrap(n.Title, room, f.titleLines, f.size))
 	y += f.statusGap
 	if n.Bar {
