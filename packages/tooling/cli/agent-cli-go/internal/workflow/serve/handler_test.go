@@ -172,14 +172,14 @@ func TestTheFlowPageAnswersEachViewAtItsCanonicalURL(t *testing.T) {
 	if w := f.serve(get("/flow/?phases=work&focus=work/api-k3ne")); w.Code != http.StatusOK || w.Body.String() != "/work/plans/refunds /flow/?phases=work&focus=work/api-k3ne 1" {
 		t.Errorf("a canonical view: status %d, body %q", w.Code, w.Body.String())
 	}
-	w := f.serve(get("/flow/?phases=work,decisions&steps=2"))
-	if w.Code != http.StatusFound || w.Header().Get("Location") != "/flow/?phases=decisions,work" {
+	w := f.serve(get("/flow/?phases=work&phases=decisions&steps=2"))
+	if w.Code != http.StatusFound || w.Header().Get("Location") != "/flow/?phases=decisions&phases=work" {
 		t.Errorf("a view outside the canonical form: status %d, location %q", w.Code, w.Header().Get("Location"))
 	}
 	if w := f.serve(get("/flow/?color=blue")); w.Code != http.StatusNotFound {
 		t.Errorf("an unknown parameter: status %d", w.Code)
 	}
-	if w := f.serve(get("/decisions/?phases=work,decisions")); w.Code != http.StatusOK || w.Body.String() != "/work/plans/refunds /decisions/ 1" {
+	if w := f.serve(get("/decisions/?phases=work&phases=decisions")); w.Code != http.StatusOK || w.Body.String() != "/work/plans/refunds /decisions/ 1" {
 		t.Errorf("another page ignores the query: status %d, body %q", w.Code, w.Body.String())
 	}
 }

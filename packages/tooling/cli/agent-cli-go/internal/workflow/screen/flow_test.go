@@ -188,12 +188,12 @@ func TestEveryDocumentOfTheFlowLinksItsFocusView(t *testing.T) {
 
 func TestTheFocusedDocumentKeepsItsColumn(t *testing.T) {
 	s := loyalty(t)
-	_, f := flowAt(t, s, "phases=plan,work&focus=decisions/points-latency-kept-q3fa")
+	_, f := flowAt(t, s, "phases=plan&phases=work&focus=decisions/points-latency-kept-q3fa")
 	if _, found := boxOf(f, "decisions/points-latency-kept-q3fa"); !found || f.Graph.Bands[0].Column != snapshot.DecisionsColumn {
 		t.Errorf("a focus in a hidden phase gives the bands %+v", f.Graph.Bands)
 	}
 	hide := f.Controls[0].Options[0]
-	if hide.Text != "Decisions: shown" || hide.Name != "Decisions: shown. Hide Decisions and clear the focus." || hide.Href != "/flow/?phases=plan,work#flow-controls" {
+	if hide.Text != "Decisions: shown" || hide.Name != "Decisions: shown. Hide Decisions and clear the focus." || hide.Href != "/flow/?phases=plan&phases=work#flow-controls" {
 		t.Errorf("the control of the column of the focus is %+v", hide)
 	}
 	self, _ := boxOf(f, "decisions/points-latency-kept-q3fa")
@@ -460,7 +460,7 @@ func TestTheFocusPathReachesItsStepsWithTheWorkChainFree(t *testing.T) {
 	if !slices.Contains(notes, "work/w03-wkwk") {
 		t.Errorf("the link from the notes to their work item is no step: %v", notes)
 	}
-	unchained := path("focus=work/w05-wkwk&links=applies,feeds,order")
+	unchained := path("focus=work/w05-wkwk&links=applies&links=feeds&links=order")
 	if slices.Contains(unchained, "verdicts/w05-wkwk") {
 		t.Errorf("a view without the work chain brings no chain: %v", unchained)
 	}
@@ -637,10 +637,10 @@ func TestTheOdditiesOfABundleShowInTheFlow(t *testing.T) {
 func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 	_, f := flowAt(t, refunds(t), "")
 	phases, links, show, folding := f.Controls[0], f.Controls[1], f.Controls[2], f.Controls[3]
-	if phases.Label != "Phases" || len(phases.Options) != 10 || phases.Options[7] != (Control{Text: "Deliveries: shown", Name: "Deliveries: shown. Hide Deliveries.", Href: "/flow/?phases=close-out,critiques,decisions,implementation,plan,research,seeds,verdicts,work#flow-controls", Current: true}) {
+	if phases.Label != "Phases" || len(phases.Options) != 10 || phases.Options[7] != (Control{Text: "Deliveries: shown", Name: "Deliveries: shown. Hide Deliveries.", Href: "/flow/?phases=close-out&phases=critiques&phases=decisions&phases=implementation&phases=plan&phases=research&phases=seeds&phases=verdicts&phases=work#flow-controls", Current: true}) {
 		t.Errorf("the phases are %+v", phases)
 	}
-	if links.Options[4] != (Control{Text: "Revisions: hidden", Name: "Revisions: hidden. Show Revisions.", Href: "/flow/?links=applies,chain,feeds,order,revisions#flow-controls"}) || !links.Options[0].Current {
+	if links.Options[4] != (Control{Text: "Revisions: hidden", Name: "Revisions: hidden. Show Revisions.", Href: "/flow/?links=applies&links=chain&links=feeds&links=order&links=revisions#flow-controls"}) || !links.Options[0].Current {
 		t.Errorf("the links are %+v", links)
 	}
 	if show.Options[0] != (Control{Text: "Deprecated and corrected (3): hidden", Name: "Deprecated and corrected (3): hidden. Show 3 deprecated and corrected documents.", Href: "/flow/?old=show#flow-controls"}) {
@@ -649,8 +649,8 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 	if folding.Options[0] != (Control{Text: "Default", Name: "Fold by the default rule", Href: "/flow/#flow-controls", Current: true}) || folding.Options[2].Href != "/flow/?fold=all#flow-controls" {
 		t.Errorf("the folding is %+v", folding)
 	}
-	_, without := flowAt(t, refunds(t), "phases=close-out,critiques,decisions,implementation,plan,research,seeds,verdicts,work")
-	if got := without.Hidden; len(got) != 5 || got[0].Text != "3 deprecated and corrected documents and the Deliveries phase are hidden." || got[4] != link("Show Deliveries.", "/flow/?phases=close-out,critiques,decisions,deliveries,implementation,plan,research,seeds,verdicts,work#flow-controls") {
+	_, without := flowAt(t, refunds(t), "phases=close-out&phases=critiques&phases=decisions&phases=implementation&phases=plan&phases=research&phases=seeds&phases=verdicts&phases=work")
+	if got := without.Hidden; len(got) != 5 || got[0].Text != "3 deprecated and corrected documents and the Deliveries phase are hidden." || got[4] != link("Show Deliveries.", "/flow/?phases=close-out&phases=critiques&phases=decisions&phases=deliveries&phases=implementation&phases=plan&phases=research&phases=seeds&phases=verdicts&phases=work#flow-controls") {
 		t.Errorf("the hidden sentence is %+v", got)
 	}
 	if got := without.Controls[0].Options[7]; got.Current || got.Href != "/flow/#flow-controls" {
@@ -660,7 +660,7 @@ func TestTheControlsChangeOneThingOfTheView(t *testing.T) {
 	if len(empty.Graph.Boxes) != 0 || len(empty.List) != 0 || empty.Controls[0].Options[0].Href != "/flow/?phases=research#flow-controls" {
 		t.Errorf("a view without phases has %v and the phases %+v", keys(empty), empty.Controls[0].Options[0])
 	}
-	_, single := flowAt(t, credit(t), "phases=decisions,plan,work")
+	_, single := flowAt(t, credit(t), "phases=decisions&phases=plan&phases=work")
 	if got := single.Hidden[0].Text; got != "1 deprecated or corrected document and the Verdicts phase are hidden." {
 		t.Errorf("the hidden sentence is %q", got)
 	}
@@ -712,7 +712,7 @@ func TestEveryLineOfTheDrawingIsInTheList(t *testing.T) {
 		query string
 	}{
 		{loyalty(t), ""}, {loyalty(t), "focus=work/points-api-r2xk"}, {loyalty(t), "focus=work/points-api-r2xk&rest=dim"}, {loyalty(t), "fold=all"},
-		{credit(t), "old=show"}, {refunds(t), ""}, {refunds(t), "old=show&inner=draw&links=applies,chain,feeds,order,revisions"},
+		{credit(t), "old=show"}, {refunds(t), ""}, {refunds(t), "old=show&inner=draw&links=applies&links=chain&links=feeds&links=order&links=revisions"},
 		{large(t), ""}, {large(t), "fold=none"}, {large(t), "open=decisions:settled"}, {large(t), "focus=work/w05-wkwk&rest=dim"}, {oddities(), "old=show"},
 	} {
 		_, f := flowAt(t, tc.s, tc.query)

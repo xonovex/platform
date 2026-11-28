@@ -1,6 +1,7 @@
 package route
 
 import (
+	"net/url"
 	"reflect"
 	"testing"
 )
@@ -11,16 +12,17 @@ func TestEveryParameterOfAFlowViewGivesBackItsView(t *testing.T) {
 		view  FlowView
 	}{
 		{"", FlowView{}},
-		{"phases=decisions,work", FlowView{Phases: []string{"decisions", "work"}}},
+		{"phases=decisions&phases=work", FlowView{Phases: []string{"decisions", "work"}}},
 		{"phases=", FlowView{Phases: []string{}}},
-		{"links=chain,feeds", FlowView{Links: []LinkFamily{ChainLinks, FeedLinks}}},
+		{"links=chain&links=feeds", FlowView{Links: []LinkFamily{ChainLinks, FeedLinks}}},
 		{"links=", FlowView{Links: []LinkFamily{}}},
-		{"links=applies,chain,feeds,order,revisions", FlowView{Links: []LinkFamily{ApplyLinks, ChainLinks, FeedLinks, OrderLinks, RevisionLinks}}},
+		{"links=applies&links=chain&links=feeds&links=order&links=revisions", FlowView{Links: []LinkFamily{ApplyLinks, ChainLinks, FeedLinks, OrderLinks, RevisionLinks}}},
 		{"old=show", FlowView{Old: true}},
 		{"fold=all", FlowView{Fold: FoldAll}},
 		{"fold=none", FlowView{Fold: FoldNone}},
-		{"open=decisions:settled,work:work/rollout-k3ne", FlowView{Open: []string{"decisions:settled", "work:work/rollout-k3ne"}}},
+		{"open=decisions:settled&open=work:work/rollout-k3ne", FlowView{Open: []string{"decisions:settled", "work:work/rollout-k3ne"}}},
 		{"closed=work:none", FlowView{Closed: []string{"work:none"}}},
+		{"closed=work:work/a%2Cb-k3ne", FlowView{Closed: []string{"work:work/a,b-k3ne"}}},
 		{"inner=draw", FlowView{Inner: InnerDraw}},
 		{"focus=work/api-k3ne", FlowView{Focus: "work/api-k3ne"}},
 		{"inner=count&focus=work/api-k3ne&around=up&steps=2&rest=dim", FlowView{Inner: InnerCount, Focus: "work/api-k3ne", Around: AroundUp, Steps: 2, DimRest: true}},
@@ -41,10 +43,8 @@ func TestAQueryOutsideTheCanonicalFormNamesItsCanonicalView(t *testing.T) {
 	for _, tc := range []struct {
 		query, canonical string
 	}{
-		{"phases=work,decisions,work", "phases=decisions,work"},
-		{"links=order,feeds,chain,applies", ""},
-		{"focus=work/api-k3ne&phases=work", "phases=work&focus=work/api-k3ne"},
-		{"focus=work%2Fapi-k3ne", "focus=work/api-k3ne"},
+		{"phases=work&phases=decisions&phases=work", "phases=decisions&phases=work"},
+		{"links=order&links=feeds&links=chain&links=applies", ""},
 		{"around=up&steps=2&rest=dim", ""},
 		{"focus=work/api-k3ne&steps=1", "focus=work/api-k3ne"},
 		{"focus=work/api-k3ne&steps=01", "focus=work/api-k3ne"},
@@ -52,7 +52,7 @@ func TestAQueryOutsideTheCanonicalFormNamesItsCanonicalView(t *testing.T) {
 		{"inner=count", ""},
 		{"fold=all&closed=work:none", "fold=all"},
 		{"fold=none&open=work:none", "fold=none"},
-		{"open=work:none&closed=work:none,decisions:settled", "closed=decisions:settled"},
+		{"open=work:none&closed=work:none&closed=decisions:settled", "closed=decisions:settled"},
 		{"open=", ""},
 	} {
 		view, canonical, ok := ParseFlow(tc.query)
@@ -65,11 +65,37 @@ func TestAQueryOutsideTheCanonicalFormNamesItsCanonicalView(t *testing.T) {
 	}
 }
 
+// A reverse proxy may decode the query and encode it again with its names in
+// sorted order, as url.Values.Encode does: the view and its canonical form
+// stay, so the redirect to the canonical URL never loops behind it.
+func TestAQueryInAnotherEncodingOrOrderKeepsItsCanonicalView(t *testing.T) {
+	for _, query := range []string{
+		"phases=decisions&phases=work",
+		"links=applies&links=chain&links=order",
+		"open=decisions:settled&open=work:work/rollout-k3ne",
+		"closed=work:work/a%2Cb-k3ne",
+		"phases=work&inner=count&focus=work/api-k3ne&around=up&steps=2&rest=dim",
+		"focus=decisions/a%20b%2Cc-k3ne",
+	} {
+		want, _, _ := ParseFlow(query)
+		values, err := url.ParseQuery(query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		again := values.Encode()
+		got, canonical, ok := ParseFlow(again)
+		if !ok || !canonical || !reflect.DeepEqual(got, want) {
+			t.Errorf("ParseFlow(%q), the query %q encoded again, = %+v, canonical %v, ok %v; want %+v", again, query, got, canonical, ok, want)
+		}
+	}
+}
+
 func TestAnUnknownNameOrABadValueIsNoView(t *testing.T) {
 	for _, query := range []string{
 		"color=blue",
-		"phases",
-		"phases=work&phases=plan",
+		"fold=all&fold=none",
+		"phases=work&phases=",
+		"phases=work;plan",
 		"phases=Work",
 		"phases=work,,plan",
 		"phases=%zz",

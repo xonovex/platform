@@ -69,23 +69,23 @@
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">Phases</span>
 <ul class="flow-controls__list" aria-label="Phases">
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques,decisions,implementation,plan,verdicts,work#flow-controls" aria-label="Research: shown. Hide Research." aria-current="true">Research: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques,implementation,plan,research,verdicts,work#flow-controls" aria-label="Decisions: shown. Hide Decisions." aria-current="true">Decisions: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques,decisions,implementation,research,verdicts,work#flow-controls" aria-label="Plan: shown. Hide Plan." aria-current="true">Plan: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=decisions,implementation,plan,research,verdicts,work#flow-controls" aria-label="Critiques: shown. Hide Critiques." aria-current="true">Critiques: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques,decisions,implementation,plan,research,verdicts#flow-controls" aria-label="Work: shown. Hide Work." aria-current="true">Work: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques,decisions,plan,research,verdicts,work#flow-controls" aria-label="Implementation notes: shown. Hide Implementation notes." aria-current="true">Implementation notes: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques,decisions,implementation,plan,research,work#flow-controls" aria-label="Verdicts: shown. Hide Verdicts." aria-current="true">Verdicts: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Research: shown. Hide Research." aria-current="true">Research: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Decisions: shown. Hide Decisions." aria-current="true">Decisions: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=research&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Plan: shown. Hide Plan." aria-current="true">Plan: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Critiques: shown. Hide Critiques." aria-current="true">Critiques: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=verdicts#flow-controls" aria-label="Work: shown. Hide Work." aria-current="true">Work: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=decisions&amp;phases=plan&amp;phases=research&amp;phases=verdicts&amp;phases=work#flow-controls" aria-label="Implementation notes: shown. Hide Implementation notes." aria-current="true">Implementation notes: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=work#flow-controls" aria-label="Verdicts: shown. Hide Verdicts." aria-current="true">Verdicts: shown</a></li>
 </ul>
 </div>
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">Links</span>
 <ul class="flow-controls__list" aria-label="Links">
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies,chain,order#flow-controls" aria-label="Feeds: shown. Hide Feeds." aria-current="true">Feeds: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=chain,feeds,order#flow-controls" aria-label="Applies: shown. Hide Applies." aria-current="true">Applies: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies,feeds,order#flow-controls" aria-label="Work chain: shown. Hide Work chain." aria-current="true">Work chain: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies,chain,feeds#flow-controls" aria-label="Order and replacement: shown. Hide Order and replacement." aria-current="true">Order and replacement: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies,chain,feeds,order,revisions#flow-controls" aria-label="Revisions: hidden. Show Revisions.">Revisions: hidden</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=order#flow-controls" aria-label="Feeds: shown. Hide Feeds." aria-current="true">Feeds: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=chain&amp;links=feeds&amp;links=order#flow-controls" aria-label="Applies: shown. Hide Applies." aria-current="true">Applies: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=feeds&amp;links=order#flow-controls" aria-label="Work chain: shown. Hide Work chain." aria-current="true">Work chain: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=feeds#flow-controls" aria-label="Order and replacement: shown. Hide Order and replacement." aria-current="true">Order and replacement: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=feeds&amp;links=order&amp;links=revisions#flow-controls" aria-label="Revisions: hidden. Show Revisions.">Revisions: hidden</a></li>
 </ul>
 </div>
 <div class="flow-controls__row">

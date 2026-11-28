@@ -146,13 +146,13 @@ for (const javaScript of [true, false]) {
     it("answers a query that is not canonical with a redirect to the canonical URL", async () => {
       const {page, viewer} = session;
       for (const [query, canonical] of [
-        ["?fold=none&phases=work", "?phases=work&fold=none"],
-        ["?links=applies,chain,feeds,order", ""],
+        ["?fold=none&open=work:none", "?fold=none"],
+        ["?links=applies&links=chain&links=feeds&links=order", ""],
         [
-          "?links=order,feeds,chain,applies,revisions",
-          "?links=applies,chain,feeds,order,revisions",
+          "?links=order&links=feeds&links=chain&links=applies&links=revisions",
+          "?links=applies&links=chain&links=feeds&links=order&links=revisions",
         ],
-        ["?phases=work,work", "?phases=work"],
+        ["?phases=work&phases=work", "?phases=work"],
         ["?steps=1&focus=work/points-api-r2xk", "?focus=work/points-api-r2xk"],
       ] as const) {
         const response = await page.request.get(
@@ -278,7 +278,7 @@ for (const javaScript of [true, false]) {
           .getByRole("link", {name: "Fold all groups"}),
       );
       expect(new URL(page.url()).search).toBe(
-        "?phases=implementation,plan,verdicts,work&fold=all",
+        "?phases=implementation&phases=plan&phases=verdicts&phases=work&fold=all",
       );
       await follow(page, page.getByRole("link", {name: "Reset the view"}));
       expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(
@@ -327,7 +327,7 @@ for (const javaScript of [true, false]) {
         "",
         "?fold=all",
         "?closed=work:work/points-rollout-h4nb",
-        "?phases=verdicts,work",
+        "?phases=verdicts&phases=work",
         "?links=chain",
       ]) {
         await go(page, viewer.base + "/flow/" + query);

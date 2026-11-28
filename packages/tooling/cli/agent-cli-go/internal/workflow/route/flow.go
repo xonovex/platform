@@ -2,6 +2,7 @@ package route
 
 import (
 	"cmp"
+	"maps"
 	"net/url"
 	"slices"
 	"strconv"
@@ -168,16 +169,18 @@ func without(a, b []string) []string {
 }
 
 // query is the query of the canonical form of the view, without the question
-// mark, with its parameters in a fixed order.
+// mark, with its parameters in a fixed order. A list repeats its parameter
+// once for each item, so no item depends on how a separator is encoded; the
+// empty list is the parameter with the empty value.
 func (v FlowView) query() string {
 	v = v.Canonical()
 	var parts []string
 	add := func(name, value string) { parts = append(parts, name+"="+value) }
 	if v.Phases != nil {
-		add("phases", list(v.Phases))
+		addList(add, "phases", v.Phases)
 	}
 	if v.Links != nil {
-		add("links", list(v.Links))
+		addList(add, "links", v.Links)
 	}
 	if v.Old {
 		add("old", "show")
@@ -188,10 +191,10 @@ func (v FlowView) query() string {
 		}
 	}
 	if v.Open != nil {
-		add("open", list(v.Open))
+		addList(add, "open", v.Open)
 	}
 	if v.Closed != nil {
-		add("closed", list(v.Closed))
+		addList(add, "closed", v.Closed)
 	}
 	for name, i := range inners {
 		if i == v.Inner {
@@ -218,12 +221,15 @@ func (v FlowView) query() string {
 	return strings.Join(parts, "&")
 }
 
-func list[T ~string](values []T) string {
-	escaped := make([]string, len(values))
-	for i, v := range values {
-		escaped[i] = escapeValue(string(v))
+// addList adds one parameter for each item of a list, or the parameter with
+// the empty value for the empty list.
+func addList[T ~string](add func(name, value string), name string, values []T) {
+	if len(values) == 0 {
+		add(name, "")
 	}
-	return strings.Join(escaped, ",")
+	for _, v := range values {
+		add(name, escapeValue(string(v)))
+	}
 }
 
 // escapeValue escapes one value of a query, keeping the slashes and colons of
@@ -232,48 +238,57 @@ func escapeValue(v string) string { return escape(v, "/:") }
 
 // ParseFlow parses the raw query of a flow page. canonical is false when the
 // query is valid but not in the canonical form of its view; ok is false for an
-// unknown or repeated name or a value of the wrong syntax. Whether a phase, a
-// group or the focused document exists is for the page to say.
+// unknown name, a repeated name that is no list, or a value of the wrong
+// syntax. Whether a phase, a group or the focused document exists is for the
+// page to say. The form compares decoded values and ignores the order of the
+// names, as a proxy may encode the query again or sort it: a query that names
+// the canonical values in another encoding or order is canonical, so the
+// redirect to the canonical URL never loops behind such a proxy.
 func ParseFlow(raw string) (view FlowView, canonical, ok bool) {
-	if raw == "" {
-		return FlowView{}, true, true
+	given, err := url.ParseQuery(raw)
+	if err != nil {
+		return FlowView{}, false, false
 	}
-	seen := map[string]bool{}
-	for part := range strings.SplitSeq(raw, "&") {
-		name, value, hasValue := strings.Cut(part, "=")
-		if !hasValue || seen[name] {
-			return FlowView{}, false, false
-		}
-		seen[name] = true
-		if !view.set(name, value) {
+	for name, values := range given {
+		if !view.set(name, values) {
 			return FlowView{}, false, false
 		}
 	}
-	return view, view.query() == raw, true
+	built, _ := url.ParseQuery(view.query())
+	return view, maps.EqualFunc(given, built, slices.Equal), true
 }
 
-// set parses the value of one parameter into the view.
-func (v *FlowView) set(name, value string) bool {
+// set parses the decoded values of one parameter into the view: every item
+// of a list, or the one value of any other parameter.
+func (v *FlowView) set(name string, values []string) bool {
 	var ok bool
 	switch name {
 	case "phases":
-		v.Phases, ok = names[string](value, isName)
+		v.Phases, ok = names[string](values, isName)
+		return ok
 	case "links":
-		v.Links, ok = names[LinkFamily](value, func(f string) bool { return slices.Contains(LinkFamilies, LinkFamily(f)) })
+		v.Links, ok = names[LinkFamily](values, func(f string) bool { return slices.Contains(LinkFamilies, LinkFamily(f)) })
+		return ok
+	case "open":
+		v.Open, ok = names[string](values, isGroupKey)
+		return ok
+	case "closed":
+		v.Closed, ok = names[string](values, isGroupKey)
+		return ok
+	}
+	if len(values) != 1 {
+		return false
+	}
+	value := values[0]
+	switch name {
 	case "old":
 		v.Old, ok = true, value == "show"
 	case "fold":
 		v.Fold, ok = folds[value]
-	case "open":
-		v.Open, ok = names[string](value, isGroupKey)
-	case "closed":
-		v.Closed, ok = names[string](value, isGroupKey)
 	case "inner":
 		v.Inner, ok = inners[value]
 	case "focus":
-		var id string
-		id, ok = unescape(value)
-		v.Focus, ok = workflow.ConceptID(id), ok && id != ""
+		v.Focus, ok = workflow.ConceptID(value), value != ""
 	case "around":
 		v.Around, ok = arounds[value]
 	case "steps":
@@ -284,26 +299,20 @@ func (v *FlowView) set(name, value string) bool {
 	return ok
 }
 
-// names parses a list value: names joined by commas, each valid, or the empty
-// value for the empty list.
-func names[T ~string](value string, valid func(string) bool) ([]T, bool) {
+// names parses the items of a list, each valid, or the one empty value of the
+// empty list.
+func names[T ~string](values []string, valid func(string) bool) ([]T, bool) {
 	out := []T{}
-	if value == "" {
+	if len(values) == 1 && values[0] == "" {
 		return out, true
 	}
-	for item := range strings.SplitSeq(value, ",") {
-		name, ok := unescape(item)
-		if !ok || !valid(name) {
+	for _, name := range values {
+		if !valid(name) {
 			return nil, false
 		}
 		out = append(out, T(name))
 	}
 	return out, true
-}
-
-func unescape(v string) (string, bool) {
-	out, err := url.PathUnescape(v)
-	return out, err == nil
 }
 
 // isName reports a name of lower case letters, digits and hyphens.

@@ -8,15 +8,18 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"html"
 	"io"
 	"net"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/http/httputil"
 	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -566,5 +569,47 @@ func TestTheViewerMarksARunInProgressFromAWrittenDocumentUntilANewerLogEntry(t *
 	writeFile(t, filepath.Join(bundle, "log", ends.Format("2006-01-02")+"-recording-handoff-b2c3.md"), entry, 0o644)
 	if !pageShows(false) {
 		t.Fatalf("the page still shows %q after a newer log entry is written\n%s", runMark, v.log)
+	}
+}
+
+// TestEveryFlowControlWorksBehindAReverseProxyThatEncodesTheQueryAgain puts a
+// reverse proxy in front of the viewer that decodes the query and encodes it
+// again with sorted names, as the reverse proxy of the Go library does under
+// a non-default urlmaxqueryparams setting, which a module that declares a Go
+// version before 1.24 gets. Each control of the flow page then answers its
+// view, never a 404 or a redirect.
+func TestEveryFlowControlWorksBehindAReverseProxyThatEncodesTheQueryAgain(t *testing.T) {
+	v := startViewer(t, evalBundle(t))
+	target, err := url.Parse(v.base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy := httptest.NewServer(&httputil.ReverseProxy{Rewrite: func(r *httputil.ProxyRequest) {
+		r.SetURL(target)
+		r.Out.Host = target.Host
+		r.Out.URL.RawQuery = r.In.URL.Query().Encode()
+	}})
+	defer proxy.Close()
+	client := browser(t)
+	if response := send(t, client, http.MethodGet, proxy.URL+v.url.RequestURI(), nil); response.StatusCode != http.StatusSeeOther {
+		t.Fatalf("the token through the proxy got %d", response.StatusCode)
+	}
+	flow := send(t, client, http.MethodGet, proxy.URL+"/flow/", nil)
+	if flow.StatusCode != http.StatusOK {
+		t.Fatalf("the flow page through the proxy got %d", flow.StatusCode)
+	}
+	links := regexp.MustCompile(`class="flow-controls__link" href="([^"]+)"`).FindAllStringSubmatch(body(flow), -1)
+	lists := 0
+	for _, link := range links {
+		href, _, _ := strings.Cut(html.UnescapeString(link[1]), "#")
+		if strings.Count(href, "phases=") > 1 || strings.Count(href, "links=") > 1 {
+			lists++
+		}
+		if response := send(t, client, http.MethodGet, proxy.URL+href, nil); response.StatusCode != http.StatusOK {
+			t.Errorf("the control %s through the proxy got %d, location %q", href, response.StatusCode, response.Header.Get("Location"))
+		}
+	}
+	if len(links) < 10 || lists == 0 {
+		t.Errorf("the flow page has %d controls, %d of them with a list of several items", len(links), lists)
 	}
 }

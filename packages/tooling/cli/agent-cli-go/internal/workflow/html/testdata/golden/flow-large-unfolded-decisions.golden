@@ -70,25 +70,25 @@
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">Phases</span>
 <ul class="flow-controls__list" aria-label="Phases">
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out,critiques,decisions,implementation,plan,seeds,verdicts,work&amp;open=decisions:settled#flow-controls" aria-label="Research: shown. Hide Research." aria-current="true">Research: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out,critiques,implementation,plan,research,seeds,verdicts,work&amp;open=decisions:settled#flow-controls" aria-label="Decisions: shown. Hide Decisions." aria-current="true">Decisions: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out,critiques,decisions,implementation,research,seeds,verdicts,work&amp;open=decisions:settled#flow-controls" aria-label="Plan: shown. Hide Plan." aria-current="true">Plan: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out,decisions,implementation,plan,research,seeds,verdicts,work&amp;open=decisions:settled#flow-controls" aria-label="Critiques: shown. Hide Critiques." aria-current="true">Critiques: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out,critiques,decisions,implementation,plan,research,seeds,verdicts&amp;open=decisions:settled#flow-controls" aria-label="Work: shown. Hide Work." aria-current="true">Work: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out,critiques,decisions,plan,research,seeds,verdicts,work&amp;open=decisions:settled#flow-controls" aria-label="Implementation notes: shown. Hide Implementation notes." aria-current="true">Implementation notes: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out,critiques,decisions,implementation,plan,research,seeds,work&amp;open=decisions:settled#flow-controls" aria-label="Verdicts: shown. Hide Verdicts." aria-current="true">Verdicts: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques,decisions,implementation,plan,research,seeds,verdicts,work&amp;open=decisions:settled#flow-controls" aria-label="Close-out: shown. Hide Close-out." aria-current="true">Close-out: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out,critiques,decisions,implementation,plan,research,verdicts,work&amp;open=decisions:settled#flow-controls" aria-label="Follow-up seeds: shown. Hide Follow-up seeds." aria-current="true">Follow-up seeds: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=seeds&amp;phases=verdicts&amp;phases=work&amp;open=decisions:settled#flow-controls" aria-label="Research: shown. Hide Research." aria-current="true">Research: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work&amp;open=decisions:settled#flow-controls" aria-label="Decisions: shown. Hide Decisions." aria-current="true">Decisions: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work&amp;open=decisions:settled#flow-controls" aria-label="Plan: shown. Hide Plan." aria-current="true">Plan: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work&amp;open=decisions:settled#flow-controls" aria-label="Critiques: shown. Hide Critiques." aria-current="true">Critiques: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;open=decisions:settled#flow-controls" aria-label="Work: shown. Hide Work." aria-current="true">Work: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work&amp;open=decisions:settled#flow-controls" aria-label="Implementation notes: shown. Hide Implementation notes." aria-current="true">Implementation notes: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=work&amp;open=decisions:settled#flow-controls" aria-label="Verdicts: shown. Hide Verdicts." aria-current="true">Verdicts: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=seeds&amp;phases=verdicts&amp;phases=work&amp;open=decisions:settled#flow-controls" aria-label="Close-out: shown. Hide Close-out." aria-current="true">Close-out: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?phases=close-out&amp;phases=critiques&amp;phases=decisions&amp;phases=implementation&amp;phases=plan&amp;phases=research&amp;phases=verdicts&amp;phases=work&amp;open=decisions:settled#flow-controls" aria-label="Follow-up seeds: shown. Hide Follow-up seeds." aria-current="true">Follow-up seeds: shown</a></li>
 </ul>
 </div>
 <div class="flow-controls__row">
 <span class="flow-controls__label" aria-hidden="true">Links</span>
 <ul class="flow-controls__list" aria-label="Links">
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies,chain,order&amp;open=decisions:settled#flow-controls" aria-label="Feeds: shown. Hide Feeds." aria-current="true">Feeds: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=chain,feeds,order&amp;open=decisions:settled#flow-controls" aria-label="Applies: shown. Hide Applies." aria-current="true">Applies: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies,feeds,order&amp;open=decisions:settled#flow-controls" aria-label="Work chain: shown. Hide Work chain." aria-current="true">Work chain: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies,chain,feeds&amp;open=decisions:settled#flow-controls" aria-label="Order and replacement: shown. Hide Order and replacement." aria-current="true">Order and replacement: shown</a></li>
-<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies,chain,feeds,order,revisions&amp;open=decisions:settled#flow-controls" aria-label="Revisions: hidden. Show Revisions.">Revisions: hidden</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=order&amp;open=decisions:settled#flow-controls" aria-label="Feeds: shown. Hide Feeds." aria-current="true">Feeds: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=chain&amp;links=feeds&amp;links=order&amp;open=decisions:settled#flow-controls" aria-label="Applies: shown. Hide Applies." aria-current="true">Applies: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=feeds&amp;links=order&amp;open=decisions:settled#flow-controls" aria-label="Work chain: shown. Hide Work chain." aria-current="true">Work chain: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=feeds&amp;open=decisions:settled#flow-controls" aria-label="Order and replacement: shown. Hide Order and replacement." aria-current="true">Order and replacement: shown</a></li>
+<li class="flow-controls__item"><a class="flow-controls__link" href="/flow/?links=applies&amp;links=chain&amp;links=feeds&amp;links=order&amp;links=revisions&amp;open=decisions:settled#flow-controls" aria-label="Revisions: hidden. Show Revisions.">Revisions: hidden</a></li>
 </ul>
 </div>
 <div class="flow-controls__row">
@@ -131,7 +131,7 @@
 <text class="flow-graph__column-title" x="788" y="20">Critiques <tspan class="flow-graph__column-count">2</tspan></text>
 <a class="flow-graph__column-link" href="/flow/?open=decisions:settled&amp;closed=critiques:settled#flow-critiques:settled" aria-label="Fold Critiques"><rect class="flow-graph__target" x="776" y="24" width="264" height="24"/><text x="788" y="38">Fold</text></a>
 <text class="flow-graph__column-title" x="1052" y="20">Work <tspan class="flow-graph__column-count">17</tspan></text>
-<a class="flow-graph__column-link" href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk" aria-label="Unfold Work"><rect class="flow-graph__target" x="1040" y="24" width="264" height="24"/><text x="1052" y="38">Unfold</text></a>
+<a class="flow-graph__column-link" href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk" aria-label="Unfold Work"><rect class="flow-graph__target" x="1040" y="24" width="264" height="24"/><text x="1052" y="38">Unfold</text></a>
 <text class="flow-graph__column-title" x="1316" y="20">Implementation notes <tspan class="flow-graph__column-count">17</tspan></text>
 <text class="flow-graph__column-title" x="1580" y="20">Verdicts <tspan class="flow-graph__column-count">17</tspan></text>
 <text class="flow-graph__column-title" x="1844" y="20">Close-out <tspan class="flow-graph__column-count">1</tspan></text>
@@ -807,7 +807,7 @@
 <text class="flow-graph__title" x="822" y="3326">Round 2</text>
 <text class="flow-graph__state" x="822" y="3348">settled</text>
 </a>
-<a class="flow-graph__node" id="flow-work:none" href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk" data-box="group" data-tone="attention">
+<a class="flow-graph__node" id="flow-work:none" href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk" data-box="group" data-tone="attention">
 <title>Group of 17 work items: Work items without a package. 17 to validate. 26 links in this phase. Unfold the group.</title>
 <rect class="flow-graph__box" x="1072" y="2115" width="200" height="132" rx="6"/>
 <text class="flow-graph__eyebrow" x="1086" y="2138">Group of 17 work items</text>
@@ -817,7 +817,7 @@
 <text class="flow-graph__inner" x="1086" y="2214">26 links in this phase</text>
 <text class="flow-graph__inner" x="1086" y="2232">Unfold</text>
 </a>
-<a class="flow-graph__node" id="flow-implementation:none" href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes" data-box="group" data-tone="positive">
+<a class="flow-graph__node" id="flow-implementation:none" href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes" data-box="group" data-tone="positive">
 <title>Group of 17 documents: Notes of 17 work items. 17 done. Unfold the group.</title>
 <rect class="flow-graph__box" x="1336" y="2028" width="200" height="96" rx="6"/>
 <text class="flow-graph__eyebrow" x="1350" y="2051">Group of 17 documents</text>
@@ -825,7 +825,7 @@
 <text class="flow-graph__state" x="1350" y="2091">17 done</text>
 <text class="flow-graph__inner" x="1350" y="2109">Unfold</text>
 </a>
-<a class="flow-graph__node" id="flow-verdicts:none" href="/flow/?open=decisions:settled,work:none#flow-verdicts/w01-wkwk" data-box="group" data-tone="attention">
+<a class="flow-graph__node" id="flow-verdicts:none" href="/flow/?open=decisions:settled&amp;open=work:none#flow-verdicts/w01-wkwk" data-box="group" data-tone="attention">
 <title>Group of 17 documents: Verdicts of 17 work items. 17 self-checked. Unfold the group.</title>
 <rect class="flow-graph__box" x="1600" y="2124" width="200" height="114" rx="6"/>
 <text class="flow-graph__eyebrow" x="1614" y="2147">Group of 17 documents</text>
@@ -923,8 +923,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d08-dkdk">Decision 08</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d09-dkdk">Decision 09</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -932,8 +932,8 @@
 <p class="flow-list__name"><a href="/decisions/d02-dkdk">Decision 02</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d02-dkdk#flow-decisions/d02-dkdk">Focus<span class="visually-hidden"> on Decision 02</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d09-dkdk">Decision 09</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -942,8 +942,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d10-dkdk">Decision 10</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d11-dkdk">Decision 11</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 3 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 3 used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -951,8 +951,8 @@
 <p class="flow-list__name"><a href="/decisions/d04-dkdk">Decision 04</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d04-dkdk#flow-decisions/d04-dkdk">Focus<span class="visually-hidden"> on Decision 04</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d11-dkdk">Decision 11</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -961,7 +961,7 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d12-dkdk">Decision 12</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d13-dkdk">Decision 13</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -969,8 +969,8 @@
 <p class="flow-list__name"><a href="/decisions/d06-dkdk">Decision 06</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d06-dkdk#flow-decisions/d06-dkdk">Focus<span class="visually-hidden"> on Decision 06</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d13-dkdk">Decision 13</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 3 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -979,8 +979,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d14-dkdk">Decision 14</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d15-dkdk">Decision 15</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -988,8 +988,8 @@
 <p class="flow-list__name"><a href="/decisions/d08-dkdk">Decision 08</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d08-dkdk#flow-decisions/d08-dkdk">Focus<span class="visually-hidden"> on Decision 08</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d15-dkdk">Decision 15</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -998,7 +998,7 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d16-dkdk">Decision 16</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d17-dkdk">Decision 17</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1006,7 +1006,7 @@
 <p class="flow-list__name"><a href="/decisions/d10-dkdk">Decision 10</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d10-dkdk#flow-decisions/d10-dkdk">Focus<span class="visually-hidden"> on Decision 10</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d17-dkdk">Decision 17</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1015,8 +1015,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d18-dkdk">Decision 18</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d19-dkdk">Decision 19</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1024,8 +1024,8 @@
 <p class="flow-list__name"><a href="/decisions/d12-dkdk">Decision 12</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d12-dkdk#flow-decisions/d12-dkdk">Focus<span class="visually-hidden"> on Decision 12</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d19-dkdk">Decision 19</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1034,8 +1034,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d20-dkdk">Decision 20</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d21-dkdk">Decision 21</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1043,7 +1043,7 @@
 <p class="flow-list__name"><a href="/decisions/d14-dkdk">Decision 14</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d14-dkdk#flow-decisions/d14-dkdk">Focus<span class="visually-hidden"> on Decision 14</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d21-dkdk">Decision 21</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1052,7 +1052,7 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d22-dkdk">Decision 22</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d23-dkdk">Decision 23</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1060,8 +1060,8 @@
 <p class="flow-list__name"><a href="/decisions/d16-dkdk">Decision 16</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d16-dkdk#flow-decisions/d16-dkdk">Focus<span class="visually-hidden"> on Decision 16</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d23-dkdk">Decision 23</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1070,8 +1070,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d24-dkdk">Decision 24</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d25-dkdk">Decision 25</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1079,8 +1079,8 @@
 <p class="flow-list__name"><a href="/decisions/d18-dkdk">Decision 18</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d18-dkdk#flow-decisions/d18-dkdk">Focus<span class="visually-hidden"> on Decision 18</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d25-dkdk">Decision 25</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1089,7 +1089,7 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d26-dkdk">Decision 26</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d27-dkdk">Decision 27</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1097,7 +1097,7 @@
 <p class="flow-list__name"><a href="/decisions/d20-dkdk">Decision 20</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d20-dkdk#flow-decisions/d20-dkdk">Focus<span class="visually-hidden"> on Decision 20</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d27-dkdk">Decision 27</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1106,8 +1106,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d28-dkdk">Decision 28</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d29-dkdk">Decision 29</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1115,8 +1115,8 @@
 <p class="flow-list__name"><a href="/decisions/d22-dkdk">Decision 22</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d22-dkdk#flow-decisions/d22-dkdk">Focus<span class="visually-hidden"> on Decision 22</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d29-dkdk">Decision 29</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1125,8 +1125,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d30-dkdk">Decision 30</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d31-dkdk">Decision 31</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1134,7 +1134,7 @@
 <p class="flow-list__name"><a href="/decisions/d24-dkdk">Decision 24</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d24-dkdk#flow-decisions/d24-dkdk">Focus<span class="visually-hidden"> on Decision 24</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d31-dkdk">Decision 31</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1143,7 +1143,7 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d32-dkdk">Decision 32</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d33-dkdk">Decision 33</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1151,8 +1151,8 @@
 <p class="flow-list__name"><a href="/decisions/d26-dkdk">Decision 26</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d26-dkdk#flow-decisions/d26-dkdk">Focus<span class="visually-hidden"> on Decision 26</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d33-dkdk">Decision 33</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1161,8 +1161,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d34-dkdk">Decision 34</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d35-dkdk">Decision 35</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1170,8 +1170,8 @@
 <p class="flow-list__name"><a href="/decisions/d28-dkdk">Decision 28</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d28-dkdk#flow-decisions/d28-dkdk">Focus<span class="visually-hidden"> on Decision 28</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d35-dkdk">Decision 35</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1180,7 +1180,7 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d36-dkdk">Decision 36</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d37-dkdk">Decision 37</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1188,7 +1188,7 @@
 <p class="flow-list__name"><a href="/decisions/d30-dkdk">Decision 30</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d30-dkdk#flow-decisions/d30-dkdk">Focus<span class="visually-hidden"> on Decision 30</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d37-dkdk">Decision 37</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
@@ -1197,8 +1197,8 @@
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d38-dkdk">Decision 38</a>: depends on; inside the phase, counted on the box.</li>
 <li class="flow-list__link">Leads to <a href="/decisions/d39-dkdk">Decision 39</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 <p class="flow-list__count">2 links in this phase, counted on the box.</p>
 </li>
@@ -1206,55 +1206,55 @@
 <p class="flow-list__name"><a href="/decisions/d32-dkdk">Decision 32</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d32-dkdk#flow-decisions/d32-dkdk">Focus<span class="visually-hidden"> on Decision 32</span></a></p>
 <ul class="flow-list__links">
 <li class="flow-list__link">Leads to <a href="/decisions/d39-dkdk">Decision 39</a>: depends on; inside the phase, counted on the box.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 <p class="flow-list__count">1 link in this phase, counted on the box.</p>
 </li>
 <li class="flow-list__entry">
 <p class="flow-list__name"><a href="/decisions/d33-dkdk">Decision 33</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d33-dkdk#flow-decisions/d33-dkdk">Focus<span class="visually-hidden"> on Decision 33</span></a></p>
 <ul class="flow-list__links">
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 </li>
 <li class="flow-list__entry">
 <p class="flow-list__name"><a href="/decisions/d34-dkdk">Decision 34</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d34-dkdk#flow-decisions/d34-dkdk">Focus<span class="visually-hidden"> on Decision 34</span></a></p>
 <ul class="flow-list__links">
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 </li>
 <li class="flow-list__entry">
 <p class="flow-list__name"><a href="/decisions/d35-dkdk">Decision 35</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d35-dkdk#flow-decisions/d35-dkdk">Focus<span class="visually-hidden"> on Decision 35</span></a></p>
 <ul class="flow-list__links">
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 </li>
 <li class="flow-list__entry">
 <p class="flow-list__name"><a href="/decisions/d36-dkdk">Decision 36</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d36-dkdk#flow-decisions/d36-dkdk">Focus<span class="visually-hidden"> on Decision 36</span></a></p>
 <ul class="flow-list__links">
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: used in code.</li>
 </ul>
 </li>
 <li class="flow-list__entry">
 <p class="flow-list__name"><a href="/decisions/d37-dkdk">Decision 37</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d37-dkdk#flow-decisions/d37-dkdk">Focus<span class="visually-hidden"> on Decision 37</span></a></p>
 <ul class="flow-list__links">
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 </li>
 <li class="flow-list__entry">
 <p class="flow-list__name"><a href="/decisions/d38-dkdk">Decision 38</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d38-dkdk#flow-decisions/d38-dkdk">Focus<span class="visually-hidden"> on Decision 38</span></a></p>
 <ul class="flow-list__links">
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 2 used in code.</li>
 </ul>
 </li>
 <li class="flow-list__entry">
 <p class="flow-list__name"><a href="/decisions/d39-dkdk">Decision 39</a> <span class="flow-list__kind">Decision</span> <span class="flow-list__state"><span class="badge badge--green">settled</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;focus=decisions/d39-dkdk#flow-decisions/d39-dkdk">Focus<span class="visually-hidden"> on Decision 39</span></a></p>
 <ul class="flow-list__links">
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Work items without a package (group)</a>: 2 applies.</li>
 </ul>
 </li>
 </ul>
@@ -1319,10 +1319,10 @@
 <h3 class="flow-list__heading" id="flow-list-4">Work</h3>
 <ul class="flow-list__entries">
 <li class="flow-list__entry">
-<p class="flow-list__name"><span class="flow-list__title-text">Work items without a package</span> <span class="flow-list__kind">Group of 17 work items</span> <span class="flow-list__state"><span class="badge badge--blue">17 to validate</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled,work:none#flow-work/w01-wkwk">Unfold<span class="visually-hidden"> the group Work items without a package</span></a></p>
+<p class="flow-list__name"><span class="flow-list__title-text">Work items without a package</span> <span class="flow-list__kind">Group of 17 work items</span> <span class="flow-list__state"><span class="badge badge--blue">17 to validate</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;open=work:none#flow-work/w01-wkwk">Unfold<span class="visually-hidden"> the group Work items without a package</span></a></p>
 <ul class="flow-list__links">
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 17 implements.</li>
-<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled,work:none#flow-verdicts/w01-wkwk">Verdicts of 17 work items (group)</a>: 17 validates.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Notes of 17 work items (group)</a>: 17 implements.</li>
+<li class="flow-list__link">Leads to <a href="/flow/?open=decisions:settled&amp;open=work:none#flow-verdicts/w01-wkwk">Verdicts of 17 work items (group)</a>: 17 validates.</li>
 </ul>
 <p class="flow-list__count">26 links in this phase, counted on the box.</p>
 </li>
@@ -1332,7 +1332,7 @@
 <h3 class="flow-list__heading" id="flow-list-5">Implementation notes</h3>
 <ul class="flow-list__entries">
 <li class="flow-list__entry">
-<p class="flow-list__name"><span class="flow-list__title-text">Notes of 17 work items</span> <span class="flow-list__kind">Group of 17 documents</span> <span class="flow-list__state"><span class="badge badge--green">17 done</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled,work:none#flow-implementation/w01-wkwk/notes">Unfold<span class="visually-hidden"> the group Notes of 17 work items</span></a></p>
+<p class="flow-list__name"><span class="flow-list__title-text">Notes of 17 work items</span> <span class="flow-list__kind">Group of 17 documents</span> <span class="flow-list__state"><span class="badge badge--green">17 done</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;open=work:none#flow-implementation/w01-wkwk/notes">Unfold<span class="visually-hidden"> the group Notes of 17 work items</span></a></p>
 </li>
 </ul>
 </section>
@@ -1340,7 +1340,7 @@
 <h3 class="flow-list__heading" id="flow-list-6">Verdicts</h3>
 <ul class="flow-list__entries">
 <li class="flow-list__entry">
-<p class="flow-list__name"><span class="flow-list__title-text">Verdicts of 17 work items</span> <span class="flow-list__kind">Group of 17 documents</span> <span class="flow-list__state"><span class="badge badge--blue">17 self-checked</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled,work:none#flow-verdicts/w01-wkwk">Unfold<span class="visually-hidden"> the group Verdicts of 17 work items</span></a></p>
+<p class="flow-list__name"><span class="flow-list__title-text">Verdicts of 17 work items</span> <span class="flow-list__kind">Group of 17 documents</span> <span class="flow-list__state"><span class="badge badge--blue">17 self-checked</span></span> <a class="flow-list__action" href="/flow/?open=decisions:settled&amp;open=work:none#flow-verdicts/w01-wkwk">Unfold<span class="visually-hidden"> the group Verdicts of 17 work items</span></a></p>
 </li>
 </ul>
 </section>
