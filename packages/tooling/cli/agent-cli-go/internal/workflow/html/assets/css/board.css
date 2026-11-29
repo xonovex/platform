@@ -1,12 +1,11 @@
 /* The status board of the overview: panels on a grid of twelve columns. A
    panel takes the whole row: the phases with the key figures, then what
    needs the reader, then the work and the latest runs, which stand beside
-   each other from 1200px. On a phone what needs the reader comes first, so
-   the first screen holds the headline and what to act on; the order of the
-   page stays that of the wide window. */
+   each other from 1200px, each as high as what it holds. */
 .board {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
   gap: var(--sp-4);
 }
 
@@ -16,7 +15,15 @@
   margin: 0;
 }
 
+/* On a phone what needs the reader comes first, so the first screen holds
+   the headline and what to act on. The keyboard and a screen reader follow
+   the order shown where the browser can read the grid in that order, and
+   the order of the wide window elsewhere. */
 @media (max-width: 639.98px) {
+  .board {
+    reading-flow: grid-order;
+  }
+
   .board__needs {
     order: -1;
   }
@@ -30,21 +37,6 @@
   .board__activity {
     grid-column: span 7;
   }
-}
-
-/* A panel of the board is as high as the panel beside it, and the
-   explanation of its words stands at its foot. */
-.board > .page-section {
-  display: flex;
-  flex-direction: column;
-}
-
-.board > .page-section > .state-legend:last-child {
-  margin-top: auto;
-}
-
-.board__work > .meter {
-  margin-bottom: var(--panel);
 }
 
 /* On paper the panels stand below each other. */

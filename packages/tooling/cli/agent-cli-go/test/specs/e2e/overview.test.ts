@@ -1,3 +1,4 @@
+import {readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import type {Locator, Page} from "playwright-core";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
@@ -15,6 +16,11 @@ import {
 const bundle = join(fixtures, "order-refunds");
 // return-labels has a next action with a long sentence.
 const long = join(fixtures, "return-labels");
+// saved-searches has every phase done and nothing that waits.
+const quiet = join(fixtures, "saved-searches");
+// The next action of loyalty-points names its one work item by its title.
+const titled = join(fixtures, "loyalty-points");
+const middle = {width: 800, height: 800};
 const wide = {width: 1280, height: 800};
 const phone = {width: 390, height: 844};
 const names = [
@@ -87,6 +93,66 @@ async function allShown(parts: Locator): Promise<string[]> {
 function phase(page: Page, name: string): Locator {
   return page.locator(".phase-map__phase").filter({
     has: page.locator(".phase-map__name", {hasText: name}),
+  });
+}
+
+interface Lane {
+  /** The place of the line down the lane, and the end of the line back. */
+  x: number;
+  end: number;
+  /** The place of the line back to the next row. */
+  y: number;
+  /** The far side of the panels and the actions of the row. */
+  right: number;
+  /** The foot of the lowest panel or action above the next row. */
+  bottom: number;
+  /** The top of the next row and the far side of the panel of the map. */
+  top: number;
+  edge: number;
+}
+
+/**
+ * The line from the last panel of each row of the map to the first panel of
+ * the next row, from the styles that draw it, with the room it has.
+ */
+function lanes(page: Page): Promise<Lane[]> {
+  return page.locator(".phase-map__phase").evaluateAll((phases) => {
+    const px = Number.parseFloat;
+    const nodes = (of: Element[]): DOMRect[] =>
+      of
+        .flatMap((phase) => [
+          ...phase.querySelectorAll(".phase-map__panel, .phase-map__wait"),
+        ])
+        .map((node) => node.getBoundingClientRect());
+    const top = (phase: Element): number =>
+      phase.querySelector(".phase-map__panel")?.getBoundingClientRect().top ??
+      Number.NaN;
+    const edge =
+      phases[0]?.closest("section")?.getBoundingClientRect().right ??
+      Number.NaN;
+    return phases.flatMap((phase, i) => {
+      const panel = phase.querySelector(".phase-map__panel");
+      const next = phases[i + 1];
+      if (!panel || !next) return [];
+      const turn = getComputedStyle(panel, "::after");
+      if (turn.content === "none") return [];
+      const back = getComputedStyle(next, "::before");
+      const from = panel.getBoundingClientRect();
+      const to = next.getBoundingClientRect();
+      const above = phases.slice(0, i + 1);
+      const row = above.filter((other) => top(other) === from.top);
+      return [
+        {
+          x: from.left + px(turn.left) + px(turn.width),
+          end: to.left + px(back.left) + px(back.width),
+          y: to.bottom - px(back.bottom),
+          right: Math.max(...nodes(row).map((node) => node.right)),
+          bottom: Math.max(...nodes(above).map((node) => node.bottom)),
+          top: top(next),
+          edge,
+        },
+      ];
+    });
   });
 }
 
@@ -192,7 +258,150 @@ describe.each(["light", "dark"] as const)(
       });
     });
 
+    describe("the headline of a change with nothing due", () => {
+      it("says where the change stands, and the page has no next action and nothing that waits", async () => {
+        const other = await viewers.open(quiet, scheme);
+        try {
+          const {page, viewer} = other;
+          for (const size of [wide, phone]) {
+            const label = `nothing due at ${String(size.width)}px, ${scheme}`;
+            await page.setViewportSize(size);
+            await visit(page, viewer.base + "/", label);
+            const head = page.locator("main header").first();
+            expect(await allShown(head.locator("> *")), label).toEqual([
+              "CHANGE saved-searches",
+              "Saved searches",
+              "Close-out is done.",
+              "Nothing needs you now.",
+            ]);
+            const map = page
+              .getByRole("region", {name: "Phases"})
+              .locator(".phase-map");
+            expect(
+              await allShown(map.locator(".phase-map__state .badge")),
+              label,
+            ).toEqual(names.map(() => "done"));
+            expect(await map.locator("[data-next]").count(), label).toBe(0);
+            expect(await map.locator(".phase-map__next").count(), label).toBe(
+              0,
+            );
+            expect(await map.locator(".phase-map__wait").count(), label).toBe(
+              0,
+            );
+            expect(
+              await allShown(page.locator(".board > * h2")),
+              label,
+            ).toEqual(["Phases", "Work", "Latest activity"]);
+            expect(await sideways(page), label).toBe(0);
+            await audit(page, label);
+          }
+        } finally {
+          await other.close();
+        }
+      });
+    });
+
+    describe("the headline of a very long action", () => {
+      const word = "supercalifragilisticexpialidocious-reconciliation";
+      it.each([
+        ["long", `Points API with its ${word} endpoint`],
+        [
+          "longest",
+          `Points API of the loyalty programme with the ${word}-of-every-ledger-entry endpoint, its retries, its idempotency keys and its nightly settlement report for every shop of the group`,
+        ],
+      ] as const)(
+        "sets a %s sentence in smaller type and keeps it inside the page, in a wide window and on a phone",
+        async (length, title) => {
+          const bundle = await viewers.copy(titled);
+          const file = join(bundle, "work", "points-api-r2xk.md");
+          const text = await readFile(file, "utf8");
+          await writeFile(
+            file,
+            text.replace("title: Points API\n", `title: ${title}\n`),
+          );
+          const other = await viewers.open(bundle, scheme);
+          try {
+            const {page, viewer} = other;
+            const sizes: number[] = [];
+            for (const size of [wide, phone, {width: 320, height: 640}]) {
+              const label = `a ${length} headline at ${String(size.width)}px, ${scheme}`;
+              await page.setViewportSize(size);
+              await visit(page, viewer.base + "/", label);
+              const headline = page.locator(".page-head__headline");
+              expect(await shown(headline), label).toBe(
+                `Next: prepare the delivery of ${title}.`,
+              );
+              expect(await headline.getAttribute("data-length"), label).toBe(
+                length,
+              );
+              const at = await box(headline);
+              expect(at.left, label).toBeGreaterThanOrEqual(0);
+              expect(at.right, label).toBeLessThanOrEqual(size.width);
+              expect(
+                await headline.evaluate(
+                  (node) => node.scrollWidth <= node.clientWidth,
+                ),
+                label,
+              ).toBe(true);
+              expect(await sideways(page), label).toBe(0);
+              // The headline stays the largest text of the band.
+              const type = await headline.evaluate((node) => ({
+                size: Number.parseFloat(getComputedStyle(node).fontSize),
+                title: Number.parseFloat(
+                  getComputedStyle(
+                    document.querySelector("h1") ?? document.body,
+                  ).fontSize,
+                ),
+              }));
+              expect(type.size, label).toBeGreaterThan(type.title);
+              sizes.push(type.size);
+              // The map starts on the first screen of a wide window and
+              // of a common phone.
+              if (size.width >= phone.width) {
+                const map = await box(page.locator(".phase-map"));
+                expect(map.top, label).toBeLessThan(size.height);
+              }
+              await audit(page, label);
+            }
+            // A sentence that is not long has 60px in a wide window.
+            expect(sizes[0]).toBeLessThan(60);
+          } finally {
+            await other.close();
+          }
+        },
+      );
+    });
+
     describe("the map of the phases", () => {
+      it.each([
+        ["four", wide, 1],
+        ["two", middle, 3],
+      ] as const)(
+        "leads the line from the last panel of a row of %s past the actions of that row to the next row",
+        async (_, size, rows) => {
+          const {page, viewer} = session;
+          await page.setViewportSize(size);
+          await visit(page, viewer.base + "/", "overview");
+          // The last phase of the first row of four has an action below it.
+          expect(
+            await phase(page, "Critique").locator(".phase-map__wait").count(),
+          ).toBe(1);
+          const lines = await lanes(page);
+          expect(lines).toHaveLength(rows);
+          for (const line of lines) {
+            // Down the lane: beside every panel and action of the row,
+            // inside the panel of the map.
+            expect(line.x).toBeGreaterThan(line.right);
+            expect(line.x).toBeLessThan(line.edge);
+            // Back to the next row: below every panel and action above it.
+            expect(line.y).toBeGreaterThan(line.bottom);
+            expect(line.y).toBeLessThan(line.top);
+            expect(Math.abs(line.end - line.x)).toBeLessThanOrEqual(1);
+          }
+          expect(await sideways(page)).toBe(0);
+        },
+      );
+
       it("shows the eight phases in two rows of four, with an arrow from each phase to the next", async () => {
         const {page, viewer} = session;
         await page.setViewportSize(wide);
@@ -388,6 +597,42 @@ describe.each(["light", "dark"] as const)(
           .toBeLessThan(wide.height / 2);
         const at = await box(group);
         expect(at.top).toBeGreaterThanOrEqual(header.bottom);
+      });
+
+      it("moves the keyboard through the panels in the order shown, in a wide window and on a phone", async () => {
+        const {page, viewer} = session;
+        const panels = async (): Promise<string[]> => {
+          await visit(page, viewer.base + "/", "overview");
+          const seen: string[] = [];
+          for (let press = 0; press < 200 && seen.length < 4; press++) {
+            await page.keyboard.press("Tab");
+            const head = await page.evaluate(
+              () =>
+                document.activeElement
+                  ?.closest(".board > *")
+                  ?.querySelector("h2")?.textContent ?? "",
+            );
+            const name = head.replace(/\s*\d+$/, "").trim();
+            if (name !== "" && seen.at(-1) !== name) {
+              seen.push(name);
+            }
+          }
+          return seen;
+        };
+        await page.setViewportSize(wide);
+        expect(await panels()).toEqual([
+          "Phases",
+          "Needs you",
+          "Work",
+          "Latest activity",
+        ]);
+        await page.setViewportSize(phone);
+        expect(await panels()).toEqual([
+          "Needs you",
+          "Phases",
+          "Work",
+          "Latest activity",
+        ]);
       });
 
       it("is one compact column on a phone, below what needs the reader", async () => {

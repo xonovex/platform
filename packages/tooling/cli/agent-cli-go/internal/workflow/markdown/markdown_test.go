@@ -93,7 +93,7 @@ func TestImagesAreShownOnlyFromTheSourceOfTheResolver(t *testing.T) {
 	}
 }
 
-func TestHeadingsMoveTwoLevelsDownAndTheOutlineLinksTheirIDs(t *testing.T) {
+func TestTheHeadingsOfABodyThatStartsAtLevelOneMoveTwoLevelsDownAndTheOutlineLinksTheirIDs(t *testing.T) {
 	source := "# Decision\n\nText.\n\n## Options *considered*\n\n```\n# not a heading\n```\n\n# Decision\n\n###### Deep\n\n# !!\n\nSetext\n------\n"
 	r := render(t, source)
 	html := string(r.HTML)
@@ -121,6 +121,35 @@ func TestHeadingsMoveTwoLevelsDownAndTheOutlineLinksTheirIDs(t *testing.T) {
 	}
 	if got := Outline(source, resolver{}, Whole); !reflect.DeepEqual(got, want) {
 		t.Errorf("Outline gives %+v, want the outline of Render %+v", got, want)
+	}
+}
+
+func TestTheShallowestHeadingOfAWholeBodyHasLevelThreeWhateverLevelTheBodyStartsAt(t *testing.T) {
+	for source, want := range map[string][]string{
+		"## Work item\n\nText.\n\n### Checks\n\n## Notes\n": {`<h3 id="section-work-item">`, `<h4 id="section-checks">`, `<h3 id="section-notes">`},
+		"#### Deep\n\nText.\n\n##### Deeper\n":              {`<h3 id="section-deep">`, `<h4 id="section-deeper">`},
+		"### Late\n\n# Top\n":                               {`<h5 id="section-late">`, `<h3 id="section-top">`},
+		"Text with no heading.\n":                           {"<p>Text with no heading.</p>"},
+	} {
+		html := string(render(t, source).HTML)
+		for _, part := range want {
+			if !strings.Contains(html, part) {
+				t.Errorf("the body %q lacks %s:\n%s", source, part, html)
+			}
+		}
+	}
+}
+
+func TestABlockOfCodeIsABoxThatTakesTheKeyboardFocusAndShowsItsTextAsText(t *testing.T) {
+	open := `<pre role="group" tabindex="0" aria-label="Code"><code>`
+	for source, want := range map[string]string{
+		"```sh\ngo test ./... && echo \"<done>\"\n```\n": open + "go test ./... &amp;&amp; echo &quot;&lt;done&gt;&quot;\n</code></pre>",
+		"Text.\n\n    one\n    two\n":                    open + "one\ntwo\n</code></pre>",
+		"```\n```\n":                                     open + "</code></pre>",
+	} {
+		if html := string(render(t, source).HTML); !strings.Contains(html, want) {
+			t.Errorf("the body %q lacks %s:\n%s", source, want, html)
+		}
 	}
 }
 

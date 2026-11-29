@@ -112,22 +112,16 @@
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="diagram-files">Diagram files <span class="page-section__count">3</span></h2></div>
 <ul class="diagram-list">
 <li class="diagram-list__item">
-<figure class="diagram-list__figure">
-<div class="diagram-list__frame diagram-list__frame--none"><p class="diagram-list__hint">not an image; download the file to read it</p></div>
-<figcaption class="diagram-list__caption"><code>flow.puml</code><a href="/_/files/diagrams/flow.puml" download>Download<span class="visually-hidden"> flow.puml</span></a></figcaption>
-</figure>
+<p class="diagram-list__caption"><code class="diagram-list__name">flow.puml</code><span class="diagram-list__hint">not an image; download the file to read it</span><a class="diagram-list__download" href="/_/files/diagrams/flow.puml" download>Download<span class="visually-hidden"> flow.puml</span></a></p>
 </li>
 <li class="diagram-list__item">
 <figure class="diagram-list__figure">
+<figcaption class="diagram-list__caption"><code class="diagram-list__name">flow.svg</code><a class="diagram-list__download" href="/_/files/diagrams/flow.svg" download>Download<span class="visually-hidden"> flow.svg</span></a></figcaption>
 <a class="diagram-list__frame" href="/_/files/diagrams/flow.svg"><img class="diagram-list__image" src="/_/files/diagrams/flow.svg" alt="Diagram flow.svg" loading="lazy"></a>
-<figcaption class="diagram-list__caption"><code>flow.svg</code><a href="/_/files/diagrams/flow.svg" download>Download<span class="visually-hidden"> flow.svg</span></a></figcaption>
 </figure>
 </li>
 <li class="diagram-list__item">
-<figure class="diagram-list__figure">
-<div class="diagram-list__frame diagram-list__frame--none"><p class="diagram-list__hint">diagram not fetched; run git lfs pull</p></div>
-<figcaption class="diagram-list__caption"><code>order.png</code></figcaption>
-</figure>
+<p class="diagram-list__caption"><code class="diagram-list__name">order.png</code><span class="diagram-list__hint">diagram not fetched; run git lfs pull</span></p>
 </li>
 </ul>
 </section>

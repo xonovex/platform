@@ -129,7 +129,7 @@
 <section class="page-section" aria-labelledby="needs-you" data-filter-group>
 <div class="page-section__head page-section__head--note"><h2 class="page-section__title" id="needs-you">Needs you <span class="page-section__count">1</span></h2></div>
 <ul class="open-decision">
-<li class="open-decision__item card" data-filter-row="state:not-settled">
+<li class="open-decision__item" data-filter-row="state:not-settled">
 <div class="open-decision__head"><span class="open-decision__title"><a href="/decisions/ledger-owner-m3ab">Owner of the refund ledger entries</a></span> <span class="badge badge--blue">open</span></div>
 <p class="open-decision__text">Which team owns the refund entries of the ledger is not decided.</p>
 <dl class="open-decision__facts">

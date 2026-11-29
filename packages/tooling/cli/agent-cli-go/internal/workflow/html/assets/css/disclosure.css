@@ -35,6 +35,23 @@
   padding: 0 var(--sp-4) var(--sp-4);
 }
 
+/* A disclosure at the foot of a panel is a row of the panel, from edge to
+   edge, not a panel inside it. */
+.disclosure--row {
+  margin: var(--panel) calc(-1 * var(--panel)) calc(-1 * var(--panel));
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.disclosure--row > .disclosure__summary {
+  padding-inline: var(--panel);
+}
+
+.disclosure--row > .disclosure__body {
+  padding: 0 var(--panel) var(--panel);
+}
+
 .disclosure__label {
   margin: var(--sp-3) 0 0;
   color: var(--secondary);

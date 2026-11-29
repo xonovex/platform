@@ -195,6 +195,10 @@
 <li class="meter__key"><span class="meter__word"><span class="badge badge--blue">to implement</span></span><span class="meter__count">2</span></li>
 </ul>
 </div>
+<ul class="meter-list">
+<li class="meter meter--row"><span class="meter__label"><a href="/work/#package-work-points-rollout-h4nb">Points rollout</a> <span class="badge">waiting</span></span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>to deliver: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>to implement: 1</title><rect class="meter__fill" data-tone="attention"/></svg></svg><span class="meter__figure">0 of 2 work items delivered</span></li>
+<li class="meter meter--row"><span class="meter__label"><a href="/work/#without-a-package">Work items without a package</a></span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>to implement: 1</title><rect class="meter__fill" data-tone="attention"/></svg></svg><span class="meter__figure">0 of 1 work item delivered</span></li>
+</ul>
 <details class="state-legend" id="state-legend">
 <summary class="state-legend__summary">What the states mean</summary>
 <dl class="state-legend__list">
@@ -219,10 +223,6 @@
 <div class="state-legend__entry"><dt class="state-legend__term"><span class="badge badge--green">accepted</span></dt><dd class="state-legend__meaning">The verdict fails a criterion, and a decision that a person verified accepts the failure. The command workflow status keeps the stage failing.</dd></div>
 </dl>
 </details>
-<ul class="meter-list">
-<li class="meter meter--row"><span class="meter__label"><a href="/work/#package-work-points-rollout-h4nb">Points rollout</a> <span class="badge">waiting</span></span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="50%" height="100%"><title>to deliver: 1</title><rect class="meter__fill" data-tone="attention"/></svg><svg class="meter__segment" x="50%" width="50%" height="100%"><title>to implement: 1</title><rect class="meter__fill" data-tone="attention"/></svg></svg><span class="meter__figure">0 of 2 work items delivered</span></li>
-<li class="meter meter--row"><span class="meter__label"><a href="/work/#without-a-package">Work items without a package</a></span><svg class="meter__bar" aria-hidden="true" focusable="false"><svg class="meter__segment" x="0%" width="100%" height="100%"><title>to implement: 1</title><rect class="meter__fill" data-tone="attention"/></svg></svg><span class="meter__figure">0 of 1 work item delivered</span></li>
-</ul>
 </section>
 <section class="page-section board__activity" aria-labelledby="activity">
 <div class="page-section__head"><h2 class="page-section__title" id="activity">Latest activity</h2><a class="page-section__action" href="/log/">Full log</a></div>

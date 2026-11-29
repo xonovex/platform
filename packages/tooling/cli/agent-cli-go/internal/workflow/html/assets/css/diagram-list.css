@@ -1,63 +1,101 @@
-/* The diagram files of the bundle as figures: each drawing in a frame of
-   one height, with its name and its download below. */
+/* The diagram files of the bundle as rows of the panel. A row names its
+   file and gives its download. A file that is an image shows its drawing
+   below that line, on a band of the surface from edge to edge, as wide as
+   the panel allows. A file that is no image, or one that Git LFS did not
+   fetch, says so in the line of its name. */
 .diagram-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  gap: var(--sp-6);
-  max-width: var(--content);
-  margin: var(--sp-4) 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.diagram-list__item + .diagram-list__item {
+  border-top: 1px solid var(--border);
+}
+
 .diagram-list__figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  height: 100%;
   margin: 0;
+}
+
+/* The name at the start and the download at the end of one line. What the
+   line says about the file stands between them where the row has the room,
+   and below them on a phone. */
+.diagram-list__caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: var(--sp-3) var(--row-pad, 0);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.diagram-list__name {
+  justify-self: start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.diagram-list__hint {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  color: var(--secondary);
+}
+
+.diagram-list__download {
+  grid-row: 1;
+  grid-column: 2;
+  padding-block: var(--sp-1);
+}
+
+@media (min-width: 640px) {
+  .diagram-list__caption {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .diagram-list__hint {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .diagram-list__download {
+    grid-column: 3;
+  }
 }
 
 .diagram-list__frame {
   display: flex;
-  flex: 1;
-  align-items: center;
   justify-content: center;
-  min-height: 12rem;
-  padding: var(--sp-3);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--canvas);
-}
-
-/* A file that Git LFS did not fetch has no drawing to show. */
-.diagram-list__frame--none {
-  border-style: dashed;
-  color: var(--secondary);
-  font-size: var(--fs-sm);
-  text-align: center;
-}
-
-.diagram-list__hint {
-  margin: 0;
+  padding: var(--sp-4) var(--row-pad, 0);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .diagram-list__image {
   display: block;
   max-width: 100%;
-  max-height: 16rem;
+  max-height: 32rem;
 }
 
-.diagram-list__caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-1) var(--sp-4);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-ui);
+/* The focus ring of the drawing stands inside its band, which reaches the
+   clipped edges of the panel. */
+.diagram-list__frame:focus-visible {
+  outline-offset: calc(-1 * var(--sp-1));
 }
 
-.diagram-list__caption a {
-  padding-block: var(--sp-1);
+/* On paper a drawing stays with its name on one page, and the band has no
+   fill. */
+@media print {
+  .diagram-list__item {
+    break-inside: avoid;
+  }
+
+  .diagram-list__frame {
+    background: none;
+  }
+
+  .diagram-list__download {
+    display: none;
+  }
 }

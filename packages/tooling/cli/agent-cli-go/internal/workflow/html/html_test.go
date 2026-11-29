@@ -219,8 +219,10 @@ func crawl(t *testing.T, s snapshot.Snapshot) map[string]string {
 	return pages
 }
 
+// No link leads to the page of a path with no page, so the crawl does not
+// reach its kind.
 func TestEveryLinkOfEveryPageLeadsToAPageAndEveryKindIsRendered(t *testing.T) {
-	kinds := map[string]bool{}
+	kinds := map[string]bool{kindOf(screen.Missing{}): true}
 	for _, s := range []snapshot.Snapshot{refunds(t), shop(t), neverValid(t), outOfDate(t), credit(t), loyalty(t)} {
 		for p := range crawl(t, s) {
 			key, _ := keyOf(s, p)
@@ -246,6 +248,33 @@ func TestAPathOutsideThePagesIsNotFound(t *testing.T) {
 			if html, found, err := pageAt(s, 1, p); found || err != nil || html != nil {
 				t.Errorf("%s %q: found %v, error %v", name, p, found, err)
 			}
+		}
+	}
+}
+
+func TestAPathWithNoPageIsAPageOfTheViewerWithTheWayBack(t *testing.T) {
+	for name, c := range map[string]struct {
+		s      snapshot.Snapshot
+		member string
+		wants  []string
+	}{
+		"missing":           {refunds(t), "", []string{`<a class="breadcrumb__link" href="/">Overview</a>`, `<a href="/">the overview</a>`, `<nav class="layout__nav sidebar-nav`}},
+		"missing-in-member": {shop(t), "payments-api", []string{`<a href="/payments-api/">the overview</a>`}},
+		"missing-in-family": {shop(t), "refunds", []string{`<a href="/">the overview</a>`}},
+	} {
+		html, err := Renderer{}.Missing(c.s, 7, c.member)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		page := string(html)
+		golden(t, name, html)
+		for _, want := range append(c.wants, `<h1 class="page-head__title">Page not found</h1>`, `<p class="empty-state__title">No page at this address</p>`, `data-version="7"`) {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s lacks %s", name, want)
+			}
+		}
+		if strings.Contains(page, `aria-current="page"`) {
+			t.Errorf("%s marks a page of the navigation as the one shown", name)
 		}
 	}
 }
@@ -441,9 +470,9 @@ func TestADiagramIsAnImageOfTheBundleOrTheHintToFetchIt(t *testing.T) {
 	diagrams := rendered(t, r, "/diagrams/")
 	for _, want := range []string{
 		`<img class="diagram-list__image" src="` + route.FileURL(b.Name, "flow.svg") + `" alt="Diagram flow.svg" loading="lazy">`,
-		`<p class="diagram-list__hint">diagram not fetched; run git lfs pull</p></div>` + "\n" + `<figcaption class="diagram-list__caption"><code>order.png</code></figcaption>`,
-		`<p class="diagram-list__hint">not an image; download the file to read it</p>`,
-		`<a href="` + route.FileURL(b.Name, "flow.puml") + `" download>Download<span class="visually-hidden"> flow.puml</span></a>`,
+		`<p class="diagram-list__caption"><code class="diagram-list__name">order.png</code><span class="diagram-list__hint">diagram not fetched; run git lfs pull</span></p>`,
+		`<span class="diagram-list__hint">not an image; download the file to read it</span>`,
+		`<a class="diagram-list__download" href="` + route.FileURL(b.Name, "flow.puml") + `" download>Download<span class="visually-hidden"> flow.puml</span></a>`,
 	} {
 		if !strings.Contains(diagrams, want) {
 			t.Errorf("the diagrams page lacks %s", want)

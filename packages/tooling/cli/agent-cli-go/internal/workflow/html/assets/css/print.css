@@ -45,6 +45,25 @@
     break-inside: avoid;
   }
 
+  /* A row of a list, a phase of the map with what waits in it and a band
+     of figures stay whole. */
+  .activity-list__item,
+  .blocker-list__item,
+  .change-list__item,
+  .criteria-list__item,
+  .criteria__item,
+  .findings-list__item,
+  .item-list__item,
+  .meter--row,
+  .needs-list__item,
+  .open-decision__item,
+  .phase-map__phase,
+  .seed-list__item,
+  .stat-group,
+  .step-track {
+    break-inside: avoid;
+  }
+
   /* A line of code that is wider than the paper wraps: paper cannot
      scroll. */
   pre {

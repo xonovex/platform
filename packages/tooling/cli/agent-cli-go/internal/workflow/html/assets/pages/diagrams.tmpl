@@ -7,14 +7,14 @@
 <ul class="diagram-list">
 {{- range .}}
 <li class="diagram-list__item">
-<figure class="diagram-list__figure">
 {{- if .Image}}
+<figure class="diagram-list__figure">
+<figcaption class="diagram-list__caption">{{template "diagram-file" .}}</figcaption>
 <a class="diagram-list__frame" href="{{.URL}}"><img class="diagram-list__image" src="{{.URL}}" alt="Diagram {{.Name}}" loading="lazy"></a>
-{{- else}}
-<div class="diagram-list__frame diagram-list__frame--none"><p class="diagram-list__hint">{{.Hint}}</p></div>
-{{- end}}
-<figcaption class="diagram-list__caption"><code>{{.Name}}</code>{{if not .Pointer}}<a href="{{.URL}}" download>Download<span class="visually-hidden"> {{.Name}}</span></a>{{end}}</figcaption>
 </figure>
+{{- else}}
+<p class="diagram-list__caption">{{template "diagram-file" .}}</p>
+{{- end}}
 </li>
 {{- end}}
 </ul>
@@ -22,4 +22,8 @@
 {{- end}}
 {{template "listing" .Extensions}}
 {{- end}}
+{{- end}}
+
+{{define "diagram-file" -}}
+<code class="diagram-list__name">{{.Name}}</code>{{with .Hint}}<span class="diagram-list__hint">{{.}}</span>{{end}}{{if not .Pointer}}<a class="diagram-list__download" href="{{.URL}}" download>Download<span class="visually-hidden"> {{.Name}}</span></a>{{end}}
 {{- end}}

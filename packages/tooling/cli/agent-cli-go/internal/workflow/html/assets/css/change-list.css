@@ -1,0 +1,93 @@
+/* The changes of a family as rows that reach the edges of their panel. A
+   row holds the name of the change with what needs the reader and the line
+   of its identity, its phases as marks with the sentence of its progress,
+   and its work items as a meter. The three parts stand side by side in a
+   wide panel and below each other in a narrow one. */
+.change-list {
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A sentence above the rows is a row of the panel too. */
+.page-section__note + .change-list {
+  border-top: 1px solid var(--border);
+}
+
+.change-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4) var(--sp-8);
+  padding: var(--sp-4) var(--row-pad, 0);
+}
+
+.change-list__item + .change-list__item {
+  border-top: 1px solid var(--border);
+}
+
+.change-list__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.change-list__title {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+  overflow-wrap: break-word;
+}
+
+/* The box of the link has the height of a target. */
+.change-list__title a {
+  padding-block: calc(var(--sp-1) / 2);
+}
+
+.change-list__needs,
+.change-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  color: var(--secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.change-list__meta {
+  margin-top: var(--sp-1);
+  color: var(--muted);
+}
+
+.change-list__part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.change-list__caption {
+  margin: 0;
+  color: var(--secondary);
+}
+
+@container (min-width: 44rem) {
+  .change-list__item {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
+    align-items: start;
+  }
+}
+
+/* On a touch screen the link of the name takes a tap a line above and below
+   its text; the negative margin keeps the layout of every pointer. */
+@media (pointer: coarse) {
+  .change-list__title a {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+  }
+}

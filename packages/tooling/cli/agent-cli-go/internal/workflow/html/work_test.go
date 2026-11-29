@@ -171,7 +171,7 @@ func TestTheDeliveryPageShowsATableForAGroupWithDocumentsAndTheTitlesForAGroupWi
 	page := rendered(t, refunds(t), "/deliveries/")
 	wants(t, "the delivery page", page,
 		`<ul class="meter__legend" aria-label="Work items by delivery">`,
-		`<h2 class="delivery-group__title" id="delivery-prepared"><span class="badge badge--blue">prepared</span><span class="delivery-group__count">1</span><span class="visually-hidden"> work item</span></h2>`,
+		`<h2 class="page-section__title delivery-group__title" id="delivery-prepared"><span class="badge badge--blue">prepared</span><span class="page-section__count">1</span><span class="visually-hidden"> work item</span></h2>`,
 		`<td class="work-list__cell work-list__cell--documents" data-label="Pull request"><ul class="work-list__docs"><li class="work-list__doc"><a href="/deliveries/refund-api-k3ne/pull-request">Pull request of refund-api-k3ne</a></li></ul></td>`,
 		"<ul class=\"title-list\" aria-labelledby=\"delivery-not-prepared\">\n<li class=\"title-list__item\"><a href=\"/work/refund-email-c5rt\">Refund email</a></li>",
 	)

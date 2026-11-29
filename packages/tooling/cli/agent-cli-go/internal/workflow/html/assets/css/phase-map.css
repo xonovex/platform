@@ -13,8 +13,10 @@
    documents and the skill of an action are in the page for assistive
    technology there. From 34rem
    the panels stand two in a row and from 50rem four in a row, with an arrow
-   between two panels; a row continues in the next one along a line with two
-   corners. A phase takes two rows of the grid there, its panel and its
+   between two panels. A row continues in the next one along a line that
+   leaves the side of its last panel, goes down a lane beside the actions of
+   that phase and crosses below the lowest action of the row, so it crosses
+   no node. A phase takes two rows of the grid there, its panel and its
    actions, so the panels of a row have one height. */
 .phase-map {
   container-type: inline-size;
@@ -25,7 +27,9 @@
   --map-line: 1.5px solid var(--border-strong);
 
   display: grid;
-  grid-template-columns: minmax(0, auto) auto minmax(var(--sp-6), 1fr) auto;
+  grid-template-columns:
+    minmax(min-content, auto) auto minmax(var(--sp-6), 1fr)
+    auto;
   gap: var(--map-gap) var(--sp-2);
   margin: 0;
   padding: 0;
@@ -101,7 +105,6 @@
   color: inherit;
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
-  overflow-wrap: anywhere;
 }
 
 .phase-map__name a,
@@ -139,6 +142,16 @@
   margin: 0;
 }
 
+/* A container too narrow for the four parts of a row puts the word of the
+   status below the name, in line with it. */
+@container (max-width: 19rem) {
+  .phase-map__state {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-inline-start: calc(1rem + var(--sp-2));
+  }
+}
+
 /* The actions of a row stand below it, in line with its name. */
 .phase-map__waits {
   display: flex;
@@ -172,23 +185,29 @@
   background: var(--red-soft);
 }
 
-/* The link box has the height of a target: its line and 2px above and
-   below it. */
 .phase-map__action {
   min-width: 0;
-  padding-block: 2px;
+  padding-block: calc(var(--sp-1) / 2);
   font-weight: var(--fw-medium);
   overflow-wrap: break-word;
+}
+
+/* The box of the link has the height of a target. */
+.phase-map__action a {
+  padding-block: var(--sp-1);
 }
 
 /* The panel of the next action: the strong fill with the canvas color as
    its ink, the one pair that the strong fill allows. Its mark is ink on the
    strong fill, and its bar is the canvas color on a track that shows on the
-   fill in both modes. A forced palette has no strong fill, so the panel has
-   this look outside it. */
+   fill in both modes. The focus ring of its link is the canvas color too:
+   the color of the focus is too near the strong fill of the dark mode. A
+   forced palette has no strong fill, so the panel has this look outside
+   it. */
 @media (forced-colors: none) {
   .phase-map__phase[data-next] > .phase-map__panel {
     --mark-ground: var(--strong);
+    --focus: var(--canvas);
 
     border-color: var(--strong);
     background: var(--strong);
@@ -209,13 +228,16 @@
 }
 
 /* Two panels in a row. An arrow points from a panel to the next one of its
-   row, at the middle of the two. The line from the last panel of a row goes
-   down through the row of the actions, across the gap between the rows and
-   down to the first panel of the next row, where its point stands. */
+   row, at the middle of the two. The line from the last panel of a row
+   leaves the middle of its side, goes down the lane, which stands in the
+   padding of the panel around the map, crosses the gap between the rows
+   and goes down to the first panel of the next row, where its point
+   stands. */
 @container (min-width: 34rem) {
   .phase-map__phases {
     --map-gap: var(--sp-6);
     --map-drop: var(--sp-8);
+    --map-lane: var(--sp-3);
 
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 var(--map-gap);
@@ -260,10 +282,26 @@
     transform: rotate(90deg);
   }
 
+  /* From the side of the last panel of a row to the lane and down to the
+     foot of the panel. */
+  .phase-map__phase:nth-child(2n):not(:last-child) > .phase-map__panel::after {
+    position: absolute;
+    top: 50%;
+    bottom: -1px;
+    left: calc(100% + 1px);
+    width: var(--map-lane);
+    border-top: var(--map-line);
+    border-right: var(--map-line);
+    content: "";
+  }
+
+  /* Down the lane beside the actions, to the middle of the gap between the
+     rows. */
   .phase-map__phase:nth-child(2n):not(:last-child)::after {
     grid-row: 2;
     grid-column: 1;
-    justify-self: center;
+    justify-self: end;
+    margin-right: calc(-1 * var(--map-lane));
     margin-bottom: calc(var(--map-drop) / -2);
     border-left: var(--map-line);
     content: "";
@@ -273,10 +311,11 @@
     content: none;
   }
 
+  /* From the lane back to the middle of the first panel of the next row. */
   .phase-map__phase:nth-child(2n + 3)::before {
     bottom: calc(100% + var(--map-drop) / 2 - 1.5px);
     left: calc(50% - 0.75px);
-    width: calc(100% + var(--map-gap) + 1.5px);
+    width: calc(150% + var(--map-gap) + var(--map-lane) + 0.75px);
     height: 0;
     border-top: var(--map-line);
     border-left: 0;
@@ -287,14 +326,14 @@
      below it. A name without a link keeps that room, so the names of a row
      stand on one line. */
   .phase-map__name {
-    padding-block: 2px;
+    padding-block: calc(var(--sp-1) / 2);
     font-size: var(--fs-h3);
     line-height: var(--lh-tight);
   }
 
   .phase-map__name a {
     margin-block: -2px;
-    padding-block: 2px;
+    padding-block: calc(var(--sp-1) / 2);
   }
 
   .phase-map__fact {
@@ -405,23 +444,15 @@
     transform: none;
   }
 
-  .phase-map__phase:nth-child(2n):not(:last-child)::after,
-  .phase-map__phase:nth-child(2n + 3)::before {
+  .phase-map__phase:nth-child(2n):not(:nth-child(4n))
+    > .phase-map__panel::after,
+  .phase-map__phase:nth-child(2n):not(:nth-child(4n))::after,
+  .phase-map__phase:nth-child(2n + 3):not(:nth-child(4n + 5))::before {
     content: none;
   }
 
-  .phase-map__phase:nth-child(4n):not(:last-child)::after {
-    grid-row: 2;
-    grid-column: 1;
-    justify-self: center;
-    margin-bottom: calc(var(--map-drop) / -2);
-    border-left: var(--map-line);
-    content: "";
-  }
-
   .phase-map__phase:nth-child(4n + 5)::before {
-    width: calc(300% + 3 * var(--map-gap) + 1.5px);
-    content: "";
+    width: calc(350% + 3 * var(--map-gap) + var(--map-lane) + 0.75px);
   }
 }
 
@@ -449,10 +480,16 @@
   }
 }
 
-/* The fills of the map are its signs, so paper keeps them. */
+/* The fills of the map are its signs, so paper keeps them. On paper the
+   panel around the map has no padding, so the map keeps the room of the
+   lane at its side. */
 @media print {
   .phase-map__panel,
   .phase-map__wait {
     print-color-adjust: exact;
+  }
+
+  .phase-map__phases {
+    padding-inline-end: var(--map-lane, 0);
   }
 }

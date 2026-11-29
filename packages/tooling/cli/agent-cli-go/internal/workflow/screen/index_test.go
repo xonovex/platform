@@ -1,6 +1,8 @@
 package screen
 
 import (
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/markdown"
@@ -116,6 +118,47 @@ func TestAKeyThatNamesNoPageOfTheSnapshotIsNotFound(t *testing.T) {
 	} {
 		if page, found := Build(c.s, c.key); found {
 			t.Errorf("%s: found %+v", name, page.Head)
+		}
+	}
+}
+
+func TestAPathWithNoPageHasAPageInTheFrameOfItsBundleOrItsFamily(t *testing.T) {
+	current := func(entries []NavEntry) bool {
+		for _, e := range entries {
+			if e.Current || e.Within {
+				return true
+			}
+		}
+		return false
+	}
+	for name, c := range map[string]struct {
+		s      snapshot.Snapshot
+		member string
+		home   string
+		crumbs []string
+		views  int
+	}{
+		"lone bundle":               {refunds(t), "", "/", []string{"/"}, 4},
+		"member of a family":        {shop(t), "payments-api", "/payments-api/", []string{"/", "/payments-api/"}, 4},
+		"member with no read":       {neverValid(t), "payments-api", "/payments-api/", []string{"/"}, 1},
+		"family without the member": {shop(t), "refunds", "/", nil, 0},
+		"family without a name":     {shop(t), "", "/", nil, 0},
+	} {
+		page := NotFound(c.s, c.member)
+		body, isMissing := page.Body.(Missing)
+		if !isMissing || page.Head.Title != "Page not found" || !strings.HasPrefix(page.Frame.Title, "Page not found: ") || page.Frame.Home != c.home || page.Frame.Read.At.IsZero() {
+			t.Errorf("%s: head %+v, frame %+v", name, page.Head, page.Frame)
+			continue
+		}
+		if got := body.Empty.Text[1]; got != link("the overview", c.home) {
+			t.Errorf("%s: the way back is %+v", name, got)
+		}
+		var crumbs []string
+		for _, crumb := range page.Frame.Crumbs {
+			crumbs = append(crumbs, crumb.URL)
+		}
+		if !slices.Equal(crumbs, c.crumbs) || len(page.Frame.Nav) != c.views || current(page.Frame.Nav) || current(page.Frame.Phases) {
+			t.Errorf("%s: crumbs %v, navigation %+v", name, crumbs, page.Frame.Nav)
 		}
 	}
 }

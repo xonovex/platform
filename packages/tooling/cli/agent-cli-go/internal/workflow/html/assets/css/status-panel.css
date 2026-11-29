@@ -79,6 +79,11 @@
   margin: 0;
 }
 
+/* The box of the link has the height of a target. */
+.status-panel__value a {
+  padding-block: var(--sp-1);
+}
+
 /* On a phone the sentence of the next action has the size of the text. */
 @media (max-width: 639.98px) {
   .status-panel__next {

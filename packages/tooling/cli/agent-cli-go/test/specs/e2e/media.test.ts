@@ -443,6 +443,44 @@ describe("the workflow viewer under the preferences of the reader and on paper",
         await audit(page, `the controls in a forced palette, ${scheme}`);
       });
 
+      it(
+        "draws a line around the cell of a step that is due and a dashed line around that of a failing step",
+        crawl,
+        async () => {
+          const {page, viewer} = session;
+          await forced(page);
+          const line = (mark: string): Promise<string[]> =>
+            page
+              .locator(`.step-track__step[data-mark="${mark}"]`)
+              .first()
+              .evaluate((cell) => {
+                const style = getComputedStyle(cell);
+                return [
+                  style.outlineStyle,
+                  style.outlineWidth,
+                  style.outlineColor,
+                ];
+              });
+          for (const [path, marks] of [
+            [item, ["due"]],
+            ["/work/refund-ledger-q7wd", ["failing"]],
+            ["/work/", ["due", "failing"]],
+          ] as const) {
+            await visit(page, viewer.base + path, path);
+            const colors = await palette(page);
+            for (const mark of marks) {
+              expect(await line(mark), `${path} ${mark}`).toEqual([
+                mark === "due" ? "solid" : "dashed",
+                "1px",
+                colors.CanvasText,
+              ]);
+            }
+            expect((await line("done"))[0], path).toBe("none");
+            await audit(page, `${path} in a forced palette, ${scheme}`);
+          }
+        },
+      );
+
       it("draws the focus, the neighbors of a box, the row of a link and a change in the highlight color", async () => {
         const {page, viewer} = session;
         await forced(page);
@@ -638,6 +676,41 @@ describe("the workflow viewer under the preferences of the reader and on paper",
         expect((await folded(page)).length).toBeGreaterThan(0);
       },
     );
+
+    it("keeps a phase of the map, a row of a list and the cells of the steps whole on a page, and the fill of a cell", async () => {
+      const {page, viewer} = session;
+      for (const [path, parts] of [
+        [
+          "/",
+          [
+            ".phase-map__phase",
+            ".stat-group",
+            ".needs-list__item",
+            ".activity-list__item",
+          ],
+        ],
+        [item, [".step-track", ".criteria__item"]],
+        ["/decisions/", [".open-decision__item"]],
+        ["/work/", [".dependency-graph__drawing", ".work-list__row"]],
+      ] as const) {
+        await printed(page, viewer.base + path);
+        for (const part of parts) {
+          const breaks = await page
+            .locator(part)
+            .evaluateAll((all) => [
+              ...new Set(all.map((one) => getComputedStyle(one).breakInside)),
+            ]);
+          expect(breaks, `${path} ${part}`).toEqual(["avoid"]);
+        }
+      }
+      await printed(page, viewer.base + item);
+      expect(
+        await page
+          .locator('.step-track__step[data-mark="due"]')
+          .first()
+          .evaluate((cell) => getComputedStyle(cell).printColorAdjust),
+      ).toBe("exact");
+    });
 
     it("writes the address of a link to another site after its text, and none for a link of the viewer", async () => {
       const {page, viewer} = session;

@@ -26,7 +26,7 @@ body {
 }
 
 /* The inline room of the well: the gutter of a page on a phone, the padding
-   of a card from 640px and a step more beside the rail. */
+   of a panel from 640px and a step more beside the rail. */
 :root {
   --well: var(--sp-4);
   --rail: 15rem;

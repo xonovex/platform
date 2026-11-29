@@ -1,17 +1,16 @@
-/* The titles of the follow-up seeds, in columns where the page has room. */
+/* The titles of the follow-up seeds, as rows of the panel. */
 .seed-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 0 var(--sp-8);
-  max-width: var(--content);
-  margin: var(--sp-3) 0 0;
+  margin: 0;
   padding: 0;
-  border-top: 1px solid var(--border);
   list-style: none;
 }
 
 .seed-list__item {
-  padding: var(--sp-2) 0;
-  border-bottom: 1px solid var(--border);
+  padding: var(--sp-3) var(--row-pad, 0);
   line-height: var(--lh-ui);
+  overflow-wrap: anywhere;
+}
+
+.seed-list__item + .seed-list__item {
+  border-top: 1px solid var(--border);
 }

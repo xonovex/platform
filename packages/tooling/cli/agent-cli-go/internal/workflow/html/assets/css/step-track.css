@@ -95,7 +95,6 @@
 .step-track__link {
   display: inline-block;
   min-height: var(--sp-6);
-  white-space: nowrap;
 }
 
 @container (min-width: 26rem) {
@@ -211,6 +210,27 @@
   width: 1rem;
   height: 1rem;
   margin: 0;
+}
+
+/* A forced palette removes the fills, so the cell of a step that is due
+   has a line around it and that of a failing step a dashed line. */
+@media (forced-colors: active) {
+  .step-track__step[data-mark="due"] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .step-track__step[data-mark="failing"] {
+    outline: 1px dashed CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* The fill of a cell is a sign, so paper keeps it. */
+@media print {
+  .step-track__step {
+    print-color-adjust: exact;
+  }
 }
 
 /* On a touch screen the link takes a tap a line above and below its text;

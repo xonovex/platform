@@ -1,4 +1,6 @@
-/* A decision that waits for the reader, on the card of the design system. */
+/* The decisions that wait for the reader, as rows that reach the edges of
+   their panel: the name with the state, the sentence of the decision and
+   its facts. */
 .open-decision {
   display: flex;
   flex-direction: column;
@@ -8,11 +10,10 @@
 }
 
 .open-decision__item {
+  display: flex;
+  flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-4) var(--row-pad, var(--sp-4));
-  border: 0;
-  border-radius: 0;
-  background: none;
 }
 
 .open-decision__item + .open-decision__item {
@@ -62,7 +63,7 @@
 }
 
 .open-decision__title a {
-  padding-block: 2px;
+  padding-block: calc(var(--sp-1) / 2);
 }
 
 .open-decision__fact a {

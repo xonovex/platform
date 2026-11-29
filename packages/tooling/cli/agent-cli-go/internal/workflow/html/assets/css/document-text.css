@@ -94,6 +94,12 @@
   white-space: normal;
 }
 
+/* The box of a link of the text has the height of a target; the padding of
+   an inline box moves no line. */
+.document-text a:not([class]) {
+  padding-block: calc(var(--sp-1) / 2);
+}
+
 .document-text .footnotes {
   color: var(--secondary);
   font-size: var(--fs-sm);

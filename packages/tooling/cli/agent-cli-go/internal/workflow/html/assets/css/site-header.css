@@ -25,6 +25,7 @@
 /* The name of the change is the way home, not the title of the page, so it
    is smaller than the title. */
 .site-header__brand {
+  min-height: var(--sp-6);
   font-size: var(--fs-h3);
   font-weight: var(--fw-semibold);
 }

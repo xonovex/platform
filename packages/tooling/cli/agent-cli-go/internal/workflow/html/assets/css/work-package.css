@@ -60,11 +60,15 @@
 }
 
 .work-package__graph > .dependency-graph {
-  margin: 0 var(--panel) var(--sp-4);
+  margin: 0 0 var(--sp-4);
 }
 
+/* On paper a package has no border and no padding at its sides, as a
+   panel. */
 @media print {
   .work-package {
+    --panel: 0px;
+
     overflow: visible;
     border: 0;
   }

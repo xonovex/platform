@@ -97,39 +97,40 @@ func (h handler) redeem(w http.ResponseWriter, r *http.Request, query url.Values
 
 // page renders the page at the path. The query of the flow page holds its
 // view: a query outside the canonical form goes to the canonical URL, so each
-// view has one URL. Every other page has no query and ignores one.
+// view has one URL. Every other page has no query and ignores one. A path or
+// a view that names no page gets the page that says so.
 func (h handler) page(w http.ResponseWriter, path, query string) {
 	latest, _ := h.live.current()
 	page, found := route.Parse(path, latest.snapshot.Family != nil)
-	if !found {
-		refuse(w, http.StatusNotFound)
-		return
-	}
-	if page.Kind == route.Flow {
+	if found && page.Kind == route.Flow {
 		view, canonical, valid := route.ParseFlow(query)
 		page.View = view
-		switch {
-		case !valid:
-			refuse(w, http.StatusNotFound)
-			return
-		case !canonical:
+		if valid && !canonical {
 			redirect(w, http.StatusFound, page.URL())
 			return
 		}
+		found = valid
 	}
-	html, found, err := h.pages.Page(latest.snapshot, latest.version, page)
-	switch {
-	case err != nil:
+	status := http.StatusOK
+	var html []byte
+	var err error
+	if found {
+		html, found, err = h.pages.Page(latest.snapshot, latest.version, page)
+	}
+	if !found && err == nil {
+		status = http.StatusNotFound
+		html, err = h.pages.Missing(latest.snapshot, latest.version, page.Bundle)
+	}
+	if err != nil {
 		h.log.Error("Rendering the page " + path + " failed: " + err.Error())
 		refuse(w, http.StatusInternalServerError)
-	case !found:
-		refuse(w, http.StatusNotFound)
-	default:
-		header := w.Header()
-		header.Set("Content-Type", "text/html; charset=utf-8")
-		header.Set("Content-Security-Policy", pagePolicy)
-		_, _ = w.Write(html)
+		return
 	}
+	header := w.Header()
+	header.Set("Content-Type", "text/html; charset=utf-8")
+	header.Set("Content-Security-Policy", pagePolicy)
+	w.WriteHeader(status)
+	_, _ = w.Write(html)
 }
 
 func (h handler) asset(w http.ResponseWriter, name string) {
@@ -206,7 +207,8 @@ const refusalPolicy = "default-src 'none'; base-uri 'none'; form-action 'none'; 
 
 // refuse answers with the status and its name only, so no refusal echoes the
 // request. The name is a whole HTML document, because a browser shows the
-// refusal as a page and a page needs a title and a language.
+// refusal as a page and a page needs a title and a language. The document
+// loads nothing, so a meta element gives it the width of a phone.
 func refuse(w http.ResponseWriter, status int) {
 	text := http.StatusText(status)
 	header := w.Header()
@@ -214,5 +216,5 @@ func refuse(w http.ResponseWriter, status int) {
 	header.Set("Content-Type", "text/html; charset=utf-8")
 	header.Set("Content-Security-Policy", refusalPolicy)
 	w.WriteHeader(status)
-	_, _ = fmt.Fprintf(w, "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>%s</title></head><body><main><h1>%s</h1></main></body></html>\n", text, text)
+	_, _ = fmt.Fprintf(w, "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>%s</title></head><body><main><h1>%s</h1></main></body></html>\n", text, text)
 }

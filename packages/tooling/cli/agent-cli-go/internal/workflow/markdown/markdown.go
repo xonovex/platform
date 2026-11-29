@@ -94,7 +94,7 @@ var engine = goldmark.New(
 		extension.GFM,
 		extension.NewFootnote(extension.WithFootnoteBacklinkHTML("back to the text")),
 	),
-	goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(hintRenderer{}, 500), util.Prioritized(scrollRenderer{}, 500))),
+	goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(hintRenderer{}, 500), util.Prioritized(scrollRenderer{}, 500), util.Prioritized(codeRenderer{}, 500))),
 )
 
 // Part is the part of a body that a page shows in one place.
@@ -121,10 +121,11 @@ type Section struct {
 }
 
 // Render renders the part of the Markdown body with the resolver. The
-// headings of the whole body move two levels down, below the title of the
-// document and the heading of the page around them. Those of the opening
-// section and of the rest move so that the heading of the opening section
-// has level 2, a part of the page, and no heading has a level above it.
+// headings of the whole body move so that the shallowest of them has level
+// 3, one below the heading of the page around the body, whatever level the
+// body starts at. Those of the opening section and of the rest move so that
+// the heading of the opening section has level 2, a part of the page, and no
+// heading has a level above it.
 func Render(markdown string, r Resolver, part Part) Rendered {
 	source, document, outline := parse(markdown, r, part)
 	var out bytes.Buffer
@@ -245,7 +246,19 @@ func keep(document ast.Node, source []byte, part Part) int {
 		}
 		return 2 - opening.Level
 	}
-	return 2
+	return 3 - shallowest(document)
+}
+
+// shallowest is the smallest level of a heading of the document.
+func shallowest(document ast.Node) int {
+	level := 6
+	_ = ast.Walk(document, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if h, ok := n.(*ast.Heading); ok && entering {
+			level = min(level, h.Level)
+		}
+		return ast.WalkContinue, nil
+	})
+	return level
 }
 
 // backClass is the class of the link from an entry of a body back to the
@@ -473,6 +486,29 @@ var scrollKind = ast.NewNodeKind("TableScroll")
 func (s *scroll) Kind() ast.NodeKind { return scrollKind }
 
 func (s *scroll) Dump(source []byte, level int) { ast.DumpHelper(s, source, level, nil, nil) }
+
+// codeRenderer renders a block of code as a box that takes the keyboard
+// focus: a line of code does not wrap, so the box scrolls on its own, and a
+// reader without a pointer must be able to scroll it.
+type codeRenderer struct{}
+
+func (codeRenderer) RegisterFuncs(r renderer.NodeRendererFuncRegisterer) {
+	block := func(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			_, _ = w.WriteString("</code></pre>\n")
+			return ast.WalkContinue, nil
+		}
+		_, _ = w.WriteString(`<pre role="group" tabindex="0" aria-label="Code"><code>`)
+		lines := n.Lines()
+		for i := range lines.Len() {
+			line := lines.At(i)
+			_, _ = w.Write(util.EscapeHTML(line.Value(source)))
+		}
+		return ast.WalkContinue, nil
+	}
+	r.Register(ast.KindFencedCodeBlock, block)
+	r.Register(ast.KindCodeBlock, block)
+}
 
 type scrollRenderer struct{}
 

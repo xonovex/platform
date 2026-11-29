@@ -26,6 +26,11 @@
   overflow-wrap: break-word;
 }
 
+/* The box of the link has the height of a target. */
+.item-list__main a {
+  padding-block: calc(var(--sp-1) / 2);
+}
+
 /* On a touch screen the link takes a tap a line above and below its text;
    the negative margin keeps the layout of every pointer. */
 @media (pointer: coarse) {

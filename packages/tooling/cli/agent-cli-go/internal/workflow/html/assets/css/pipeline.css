@@ -1,6 +1,6 @@
 /* The eight phases of a change as a row of marks with a short line between
-   two marks, for a card. The name and the status of each phase are in the
-   page for assistive technology. */
+   two marks, for a row of the changes of a family. The name and the status
+   of each phase are in the page for assistive technology. */
 .pipeline {
   display: flex;
   margin: 0;

@@ -71,12 +71,14 @@ type OutOfDate struct {
 }
 
 // place is where a page sits in its bundle: the section that lists it and
-// the document it shows, both nil for the overview and the flow page, and
-// whether it is the flow page.
+// the document it shows, both nil for the overview and the flow page,
+// whether it is the flow page, and whether it is the page that answers a
+// path with no page, which has no place in the navigation.
 type place struct {
 	section  *section
 	document *document
 	flow     bool
+	missing  bool
 }
 
 // within puts the content of a page of the bundle in its frame.

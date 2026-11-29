@@ -90,13 +90,12 @@ func TestARefusalIsADocumentWithItsStatusNameOnly(t *testing.T) {
 		"post":      {post, http.StatusMethodNotAllowed},
 		"host":      {foreign, http.StatusForbidden},
 		"no cookie": {bare("/missing-marker"), http.StatusForbidden},
-		"missing":   {get("/missing-marker"), http.StatusNotFound},
-		"no page":   {get("/nothing/"), http.StatusNotFound},
+		"no asset":  {get(route.Assets + "d0/style.css"), http.StatusNotFound},
 		"broken":    {get("/broken"), http.StatusInternalServerError},
 	} {
 		w := f.serve(c.request)
 		text := http.StatusText(c.status)
-		want := "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>" + text + "</title></head><body><main><h1>" + text + "</h1></main></body></html>\n"
+		want := "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>" + text + "</title></head><body><main><h1>" + text + "</h1></main></body></html>\n"
 		header := w.Header()
 		if w.Code != c.status || w.Body.String() != want {
 			t.Errorf("%s: status %d, body %q", name, w.Code, w.Body.String())
@@ -152,17 +151,51 @@ func TestAPageIsRenderedFromTheLatestSnapshotUnderItsPolicy(t *testing.T) {
 	}
 }
 
-func TestAPageThatIsMissingOrFailsShowsNoDetail(t *testing.T) {
+func TestAPathWithNoPageGetsThePageThatSaysSoUnderThePagePolicy(t *testing.T) {
 	f := newFixture(t, lone())
-	if w := f.serve(get("/missing")); w.Code != http.StatusNotFound || w.Header().Get("Content-Security-Policy") != refusalPolicy {
-		t.Errorf("missing: status %d, headers %v", w.Code, w.Header())
+	for name, target := range map[string]string{
+		"a page the Snapshot lacks": "/missing-marker",
+		"a path outside the scheme": "/nothing/",
+		"a view outside the scheme": "/flow/?color=blue",
+	} {
+		w := f.serve(get(target))
+		header := w.Header()
+		if w.Code != http.StatusNotFound || w.Body.String() != "no page of /work/plans/refunds [] 1" {
+			t.Errorf("%s: status %d, body %q", name, w.Code, w.Body.String())
+		}
+		if header.Get("Content-Type") != "text/html; charset=utf-8" || header.Get("Content-Security-Policy") != pagePolicy || header.Get("Cache-Control") != "no-store" {
+			t.Errorf("%s: headers %v", name, header)
+		}
 	}
-	w := f.serve(get("/broken"))
-	if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "template") {
-		t.Errorf("broken: status %d, body %q", w.Code, w.Body.String())
+}
+
+func TestAPathWithNoPageInAFamilyNamesItsMember(t *testing.T) {
+	f := newFixture(t, family())
+	for target, want := range map[string]string{
+		"/missing/work/":         "no page of /work/plans/shop [missing] 1",
+		"/payments/nothing/":     "no page of /work/plans/shop [payments] 1",
+		"/payments/flow/?step=1": "no page of /work/plans/shop [payments] 1",
+		"/payments":              "no page of /work/plans/shop [] 1",
+	} {
+		if w := f.serve(get(target)); w.Code != http.StatusNotFound || w.Body.String() != want {
+			t.Errorf("%s: status %d, body %q", target, w.Code, w.Body.String())
+		}
 	}
-	if !strings.Contains(f.log.String(), "Rendering the page /broken failed: template of /broken") {
-		t.Errorf("log %q", f.log.String())
+}
+
+func TestAPageThatFailsShowsNoDetail(t *testing.T) {
+	f := newFixture(t, family())
+	for target, logged := range map[string]string{
+		"/broken/":         "Rendering the page /broken/ failed: template of /broken/",
+		"/missing-broken/": "Rendering the page /missing-broken/ failed: template of the missing page",
+	} {
+		w := f.serve(get(target))
+		if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "template") || w.Header().Get("Content-Security-Policy") != refusalPolicy {
+			t.Errorf("%s: status %d, body %q", target, w.Code, w.Body.String())
+		}
+		if !strings.Contains(f.log.String(), logged) {
+			t.Errorf("%s: log %q", target, f.log.String())
+		}
 	}
 }
 
@@ -174,9 +207,6 @@ func TestTheFlowPageAnswersEachViewAtItsCanonicalURL(t *testing.T) {
 	w := f.serve(get("/flow/?phases=work&phases=decisions&steps=2"))
 	if w.Code != http.StatusFound || w.Header().Get("Location") != "/flow/?phases=decisions&phases=work" {
 		t.Errorf("a view outside the canonical form: status %d, location %q", w.Code, w.Header().Get("Location"))
-	}
-	if w := f.serve(get("/flow/?color=blue")); w.Code != http.StatusNotFound {
-		t.Errorf("an unknown parameter: status %d", w.Code)
 	}
 	if w := f.serve(get("/decisions/?phases=work&phases=decisions")); w.Code != http.StatusOK || w.Body.String() != "/work/plans/refunds /decisions/ 1" {
 		t.Errorf("another page ignores the query: status %d, body %q", w.Code, w.Body.String())

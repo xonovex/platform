@@ -76,7 +76,9 @@ func (s *snapshots) all() []read {
 }
 
 // pages renders the path and the version, finds no page under /missing and
-// fails under /broken, and has one asset, a stylesheet of one rule.
+// fails under /broken, and has one asset, a stylesheet of one rule. Its page
+// for a path with no page names the member, and fails for the member
+// missing-broken.
 type pages struct{}
 
 const stylesheet = "body { margin: 0; }\n"
@@ -97,6 +99,13 @@ func (pages) Page(s snapshot.Snapshot, version uint64, page route.Page) ([]byte,
 		return nil, false, errors.New("template of " + path)
 	}
 	return []byte(s.Path + " " + path + " " + strconv.FormatUint(version, 10)), true, nil
+}
+
+func (pages) Missing(s snapshot.Snapshot, version uint64, member string) ([]byte, error) {
+	if member == "missing-broken" {
+		return nil, errors.New("template of the missing page")
+	}
+	return []byte("no page of " + s.Path + " [" + member + "] " + strconv.FormatUint(version, 10)), nil
 }
 
 // check is one call of the checker; item is empty for a check of a bundle.

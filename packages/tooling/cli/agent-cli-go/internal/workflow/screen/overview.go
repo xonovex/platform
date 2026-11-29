@@ -135,6 +135,7 @@ func (s site) overview(b *bundle) content {
 	}
 	h := Head{Eyebrow: []Value{text("Change"), code(path.Base(b.Path))}, Title: b.title()}
 	h.Headline, h.Lead = b.standing(next, due)
+	h.Length = lengthOf(h.Headline)
 	parts = append(parts, part("Work", "work-summary"), part("Latest activity", "activity"))
 	return content{head: h, body: page, outline: parts}
 }

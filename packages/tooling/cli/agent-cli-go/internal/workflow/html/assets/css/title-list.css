@@ -1,9 +1,9 @@
 /* Titles of work items that share one state, in columns of about 18rem that
-   read from top to bottom. */
+   read from top to bottom. The box of a link has the height of a target. */
 .title-list {
   columns: 18rem;
   column-gap: var(--sp-8);
-  margin: var(--sp-3) 0 0;
+  margin: calc(-1 * var(--sp-1)) 0;
   padding: 0;
   line-height: var(--lh-ui);
   list-style: none;
@@ -12,6 +12,11 @@
 .title-list__item {
   padding-block: var(--sp-1);
   break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+.title-list__item a {
+  padding-block: calc(var(--sp-1) / 2);
 }
 
 /* On a touch screen the link takes a tap a line above and below its text. */

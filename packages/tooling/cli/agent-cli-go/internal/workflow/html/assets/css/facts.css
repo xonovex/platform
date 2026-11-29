@@ -20,6 +20,11 @@
   overflow-wrap: break-word;
 }
 
+/* The box of the link has the height of a target. */
+.facts__value a {
+  padding-block: calc(var(--sp-1) / 2);
+}
+
 /* On a touch screen a link of a value takes a tap a little above and below
    its text, less than a row gap, so two rows never share a tap. */
 @media (pointer: coarse) {

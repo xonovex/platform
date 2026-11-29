@@ -1,9 +1,20 @@
 import {cp, mkdir, mkdtemp, readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
+import type {Page} from "playwright-core";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
-import {audit, auditPage, fixtures, harness, plugin} from "./support/viewer.js";
+import {
+  atRest,
+  audit,
+  auditPage,
+  fixtures,
+  harness,
+  plugin,
+  sideways,
+} from "./support/viewer.js";
 
 const example = join(plugin, "examples", "saved-searches");
+const wide = {width: 1280, height: 720};
+const phone = {width: 390, height: 844};
 
 /** A bundle of order-refunds with a diagram, a Git LFS pointer and an extension document. */
 async function richBundle(root: string): Promise<string> {
@@ -68,16 +79,38 @@ const familyPages = [
   "/payments-api/work/",
   "/payments-api/work/charge-k3ne",
 ];
-// The delivery of the example: its section, each delivery text and the
-// close-out of the change.
+// The example: its overview, its package, its verdict, its diagrams, its
+// delivery section with each delivery text, and the close-out of the change.
 const delivery =
   "/deliveries/store-saved-searches-on-the-customer-account-gc6s";
 const examplePages = [
+  "/",
+  "/work/saved-searches-for-signed-in-customers-4kk7",
+  "/verdicts/",
+  "/verdicts/store-saved-searches-on-the-customer-account-gc6s",
+  "/diagrams/",
+  "/flow/",
   "/deliveries/",
   `${delivery}/commit-messages/store-saved-searches-4s6b`,
   `${delivery}/pull-request`,
   `${delivery}/comments/laza`,
   "/close-out",
+];
+// The fixture with every phase done: its overview, which has no next
+// action, its lists of finished work and its close-out with nothing left.
+const donePages = ["/", "/work/", "/verdicts/", "/deliveries/", "/close-out"];
+// Every page of a bundle with no document: each shows its empty state.
+const emptyPages = [
+  "/",
+  "/research/",
+  "/decisions/",
+  "/critiques/",
+  "/work/",
+  "/verdicts/",
+  "/deliveries/",
+  "/log/",
+  "/flow/",
+  "/diagrams/",
 ];
 // The accepted work item of loyalty-points and the flow page in the views
 // that change its drawing: the default, every group unfolded, and a focus.
@@ -97,14 +130,42 @@ const outOfDatePages = ["/", "/plan", "/findings/"];
 // A bundle that no read found valid has only its findings page.
 const neverValidPages = ["/", "/findings/"];
 
-/** The bundle a named case serves: the fixtures and the example as they are, and order-refunds with the documents it lacks. */
+/** The bundle a named case serves: the fixtures and the example as they are, order-refunds with the documents it lacks, and a directory with no document. */
 async function bundleOf(
-  name: "order-refunds" | "shop" | "saved-searches" | "loyalty-points",
+  name:
+    | "order-refunds"
+    | "shop"
+    | "the example"
+    | "loyalty-points"
+    | "saved-searches"
+    | "an empty bundle",
   root: string,
 ): Promise<string> {
-  if (name === "shop" || name === "loyalty-points") return join(fixtures, name);
-  if (name === "saved-searches") return example;
-  return richBundle(await mkdtemp(join(root, "bundle-")));
+  if (name === "the example") return example;
+  if (name === "order-refunds") {
+    return richBundle(await mkdtemp(join(root, "bundle-")));
+  }
+  if (name === "an empty bundle") {
+    const bundle = join(await mkdtemp(join(root, "bundle-")), "new-change");
+    await mkdir(bundle);
+    return bundle;
+  }
+  return join(fixtures, name);
+}
+
+/**
+ * Checks the page that the session shows at the width of a phone too, where
+ * it must not scroll sideways, and gives the window its width back.
+ */
+async function auditOnPhone(page: Page, label: string): Promise<void> {
+  await page.setViewportSize(phone);
+  // The navigation leaves the side of the page with a transition; axe-core
+  // reads the color that the page shows.
+  await atRest(page);
+  expect(await sideways(page), label).toBeLessThanOrEqual(0);
+  await audit(page, `${label} at 390px`);
+  await page.setViewportSize(wide);
+  await atRest(page);
 }
 
 describe("the pages of the workflow viewer", () => {
@@ -159,17 +220,21 @@ describe("the pages of the workflow viewer", () => {
     for (const [name, pages] of [
       ["order-refunds", bundlePages],
       ["shop", familyPages],
-      ["saved-searches", examplePages],
+      ["the example", examplePages],
       ["loyalty-points", acceptedPages],
+      ["saved-searches", donePages],
+      ["an empty bundle", emptyPages],
     ] as const) {
       it(
-        `have no axe violation in ${name} in the ${scheme} color scheme`,
-        {timeout: 180_000},
+        `have no axe violation in ${name} in the ${scheme} color scheme, in a wide window and on a phone`,
+        {timeout: 300_000},
         async () => {
           const bundle = await bundleOf(name, viewers.root());
           const {viewer, page, close} = await open(bundle, scheme);
+          await page.setViewportSize(wide);
           for (const path of pages) {
             await auditPage(page, viewer.base + path, `${scheme} ${path}`);
+            await auditOnPhone(page, `${scheme} ${path}`);
           }
           await close();
         },
@@ -200,6 +265,7 @@ describe("the pages of the workflow viewer", () => {
           expect(await page.locator("[data-out-of-date]").count(), path).toBe(
             1,
           );
+          await auditOnPhone(page, `${scheme} ${path}`);
         }
         await close();
       },
@@ -219,22 +285,45 @@ describe("the pages of the workflow viewer", () => {
           expect(await page.locator("h1").textContent(), path).toContain(
             "Findings of",
           );
+          await auditOnPhone(page, `${scheme} ${path}`);
         }
         await close();
       },
     );
 
     it(
-      `have no axe violation on a refusal in the ${scheme} color scheme`,
+      `show a path with no page as a page of the viewer with the way back, and a refusal as a bare page, with no axe violation in the ${scheme} color scheme`,
       {timeout: 180_000},
       async () => {
         const {viewer, page, close} = await open(
           join(fixtures, "shop"),
           scheme,
         );
-        const missing = await page.goto(viewer.base + "/no-such-page");
-        expect(missing?.status()).toBe(404);
-        await audit(page, `${scheme} not found`);
+        // The frame is that of the family, or that of the change that the
+        // path names.
+        for (const [path, home, name] of [
+          ["/no-such-page", "/", "Shop"],
+          ["/payments-api/work/no-such-item", "/payments-api/", "Payments API"],
+        ] as const) {
+          const missing = await page.goto(viewer.base + path);
+          expect(missing?.status(), path).toBe(404);
+          expect(
+            await page.getByRole("heading", {level: 1}).textContent(),
+            path,
+          ).toBe("Page not found");
+          expect(
+            await page.locator(".site-header__brand").textContent(),
+            path,
+          ).toBe(name);
+          const back = page.getByRole("main").getByRole("link", {
+            name: "the overview",
+            exact: true,
+          });
+          expect(await back.getAttribute("href"), path).toBe(home);
+          expect(await page.content(), path).not.toContain("no-such");
+          await audit(page, `${scheme} not found ${path}`);
+          await auditOnPhone(page, `${scheme} not found ${path}`);
+        }
         const stranger = await viewers
           .browser()
           .newContext({colorScheme: scheme});
@@ -242,6 +331,15 @@ describe("the pages of the workflow viewer", () => {
         const refused = await outside.goto(viewer.base + "/");
         expect(refused?.status()).toBe(403);
         await audit(outside, `${scheme} forbidden`);
+        // The bare page has the width of a phone, not that of a desktop
+        // page made small.
+        await outside.setViewportSize(phone);
+        expect(
+          await outside.evaluate(() => [
+            document.documentElement.clientWidth,
+            document.documentElement.scrollWidth,
+          ]),
+        ).toEqual([phone.width, phone.width]);
         await stranger.close();
         await close();
       },

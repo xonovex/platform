@@ -1,6 +1,6 @@
 /* The list says in words what the drawing shows: each box of the view under
    its column, with every line that leaves it. It is the last part of the
-   card of the drawing, a disclosure that stands open at first, and its
+   panel of the drawing, a disclosure that stands open at first, and its
    summary gives the size of the view. Below 640px, where it comes before
    the drawing, its line parts it from the drawing. */
 .flow-list {
@@ -120,6 +120,11 @@
   color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
+}
+
+/* The box of the link has the height of a target. */
+.flow-list__action {
+  padding-block: calc(var(--sp-1) / 2);
 }
 
 /* On a touch screen the link takes a tap a line above and below its text;

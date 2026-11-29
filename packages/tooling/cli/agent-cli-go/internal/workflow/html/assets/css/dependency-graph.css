@@ -10,14 +10,20 @@
   margin: var(--sp-2) 0 0;
 }
 
-/* A sideways scroll that reaches the end of the graph stops there, and is
-   no swipe through the history of the browser. */
+/* The drawing stands on a band of the surface that reaches the edges of
+   its panel, not in a box inside the panel. A sideways scroll that reaches
+   the end of the graph stops there, and is no swipe through the history of
+   the browser. */
 .dependency-graph__canvas {
+  padding-inline: var(--row-pad, 0);
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--canvas);
+  border-block: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.dependency-graph__canvas:focus-visible {
+  outline-offset: calc(-1 * var(--sp-1));
 }
 
 .dependency-graph__drawing {
@@ -94,7 +100,7 @@
   flex-wrap: wrap;
   gap: var(--sp-2) var(--sp-6);
   margin: var(--sp-3) 0 0;
-  padding: 0;
+  padding: 0 var(--row-pad, 0);
   color: var(--secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);

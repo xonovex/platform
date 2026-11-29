@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-version="7" data-script-owns="data-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Page not found: Shop</title>
+<link rel="stylesheet" href="/_/assets/DIGEST/style.css">
+<script src="/_/assets/DIGEST/chrome.js"></script>
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/filter.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/neighbors.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/outline.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/owned.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/core/update.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/change-mark.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/disclosure.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/filter.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/header-height.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/keep-place.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/live.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/morph.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/nav-popover.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/neighbors.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/outline.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/owned.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/print.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/relative-time.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/side-column.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/twin.js">
+<link rel="modulepreload" href="/_/assets/DIGEST/js/dom/update.js">
+<script type="module" src="/_/assets/DIGEST/js/main.js" blocking="render"></script>
+</head>
+<body>
+<svg class="status-mark-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="status-mark-done" viewBox="0 0 16 16"><circle class="status-mark__disc" cx="8" cy="8" r="7"/><path class="status-mark__glyph" d="M4.75 8.4l2.2 2.2 4.3-4.9"/></symbol>
+<symbol id="status-mark-accepted" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><path class="status-mark__glyph status-mark__glyph--ink" d="M4.75 8.4l2.2 2.2 4.3-4.9"/></symbol>
+<symbol id="status-mark-due" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><circle class="status-mark__disc" cx="8" cy="8" r="3"/></symbol>
+<symbol id="status-mark-failing" viewBox="0 0 16 16"><circle class="status-mark__disc" cx="8" cy="8" r="7"/><path class="status-mark__glyph" d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2"/></symbol>
+<symbol id="status-mark-in-progress" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/><path class="status-mark__disc" d="M8 3.75a4.25 4.25 0 0 1 0 8.5z"/></symbol>
+<symbol id="status-mark-pending" viewBox="0 0 16 16"><circle class="status-mark__ring" cx="8" cy="8" r="6.25"/></symbol>
+</svg>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-header site-header--flat" data-site-header>
+<div class="site-header__inner">
+<a class="site-header__brand" href="/">Shop</a>
+<div class="header-tools">
+<button class="live__pause button button--secondary button--sm" type="button" data-live-pause data-live-action="pause" data-script-owns="hidden data-live-action" hidden><svg class="live__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="live__bars" d="M9 6v12M15 6v12"/><path class="live__play" d="M8.5 5.5v13l10-6.5z"/></svg><span class="live__label" data-live-label data-script-owns="children">Pause live updates</span></button>
+<div class="site-header__actions">
+<button class="icon-button" type="button" aria-label="Dark mode" aria-pressed="false" data-mode-switch data-script-owns="aria-pressed">
+<svg class="theme-toggle__icon--light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="theme-toggle__icon--dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+</button>
+</div>
+</div>
+</div>
+<div class="live" data-live data-live-events="/_/events?since=7" data-script-owns="hidden children" hidden>
+<div class="live__inner">
+<p class="live__status" data-live-status role="status"></p>
+<button class="live__offer button button--primary button--sm" type="button" data-live-show hidden>Show the change</button>
+</div>
+</div>
+</header>
+<div class="layout">
+<main class="layout__main" id="main" tabindex="-1">
+<div class="page-band">
+<header class="page-head">
+<h1 class="page-head__title">Page not found</h1>
+<p class="page-head__lead">The viewer has no page at this address.</p>
+</header>
+</div>
+<div class="layout__body">
+<div class="empty-state">
+<p class="empty-state__title">No page at this address</p>
+<p class="empty-state__body">A document that has a new name or that left the bundle has no page any more. Start again at <a href="/">the overview</a>.</p>
+</div>
+</div>
+</main>
+</div>
+<footer class="page-footer">
+<p class="page-footer__text">Read <time datetime="2026-11-20T12:00:00Z" data-time="clock" data-script-owns="title">2026-11-20 12:00 UTC</time> (<time datetime="2026-11-20T12:00:00Z" title="2026-11-20 12:00 UTC" data-time="age" data-script-owns="title children">less than a minute ago</time>). The viewer only reads the bundle.</p>
+</footer>
+</body>
+</html>

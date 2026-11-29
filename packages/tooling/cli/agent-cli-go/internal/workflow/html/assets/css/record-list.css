@@ -78,6 +78,13 @@
   white-space: nowrap;
 }
 
+/* A key of two characters is a link as wide as a target. */
+.record-list__cell--key a {
+  display: inline-block;
+  min-width: var(--sp-6);
+  padding-block: calc(var(--sp-1) / 2);
+}
+
 .record-list__cell--wide {
   width: 45%;
   overflow-wrap: break-word;
@@ -231,7 +238,7 @@
 
 /* A link that stands alone in a row is at least 24px high. */
 .record-list__cell--title a {
-  padding-block: 2px;
+  padding-block: calc(var(--sp-1) / 2);
 }
 
 .record-list--quiet .record-list__cell--title a,

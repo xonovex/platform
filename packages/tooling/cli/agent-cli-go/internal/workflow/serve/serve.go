@@ -56,6 +56,9 @@ type Pages interface {
 	// Snapshot, which the page hands to the live script so that it shows
 	// the next version when the server publishes it.
 	Page(s snapshot.Snapshot, version uint64, page route.Page) (html []byte, found bool, err error)
+	// Missing returns the HTML of the page that answers a path with no page.
+	// member is the member of the family that the path names, or empty.
+	Missing(s snapshot.Snapshot, version uint64, member string) (html []byte, err error)
 	// Asset returns the body and the media type of the asset at the name
 	// under route.Assets, or found false. A name holds the digest of the
 	// assets, so the server lets the browser keep what it returns.

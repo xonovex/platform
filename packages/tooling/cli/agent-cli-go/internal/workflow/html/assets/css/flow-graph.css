@@ -1,6 +1,6 @@
-/* One card holds the head with the controls of the view, the drawing, the
+/* One panel holds the head with the controls of the view, the drawing, the
    key and the list of links. The drawing has one sheet for each width that
-   the view model lays it out for, and the card shows the sheet for its own
+   the view model lays it out for, and the panel shows the sheet for its own
    width. The columns alternate between the canvas and the surface, the only
    fills under muted text. A box takes the fill and the uniform border of the
    role of its tone; the family of a line shows in its pattern alone, so the
@@ -78,7 +78,7 @@
 }
 
 /* Below 640px the reset link takes its own line below the disclosure, so that
-   the summary keeps the width of the card. */
+   the summary keeps the width of the panel. */
 @media (max-width: 639.98px) {
   .flow-graph__head {
     grid-template-columns: minmax(0, 1fr);
@@ -126,7 +126,7 @@
   }
 }
 
-/* The card shows the sheet for the widest width that it holds, and the sheet
+/* The panel shows the sheet for the widest width that it holds, and the sheet
    for the least width when it is narrower than that. */
 .flow-graph__sheet:not([data-widths~="1212"]) {
   display: none;
@@ -152,7 +152,7 @@
   }
 }
 
-/* A sheet that is wider than the card keeps the size its text is laid out
+/* A sheet that is wider than the panel keeps the size its text is laid out
    for and scrolls in its own focusable region. The region is no taller than
    the window below the header and scrolls down too, so the heads of the
    columns stay at its top edge. A sideways scroll that reaches the end of
@@ -192,9 +192,9 @@
   font-family: var(--font-body);
 }
 
-/* A sheet that fits the card grows with it, up to the size of its frame: an
+/* A sheet that fits the panel grows with it, up to the size of its frame: an
    empty drawing of the same shape with that size, which gives the heads and
-   the plate their height at the width of the card. The region does not
+   the plate their height at the width of the panel. The region does not
    scroll then, and the heads stay below the header of the site while the
    page scrolls. */
 @container flow (min-width: 1212px) {
@@ -491,7 +491,7 @@
   fill: var(--secondary);
 }
 
-/* What the view hides, in one sentence under the card. */
+/* What the view hides, in one sentence under the panel. */
 .flow-graph__hidden {
   margin: var(--sp-3) 0 0;
   color: var(--secondary);
@@ -538,7 +538,7 @@
   }
 }
 
-/* On paper the card is the drawing, its key and the list of links, without
+/* On paper the panel is the drawing, its key and the list of links, without
    the controls of the view. Paper cannot scroll, so the sheet shrinks to
    the width of the page, and the page of a drawing lies on its side, where
    the browser sets the size of a page by its name. */
@@ -551,7 +551,7 @@
     page: flow;
   }
 
-  /* The card is longer than a page with its list, so it breaks between its
+  /* The panel is longer than a page with its list, so it breaks between its
      parts. */
   .flow-graph {
     break-inside: auto;

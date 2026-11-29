@@ -1,7 +1,7 @@
 /* The phases of a sheet of the drawing as one row of steps above it. Each
    step scrolls the sheet to its column, so the row shows where the sheet
-   scrolls: in a card narrower than the least width of a drawing, and in a
-   wider card for a sheet that does not fit. */
+   scrolls: in a panel narrower than the least width of a drawing, and in a
+   wider panel for a sheet that does not fit. */
 .flow-phases {
   padding: var(--sp-2) var(--sp-4);
   border-bottom: 1px solid var(--border);

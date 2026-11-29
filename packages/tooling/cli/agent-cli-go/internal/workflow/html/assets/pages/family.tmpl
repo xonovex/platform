@@ -4,32 +4,30 @@
 {{- if .Valid}}
 <p class="page-section__note">The latest read of each change is valid.</p>
 {{- end}}
-<div class="catalog">
-<ul class="catalog__grid">
+<ul class="change-list">
 {{- range .Cards}}
-<li class="card card--interactive change-card">
-<div class="change-card__head">
-<h3 class="card__title">{{template "value" .Title}}</h3>
-<p class="change-card__needs">{{if .Needs.Text}}<span>{{template "value" .Needs}}</span>{{end}}{{if .Read.Text}}<span>read {{template "value" .Read}}</span>{{end}}</p>
+<li class="change-list__item">
+<div class="change-list__head">
+<h3 class="change-list__title">{{template "value" .Title}}</h3>
+<p class="change-list__needs">{{if .Needs.Text}}<span>{{template "value" .Needs}}</span>{{end}}{{if .Read.Text}}<span>read {{template "value" .Read}}</span>{{end}}</p>
+<p class="change-list__meta"><code>{{.Name}}</code>{{with .DependsOn}}<span>Depends on {{template "values" .}}</span>{{end}}{{if .CloseOut.Text}}<span>Close-out {{template "value" .CloseOut}}</span>{{end}}</p>
 </div>
 {{- if .Phases.Steps}}
-<div class="change-card__part">
+<div class="change-list__part">
 {{template "pipeline" .Phases}}
-<p class="change-card__caption">{{.Progress}}</p>
+<p class="change-list__caption">{{.Progress}}</p>
 </div>
-<div class="change-card__part">
+<div class="change-list__part">
 {{- if .Work.Parts}}
 {{- template "meter" .Work}}
 {{- else}}
-<p class="change-card__caption">No work item is defined yet.</p>
+<p class="change-list__caption">No work item is defined yet.</p>
 {{- end}}
 </div>
 {{- end}}
-<p class="card__meta change-card__meta"><code>{{.Name}}</code>{{with .DependsOn}}<span>Depends on {{template "values" .}}</span>{{end}}{{if .CloseOut.Text}}<span>Close-out {{template "value" .CloseOut}}</span>{{end}}</p>
 </li>
 {{- end}}
 </ul>
-</div>
 </section>
 {{- with .Findings}}
 {{template "section" (part "roadmap-findings" "Roadmap findings")}}
@@ -42,7 +40,7 @@
 <div class="prose">
 {{render .Body}}
 </div>
-<details class="disclosure" id="roadmap-file">
+<details class="disclosure disclosure--row" id="roadmap-file">
 <summary class="disclosure__summary">Details of the file</summary>
 <div class="disclosure__body">
 {{template "facts" .Facts}}

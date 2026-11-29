@@ -53,8 +53,10 @@
   font-size: var(--fs-sm);
 }
 
+/* The box of a link of a panel has the height of a target. */
 .page-section__action,
-.page-section__note a {
+.page-section__note a,
+.page-section > p:not([class]) a {
   padding-block: var(--sp-1);
 }
 
@@ -109,7 +111,12 @@
     .activity-list,
     .criteria,
     .item-list,
-    .open-decision
+    .open-decision,
+    .blocker-list,
+    .seed-list,
+    .diagram-list,
+    .work-package__graph,
+    .change-list
   ) {
   --row-pad: var(--panel);
 
@@ -123,7 +130,12 @@
     .activity-list,
     .criteria,
     .item-list,
-    .open-decision
+    .open-decision,
+    .blocker-list,
+    .seed-list,
+    .diagram-list,
+    .work-package__graph,
+    .change-list
   ):last-child {
   margin-bottom: calc(-1 * var(--panel));
 }
@@ -135,7 +147,12 @@
     .activity-list,
     .criteria,
     .item-list,
-    .open-decision
+    .open-decision,
+    .blocker-list,
+    .seed-list,
+    .diagram-list,
+    .work-package__graph,
+    .change-list
   ) {
   margin-top: calc(-1 * var(--panel));
 }
@@ -179,17 +196,19 @@
   border-top: 1px solid var(--border);
 }
 
-/* The band of the key figures of a panel stands at its foot, from edge to
-   edge, above the explanation of its words. */
-.page-section > .stat-group--band {
+/* The band of the key figures of a panel and the rows of its meters stand
+   at its foot, from edge to edge, above the explanation of its words. */
+.page-section > :is(.stat-group--band, .meter-list) {
+  --row-pad: var(--panel);
+
   margin: var(--panel) calc(-1 * var(--panel)) 0;
 }
 
-.page-section > .stat-group--band:last-child {
+.page-section > :is(.stat-group--band, .meter-list):last-child {
   margin-bottom: calc(-1 * var(--panel));
 }
 
-.page-section > .stat-group--band + .state-legend:last-child {
+.page-section > :is(.stat-group--band, .meter-list) + .state-legend:last-child {
   margin-top: 0;
 }
 

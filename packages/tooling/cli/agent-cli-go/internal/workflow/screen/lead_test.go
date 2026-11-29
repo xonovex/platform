@@ -205,3 +205,18 @@ func TestTheHeadlineNamesTheFirstGroupOfThePanelSoTheTwoNeverDisagree(t *testing
 		t.Errorf("the owners %v are one owner", owners)
 	}
 }
+
+// The length counts characters, so a letter with an accent counts once.
+func TestALongHeadlineSaysItsLengthSoThePageSetsItSmaller(t *testing.T) {
+	if got := build(t, refunds(t), "/").Head.Length; got != Short {
+		t.Errorf("the headline of order-refunds is %q", got)
+	}
+	sentence := func(n int) []Value {
+		return []Value{text("Next: "), link(strings.Repeat("é", n-len("Next: .")), "/work/"), text(".")}
+	}
+	for n, want := range map[int]Length{longHeadline: Short, longHeadline + 1: Long, longestHeadline: Long, longestHeadline + 1: Longest} {
+		if got := lengthOf(sentence(n)); got != want {
+			t.Errorf("a headline of %d characters is %q, want %q", n, got, want)
+		}
+	}
+}

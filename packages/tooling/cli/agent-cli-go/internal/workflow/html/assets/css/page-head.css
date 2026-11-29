@@ -49,6 +49,20 @@
   color: inherit;
 }
 
+/* A long headline takes the next size of the scale and a wider line, and
+   the longest one the size of a page title, so the sentence of a work item
+   with a long title leaves the first screen to the phases. */
+.page-head__headline[data-length="long"] {
+  max-width: 32ch;
+  font-size: var(--fs-section);
+}
+
+.page-head__headline[data-length="longest"] {
+  max-width: 44ch;
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+}
+
 .page-head__headline code {
   font-size: 0.8em;
 }
@@ -98,5 +112,9 @@
 
   .page-head__lead {
     font-size: var(--fs-body);
+  }
+
+  .page-head__headline[data-length="longest"] {
+    font-size: var(--fs-h2);
   }
 }

@@ -37,7 +37,7 @@
 {{- end}}
 <h1 class="page-head__title">{{.Title}}</h1>
 {{- with .Headline}}
-<p class="page-head__headline">{{template "sentence" .}}</p>
+<p class="page-head__headline"{{with $.Length}} data-length="{{.}}"{{end}}>{{template "sentence" .}}</p>
 {{- end}}
 {{- with .Lead}}
 <p class="page-head__lead">{{template "sentence" .}}</p>

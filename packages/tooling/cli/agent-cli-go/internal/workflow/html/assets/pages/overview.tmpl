@@ -38,11 +38,12 @@
 <div class="page-section__head"><h2 class="page-section__title" id="work-summary">Work</h2><a class="page-section__action" href="{{.All.URL}}">{{.All.Text}}</a></div>
 {{- if .Work.Parts}}
 {{- template "meter" .Work}}
+{{- template "meter-list" .Packages}}
 {{template "state-legend" .Legend}}
 {{- else}}
 <p class="page-section__empty">No work item is defined yet.</p>
-{{- end}}
 {{- template "meter-list" .Packages}}
+{{- end}}
 </section>
 <section class="page-section board__activity" aria-labelledby="activity">
 <div class="page-section__head"><h2 class="page-section__title" id="activity">Latest activity</h2><a class="page-section__action" href="{{.Log.URL}}">{{.Log.Text}}</a></div>

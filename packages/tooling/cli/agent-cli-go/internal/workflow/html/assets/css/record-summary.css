@@ -52,6 +52,13 @@
   background: none;
 }
 
+/* On a phone the stats stand in two columns. */
+@media (max-width: 639.98px) {
+  .record-summary .stat-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* A stat that stands alone has the whole row, so a title in its value
    stays on one line. */
 .record-summary .stat-group:has(> .stat:only-child) {

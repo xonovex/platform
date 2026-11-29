@@ -10,8 +10,8 @@
 </div>
 </section>
 {{- range .Groups}}
-<section class="delivery-group" aria-labelledby="{{.ID}}">
-<h2 class="delivery-group__title" id="{{.ID}}">{{template "value" .Word}}<span class="delivery-group__count">{{.Count}}</span><span class="visually-hidden"> {{.Unit}}</span></h2>
+<section class="page-section delivery-group" aria-labelledby="{{.ID}}">
+<div class="page-section__head page-section__head--note"><h2 class="page-section__title delivery-group__title" id="{{.ID}}">{{template "value" .Word}}<span class="page-section__count">{{.Count}}</span><span class="visually-hidden"> {{.Unit}}</span></h2></div>
 {{- if .Rows}}
 <div class="work-list">
 <div class="work-list__frame">

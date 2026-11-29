@@ -23,7 +23,7 @@ var kinds = []string{
 	"overview", "work", "work-item", "package-file", "verdict", "notes", "decision",
 	"plan", "research-file", "critique-file", "log-entry", "close-out", "delivery", "extension",
 	"research", "decisions", "critique", "validation", "delivery-section", "log", "diagrams",
-	"family", "flow", "findings",
+	"family", "flow", "findings", "missing",
 }
 
 // templates holds one template set for each kind of page: the layout and the
@@ -59,9 +59,22 @@ func (Renderer) Page(s snapshot.Snapshot, version uint64, key route.Page) ([]byt
 	if !found {
 		return nil, false, nil
 	}
+	out, err := layout(p, version)
+	return out, err == nil, err
+}
+
+// Missing implements serve.Pages: the page that answers a path the Snapshot
+// has no page for, in the frame of the member of the family with the name
+// when there is one.
+func (Renderer) Missing(s snapshot.Snapshot, version uint64, member string) ([]byte, error) {
+	return layout(screen.NotFound(s, member), version)
+}
+
+// layout renders the page in the layout with the template of its kind.
+func layout(p screen.Page, version uint64) ([]byte, error) {
 	var out bytes.Buffer
 	err := templates[kindOf(p.Body)].ExecuteTemplate(&out, "layout", view{Page: p, Version: version, Events: route.EventsURL(version), Style: siteAssets.style, Chrome: siteAssets.chrome, Script: siteAssets.script, Imports: siteAssets.imports})
-	return out.Bytes(), err == nil, err
+	return out.Bytes(), err
 }
 
 // kindOf names the template of a page body.
@@ -113,6 +126,8 @@ func kindOf(body any) string {
 		return "family"
 	case screen.Flow:
 		return "flow"
+	case screen.Missing:
+		return "missing"
 	}
 	return "findings"
 }

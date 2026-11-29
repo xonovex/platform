@@ -107,7 +107,9 @@
   font-size: var(--fs-body);
 }
 
+/* The box of the link has the height of a target. */
 .work-list__title {
+  padding-block: calc(var(--sp-1) / 2);
   font-family: var(--font-body);
   font-weight: var(--fw-semibold);
   overflow-wrap: break-word;
@@ -244,6 +246,12 @@
     text-align: start;
   }
 
+  /* The line of a verdict wraps in a row that is one column. */
+  .work-list__cell--verdict {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
   .work-list__cell--documents {
     display: grid;
     grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
@@ -287,11 +295,12 @@
     flex: 0 0 100%;
   }
 
+  /* The word stands beside the mark while its longest part has the room
+     there, and below the mark in a narrower cell, so no word breaks. */
   .work-list__cell--track .step-track--compact .step-track__word {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 1 1 min-content;
+    min-width: min-content;
     white-space: normal;
-    overflow-wrap: break-word;
   }
 
   /* On a phone a cell without a head says what it holds. */
