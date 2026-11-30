@@ -8,8 +8,8 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/network"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/policy"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/provision"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 	credshared "github.com/xonovex/platform/packages/library/shared-launch-go/pkg/credential"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/sandbox"
 )
 

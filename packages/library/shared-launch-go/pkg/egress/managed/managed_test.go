@@ -15,7 +15,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/egress"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/network"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 )
 
 var testLog = logging.New(io.Discard, io.Discard, false, false)

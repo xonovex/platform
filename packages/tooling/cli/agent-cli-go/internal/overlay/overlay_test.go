@@ -12,7 +12,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/overlay/shared"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/types"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/launch"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/plugins"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/plugin"

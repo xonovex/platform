@@ -5,7 +5,7 @@ import (
 	"io/fs"
 
 	libplugin "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/plugins"
 	origin "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/shared"
 )

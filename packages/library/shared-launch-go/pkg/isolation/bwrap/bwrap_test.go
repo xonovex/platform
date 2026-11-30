@@ -9,8 +9,8 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/network"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/provision"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/types"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 	isoshared "github.com/xonovex/platform/packages/library/shared-launch-go/pkg/isolation"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
 )
 
 // newHost returns an in-memory host with an empty home, a work directory and

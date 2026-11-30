@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 )
 
 // TestBwrap_NetworkNoneBlocksEgress verifies the mechanism the regression guard

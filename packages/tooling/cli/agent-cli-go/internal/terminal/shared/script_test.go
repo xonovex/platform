@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 )
 
 // failingHost makes the launch script operations fail on demand.

@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/workflowtest"

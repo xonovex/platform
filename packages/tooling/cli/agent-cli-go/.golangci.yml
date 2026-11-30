@@ -48,7 +48,7 @@ linters:
       - path: _test\.go
         linters:
           - errcheck
-      # forbidigo guards the tests only: the oshost adapter of shared-launch-go
+      # forbidigo guards the tests only: the oshost adapter of shared-core-go
       # reads the host home in production, and a test that reads it measures
       # the workstation.
       - path-except: _test\.go

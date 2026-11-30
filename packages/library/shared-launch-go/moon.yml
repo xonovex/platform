@@ -19,10 +19,8 @@ tasks:
     env:
       GO_COVERAGE_MIN: "99"
       # Every package the module builds is named here. pkg/provision declares
-      # the provisioning port and holds no statements. pkg/oshost is the only
-      # package that touches the host, so go-test-integration covers it.
-      # AvailableIsolations in pkg/sandbox skips a lookup error that a listed
-      # method never returns.
+      # the provisioning port and holds no statements. AvailableIsolations in
+      # pkg/sandbox skips a lookup error that a listed method never returns.
       GO_PACKAGE_FLOORS: |
         ./pkg/credential=100
         ./pkg/credential/env=100
@@ -40,8 +38,6 @@ tasks:
         ./pkg/isolation/openshell=99
         ./pkg/isolation/seatbelt=96
         ./pkg/launch=100
-        ./pkg/oshost=exempt
-        ./pkg/oshost/oshosttest=99
         ./pkg/provision=exempt
         ./pkg/provision/command=100
         ./pkg/provision/nix=99
@@ -81,7 +77,6 @@ tasks:
       - test
       - -tags=integration
       - -v
-      - ./pkg/oshost/
       - ./pkg/egress/managed/
       - ./pkg/isolation/bwrap/
       - ./pkg/provision/nix/

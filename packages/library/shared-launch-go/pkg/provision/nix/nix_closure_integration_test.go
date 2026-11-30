@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	sharednix "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/provision/nix"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 )
 
 // TestNixprov_Integration resolves a rev-pinned package on the host, GC-roots the

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 	wsshared "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workspace/shared"
 )
 

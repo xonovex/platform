@@ -52,8 +52,6 @@ var allowed = map[string][]string{
 	"pkg/credential/pass":           {"pkg/credential"},
 	"pkg/credential/secretservice":  {"pkg/credential"},
 	"pkg/egress/managed":            {"pkg/isolation"},
-	"pkg/oshost":                    {},
-	"pkg/oshost/oshosttest":         {},
 }
 
 // axes are the directories whose subdirectories are leaves: one variant of
@@ -61,13 +59,9 @@ var allowed = map[string][]string{
 // behind the EgressRoute of the isolation core.
 var axes = []string{"pkg/isolation", "pkg/provision", "pkg/credential", "pkg/egress"}
 
-// hostAdapters are the leaves that belong to no axis: the operating-system
-// adapter and its in-memory double.
-var hostAdapters = []string{"pkg/oshost", "pkg/oshost/oshosttest"}
-
-// osAdapter is the only package that reaches the disk, the environment, the
-// processes and the clock of the machine.
-const osAdapter = "pkg/oshost"
+// osAdapter is the operating-system adapter of the Go core. A composition root
+// hands it to the library, which never imports it from production code.
+const osAdapter = "github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 
 // machineImports reach the real disk, the environment or the processes.
 var machineImports = map[string]bool{
@@ -114,16 +108,13 @@ func isLibrary(path string) bool {
 }
 
 // leafOf returns the axis and the leaf directory of dir, or false when dir is no
-// leaf. A host adapter is a leaf of its own, with no axis.
+// leaf.
 func leafOf(dir string) (string, string, bool) {
 	for _, axis := range axes {
 		if rest, ok := strings.CutPrefix(dir, axis+"/"); ok {
 			leaf, _, _ := strings.Cut(rest, "/")
 			return axis, axis + "/" + leaf, true
 		}
-	}
-	if slices.Contains(hostAdapters, dir) {
-		return "", dir, true
 	}
 	return "", "", false
 }
@@ -176,16 +167,16 @@ func TestTheCoreUsesOnlyTheStandardLibraryAndTheSharedLibraries(t *testing.T) {
 	}
 }
 
-// TestOnlyTheOSAdapterTouchesTheMachine keeps the real disk, environment and
-// processes inside oshost. Only an integration test, which builds under its own
-// tag, reaches the machine itself.
-func TestOnlyTheOSAdapterTouchesTheMachine(t *testing.T) {
+// TestNoPackageTouchesTheMachine keeps the real disk, environment and processes
+// behind the ports. Only an integration test, which builds under its own tag,
+// reaches the machine itself.
+func TestNoPackageTouchesTheMachine(t *testing.T) {
 	for _, f := range moduleFiles(t) {
-		if f.BuildsOnlyWith("integration") || (f.Dir == osAdapter && !f.Test) {
+		if f.BuildsOnlyWith("integration") {
 			continue
 		}
 		for _, imp := range f.Imports {
-			if machineImports[imp] {
+			if machineImports[imp] || imp == osAdapter {
 				t.Errorf("%s imports %s; reach the machine through a port", f.Path, imp)
 			}
 		}
@@ -208,23 +199,17 @@ func TestTheCoreNamesNoNetwork(t *testing.T) {
 }
 
 // TestEveryLeafIsReal keeps the leaf rules from passing on an empty tree: each
-// axis has a leaf, and every host adapter exists.
+// axis has a leaf.
 func TestEveryLeafIsReal(t *testing.T) {
 	leaves := map[string]bool{}
 	for _, f := range archtest.Production(moduleFiles(t)) {
 		if axis, _, ok := leafOf(f.Dir); ok {
 			leaves[axis] = true
-			leaves[f.Dir] = true
 		}
 	}
 	for _, axis := range axes {
 		if !leaves[axis] {
 			t.Errorf("the axis %s has no leaf", axis)
-		}
-	}
-	for _, adapter := range hostAdapters {
-		if !leaves[adapter] {
-			t.Errorf("the host adapter %s has no Go files", adapter)
 		}
 	}
 }
@@ -249,7 +234,7 @@ func TestNoPackageImportsALeaf(t *testing.T) {
 func TestLeavesDoNotImportSiblings(t *testing.T) {
 	for _, f := range moduleFiles(t) {
 		axis, own, isLeaf := leafOf(f.Dir)
-		if !isLeaf || axis == "" {
+		if !isLeaf {
 			continue
 		}
 		for _, imp := range f.Imports {
@@ -262,12 +247,8 @@ func TestLeavesDoNotImportSiblings(t *testing.T) {
 }
 
 // TestNoPackageReadsTheClockOrPrints keeps time an input and output a value.
-// The OS adapter is the clock that a consumer passes in.
 func TestNoPackageReadsTheClockOrPrints(t *testing.T) {
 	for _, f := range archtest.Production(moduleFiles(t)) {
-		if f.Dir == osAdapter {
-			continue
-		}
 		if archtest.ReadsClock(f.Syntax) {
 			t.Errorf("%s reads the clock with time.Now, time.Since or time.Until; pass the instant in", f.Path)
 		}

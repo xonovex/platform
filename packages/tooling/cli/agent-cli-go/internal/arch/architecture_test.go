@@ -11,13 +11,13 @@
 //   - TestSharedCoresImportNoLeaf: an axis shared/ package imports no leaf of
 //     any axis; bridges flow leaf -> other-axis/shared only.
 //   - TestConcreteLeavesHaveOneImporter: only the registry packages and the
-//     composition root import a concrete leaf of this module or of
-//     shared-launch-go.
+//     composition root import a concrete leaf of this module, of
+//     shared-launch-go or of shared-core-go.
 //   - TestLaunchLibraryImportsFollowTheTable: each package imports only the
 //     shared-launch-go packages its entry lists.
 //   - TestNoInternalPackageTouchesTheOperatingSystem: no internal package
 //     imports os, os/exec, runtime or syscall; the composition root hands each
-//     the OS adapter of shared-launch-go.
+//     the OS adapter of shared-core-go.
 //   - TestInternalPackagesDoNotPrint: output goes through a logger or writer.
 //   - TestNoHarnessIsNamedOutsideTheAgentRegistry: the planner and the
 //     adapters compare the facts a harness declares, never its name.
@@ -146,9 +146,9 @@ func TestLeavesDoNotImportCompositionRoot(t *testing.T) {
 	}
 }
 
-// concrete names, for each leaf of this module and of shared-launch-go, the
-// only packages that may import it from non-test code: a registry package or
-// the composition root. A leaf of shared-launch-go is keyed by its import path.
+// concrete names, for each leaf of this module, of shared-launch-go and of
+// shared-core-go, the only packages that may import it from non-test code: a registry package or
+// the composition root. A leaf of a library is keyed by its import path.
 var concrete = map[string][]string{
 	launchLibrary + "/pkg/isolation/none":            {"internal/sandbox/plugins"},
 	launchLibrary + "/pkg/isolation/bwrap":           {"internal/sandbox/plugins"},
@@ -165,7 +165,7 @@ var concrete = map[string][]string{
 	launchLibrary + "/pkg/credential/pass":           {"internal/sandbox/plugins"},
 	launchLibrary + "/pkg/credential/secretservice":  {"internal/sandbox/plugins"},
 	launchLibrary + "/pkg/egress/managed":            {"cmd/agent-cli"},
-	launchLibrary + "/pkg/oshost":                    {"cmd/agent-cli"},
+	coreLibrary + "/pkg/oshost":                      {"cmd/agent-cli"},
 	"internal/origin/directory":                      {"internal/origin/plugins"},
 	"internal/origin/git":                            {"internal/origin/plugins"},
 	"internal/terminal/tmux":                         {"cmd/agent-cli"},
@@ -207,7 +207,7 @@ func concreteKey(imp string) string {
 func TestConcreteLeavesHaveOneImporter(t *testing.T) {
 	imports := packageImports(t)
 	for leaf, importers := range concrete {
-		if strings.HasPrefix(leaf, launchLibrary+"/") {
+		if strings.HasPrefix(leaf, launchLibrary+"/") || strings.HasPrefix(leaf, coreLibrary+"/") {
 			// A library leaf has no directory here; its registry must reach it.
 			for _, importer := range importers {
 				if !slices.ContainsFunc(imports[importer], func(imp string) bool { return imp == leaf }) {
@@ -232,11 +232,14 @@ func TestConcreteLeavesHaveOneImporter(t *testing.T) {
 // launchLibrary is the module path of the shared run kernel.
 const launchLibrary = "github.com/xonovex/platform/packages/library/shared-launch-go"
 
+// coreLibrary is the module path of the Go core.
+const coreLibrary = "github.com/xonovex/platform/packages/library/shared-core-go"
+
 // launchImports lists, for each package of this module, the packages of
 // shared-launch-go it may import from non-test code. A package missing here
 // imports none.
 var launchImports = map[string][]string{
-	"cmd/agent-cli":   {"pkg/egress/managed", "pkg/oshost", "pkg/record"},
+	"cmd/agent-cli":   {"pkg/egress/managed", "pkg/record"},
 	"internal/cmd":    {"pkg/record"},
 	"internal/launch": {"pkg/credential", "pkg/isolation", "pkg/launch", "pkg/provision", "pkg/record", "pkg/sandbox"},
 	"internal/sandbox/plugins": {
@@ -321,7 +324,7 @@ func TestInternalPackagesDoNotPrint(t *testing.T) {
 func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 	files := moduleFiles(t)
 	adapters := []string{
-		launchLibrary + "/pkg/oshost",
+		coreLibrary + "/pkg/oshost",
 		launchLibrary + "/pkg/hostlaunch",
 		launchLibrary + "/pkg/isolation/none",
 		launchLibrary + "/pkg/isolation/bwrap",

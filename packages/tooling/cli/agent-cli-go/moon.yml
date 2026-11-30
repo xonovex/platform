@@ -58,7 +58,7 @@ tasks:
       # not start a process or touch a file, and internal/workflow/change/osnotify
       # opens the watch of the operating system, so go-integration covers it
       # too. Every other package reaches the machine through a port, so the
-      # unit tier covers it with the oshosttest double of shared-launch-go.
+      # unit tier covers it with the oshosttest double of shared-core-go.
       GO_PACKAGE_FLOORS: |
         ./cmd/agent-cli=exempt
         ./internal/cmd=97

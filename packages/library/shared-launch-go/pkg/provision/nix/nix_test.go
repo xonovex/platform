@@ -10,7 +10,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/provision"
 	sharednix "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/provision/nix"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/types"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 	provshared "github.com/xonovex/platform/packages/library/shared-launch-go/pkg/provision"
 )
 

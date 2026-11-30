@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 )
 
 func runGit(t *testing.T, cwd string, args ...string) string {

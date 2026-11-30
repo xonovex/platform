@@ -27,6 +27,8 @@ var allowed = map[string][]string{
 	"pkg/colors":              {},
 	"pkg/envutil":             {},
 	"pkg/logging":             {"pkg/colors"},
+	"pkg/oshost":              {},
+	"pkg/oshost/oshosttest":   {},
 	"pkg/shell":               {},
 	"pkg/process":             {},
 	"pkg/process/osexec":      {"pkg/envutil", "pkg/process"},
@@ -40,13 +42,18 @@ var allowed = map[string][]string{
 // this module imports one from non-test code: a consumer's composition root
 // chooses the leaf.
 var leaves = []string{
+	"pkg/oshost", "pkg/oshost/oshosttest",
 	"pkg/process/osexec", "pkg/process/processtest",
 	"pkg/scratch/osscratch", "pkg/scratch/scratchtest",
 }
 
 // hostLeaves may import a host package from non-test code, and their integration
 // tests may too.
-var hostLeaves = []string{"pkg/process/osexec", "pkg/scratch/osscratch"}
+var hostLeaves = []string{"pkg/oshost", "pkg/process/osexec", "pkg/scratch/osscratch"}
+
+// networkDouble serves in-memory connections, so it names the types of net and
+// reaches no network.
+const networkDouble = "pkg/oshost/oshosttest"
 
 func moduleFiles(t *testing.T) []archtest.File {
 	t.Helper()
@@ -126,7 +133,7 @@ func TestOnlyTheOSLeavesTouchTheHost(t *testing.T) {
 			continue
 		}
 		for _, imp := range f.Imports {
-			if archtest.IsHost(imp) {
+			if archtest.IsHost(imp) && (f.Dir != networkDouble || imp != "net") {
 				t.Errorf("%s imports %s; only %v may", f.Path, imp, hostLeaves)
 			}
 		}
@@ -134,9 +141,13 @@ func TestOnlyTheOSLeavesTouchTheHost(t *testing.T) {
 }
 
 // TestNoPackageReadsTheClock keeps time an input: a function takes the instant
-// it needs as an argument.
+// it needs as an argument. Only an OS leaf and its integration tests read the
+// clock of the machine.
 func TestNoPackageReadsTheClock(t *testing.T) {
 	for _, f := range moduleFiles(t) {
+		if slices.Contains(hostLeaves, f.Dir) && (!f.Test || f.BuildsOnlyWith("integration")) {
+			continue
+		}
 		if archtest.ReadsClock(f.Syntax) {
 			t.Errorf("%s reads the clock with time.Now, time.Since or time.Until; pass the instant in", f.Path)
 		}

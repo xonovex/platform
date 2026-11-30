@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost/oshosttest"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 )
 
 var testLog = logging.New(io.Discard, io.Discard, false, false)

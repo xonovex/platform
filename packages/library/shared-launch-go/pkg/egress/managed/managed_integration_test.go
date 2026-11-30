@@ -18,7 +18,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/egress"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/network"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
-	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/oshost"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 )
 
 var integrationLog = logging.New(io.Discard, io.Discard, false, false)

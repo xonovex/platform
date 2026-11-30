@@ -101,8 +101,7 @@ var libraries = map[string][]string{
 		"shared-agent-go/pkg/agents",
 		"shared-config-go/pkg/osfiles",
 		"shared-contract-go/pkg/findings", "shared-contract-go/pkg/fs/osfs", "shared-contract-go/pkg/wiring",
-		"shared-core-go/pkg/logging", "shared-core-go/pkg/process/osexec", "shared-core-go/pkg/scratch/osscratch",
-		"shared-launch-go/pkg/oshost",
+		"shared-core-go/pkg/logging", "shared-core-go/pkg/oshost", "shared-core-go/pkg/process/osexec", "shared-core-go/pkg/scratch/osscratch",
 	},
 	"internal/baseline": {"shared-contract-go/pkg/fs"},
 	"internal/budget":   {"shared-config-go/pkg/section/eval"},
@@ -152,7 +151,7 @@ var libraries = map[string][]string{
 // composition root imports them, and no unit test does.
 var hostLibraries = []string{
 	"shared-config-go/pkg/osfiles", "shared-contract-go/pkg/fs/osfs", "shared-core-go/pkg/process/osexec", "shared-core-go/pkg/scratch/osscratch",
-	"shared-launch-go/pkg/oshost",
+	"shared-core-go/pkg/oshost",
 }
 
 // concrete lists the packages that bind a port to a technology or name a
@@ -393,8 +392,8 @@ var launchPorts = map[string]bool{
 
 // TestOnlyTheConfinementReachesTheLauncher keeps the isolators of agent-cli
 // behind the confine port: the launch leaf plans through the ports of the
-// launcher, the registry names its variants, and the composition root builds
-// its host. The core and every other leaf never see it.
+// launcher, and the registry names its variants. The core and every other leaf
+// never see it.
 func TestOnlyTheConfinementReachesTheLauncher(t *testing.T) {
 	for _, f := range archtest.Production(moduleFiles(t)) {
 		for _, imp := range f.Imports {
@@ -408,12 +407,8 @@ func TestOnlyTheConfinementReachesTheLauncher(t *testing.T) {
 				if !launchPorts[rel] {
 					t.Errorf("%s imports %s; the launch leaf reaches only the ports of the launcher, never a variant", f.Path, rel)
 				}
-			case "cmd/agent-eval":
-				if rel != "shared-launch-go/pkg/oshost" {
-					t.Errorf("%s imports %s; the composition root reaches only the host of the launcher", f.Path, rel)
-				}
 			default:
-				t.Errorf("%s imports %s; only internal/confine/launch, internal/registry and cmd/agent-eval reach the launcher", f.Path, rel)
+				t.Errorf("%s imports %s; only internal/confine/launch and internal/registry reach the launcher", f.Path, rel)
 			}
 		}
 	}
