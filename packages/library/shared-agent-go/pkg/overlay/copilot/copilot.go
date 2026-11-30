@@ -23,7 +23,7 @@ const (
 
 // manifest is the plugin.json Copilot requires before it loads a plugin
 // directory. It names the plugin and carries nothing else.
-const manifest = `{"name":"agent-cli-overlay","description":"The artifacts of one run","version":"1.0.0"}` + "\n"
+const manifest = `{"name":"agent-launch-overlay","description":"The artifacts of one run","version":"1.0.0"}` + "\n"
 
 type dialect struct{}
 

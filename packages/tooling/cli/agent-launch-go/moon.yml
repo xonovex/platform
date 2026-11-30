@@ -1,0 +1,144 @@
+$schema: https://moonrepo.dev/schemas/v2/project.json
+language: go
+layer: application
+tags:
+  - go
+  - typescript-launcher
+  - npm
+  - cli
+dependsOn:
+  - shared-agent-go
+  - shared-cli-go
+  - shared-config-go
+  - shared-contract-go
+  - shared-core-go
+  - shared-launch-go
+  - shared-core
+  - id: eslint-config-cli
+    scope: development
+  - id: ts-config-cli
+    scope: development
+fileGroups:
+  # The golden tests embed their goldens, so a change to one invalidates the
+  # test and coverage runs.
+  tests:
+    - "**/*_test.go"
+    - internal/sandbox/plugins/testdata/*.golden.txt
+  # The src of every internal package this project reads: what dependsOn
+  # reaches, plus the config packages its own config files name.
+  dependencySources:
+    - /packages/config/eslint-config-base/src/**/*
+    - /packages/config/eslint-config-cli/src/**/*
+    - /packages/config/ts-config-build/src/**/*
+    - /packages/config/ts-config-cli/src/**/*
+    - /packages/config/ts-config-node/src/**/*
+    - /packages/library/shared-core/src/**/*
+tasks:
+  go-test-coverage:
+    env:
+      GO_COVERAGE_MIN: "99"
+      # Every package the module builds is named here. cmd/agent-launch is the
+      # composition root, which go-integration covers, because a unit test may
+      # not start a process or touch a file. Every other package reaches the
+      # machine through a port, so the unit tier covers it with the oshosttest
+      # double of shared-core-go.
+      GO_PACKAGE_FLOORS: |
+        ./cmd/agent-launch=exempt
+        ./internal/cmd=97
+        ./internal/launch=99
+        ./internal/origin/directory=100
+        ./internal/origin/git=100
+        ./internal/origin/plugins=100
+        ./internal/origin/shared=100
+        ./internal/overlay=100
+        ./internal/plugin=100
+        ./internal/runconfig=100
+        ./internal/sandbox/plugins=100
+        ./internal/schematest=92
+        ./internal/terminal/herdrcore=100
+        ./internal/terminal/herdrtui=100
+        ./internal/terminal/shared=100
+        ./internal/terminal/tmux=100
+        ./internal/workspace/git=98
+        ./internal/workspace/jj=100
+        ./internal/workspace/shared=100
+  go-integration:
+    script: |
+      set -euo pipefail
+      version="$(node -p "require('./package.json').version")"
+      binary="$projectRoot/dist/agent-launch"
+      go build -ldflags="-s -w -X github.com/xonovex/platform/packages/tooling/cli/agent-launch-go/internal/cmd.version=$version" -o "$binary" ./cmd/agent-launch
+      AGENT_LAUNCH_BINARY="$binary" AGENT_LAUNCH_VERSION="$version" go test -tags=integration ./test/integration/ ./internal/...
+    inputs:
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - package.json
+      - go.mod
+      - go.sum
+    options:
+      cache: false
+      runInCI: false
+  # The architecture tests read the source tree, so they carry the arch build
+  # tag and run here instead of in go-test.
+  go-test-arch:
+    command:
+      - go
+      - test
+      - -tags=arch
+      - ./internal/arch/
+    inputs:
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - /packages/library/shared-core-go/pkg/archtest/**/*.go
+    outputs: []
+    options:
+      cache: true
+  test:
+    command: noop
+    deps:
+      - go-test
+      - go-test-arch
+    options:
+      cache: false
+      mergeDeps: replace
+  ci-check:
+    script: echo 'ci-check complete'
+    deps:
+      - build
+      - lint
+      - typecheck
+      - test
+      - coverage
+      - format-check
+      - npm-check
+    options:
+      cache: false
+      mergeDeps: replace
+  # go-integration builds the real binary and executes it, and the internal
+  # packages behind the integration build tag drive git, jj, bwrap and bash, so
+  # this is an integration tier rather than a ci-check gate.
+  ci-integration:
+    command: noop
+    deps:
+      - go-integration
+    options:
+      cache: false
+      runInCI: false
+  # The launcher resolves these exact versions at install time, so they
+  # reach the registry first.
+  npm-publish:
+    deps:
+      - agent-launch-go-darwin-arm64:npm-publish
+      - agent-launch-go-darwin-x64:npm-publish
+      - agent-launch-go-linux-arm64:npm-publish
+      - agent-launch-go-linux-x64:npm-publish
+      - agent-launch-go-win32-x64:npm-publish
+    options:
+      mergeDeps: append
+  ci-publish:
+    script: echo 'ci-publish complete'
+    deps:
+      - npm-publish
+      - agent-launch-go-github:ci-publish
+    options:
+      cache: false

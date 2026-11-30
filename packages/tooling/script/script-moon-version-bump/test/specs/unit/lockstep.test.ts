@@ -125,36 +125,36 @@ describe("planLockstep", () => {
 
   it("moves optionalDependencies of an out-of-set consumer", () => {
     const packages = [
-      workspacePackage("agent-cli-go", {
-        name: "@xonovex/agent-cli-go",
+      workspacePackage("agent-launch-go", {
+        name: "@xonovex/agent-launch-go",
         version: "0.1.31",
         optionalDependencies: {
-          "@xonovex/agent-cli-go-linux-x64": "0.1.31",
-          "@xonovex/agent-cli-go-win32-x64": "0.1.31",
+          "@xonovex/agent-launch-go-linux-x64": "0.1.31",
+          "@xonovex/agent-launch-go-win32-x64": "0.1.31",
         },
       }),
-      workspacePackage("agent-cli-go-linux-x64", {
-        name: "@xonovex/agent-cli-go-linux-x64",
+      workspacePackage("agent-launch-go-linux-x64", {
+        name: "@xonovex/agent-launch-go-linux-x64",
         version: "0.1.31",
       }),
-      workspacePackage("agent-cli-go-win32-x64", {
-        name: "@xonovex/agent-cli-go-win32-x64",
+      workspacePackage("agent-launch-go-win32-x64", {
+        name: "@xonovex/agent-launch-go-win32-x64",
         version: "0.1.31",
       }),
-      workspacePackage("agent-cli-go-github", {
-        name: "@xonovex/agent-cli-go-github",
+      workspacePackage("agent-launch-go-github", {
+        name: "@xonovex/agent-launch-go-github",
         version: "0.0.0",
         private: true,
-        optionalDependencies: {"@xonovex/agent-cli-go-linux-x64": "0.1.31"},
+        optionalDependencies: {"@xonovex/agent-launch-go-linux-x64": "0.1.31"},
       }),
     ];
 
     const plan = planLockstep({
       packages,
       names: [
-        "@xonovex/agent-cli-go",
-        "@xonovex/agent-cli-go-linux-x64",
-        "@xonovex/agent-cli-go-win32-x64",
+        "@xonovex/agent-launch-go",
+        "@xonovex/agent-launch-go-linux-x64",
+        "@xonovex/agent-launch-go-win32-x64",
       ],
       bumpType: "minor",
       preid: undefined,
@@ -163,15 +163,15 @@ describe("planLockstep", () => {
     });
 
     expect(plan.members[0]?.pkg.optionalDependencies).toEqual({
-      "@xonovex/agent-cli-go-linux-x64": "0.2.0",
-      "@xonovex/agent-cli-go-win32-x64": "0.2.0",
+      "@xonovex/agent-launch-go-linux-x64": "0.2.0",
+      "@xonovex/agent-launch-go-win32-x64": "0.2.0",
     });
     expect(plan.dependents).toHaveLength(1);
-    expect(plan.dependents[0]?.name).toBe("@xonovex/agent-cli-go-github");
+    expect(plan.dependents[0]?.name).toBe("@xonovex/agent-launch-go-github");
     expect(plan.dependents[0]?.newVersion).toBeUndefined();
     expect(
       plan.dependents[0]?.pkg.optionalDependencies?.[
-        "@xonovex/agent-cli-go-linux-x64"
+        "@xonovex/agent-launch-go-linux-x64"
       ],
     ).toBe("0.2.0");
   });
@@ -179,8 +179,8 @@ describe("planLockstep", () => {
   it("patch-bumps an unbumped public dependent once for the whole set", () => {
     const packages = [
       ...cyclicLine(),
-      workspacePackage("agent-cli-go", {
-        name: "@xonovex/agent-cli-go",
+      workspacePackage("agent-launch-go", {
+        name: "@xonovex/agent-launch-go",
         version: "0.1.31",
         devDependencies: {
           "@xonovex/eslint-config-base": "0.1.22",
@@ -311,9 +311,9 @@ describe("planLockstep", () => {
     const packages = [
       ...cyclicLine(),
       workspacePackage(
-        "agent-cli-go",
+        "agent-launch-go",
         {
-          name: "@xonovex/agent-cli-go",
+          name: "@xonovex/agent-launch-go",
           version: "0.1.32",
           devDependencies: {"@xonovex/eslint-config-base": "0.1.22"},
         },
@@ -378,8 +378,8 @@ describe("planLockstep", () => {
   it("ignores a package whose references already hold the target", () => {
     const packages = [
       ...cyclicLine(),
-      workspacePackage("agent-cli-go", {
-        name: "@xonovex/agent-cli-go",
+      workspacePackage("agent-launch-go", {
+        name: "@xonovex/agent-launch-go",
         version: "0.1.31",
         devDependencies: {"@xonovex/eslint-config-base": "0.2.0"},
       }),

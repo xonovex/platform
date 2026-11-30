@@ -61,20 +61,20 @@ A member is named by its package name (`@xonovex/prettier-config`) or by its pro
 Semantics:
 
 - The target version is derived from the highest committed version among the members, so a member a peer already patch-bumped in the worktree is lifted to the shared version instead of dragging the line down.
-- Every member is written at the target version, and every exact reference to a member is rewritten, including `optionalDependencies` such as the platform packages of `agent-cli-go`.
+- Every member is written at the target version, and every exact reference to a member is rewritten, including `optionalDependencies` such as the platform packages of `agent-launch-go`.
 - A package outside the set that holds a reference to a member has that reference rewritten too, in the same transaction. It is patch-bumped once for the whole set, together with every other package of its [release line](#release-lines), when it is public, not already bumped in the worktree, and its line was [released](#released-dependents). It is left at its version when it is private, already bumped, or its line was never released. Each package of a moved line gains its changelog section. Propagation runs to a fixed point: a patch-bumped dependent is itself held by exact references elsewhere, so those move as well and their holders follow the same rule, until nothing changes. A dependent that keeps its version ends the chain.
 - A member always moves to the target version, whether it was released or not, and so does every reference that one member holds to another. A set that names only part of a release line is rejected before anything is written, with the packages to add.
 - Each member whose version actually moves gains a `## <version>` changelog section built from the conventional commits since its previous release, followed by the `Updated dependency ... to X` bullets for every internal reference that differs from `HEAD`. Re-running the same lockstep is a no-op and does not stack a second section.
 
 ## Release lines
 
-Two public packages share a release line when one pins the other exactly in `optionalDependencies` and both hold that version. A line is every package reached through that relation, such as a launcher and its five platform packages. A private release package such as `agent-cli-go-github` pins the platform packages at a different version, so it is not part of the line: it is a dependent whose references move while its version stays.
+Two public packages share a release line when one pins the other exactly in `optionalDependencies` and both hold that version. A line is every package reached through that relation, such as a launcher and its five platform packages. A private release package such as `agent-launch-go-github` pins the platform packages at a different version, so it is not part of the line: it is a dependent whose references move while its version stays.
 
 ## Released dependents
 
 A dependent is patch-bumped only when Git records a release of a package of its release line, so a line that was never released keeps its version and ships the rewritten reference in its first release. This keeps a launcher that was never released in step with its platform packages. Git records a release in one of two ways:
 
 - **Version history**: a committed `package.json` of the package holds a version other than its committed version. A version moves only through a version bump, which ships as a release.
-- **Release tag**: a tag `<project directory>-v<version>` exists, such as `agent-cli-go-v0.2.0`. A GitHub release writes this tag, which also records a first release that kept its initial version.
+- **Release tag**: a tag `<project directory>-v<version>` exists, such as `agent-launch-go-v0.3.0`. A GitHub release writes this tag, which also records a first release that kept its initial version.
 
 A package with neither record counts as never released. The check reads only the local repository, so fetch the tags before a release run.

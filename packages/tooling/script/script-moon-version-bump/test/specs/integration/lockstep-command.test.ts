@@ -106,20 +106,20 @@ const releaseLine = (version: string): Manifests => ({
 });
 
 const agentLine = (version: string): Manifests => ({
-  "agent-cli-go": {
-    name: "@xonovex/agent-cli-go",
+  "agent-launch-go": {
+    name: "@xonovex/agent-launch-go",
     version,
-    optionalDependencies: {"@xonovex/agent-cli-go-linux-x64": version},
+    optionalDependencies: {"@xonovex/agent-launch-go-linux-x64": version},
   },
-  "agent-cli-go-linux-x64": {
-    name: "@xonovex/agent-cli-go-linux-x64",
+  "agent-launch-go-linux-x64": {
+    name: "@xonovex/agent-launch-go-linux-x64",
     version,
   },
-  "agent-cli-go-github": {
-    name: "@xonovex/agent-cli-go-github",
+  "agent-launch-go-github": {
+    name: "@xonovex/agent-launch-go-github",
     version: "0.0.0",
     private: true,
-    optionalDependencies: {"@xonovex/agent-cli-go-linux-x64": version},
+    optionalDependencies: {"@xonovex/agent-launch-go-linux-x64": version},
   },
 });
 
@@ -305,17 +305,17 @@ describe("runLockstep", () => {
     const root = createRepository(agentLine);
 
     runLockstep(
-      lockstepOptions(root, ["agent-cli-go", "agent-cli-go-linux-x64"]),
+      lockstepOptions(root, ["agent-launch-go", "agent-launch-go-linux-x64"]),
     );
 
-    expect(manifestAt(root, "agent-cli-go")).toMatchObject({
+    expect(manifestAt(root, "agent-launch-go")).toMatchObject({
       version: "0.2.0",
-      optionalDependencies: {"@xonovex/agent-cli-go-linux-x64": "0.2.0"},
+      optionalDependencies: {"@xonovex/agent-launch-go-linux-x64": "0.2.0"},
     });
-    expect(manifestAt(root, "agent-cli-go-linux-x64").version).toBe("0.2.0");
-    expect(manifestAt(root, "agent-cli-go-github")).toMatchObject({
+    expect(manifestAt(root, "agent-launch-go-linux-x64").version).toBe("0.2.0");
+    expect(manifestAt(root, "agent-launch-go-github")).toMatchObject({
       version: "0.0.0",
-      optionalDependencies: {"@xonovex/agent-cli-go-linux-x64": "0.2.0"},
+      optionalDependencies: {"@xonovex/agent-launch-go-linux-x64": "0.2.0"},
     });
   });
 

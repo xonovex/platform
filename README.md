@@ -1,6 +1,6 @@
 # Xonovex Platform Monorepo
 
-Run coding agents locally with the Agent CLI, run policy-governed Kubernetes Jobs with the Agent Operator, or install grouped plugins for reusable skills.
+Run coding agents locally with Agent Launch, run policy-governed Kubernetes Jobs with the Agent Operator, or install grouped plugins for reusable skills.
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Node](https://img.shields.io/badge/node-22.18%2B-green) ![Go](https://img.shields.io/badge/go-1.27%2B-00ADD8)
 
@@ -10,7 +10,7 @@ Choose the component that matches the task. Skills provide instructions and supp
 
 | Task | Start here |
 | --- | --- |
-| Run Claude Code or OpenCode locally | [Agent CLI](packages/tooling/cli/agent-cli-go/README.md) |
+| Run Claude Code or OpenCode locally | [Agent Launch](packages/tooling/cli/agent-launch-go/README.md) |
 | Validate skills, plugins and instructions | [Agent Validate](packages/tooling/cli/agent-validate-go/README.md) |
 | Follow a Workflow bundle in the terminal or the browser | [Agent Track](packages/tooling/cli/agent-track-go/README.md) |
 | Audit the sources of skills and documents | [Agent Audit](packages/tooling/cli/agent-audit-go/README.md) |
@@ -24,21 +24,21 @@ The CLI and operator support Claude Code and OpenCode, model-provider routing, G
 
 ## Quick Start
 
-Choose the local Agent CLI, Kubernetes operator, or plugin installation path for the required use case.
+Choose local Agent Launch, Kubernetes operator, or plugin installation path for the required use case.
 
-### Agent CLI
+### Agent Launch
 
 Install the CLI, define a model provider in a file, and start a Claude Code run in a bubblewrap sandbox.
 
 ```bash
-npm install -g @xonovex/agent-cli-go
-agent-cli providers list
-agent-cli run --agent claude --isolation bwrap --provider <name>
+npm install -g @xonovex/agent-launch-go
+agent-launch providers list
+agent-launch run --agent claude --isolation bwrap --provider <name>
 ```
 
-The CLI ships no provider and no model id. The [provider reference](packages/tooling/cli/agent-cli-go/README.md#providers) holds example files to copy.
+The CLI ships no provider and no model id. The [provider reference](packages/tooling/cli/agent-launch-go/README.md#providers) holds example files to copy.
 
-Select isolation, provisioning, and network behavior independently. Use `agent-cli run --dry-run` to inspect the resolved configuration. The [CLI reference](packages/tooling/cli/agent-cli-go/README.md#run) lists supported flags, and the [agent execution policy](packages/AGENTS.md#agent-execution-policy) defines the guarantees.
+Select isolation, provisioning, and network behavior independently. Use `agent-launch run --dry-run` to inspect the resolved configuration. The [CLI reference](packages/tooling/cli/agent-launch-go/README.md#run) lists supported flags, and the [agent execution policy](packages/AGENTS.md#agent-execution-policy) defines the guarantees.
 
 ![Three Claude Code agents in a tiled tmux session, each in its own git worktree: one under bwrap, one under bwrap with a Nix-provisioned toolchain, and one under Docker, routed to two different model providers](packages/asset/asset-images/multiple-agents.png)
 

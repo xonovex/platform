@@ -1,0 +1,50 @@
+{
+  "name": "@xonovex/agent-launch-go",
+  "version": "0.3.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xonovex/platform.git",
+    "directory": "packages/tooling/cli/agent-launch-go"
+  },
+  "files": [
+    "dist/bin.js",
+    "dist/bin.js.map"
+  ],
+  "bin": {
+    "agent-launch": "dist/bin.js",
+    "agent-launch-go": "dist/bin.js"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@xonovex/core": "0.3.0"
+  },
+  "devDependencies": {
+    "@xonovex/eslint-config-cli": "0.2.0",
+    "@xonovex/ts-config-cli": "0.2.0"
+  },
+  "optionalDependencies": {
+    "@xonovex/agent-launch-go-linux-x64": "0.3.0",
+    "@xonovex/agent-launch-go-linux-arm64": "0.3.0",
+    "@xonovex/agent-launch-go-darwin-x64": "0.3.0",
+    "@xonovex/agent-launch-go-darwin-arm64": "0.3.0",
+    "@xonovex/agent-launch-go-win32-x64": "0.3.0"
+  },
+  "description": "Launcher of AI coding agents in a sandbox (Go implementation)",
+  "type": "module",
+  "author": "Xonovex",
+  "bugs": {
+    "url": "https://github.com/xonovex/platform/issues"
+  },
+  "homepage": "https://github.com/xonovex/platform/tree/main/packages/tooling/cli/agent-launch-go#readme",
+  "keywords": [
+    "xonovex",
+    "agent",
+    "launch",
+    "cli",
+    "go"
+  ]
+}

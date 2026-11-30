@@ -83,7 +83,7 @@ The program, the flags and the file layout of each harness come from the harness
 
 ### Sandbox
 
-By default the harness runs on the host, as it runs without agent-eval. The `sandbox` member of the eval section, or the `--sandbox` flags, runs every harness process inside the isolator of agent-cli instead. It has the axes and the guarantees of the run section of agent-cli: `isolation` (`none`, `bwrap`, `docker` or `seatbelt`), `provision` (`none`, `nix` or `command`), `network` (`host`, `none` or `managed`) and the four `require*` guarantees. A sandbox that cannot give a guarantee stops the run with exit status 2. Only a user or managed file, or a flag, chooses the sandbox and what it may reach; a project file may only demand a guarantee. `docker-sandboxes` and `openshell` keep a sandbox alive apart from one command, so agent-eval does not offer them.
+By default the harness runs on the host, as it runs without agent-eval. The `sandbox` member of the eval section, or the `--sandbox` flags, runs every harness process inside the isolator of agent-launch instead. It has the axes and the guarantees of the run section of agent-launch: `isolation` (`none`, `bwrap`, `docker` or `seatbelt`), `provision` (`none`, `nix` or `command`), `network` (`host`, `none` or `managed`) and the four `require*` guarantees. A sandbox that cannot give a guarantee stops the run with exit status 2. Only a user or managed file, or a flag, chooses the sandbox and what it may reach; a project file may only demand a guarantee. `docker-sandboxes` and `openshell` keep a sandbox alive apart from one command, so agent-eval does not offer them.
 
 ```json
 {
@@ -106,13 +106,13 @@ The sandbox binds only the private workspace of the run, read-write, and gets no
 | --- | --- |
 | `cmd/agent-eval` | Composition root |
 | `internal/cmd` | Command tree, the driving adapter |
-| `internal/registry` | The one file that names the concrete harnesses, protocols, predicates and confinements, and the isolators of agent-cli |
+| `internal/registry` | The one file that names the concrete harnesses, protocols, predicates and confinements, and the isolators of agent-launch |
 | `internal/run` | Drives the units of a plan under a budget, with checkpoints and resume |
 | `internal/protocol/{trigger,routing,output,instruction,orchestration}` | One eval protocol each |
 | `internal/harness`, `internal/harness/{claude,codex}` | Harness port and its leaves |
 | `internal/predicate`, `internal/predicate/{filesystem,session,llm}` | Predicate port and its leaves |
 | `internal/execute`, `internal/judge` | Runs one request with retries, and grades with a model |
-| `internal/confine`, `internal/confine/{none,launch}` | Confine port, and its leaves: no sandbox, and the isolator of agent-cli |
+| `internal/confine`, `internal/confine/{none,launch}` | Confine port, and its leaves: no sandbox, and the isolator of agent-launch |
 | `internal/document`, `internal/model`, `internal/catalog`, `internal/settings`, `internal/budget` | Documents, plugin discovery, settings and caps |
 | `internal/store`, `internal/baseline`, `internal/cost`, `internal/report`, `internal/migrate`, `internal/ablation` | Checkpoints, baselines, cost history, output, legacy conversion, rule ablation |
 

@@ -1,6 +1,6 @@
 # Changelog
 
-Release notes for the plugin catalog line: the `packages/runtime/plugin/*` plugins versioned in lockstep with `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`. The agent CLI keeps its own notes in `packages/tooling/cli/*/CHANGELOG.md`.
+Release notes for the plugin catalog line: the `packages/runtime/plugin/*` plugins versioned in lockstep with `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`. Each agent command-line tool keeps its own notes in `packages/tooling/cli/*/CHANGELOG.md`.
 
 ## 7.0.0 - 2026-11-20
 

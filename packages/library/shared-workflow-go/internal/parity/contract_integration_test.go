@@ -15,7 +15,7 @@ import (
 
 // TestTheSchemasDefineEveryKeyTheLibraryReads loads the schemas of the skills
 // directory and checks them against the key list of the typed model, which
-// agent-cli checks against the schemas it loads before it reads a bundle. A
+// agent-launch checks against the schemas it loads before it reads a bundle. A
 // schema that drops a listed key, or moves it out of reach of its type, fails
 // here with the type and the key.
 func TestTheSchemasDefineEveryKeyTheLibraryReads(t *testing.T) {

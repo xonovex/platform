@@ -288,13 +288,13 @@ func readStatus(t *testing.T, conn net.Conn) string {
 
 func TestServiceRunsAUnixSocketProxyAndCleansUp(t *testing.T) {
 	host := oshosttest.New()
-	host.ExecutablePath = "/opt/agent-cli"
+	host.ExecutablePath = "/opt/agent-launch"
 	service := Service{Host: host, Log: testLog}
 	route, stop, err := service.Open(network.TransportUnixSocket, allowlist(t, "api.example.com"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if route.Bridge != "/opt/agent-cli" || !strings.HasSuffix(route.Socket, "/proxy.sock") || route.Transport != network.TransportUnixSocket {
+	if route.Bridge != "/opt/agent-launch" || !strings.HasSuffix(route.Socket, "/proxy.sock") || route.Transport != network.TransportUnixSocket {
 		t.Fatalf("route = %+v", route)
 	}
 	listener, ok := host.Listener("unix", route.Socket)
@@ -356,7 +356,7 @@ func TestServiceFailures(t *testing.T) {
 		t.Error("a missing executable must fail")
 	}
 	noListen := oshosttest.New()
-	noListen.ExecutablePath = "/opt/agent-cli"
+	noListen.ExecutablePath = "/opt/agent-launch"
 	noListen.ListenErr = errors.New("address in use")
 	if _, _, err := (Service{Host: noListen, Log: testLog}).Open(network.TransportUnixSocket, list); err == nil {
 		t.Error("a failed unix listen must fail")
@@ -377,7 +377,7 @@ func (failingTempHost) MkdirTemp(string) (string, error) { return "", errors.New
 
 func TestServiceFailsWhenTheSocketDirectoryCannotBeMade(t *testing.T) {
 	fake := oshosttest.New()
-	fake.ExecutablePath = "/opt/agent-cli"
+	fake.ExecutablePath = "/opt/agent-launch"
 	if _, _, err := (Service{Host: failingTempHost{fake}, Log: testLog}).Open(network.TransportUnixSocket, allowlist(t, "api.example.com")); err == nil {
 		t.Error("a failed temporary directory must fail")
 	}

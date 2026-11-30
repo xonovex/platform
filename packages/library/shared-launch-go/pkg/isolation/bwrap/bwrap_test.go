@@ -176,15 +176,15 @@ func TestBwrap_NetworkExplicit(t *testing.T) {
 }
 
 func TestBwrap_ManagedEgressHasNoNetworkAndABridge(t *testing.T) {
-	host := newHost().AddDir("/run/egress").AddExecutable("/opt/agent-cli")
+	host := newHost().AddDir("/run/egress").AddExecutable("/opt/agent-launch")
 	cfg := claudeCfg(network.NetworkManaged, false)
-	cfg.Egress = isoshared.EgressRoute{Transport: network.TransportUnixSocket, Socket: "/run/egress/proxy.sock", Bridge: "/opt/agent-cli"}
+	cfg.Egress = isoshared.EgressRoute{Transport: network.TransportUnixSocket, Socket: "/run/egress/proxy.sock", Bridge: "/opt/agent-launch"}
 	args := bwrapCommand(t, host, cfg, provision.Contribution{})
 	if !argHas(args, "--unshare-net") || argHas(args, "--share-net") {
 		t.Error("managed must --unshare-net: the only route out is the proxy socket")
 	}
 	line := strings.Join(args, " ")
-	for _, want := range []string{"--bind /run/egress /run/egress", "--ro-bind /opt/agent-cli /opt/agent-cli", "/opt/agent-cli egress-bridge --socket /run/egress/proxy.sock --listen 127.0.0.1:3128 --"} {
+	for _, want := range []string{"--bind /run/egress /run/egress", "--ro-bind /opt/agent-launch /opt/agent-launch", "/opt/agent-launch egress-bridge --socket /run/egress/proxy.sock --listen 127.0.0.1:3128 --"} {
 		if !strings.Contains(line, want) {
 			t.Errorf("args lack %q:\n%s", want, line)
 		}

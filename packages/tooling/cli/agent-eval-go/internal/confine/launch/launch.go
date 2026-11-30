@@ -1,5 +1,5 @@
 // Package launch is the confinement that runs the harness inside the shared
-// isolator of agent-cli. It plans each run with the shared-launch-go planner,
+// isolator of agent-launch. It plans each run with the shared-launch-go planner,
 // which selects the isolator and the provisioner from a registry and refuses a
 // sandbox that falls short of the guarantees the eval demands, and it turns the
 // plan into one command line through the Launcher of the isolator. It names no

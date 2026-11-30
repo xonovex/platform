@@ -46,10 +46,10 @@ func TestRunAttachesTheStreamsAndReturnsTheExitCode(t *testing.T) {
 }
 
 func TestRunInheritsTheEnvironmentWithANilEnv(t *testing.T) {
-	t.Setenv("AGENT_CLI_SYSTEM_TEST", "inherited")
+	t.Setenv("AGENT_LAUNCH_SYSTEM_TEST", "inherited")
 	s, stdout, _ := newTestSystem("")
 
-	if code, err := s.Run("/bin/sh", []string{"-c", "printf %s \"$AGENT_CLI_SYSTEM_TEST\""}, nil, ""); err != nil || code != 0 {
+	if code, err := s.Run("/bin/sh", []string{"-c", "printf %s \"$AGENT_LAUNCH_SYSTEM_TEST\""}, nil, ""); err != nil || code != 0 {
 		t.Fatalf("Run() = %d, %v", code, err)
 	}
 	if stdout.String() != "inherited" {
@@ -256,9 +256,9 @@ func TestFileOperations(t *testing.T) {
 
 func TestProcessEnvironmentAndIdentity(t *testing.T) {
 	s, _, _ := newTestSystem("")
-	t.Setenv("AGENT_CLI_SYSTEM_TEST", "value")
+	t.Setenv("AGENT_LAUNCH_SYSTEM_TEST", "value")
 
-	if s.Getenv("AGENT_CLI_SYSTEM_TEST") != "value" || !slices.Contains(s.Environ(), "AGENT_CLI_SYSTEM_TEST=value") {
+	if s.Getenv("AGENT_LAUNCH_SYSTEM_TEST") != "value" || !slices.Contains(s.Environ(), "AGENT_LAUNCH_SYSTEM_TEST=value") {
 		t.Error("Getenv or Environ does not read the process environment")
 	}
 	if wd, err := s.Getwd(); err != nil || !filepath.IsAbs(wd) {
@@ -273,7 +273,7 @@ func TestProcessEnvironmentAndIdentity(t *testing.T) {
 	if path, err := s.LookPath("sh"); err != nil || !filepath.IsAbs(path) {
 		t.Errorf("LookPath(sh) = %q, %v", path, err)
 	}
-	if _, err := s.LookPath("agent-cli-no-such-tool"); err == nil {
+	if _, err := s.LookPath("agent-launch-no-such-tool"); err == nil {
 		t.Error("LookPath(missing) error = nil")
 	}
 }
@@ -296,12 +296,12 @@ func TestFileOperationsWorkOnTheRealDisk(t *testing.T) {
 		t.Errorf("Lstat(link) = %v, %v", info, err)
 	}
 
-	dir, err := s.MkdirTemp("agent-cli-system-*")
+	dir, err := s.MkdirTemp("agent-launch-system-*")
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	if info, err := os.Stat(dir); err != nil || !info.IsDir() || info.Mode().Perm() != 0o700 || !strings.Contains(filepath.Base(dir), "agent-cli-system-") {
+	if info, err := os.Stat(dir); err != nil || !info.IsDir() || info.Mode().Perm() != 0o700 || !strings.Contains(filepath.Base(dir), "agent-launch-system-") {
 		t.Errorf("MkdirTemp() = %q, %v", dir, err)
 	}
 	moved := filepath.Join(root, "moved")

@@ -14,7 +14,7 @@ func TestEgressRouteValidate(t *testing.T) {
 		t.Fatal(err)
 	}
 	good := []EgressRoute{
-		{Transport: network.TransportUnixSocket, Socket: "/run/p.sock", Bridge: "/bin/agent-cli"},
+		{Transport: network.TransportUnixSocket, Socket: "/run/p.sock", Bridge: "/bin/agent-launch"},
 		{Transport: network.TransportLoopback, Proxy: "127.0.0.1:40000"},
 		{Transport: network.TransportPolicy, Allow: allow},
 	}
@@ -26,8 +26,8 @@ func TestEgressRouteValidate(t *testing.T) {
 	bad := []EgressRoute{
 		{},
 		{Transport: network.TransportNone},
-		{Transport: network.TransportUnixSocket, Socket: "run/p.sock", Bridge: "/bin/agent-cli"},
-		{Transport: network.TransportUnixSocket, Socket: "/run/p.sock", Bridge: "agent-cli"},
+		{Transport: network.TransportUnixSocket, Socket: "run/p.sock", Bridge: "/bin/agent-launch"},
+		{Transport: network.TransportUnixSocket, Socket: "/run/p.sock", Bridge: "agent-launch"},
 		{Transport: network.TransportLoopback},
 		{Transport: network.TransportPolicy},
 	}
@@ -39,14 +39,14 @@ func TestEgressRouteValidate(t *testing.T) {
 }
 
 func TestWrapWithBridgeAndMounts(t *testing.T) {
-	route := EgressRoute{Transport: network.TransportUnixSocket, Socket: "/run/egress/p.sock", Bridge: "/bin/agent-cli"}
+	route := EgressRoute{Transport: network.TransportUnixSocket, Socket: "/run/egress/p.sock", Bridge: "/bin/agent-launch"}
 	got := strings.Join(WrapWithBridge(route, []string{"agent", "--x"}), " ")
-	want := "/bin/agent-cli egress-bridge --socket /run/egress/p.sock --listen 127.0.0.1:3128 -- agent --x"
+	want := "/bin/agent-launch egress-bridge --socket /run/egress/p.sock --listen 127.0.0.1:3128 -- agent --x"
 	if got != want {
 		t.Errorf("WrapWithBridge = %q, want %q", got, want)
 	}
 	dir, exe := BridgeMounts(route)
-	if dir != "/run/egress" || exe != "/bin/agent-cli" {
+	if dir != "/run/egress" || exe != "/bin/agent-launch" {
 		t.Errorf("BridgeMounts = %q, %q", dir, exe)
 	}
 }

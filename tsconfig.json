@@ -24,7 +24,7 @@
       "path": "./packages/library/shared-core"
     },
     {
-      "path": "./packages/tooling/cli/agent-cli-go"
+      "path": "./packages/tooling/cli/agent-launch-go"
     },
     {
       "path": "./packages/tooling/cli/agent-track-go"

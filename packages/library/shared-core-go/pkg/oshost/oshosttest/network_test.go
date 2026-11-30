@@ -96,8 +96,8 @@ func TestExecutable(t *testing.T) {
 	if _, err := fake.Executable(); err == nil {
 		t.Error("an unset executable path must fail")
 	}
-	fake.ExecutablePath = "/opt/agent-cli"
-	if path, err := fake.Executable(); err != nil || path != "/opt/agent-cli" {
+	fake.ExecutablePath = "/opt/agent-launch"
+	if path, err := fake.Executable(); err != nil || path != "/opt/agent-launch" {
 		t.Errorf("Executable = %q, %v", path, err)
 	}
 }

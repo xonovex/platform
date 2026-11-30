@@ -1,0 +1,10 @@
+$schema: https://moonrepo.dev/schemas/v2/project.json
+tags: [github-release]
+language: unknown
+dependsOn:
+  - agent-launch-go-darwin-arm64
+  - agent-launch-go-darwin-x64
+  - agent-launch-go-linux-arm64
+  - agent-launch-go-linux-x64
+  - agent-launch-go-win32-x64
+layer: unknown

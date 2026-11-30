@@ -1,0 +1,27 @@
+{
+  "name": "@xonovex/agent-launch-go-github",
+  "version": "0.0.0",
+  "private": true,
+  "optionalDependencies": {
+    "@xonovex/agent-launch-go-darwin-arm64": "0.3.0",
+    "@xonovex/agent-launch-go-darwin-x64": "0.3.0",
+    "@xonovex/agent-launch-go-linux-arm64": "0.3.0",
+    "@xonovex/agent-launch-go-linux-x64": "0.3.0",
+    "@xonovex/agent-launch-go-win32-x64": "0.3.0"
+  },
+  "description": "GitHub release orchestration for agent-launch-go",
+  "keywords": [
+    "xonovex",
+    "agent",
+    "cli",
+    "go",
+    "github"
+  ],
+  "dependencies": {
+    "@xonovex/agent-launch-go-darwin-arm64": "0.3.0",
+    "@xonovex/agent-launch-go-darwin-x64": "0.3.0",
+    "@xonovex/agent-launch-go-linux-arm64": "0.3.0",
+    "@xonovex/agent-launch-go-linux-x64": "0.3.0",
+    "@xonovex/agent-launch-go-win32-x64": "0.3.0"
+  }
+}

@@ -23,7 +23,7 @@ const program = "sbx"
 
 // namePrefix starts the name of every sandbox this leaf creates, so a leftover
 // sandbox is recognizable.
-const namePrefix = "agent-cli-"
+const namePrefix = "agent-launch-"
 
 // maxNames bounds the search for a free sandbox name.
 const maxNames = 1000

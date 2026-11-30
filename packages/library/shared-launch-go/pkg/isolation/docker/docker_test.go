@@ -151,11 +151,11 @@ func TestDocker_NetworkExplicit(t *testing.T) {
 }
 
 func managedRoute() isoshared.EgressRoute {
-	return isoshared.EgressRoute{Transport: network.TransportUnixSocket, Socket: "/run/egress/proxy.sock", Bridge: "/opt/agent-cli"}
+	return isoshared.EgressRoute{Transport: network.TransportUnixSocket, Socket: "/run/egress/proxy.sock", Bridge: "/opt/agent-launch"}
 }
 
 func TestDocker_ManagedEgressHasNoNetworkAndABridge(t *testing.T) {
-	host := newHost().AddDir("/run/egress").AddExecutable("/opt/agent-cli")
+	host := newHost().AddDir("/run/egress").AddExecutable("/opt/agent-launch")
 	cfg := dockerCfg(network.NetworkManaged)
 	cfg.Egress = managedRoute()
 	args := dockerCommand(t, host, cfg, provision.Contribution{})
@@ -163,7 +163,7 @@ func TestDocker_ManagedEgressHasNoNetworkAndABridge(t *testing.T) {
 		t.Error("managed must give the container no network of its own")
 	}
 	line := strings.Join(args, " ")
-	for _, want := range []string{"/run/egress:/run/egress", "/opt/agent-cli:/opt/agent-cli:ro", "/opt/agent-cli egress-bridge --socket /run/egress/proxy.sock --listen 127.0.0.1:3128 --"} {
+	for _, want := range []string{"/run/egress:/run/egress", "/opt/agent-launch:/opt/agent-launch:ro", "/opt/agent-launch egress-bridge --socket /run/egress/proxy.sock --listen 127.0.0.1:3128 --"} {
 		if !strings.Contains(line, want) {
 			t.Errorf("args lack %q:\n%s", want, line)
 		}

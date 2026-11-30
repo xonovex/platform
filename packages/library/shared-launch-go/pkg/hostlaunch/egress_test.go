@@ -36,16 +36,16 @@ func TestRunEnvProxyWinsOverTheCaller(t *testing.T) {
 }
 
 func TestResolveBridge(t *testing.T) {
-	fsys := oshosttest.New().AddDir("/run/egress").AddExecutable("/opt/agent-cli")
-	route := isoshared.EgressRoute{Transport: network.TransportUnixSocket, Socket: "/run/egress/../egress/p.sock", Bridge: "/opt/agent-cli"}
+	fsys := oshosttest.New().AddDir("/run/egress").AddExecutable("/opt/agent-launch")
+	route := isoshared.EgressRoute{Transport: network.TransportUnixSocket, Socket: "/run/egress/../egress/p.sock", Bridge: "/opt/agent-launch"}
 	got, err := ResolveBridge(fsys, route)
-	if err != nil || got.Socket != "/run/egress/p.sock" || got.Bridge != "/opt/agent-cli" {
+	if err != nil || got.Socket != "/run/egress/p.sock" || got.Bridge != "/opt/agent-launch" {
 		t.Errorf("ResolveBridge = %+v, %v", got, err)
 	}
 	cases := map[string]isoshared.EgressRoute{
 		"wrong transport":   {Transport: network.TransportLoopback, Proxy: "127.0.0.1:1"},
-		"invalid route":     {Transport: network.TransportUnixSocket, Socket: "p.sock", Bridge: "/opt/agent-cli"},
-		"missing directory": {Transport: network.TransportUnixSocket, Socket: "/nope/p.sock", Bridge: "/opt/agent-cli"},
+		"invalid route":     {Transport: network.TransportUnixSocket, Socket: "p.sock", Bridge: "/opt/agent-launch"},
+		"missing directory": {Transport: network.TransportUnixSocket, Socket: "/nope/p.sock", Bridge: "/opt/agent-launch"},
 		"missing bridge":    {Transport: network.TransportUnixSocket, Socket: "/run/egress/p.sock", Bridge: "/opt/missing"},
 	}
 	for name, route := range cases {

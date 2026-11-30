@@ -1,4 +1,4 @@
-// Package run declares the run section of agentic.json, which agent-cli reads
+// Package run declares the run section of agentic.json, which agent-launch reads
 // to plan a sandboxed run.
 package run
 

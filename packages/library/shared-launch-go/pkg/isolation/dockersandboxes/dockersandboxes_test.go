@@ -25,19 +25,19 @@ func newHost() *oshosttest.Fake {
 	return host.AddExecutable("/usr/bin/sbx")
 }
 
-// script answers every sbx call of a run in the sandbox "agent-cli-1" with
+// script answers every sbx call of a run in the sandbox "agent-launch-1" with
 // success, except those a test overrides afterwards.
 func script(host *oshosttest.Fake, run isoshared.RunConfig) *oshosttest.Fake {
 	i := NewIsolator(host, testLog)
-	p, err := i.plan(run, provision.Contribution{}, "agent-cli-1")
+	p, err := i.plan(run, provision.Contribution{}, "agent-launch-1")
 	if err != nil {
 		panic(err)
 	}
 	host.Outcomes["sbx ls -q"] = oshosttest.Outcome{}
 	host.Outcomes[oshosttest.CommandLine(program, p.create...)] = oshosttest.Outcome{}
 	host.Outcomes[oshosttest.CommandLine(program, p.exec...)] = oshosttest.Outcome{}
-	host.Outcomes["sbx stop agent-cli-1"] = oshosttest.Outcome{}
-	host.Outcomes["sbx rm --force agent-cli-1"] = oshosttest.Outcome{}
+	host.Outcomes["sbx stop agent-launch-1"] = oshosttest.Outcome{}
+	host.Outcomes["sbx rm --force agent-launch-1"] = oshosttest.Outcome{}
 	return host
 }
 
@@ -60,7 +60,7 @@ func TestCommandNamesTheSandboxAndPassesEnvironmentByName(t *testing.T) {
 		t.Fatal(err)
 	}
 	line := strings.Join(command, " ")
-	if line != "sbx exec -i -t -w /home/dev/work -e API_KEY -e MODE -e ROUTE_AUTH agent-cli-1 claude review" {
+	if line != "sbx exec -i -t -w /home/dev/work -e API_KEY -e MODE -e ROUTE_AUTH agent-launch-1 claude review" {
 		t.Errorf("command = %q", line)
 	}
 	if strings.Contains(line, "s3cret") || strings.Contains(line, "route-token") {
@@ -74,15 +74,15 @@ func TestRunCreatesExecutesAndRemoves(t *testing.T) {
 	run.RoBindPaths = []string{"/opt/tools"}
 	run.Secrets = map[string]string{"API_KEY": "s3cret"}
 	host := newHost()
-	p, err := NewIsolator(host, testLog).plan(run, provision.Contribution{}, "agent-cli-2")
+	p, err := NewIsolator(host, testLog).plan(run, provision.Contribution{}, "agent-launch-2")
 	if err != nil {
 		t.Fatal(err)
 	}
-	host.Outcomes["sbx ls -q"] = oshosttest.Outcome{Stdout: "agent-cli-1\nother\n"}
+	host.Outcomes["sbx ls -q"] = oshosttest.Outcome{Stdout: "agent-launch-1\nother\n"}
 	host.Outcomes[oshosttest.CommandLine(program, p.create...)] = oshosttest.Outcome{}
 	host.Outcomes[oshosttest.CommandLine(program, p.exec...)] = oshosttest.Outcome{}
-	host.Outcomes["sbx stop agent-cli-2"] = oshosttest.Outcome{}
-	host.Outcomes["sbx rm --force agent-cli-2"] = oshosttest.Outcome{}
+	host.Outcomes["sbx stop agent-launch-2"] = oshosttest.Outcome{}
+	host.Outcomes["sbx rm --force agent-launch-2"] = oshosttest.Outcome{}
 	code, err := NewIsolator(host, testLog).Run(run, provision.Contribution{})
 	if err != nil || code != 0 {
 		t.Fatalf("Run = %d, %v", code, err)
@@ -91,8 +91,8 @@ func TestRunCreatesExecutesAndRemoves(t *testing.T) {
 	for _, call := range host.Calls {
 		lines = append(lines, call.Name+" "+strings.Join(call.Args, " "))
 	}
-	wantCreate := "sbx create --no-progress --name agent-cli-2 claude /home/dev/work /home/dev/extra /opt/tools:ro"
-	if len(lines) != 5 || lines[1] != wantCreate || !strings.HasPrefix(lines[2], "sbx exec") || lines[3] != "sbx stop agent-cli-2" || lines[4] != "sbx rm --force agent-cli-2" {
+	wantCreate := "sbx create --no-progress --name agent-launch-2 claude /home/dev/work /home/dev/extra /opt/tools:ro"
+	if len(lines) != 5 || lines[1] != wantCreate || !strings.HasPrefix(lines[2], "sbx exec") || lines[3] != "sbx stop agent-launch-2" || lines[4] != "sbx rm --force agent-launch-2" {
 		t.Fatalf("calls = %q", lines)
 	}
 	if !slices.Contains(host.Calls[2].Env, "API_KEY=s3cret") {
@@ -127,7 +127,7 @@ func TestRunReportsFailures(t *testing.T) {
 	cases := map[string]func(*oshosttest.Fake){
 		"list fails": func(h *oshosttest.Fake) { h.Outcomes["sbx ls -q"] = oshosttest.Outcome{Err: boom} },
 		"create fails": func(h *oshosttest.Fake) {
-			h.Outcomes["sbx create --no-progress --name agent-cli-1 claude /home/dev/work"] = oshosttest.Outcome{Err: boom}
+			h.Outcomes["sbx create --no-progress --name agent-launch-1 claude /home/dev/work"] = oshosttest.Outcome{Err: boom}
 		},
 	}
 	for name, setup := range cases {
@@ -147,12 +147,12 @@ func TestRunReportsFailures(t *testing.T) {
 
 func TestRunWarnsWhenTheSandboxCannotBeRemoved(t *testing.T) {
 	host := script(newHost(), cfg())
-	host.Outcomes["sbx rm --force agent-cli-1"] = oshosttest.Outcome{Err: errors.New("busy")}
+	host.Outcomes["sbx rm --force agent-launch-1"] = oshosttest.Outcome{Err: errors.New("busy")}
 	var out bytes.Buffer
 	if _, err := NewIsolator(host, logging.New(&out, &out, false, false)).Run(cfg(), provision.Contribution{}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "agent-cli-1") {
+	if !strings.Contains(out.String(), "agent-launch-1") {
 		t.Errorf("the log lacks the leftover sandbox name: %q", out.String())
 	}
 }
@@ -257,7 +257,7 @@ func TestCommandAttachesNoTerminalToARunWithoutOne(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if line := strings.Join(command, " "); line != "sbx exec -w /home/dev/work agent-cli-1 claude review" {
+	if line := strings.Join(command, " "); line != "sbx exec -w /home/dev/work agent-launch-1 claude review" {
 		t.Errorf("command = %q, want no -i and no -t", line)
 	}
 }

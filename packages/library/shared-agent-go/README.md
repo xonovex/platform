@@ -1,6 +1,6 @@
 # Shared Agent Go
 
-Use this shared Go library to build agent infrastructure for [agent-cli-go](../../tooling/cli/agent-cli-go) and [agent-operator-go](../../sandbox/operator/agent-operator-go).
+Use this shared Go library to build agent infrastructure for [agent-launch-go](../../tooling/cli/agent-launch-go) and [agent-operator-go](../../sandbox/operator/agent-operator-go).
 
 ## Packages
 

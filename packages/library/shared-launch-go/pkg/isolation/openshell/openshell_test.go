@@ -50,15 +50,15 @@ func cfg(t *testing.T, mode network.NetworkMethod) isoshared.RunConfig {
 	return run
 }
 
-// script answers every openshell call of a run in "agent-cli-1" with success.
+// script answers every openshell call of a run in "agent-launch-1" with success.
 func script(t *testing.T, host *oshosttest.Fake, run isoshared.RunConfig) *plan {
 	t.Helper()
-	p, err := NewIsolator(host, testLog).plan(run, provision.Contribution{}, "agent-cli-1")
+	p, err := NewIsolator(host, testLog).plan(run, provision.Contribution{}, "agent-launch-1")
 	if err != nil {
 		t.Fatal(err)
 	}
 	host.Outcomes["openshell sandbox list --names"] = oshosttest.Outcome{}
-	host.Outcomes[oshosttest.CommandLine(program, p.create("/tmp/agent-cli-openshell-1/policy.json")...)] = oshosttest.Outcome{}
+	host.Outcomes[oshosttest.CommandLine(program, p.create("/tmp/agent-launch-openshell-1/policy.json")...)] = oshosttest.Outcome{}
 	for _, args := range [][]string{p.upload, p.exec, p.download, p.remove} {
 		host.Outcomes[oshosttest.CommandLine(program, args...)] = oshosttest.Outcome{}
 	}
@@ -126,7 +126,7 @@ func TestCommandExecsInTheUploadedDirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 	line := strings.Join(command, " ")
-	want := "openshell sandbox exec --name agent-cli-1 --workdir /sandbox/work --no-tty --env MODE=fast -- claude review"
+	want := "openshell sandbox exec --name agent-launch-1 --workdir /sandbox/work --no-tty --env MODE=fast -- claude review"
 	if line != want {
 		t.Errorf("command = %q, want %q", line, want)
 	}
@@ -152,7 +152,7 @@ func TestRunLifecycle(t *testing.T) {
 	if !strings.Contains(create, "--from "+pinned) || !strings.Contains(create, "--policy ") || !strings.Contains(create, "--no-auto-providers") {
 		t.Errorf("create = %q", create)
 	}
-	if host.Exists("/tmp/agent-cli-openshell-1") {
+	if host.Exists("/tmp/agent-launch-openshell-1") {
 		t.Error("the policy directory must be removed")
 	}
 }
@@ -181,7 +181,7 @@ func TestRunFailures(t *testing.T) {
 			h.Outcomes["openshell sandbox list --names"] = oshosttest.Outcome{Err: boom}
 		},
 		"create": func(h *oshosttest.Fake, p *plan) {
-			h.Outcomes[oshosttest.CommandLine(program, p.create("/tmp/agent-cli-openshell-1/policy.json")...)] = oshosttest.Outcome{Err: boom}
+			h.Outcomes[oshosttest.CommandLine(program, p.create("/tmp/agent-launch-openshell-1/policy.json")...)] = oshosttest.Outcome{Err: boom}
 		},
 		"upload": func(h *oshosttest.Fake, p *plan) {
 			h.Outcomes[oshosttest.CommandLine(program, p.upload...)] = oshosttest.Outcome{Err: boom}
@@ -215,7 +215,7 @@ func TestRunWarnsWhenTheSandboxCannotBeDeleted(t *testing.T) {
 	if _, err := NewIsolator(host, logging.New(&out, &out, false, false)).Run(run, provision.Contribution{}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "agent-cli-1") {
+	if !strings.Contains(out.String(), "agent-launch-1") {
 		t.Errorf("the log lacks the leftover sandbox: %q", out.String())
 	}
 }
@@ -257,7 +257,7 @@ func TestRunFailsWhenEveryNameIsTaken(t *testing.T) {
 	host := newHost()
 	var names []string
 	for n := 1; n <= maxNames; n++ {
-		names = append(names, "agent-cli-"+strings.TrimLeft(strings.Repeat("0", 4)+itoa(n), "0"))
+		names = append(names, "agent-launch-"+strings.TrimLeft(strings.Repeat("0", 4)+itoa(n), "0"))
 	}
 	host.Outcomes["openshell sandbox list --names"] = oshosttest.Outcome{Stdout: strings.Join(names, "\n")}
 	if _, err := NewIsolator(host, testLog).Run(cfg(t, network.NetworkNone), provision.Contribution{}); err == nil {

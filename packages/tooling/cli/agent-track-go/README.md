@@ -22,7 +22,7 @@ Each command takes one bundle, or a family directory that holds `roadmap.md`, an
 
 ### Schema options
 
-Both `status` and `serve` check a bundle against the Workflow schemas. The schemas come from the skills of the installed `xonovex-workflow` plugin, read from the plugin store that `agent-cli plugin install` fills and checked against the digest in its lock.
+Both `status` and `serve` check a bundle against the Workflow schemas. The schemas come from the skills of the installed `xonovex-workflow` plugin, read from the plugin store that `agent-launch plugin install` fills and checked against the digest in its lock.
 
 | Option | Effect |
 | --- | --- |

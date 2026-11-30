@@ -381,7 +381,7 @@ func TestLeavesNeverImportASibling(t *testing.T) {
 	}
 }
 
-// launcher is the shared library of the isolators of agent-cli.
+// launcher is the shared library of the isolators of agent-launch.
 const launcher = library + "shared-launch-go/"
 
 // launchPorts are the packages of the launcher that name no variant: the
@@ -391,7 +391,7 @@ var launchPorts = map[string]bool{
 	"shared-launch-go/pkg/provision": true, "shared-launch-go/pkg/sandbox": true,
 }
 
-// TestOnlyTheConfinementReachesTheLauncher keeps the isolators of agent-cli
+// TestOnlyTheConfinementReachesTheLauncher keeps the isolators of agent-launch
 // behind the confine port: the launch leaf plans through the ports of the
 // launcher, and the registry names its variants. The core and every other leaf
 // never see it.

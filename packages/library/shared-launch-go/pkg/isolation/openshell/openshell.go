@@ -27,7 +27,7 @@ import (
 const program = "openshell"
 
 // namePrefix starts the name of every sandbox this leaf creates.
-const namePrefix = "agent-cli-"
+const namePrefix = "agent-launch-"
 
 // maxNames bounds the search for a free sandbox name.
 const maxNames = 1000
@@ -160,7 +160,7 @@ func (i *Isolator) Run(cfg isoshared.RunConfig, c provision.Contribution) (int, 
 	if err != nil {
 		return 1, err
 	}
-	dir, err := i.host.MkdirTemp("agent-cli-openshell-*")
+	dir, err := i.host.MkdirTemp("agent-launch-openshell-*")
 	if err != nil {
 		return 1, fmt.Errorf("create policy directory: %w", err)
 	}

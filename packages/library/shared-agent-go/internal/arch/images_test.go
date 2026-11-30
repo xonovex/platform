@@ -9,7 +9,7 @@ import (
 )
 
 // imageModules are the Go modules whose production code names no container
-// image: every library module, the agent CLI, the eval CLI and the operator,
+// image: every library module, the launch, track and eval tools and the operator,
 // relative to the packages directory. An image is a setting of the user or the
 // deployment, never a default in code.
 var imageModules = []string{
@@ -18,7 +18,7 @@ var imageModules = []string{
 	"library/shared-config-go",
 	"library/shared-agent-go",
 	"library/shared-launch-go",
-	"tooling/cli/agent-cli-go",
+	"tooling/cli/agent-launch-go",
 	"tooling/cli/agent-eval-go",
 	"tooling/cli/agent-track-go",
 	"sandbox/operator/agent-operator-go",

@@ -25,7 +25,7 @@ packages/
       plugin-*/               # Installable groups of related skills
         skills/*/             # Skill instructions, references, scripts, and evals
   tooling/
-    cli/                      # Agent CLI, platform binaries, and GitHub Action
+    cli/                      # Agent command-line tools, platform binaries, and GitHub releases
     script/                   # Moon task binaries and shared script code
   sandbox/
     operator/                 # Kubernetes agent operator
@@ -75,7 +75,7 @@ type(scope): description
 
 Submit version changes through a reviewed `version packages` pull request. Merging that pull request to `main` runs the release workflow; do not publish or tag packages directly.
 
-The repository has three release lines, each versioned in lockstep within itself: the grouped plugin packages, the `npm`-tagged `config` packages together with `shared-core`, and the agent CLI with its platform binaries.
+The repository has these release lines, each versioned in lockstep within itself: the grouped plugin packages, the `npm`-tagged `config` packages together with `shared-core`, and one line for each agent command-line tool with its platform binaries.
 
 The versioning workflow:
 
