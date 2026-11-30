@@ -15,6 +15,7 @@ dependsOn:
   - shared-core-go
   - shared-launch-go
   - shared-workflow-go
+  - shared-core
   - id: eslint-config-cli
     scope: development
   - id: ts-config-cli
@@ -50,6 +51,7 @@ fileGroups:
     - /packages/config/ts-config-node/src/**/*
     - /packages/config/vitest-config-base/src/**/*
     - /packages/config/vitest-config-node/src/**/*
+    - /packages/library/shared-core/src/**/*
 tasks:
   go-test-coverage:
     env:
@@ -103,6 +105,7 @@ tasks:
     deps:
       - eslint-config-cli:build
       - ts-config-cli:build
+      - shared-core:build
     inputs:
       - src/**/*.ts
       - tsconfig*.json
@@ -127,23 +130,21 @@ tasks:
       - vitest.config.ts
     options:
       cache: true
-  # vitest.config.ts holds the floor of each part: the launcher, and the core
-  # of the browser scripts, which the unit tests cover whole.
+  # The unit tests cover the core of the browser scripts whole.
   ts-coverage:
     script: >-
-      npx vitest run test/specs/unit --coverage --coverage.include='src/**'
+      npx vitest run test/specs/unit --coverage
       --coverage.include='internal/workflow/html/assets/js/core/**'
       --coverage.thresholds.lines "$TS_COVERAGE_MIN_LINES"
       --coverage.thresholds.functions "$TS_COVERAGE_MIN_FUNCTIONS"
       --coverage.thresholds.branches "$TS_COVERAGE_MIN_BRANCHES"
       --coverage.thresholds.statements "$TS_COVERAGE_MIN_STATEMENTS"
     env:
-      TS_COVERAGE_MIN_LINES: "75"
-      TS_COVERAGE_MIN_FUNCTIONS: "60"
-      TS_COVERAGE_MIN_BRANCHES: "90"
-      TS_COVERAGE_MIN_STATEMENTS: "75"
+      TS_COVERAGE_MIN_LINES: "100"
+      TS_COVERAGE_MIN_FUNCTIONS: "100"
+      TS_COVERAGE_MIN_BRANCHES: "100"
+      TS_COVERAGE_MIN_STATEMENTS: "100"
     inputs:
-      - src/**/*.ts
       - vitest.config.ts
     outputs:
       - coverage

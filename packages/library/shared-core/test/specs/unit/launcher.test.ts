@@ -4,53 +4,53 @@ import {
   findBinary,
   getBinaryName,
   getPlatformPackage,
-  launchAgentEval,
+  launchTool,
 } from "../../../src/launcher.js";
+
+const LAUNCHER = "@xonovex/some-tool";
 
 const signalNumber = (signal: NodeJS.Signals): number =>
   signal === "SIGTERM" ? 15 : 2;
 
 describe("getPlatformPackage", () => {
   it("selects the package for a supported platform", () => {
-    expect(getPlatformPackage("linux", "x64")).toBe(
-      "@xonovex/agent-eval-go-linux-x64",
+    expect(getPlatformPackage(LAUNCHER, "linux", "x64")).toBe(
+      "@xonovex/some-tool-linux-x64",
     );
   });
 
   it("returns undefined for an unsupported architecture", () => {
-    expect(getPlatformPackage("linux", "riscv64")).toBeUndefined();
+    expect(getPlatformPackage(LAUNCHER, "linux", "riscv64")).toBeUndefined();
   });
 });
 
 describe("getBinaryName", () => {
   it("selects the Windows executable suffix only for Windows", () => {
-    expect(getBinaryName("win32")).toBe("agent-eval-go.exe");
-    expect(getBinaryName("linux")).toBe("agent-eval-go");
+    expect(getBinaryName(LAUNCHER, "win32")).toBe("some-tool.exe");
+    expect(getBinaryName(LAUNCHER, "linux")).toBe("some-tool");
   });
 });
 
 describe("findBinary", () => {
   it("asks the lookup for the platform package and binary name", () => {
-    const locateBinary = vi.fn(
-      () => "/packages/win32-x64/bin/agent-eval-go.exe",
-    );
+    const locateBinary = vi.fn(() => "/packages/win32-x64/bin/some-tool.exe");
 
-    const result = findBinary("win32", "x64", {locateBinary});
+    const result = findBinary(LAUNCHER, "win32", "x64", {locateBinary});
 
     expect(locateBinary).toHaveBeenCalledWith(
-      "@xonovex/agent-eval-go-win32-x64",
-      "agent-eval-go.exe",
+      "@xonovex/some-tool-win32-x64",
+      "some-tool.exe",
     );
     expect(result).toEqual({
       ok: true,
-      binaryPath: "/packages/win32-x64/bin/agent-eval-go.exe",
+      binaryPath: "/packages/win32-x64/bin/some-tool.exe",
     });
   });
 
   it("reports unsupported platforms without consulting the lookup", () => {
     const locateBinary = vi.fn();
 
-    const result = findBinary("aix", "ppc64", {locateBinary});
+    const result = findBinary(LAUNCHER, "aix", "ppc64", {locateBinary});
 
     expect(locateBinary).not.toHaveBeenCalled();
     expect(result).toEqual({
@@ -60,14 +60,14 @@ describe("findBinary", () => {
   });
 
   it("reports a binary that is not installed", () => {
-    const result = findBinary("linux", "x64", {
+    const result = findBinary(LAUNCHER, "linux", "x64", {
       locateBinary: () => {},
     });
 
     expect(result).toEqual({
       ok: false,
       error:
-        "Binary not found. Install with: npm install -g @xonovex/agent-eval-go",
+        "Binary not found. Install with: npm install -g @xonovex/some-tool",
     });
   });
 });
@@ -86,14 +86,14 @@ describe("childExitCode", () => {
   });
 });
 
-describe("launchAgentEval", () => {
+describe("launchTool", () => {
   const baseRuntime = {
     currentPlatform: "linux",
     architecture: "x64",
     arguments: [] as readonly string[],
     environment: {},
     signalNumber,
-    locateBinary: () => "/packages/linux-x64/bin/agent-eval-go",
+    locateBinary: () => "/packages/linux-x64/bin/some-tool",
     reportError: vi.fn(),
   } as const;
 
@@ -102,7 +102,7 @@ describe("launchAgentEval", () => {
       Promise.resolve({kind: "closed", code: 7, signal: null} as const),
     );
 
-    const code = await launchAgentEval({
+    const code = await launchTool(LAUNCHER, {
       ...baseRuntime,
       arguments: ["run", "task"],
       environment: {TEST_ENV: "enabled"},
@@ -110,7 +110,7 @@ describe("launchAgentEval", () => {
     });
 
     expect(runBinary).toHaveBeenCalledWith(
-      "/packages/linux-x64/bin/agent-eval-go",
+      "/packages/linux-x64/bin/some-tool",
       ["run", "task"],
       {TEST_ENV: "enabled"},
     );
@@ -118,7 +118,7 @@ describe("launchAgentEval", () => {
   });
 
   it("maps a signal that ends the child to a shell exit code", async () => {
-    const code = await launchAgentEval({
+    const code = await launchTool(LAUNCHER, {
       ...baseRuntime,
       runBinary: () =>
         Promise.resolve({kind: "closed", code: null, signal: "SIGTERM"}),
@@ -130,7 +130,7 @@ describe("launchAgentEval", () => {
   it("reports child startup failures", async () => {
     const reportError = vi.fn();
 
-    const code = await launchAgentEval({
+    const code = await launchTool(LAUNCHER, {
       ...baseRuntime,
       reportError,
       runBinary: () =>
@@ -150,7 +150,7 @@ describe("launchAgentEval", () => {
     const runBinary = vi.fn();
     const reportError = vi.fn();
 
-    const code = await launchAgentEval({
+    const code = await launchTool(LAUNCHER, {
       ...baseRuntime,
       currentPlatform: "aix",
       architecture: "ppc64",

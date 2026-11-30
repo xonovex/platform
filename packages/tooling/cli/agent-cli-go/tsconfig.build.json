@@ -6,6 +6,9 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
+      "path": "../../../library/shared-core"
+    },
+    {
       "path": "../../../config/eslint-config-cli"
     },
     {

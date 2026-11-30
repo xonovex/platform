@@ -1,0 +1,34 @@
+$schema: https://moonrepo.dev/schemas/v2/tasks.json
+# The npm launcher of a Go binary: one composition root in src/bin.ts over the
+# launcher of shared-core, which holds the tests and the coverage floors.
+extends: ./tag-typescript.yml
+tasks:
+  ts-build:
+    deps:
+      - eslint-config-cli:build
+      - ts-config-cli:build
+      - shared-core:build
+    inputs:
+      - src/**/*.ts
+      - tsconfig*.json
+    options:
+      mergeDeps: replace
+  ts-lint:
+    script: npx eslint src
+    deps:
+      - ts-build
+      - ^:build
+      - eslint-config-cli:build
+    inputs:
+      - src/**/*.ts
+      - "@globs(configs)"
+  ts-test:
+    script: echo 'the launcher core is tested in shared-core'
+    deps: []
+    inputs: []
+    outputs: []
+    options:
+      cache: false
+      mergeDeps: replace
+inheritedBy:
+  tag: typescript-launcher

@@ -3,6 +3,7 @@
   "compilerOptions": {
     "outDir": "dist",
     "paths": {
+      "@xonovex/core/*": ["../../../library/shared-core/src/*"],
       "@xonovex/eslint-config-cli": [
         "../../../config/eslint-config-cli/src/index.ts"
       ],
@@ -14,7 +15,8 @@
       ],
       "@xonovex/vitest-config-node/*": [
         "../../../config/vitest-config-node/src/*"
-      ]
+      ],
+      "@xonovex/core": ["../../../library/shared-core/src/index.ts"]
     }
   },
   "include": [
@@ -23,6 +25,9 @@
     "internal/workflow/html/assets/js/core/**/*.js"
   ],
   "references": [
+    {
+      "path": "../../../library/shared-core"
+    },
     {
       "path": "../../../config/eslint-config-cli"
     },

@@ -9,9 +9,7 @@
   },
   "files": [
     "dist/bin.js",
-    "dist/bin.js.map",
-    "dist/launcher.js",
-    "dist/launcher.js.map"
+    "dist/bin.js.map"
   ],
   "bin": {
     "agent-eval": "dist/bin.js",
@@ -21,10 +19,12 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
+  "dependencies": {
+    "@xonovex/core": "0.3.0"
+  },
   "devDependencies": {
     "@xonovex/eslint-config-cli": "0.2.0",
-    "@xonovex/ts-config-cli": "0.2.0",
-    "@xonovex/vitest-config-node": "0.2.0"
+    "@xonovex/ts-config-cli": "0.2.0"
   },
   "optionalDependencies": {
     "@xonovex/agent-eval-go-linux-x64": "0.1.0",

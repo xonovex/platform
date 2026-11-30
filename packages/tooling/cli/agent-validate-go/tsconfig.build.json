@@ -6,10 +6,10 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
-      "path": "../../../config/eslint-config-cli"
+      "path": "../../../library/shared-core"
     },
     {
-      "path": "../../../config/vitest-config-node"
+      "path": "../../../config/eslint-config-cli"
     }
   ]
 }

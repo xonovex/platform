@@ -37,7 +37,7 @@ var packageReference = regexp.MustCompile(`@[a-z0-9-]+/[a-z0-9-]+`)
 // tasks read the source of the packages the project depends on.
 var typescriptTags = map[string]bool{
 	"typescript": true, "typescript-acceptance": true, "typescript-config": true,
-	"typescript-integration": true, "typescript-script": true,
+	"typescript-integration": true, "typescript-launcher": true, "typescript-script": true,
 }
 
 // Another TypeScript package is read through its exports map and a tsconfig
@@ -45,7 +45,7 @@ var typescriptTags = map[string]bool{
 // Go tasks, never by these.
 var readableTags = map[string]bool{
 	"typescript": true, "typescript-acceptance": true, "typescript-config": true,
-	"typescript-integration": true, "typescript-script": true, "tsconfig": true,
+	"typescript-integration": true, "typescript-launcher": true, "typescript-script": true, "tsconfig": true,
 }
 
 const dependencySources = "dependencySources"

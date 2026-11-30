@@ -1,21 +1,33 @@
-const PLATFORM_PACKAGES: Readonly<Record<string, string>> = {
-  "darwin-arm64": "@xonovex/agent-cli-go-darwin-arm64",
-  "darwin-x64": "@xonovex/agent-cli-go-darwin-x64",
-  "linux-arm64": "@xonovex/agent-cli-go-linux-arm64",
-  "linux-x64": "@xonovex/agent-cli-go-linux-x64",
-  "win32-x64": "@xonovex/agent-cli-go-win32-x64",
-};
+/** The platforms every tool ships a binary package for. */
+const PLATFORMS: ReadonlySet<string> = new Set([
+  "darwin-arm64",
+  "darwin-x64",
+  "linux-arm64",
+  "linux-x64",
+  "win32-x64",
+]);
 
-const NOT_INSTALLED =
-  "Binary not found. Install with: npm install -g @xonovex/agent-cli-go";
-
+/**
+ * Names the binary package of a tool for one platform: the launcher package
+ * with the platform appended.
+ */
 export const getPlatformPackage = (
+  launcherPackage: string,
   platform: NodeJS.Platform,
   architecture: string,
-): string | undefined => PLATFORM_PACKAGES[`${platform}-${architecture}`];
+): string | undefined =>
+  PLATFORMS.has(`${platform}-${architecture}`)
+    ? `${launcherPackage}-${platform}-${architecture}`
+    : undefined;
 
-export const getBinaryName = (platform: NodeJS.Platform): string =>
-  platform === "win32" ? "agent-cli-go.exe" : "agent-cli-go";
+/** Names the binary: the launcher package without its scope. */
+export const getBinaryName = (
+  launcherPackage: string,
+  platform: NodeJS.Platform,
+): string => {
+  const name = launcherPackage.slice(launcherPackage.indexOf("/") + 1);
+  return platform === "win32" ? `${name}.exe` : name;
+};
 
 /**
  * Finds an installed binary. The adapter owns the package layout: it returns
@@ -42,7 +54,7 @@ type ChildOutcome =
       readonly signal: NodeJS.Signals | null;
     };
 
-interface LauncherRuntime extends BinaryLookup {
+export interface LauncherRuntime extends BinaryLookup {
   readonly currentPlatform: NodeJS.Platform;
   readonly architecture: string;
   readonly arguments: readonly string[];
@@ -57,11 +69,16 @@ interface LauncherRuntime extends BinaryLookup {
 }
 
 export const findBinary = (
+  launcherPackage: string,
   currentPlatform: NodeJS.Platform,
   architecture: string,
   lookup: BinaryLookup,
 ): BinaryResolution => {
-  const packageName = getPlatformPackage(currentPlatform, architecture);
+  const packageName = getPlatformPackage(
+    launcherPackage,
+    currentPlatform,
+    architecture,
+  );
   if (packageName === undefined) {
     return {
       ok: false,
@@ -71,10 +88,13 @@ export const findBinary = (
 
   const binaryPath = lookup.locateBinary(
     packageName,
-    getBinaryName(currentPlatform),
+    getBinaryName(launcherPackage, currentPlatform),
   );
   return binaryPath === undefined
-    ? {ok: false, error: NOT_INSTALLED}
+    ? {
+        ok: false,
+        error: `Binary not found. Install with: npm install -g ${launcherPackage}`,
+      }
     : {ok: true, binaryPath};
 };
 
@@ -89,13 +109,15 @@ export const childExitCode = (
 };
 
 /**
- * Runs the platform binary and returns the exit code the launcher process
+ * Runs the platform binary of the tool that launcherPackage publishes and returns the exit code the launcher process
  * must end with.
  */
-export const launchAgentCli = async (
+export const launchTool = async (
+  launcherPackage: string,
   runtime: LauncherRuntime,
 ): Promise<number> => {
   const resolution = findBinary(
+    launcherPackage,
     runtime.currentPlatform,
     runtime.architecture,
     runtime,

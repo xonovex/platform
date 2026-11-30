@@ -1,16 +1,17 @@
 # @xonovex/core
 
-Use `@xonovex/core` for terminal colors and leveled logging in Xonovex TypeScript packages.
+Use `@xonovex/core` for terminal colors, leveled logging and binary launchers in Xonovex TypeScript packages.
 
 The package provides these utilities:
 
 - **Colors**: ANSI color codes for terminal output
 - **Logging**: a logger that writes through a sink it receives, so it reads no console or environment itself
+- **Launcher**: the core that finds and runs the platform binary of a command-line tool, and `launcher-node`, which binds it to Node.js
 - **Console logger**: the one function that wires a logger to a console and the `DEBUG` environment variable
 
 ## Installation
 
-Import this internal package directly from another package in the monorepo. It is not a standalone application dependency.
+Import this internal package directly from another package in the monorepo. The published launcher of each command-line tool depends on it.
 
 ## Usage
 

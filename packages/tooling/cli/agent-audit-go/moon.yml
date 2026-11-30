@@ -3,7 +3,7 @@ language: go
 layer: application
 tags:
   - go
-  - typescript
+  - typescript-launcher
   - npm
   - cli
 dependsOn:
@@ -11,11 +11,10 @@ dependsOn:
   - shared-config-go
   - shared-contract-go
   - shared-core-go
+  - shared-core
   - id: eslint-config-cli
     scope: development
   - id: ts-config-cli
-    scope: development
-  - id: vitest-config-node
     scope: development
 fileGroups:
   # The src of every internal package this project reads: what dependsOn
@@ -26,8 +25,7 @@ fileGroups:
     - /packages/config/ts-config-build/src/**/*
     - /packages/config/ts-config-cli/src/**/*
     - /packages/config/ts-config-node/src/**/*
-    - /packages/config/vitest-config-base/src/**/*
-    - /packages/config/vitest-config-node/src/**/*
+    - /packages/library/shared-core/src/**/*
 tasks:
   go-test-coverage:
     env:
@@ -59,9 +57,6 @@ tasks:
         ./internal/web=exempt
         ./internal/web/nethttp=exempt
         ./internal/web/webtest=100
-  coverage:
-    deps:
-      - ts-coverage
   # The architecture tests read the source tree, so they carry the arch build
   # tag and run here instead of in go-test.
   go-test-arch:
@@ -82,7 +77,6 @@ tasks:
     deps:
       - go-test
       - go-test-arch
-      - ts-test
     options:
       cache: false
       mergeDeps: replace
@@ -128,40 +122,6 @@ tasks:
     options:
       cache: false
       runInCI: false
-  ts-build:
-    script: npx tsc -p tsconfig.build.json
-    deps:
-      - eslint-config-cli:build
-      - ts-config-cli:build
-    inputs:
-      - src/**/*.ts
-      - tsconfig*.json
-    outputs:
-      - dist
-  ts-lint:
-    script: npx eslint src
-    deps:
-      - eslint-config-cli:build
-    inputs:
-      - src/**/*.ts
-  ts-test:
-    command: [npx, vitest, run]
-    inputs:
-      - src/**/*.ts
-      - vitest.config.ts
-    options:
-      cache: true
-  ts-coverage:
-    env:
-      TS_COVERAGE_MIN_LINES: "75"
-      TS_COVERAGE_MIN_FUNCTIONS: "60"
-      TS_COVERAGE_MIN_BRANCHES: "90"
-      TS_COVERAGE_MIN_STATEMENTS: "75"
-    inputs:
-      - src/**/*.ts
-      - vitest.config.ts
-    outputs:
-      - coverage
   ci-check:
     script: echo 'ci-check complete'
     deps:

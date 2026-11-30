@@ -137,6 +137,7 @@ func TestDependencySources(t *testing.T) {
 		"packages/ok/moon.yml":          "tags: [typescript]\ndependsOn: [lib]\nfileGroups:\n  dependencySources:\n    - /packages/lib/src/**/*\n",
 		"packages/extra/moon.yml":       "tags: [typescript]\ndependsOn: [lib]\nfileGroups:\n  dependencySources:\n    - /packages/lib/src/**/*\n    - /packages/ghost/src/**/*\n",
 		"packages/alone/moon.yml":       "tags: [typescript]\n",
+		"packages/launcher/moon.yml":    "tags: [typescript-launcher]\ndependsOn: [lib]\n",
 		"packages/chain/moon.yml":       "tags: [typescript]\ndependsOn: [ok]\nfileGroups:\n  dependencySources:\n    - /packages/lib/src/**/*\n    - /packages/ok/src/**/*\n",
 		"packages/bad/moon.yml":         "dependsOn: 3\n",
 		"packages/syntax/moon.yml":      "x: [",
@@ -154,6 +155,9 @@ func TestDependencySources(t *testing.T) {
 	}
 	if len(codes["packages/extra/moon.yml"]) != 1 || codes["packages/extra/moon.yml"][0] != "workspace.sources-extra" {
 		t.Fatalf("extra: %v", codes["packages/extra/moon.yml"])
+	}
+	if len(codes["packages/launcher/moon.yml"]) != 1 || codes["packages/launcher/moon.yml"][0] != "workspace.sources-missing" {
+		t.Fatalf("launcher: %v", codes["packages/launcher/moon.yml"])
 	}
 	for _, clean := range []string{"packages/ok/moon.yml", "packages/chain/moon.yml", "packages/alone/moon.yml", "packages/lib/moon.yml"} {
 		if len(codes[clean]) != 0 {
