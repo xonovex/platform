@@ -1,0 +1,50 @@
+$schema: https://moonrepo.dev/schemas/v2/tasks.json
+# The release of one command-line tool: the project is named after the launcher
+# package it releases, with the suffix -github, and depends on the platform
+# packages whose binaries it archives.
+tasks:
+  build:
+    script: bash "$workspaceRoot/.moon/scripts/build-release-archives.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets"
+    deps:
+      - ^:go-build
+    inputs:
+      - /.moon/scripts/build-release-archives.sh
+    outputs:
+      - release-assets/
+    options:
+      cache: true
+  github-publish:
+    script: bash "$workspaceRoot/.moon/scripts/github-release.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets"
+    deps:
+      - build
+    options:
+      cache: false
+      runInCI: true
+  github-check:
+    script: bash "$workspaceRoot/.moon/scripts/github-release.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets" --dry-run
+    deps:
+      - build
+    options:
+      cache: false
+  ci-check:
+    command: echo 'ci-check complete'
+    deps:
+      - github-check
+    options:
+      cache: false
+  ci-publish:
+    command: echo 'ci-publish complete'
+    deps:
+      - github-publish
+    options:
+      cache: false
+      runInCI: true
+  ci-publish-dry-run:
+    command: echo 'ci-publish-dry-run complete'
+    deps:
+      - github-check
+    options:
+      cache: false
+      runInCI: true
+inheritedBy:
+  tag: github-release

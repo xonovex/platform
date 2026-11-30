@@ -8,6 +8,7 @@ fi
 
 CLI_DIR="$1"
 ASSETS_DIR="$2"
+TOOL="$(basename "$CLI_DIR")"
 MODE="${3:-}"
 [ -z "$MODE" ] || [ "$MODE" = "--dry-run" ] || {
   echo "unknown mode: $MODE" >&2
@@ -15,7 +16,7 @@ MODE="${3:-}"
 }
 
 VERSION=$(node -p "require('$CLI_DIR/package.json').version")
-TAG="agent-cli-go-v${VERSION}"
+TAG="$TOOL-v${VERSION}"
 
 # Extract the exact release section and require it before publishing notes.
 CHANGELOG=$(awk -v ver="$VERSION" '
@@ -29,11 +30,11 @@ CHANGELOG=$(awk -v ver="$VERSION" '
 }
 
 ASSETS=(
-  "$ASSETS_DIR/agent-cli-go-darwin-arm64.tar.gz"
-  "$ASSETS_DIR/agent-cli-go-darwin-x64.tar.gz"
-  "$ASSETS_DIR/agent-cli-go-linux-arm64.tar.gz"
-  "$ASSETS_DIR/agent-cli-go-linux-x64.tar.gz"
-  "$ASSETS_DIR/agent-cli-go-win32-x64.zip"
+  "$ASSETS_DIR/$TOOL-darwin-arm64.tar.gz"
+  "$ASSETS_DIR/$TOOL-darwin-x64.tar.gz"
+  "$ASSETS_DIR/$TOOL-linux-arm64.tar.gz"
+  "$ASSETS_DIR/$TOOL-linux-x64.tar.gz"
+  "$ASSETS_DIR/$TOOL-win32-x64.zip"
 )
 for asset in "${ASSETS[@]}"; do
   [ -s "$asset" ] || {
@@ -55,5 +56,5 @@ if gh release view "$TAG" >/dev/null 2>&1; then
 fi
 
 gh release create "$TAG" "${ASSETS[@]}" \
-  --title "agent-cli-go v${VERSION}" \
+  --title "$TOOL v${VERSION}" \
   --notes "${CHANGELOG}"

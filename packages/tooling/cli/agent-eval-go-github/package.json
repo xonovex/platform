@@ -17,5 +17,12 @@
     "cli",
     "go",
     "github"
-  ]
+  ],
+  "dependencies": {
+    "@xonovex/agent-eval-go-darwin-arm64": "0.1.0",
+    "@xonovex/agent-eval-go-darwin-x64": "0.1.0",
+    "@xonovex/agent-eval-go-linux-arm64": "0.1.0",
+    "@xonovex/agent-eval-go-linux-x64": "0.1.0",
+    "@xonovex/agent-eval-go-win32-x64": "0.1.0"
+  }
 }

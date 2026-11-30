@@ -17,5 +17,12 @@
     "cli",
     "go",
     "github"
-  ]
+  ],
+  "dependencies": {
+    "@xonovex/agent-validate-go-darwin-arm64": "0.1.0",
+    "@xonovex/agent-validate-go-darwin-x64": "0.1.0",
+    "@xonovex/agent-validate-go-linux-arm64": "0.1.0",
+    "@xonovex/agent-validate-go-linux-x64": "0.1.0",
+    "@xonovex/agent-validate-go-win32-x64": "0.1.0"
+  }
 }
