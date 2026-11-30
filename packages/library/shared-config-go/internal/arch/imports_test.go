@@ -135,13 +135,15 @@ func TestNoPackageImportsALeaf(t *testing.T) {
 	}
 }
 
-// TestTheLibraryUsesOnlyTheStandardLibraryAndTheContract keeps outside modules
-// out of the configuration core.
-func TestTheLibraryUsesOnlyTheStandardLibraryAndTheContract(t *testing.T) {
+// TestExternalImports keeps the shared host adapter at the configuration edge.
+func TestExternalImports(t *testing.T) {
 	for _, f := range moduleFiles(t) {
 		for _, imp := range f.Imports {
+			if f.Dir == "pkg/osfiles" && imp == "github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost" {
+				continue
+			}
 			if !archtest.IsStandard(imp) && !strings.HasPrefix(imp, module) && !strings.HasPrefix(imp, contract+"/") {
-				t.Errorf("%s imports %s; the library uses only the standard library and the contract", f.Path, imp)
+				t.Errorf("%s imports %s outside the allowed modules", f.Path, imp)
 			}
 		}
 	}

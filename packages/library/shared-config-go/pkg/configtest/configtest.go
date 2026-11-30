@@ -16,9 +16,23 @@ import (
 // Files is an in-memory file tree. Every parent of a file is a directory.
 type Files struct {
 	mu    sync.Mutex
+	write sync.Mutex
 	files map[string][]byte
 	dirs  map[string]bool
 	modes map[string]iofs.FileMode
+}
+
+type fileLock struct{ *sync.Mutex }
+
+func (l fileLock) Close() error {
+	l.Unlock()
+	return nil
+}
+
+// LockFile serializes ledger changes in the in-memory file tree.
+func (f *Files) LockFile(string) (io.Closer, error) {
+	f.write.Lock()
+	return fileLock{&f.write}, nil
 }
 
 // NewFiles returns a tree that holds files, keyed by path.

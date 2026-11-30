@@ -2,6 +2,7 @@ package oshosttest
 
 import (
 	"errors"
+	"io"
 	"io/fs"
 )
 
@@ -9,7 +10,7 @@ import (
 var ErrInjected = errors.New("injected")
 
 // Faulty fails the file operations that Fail names, and passes the rest to the
-// fake. An operation is lstat, readdir, read, write, mkdir, rename or removeall,
+// fake. An operation is lstat, readdir, read, write, mkdir, lock, rename or removeall,
 // with the path it changes.
 type Faulty struct {
 	*Fake
@@ -61,6 +62,14 @@ func (f Faulty) MkdirAll(p string, perm fs.FileMode) error {
 		return err
 	}
 	return f.Fake.MkdirAll(p, perm)
+}
+
+// LockFile fails when Fail names it, and else reaches the fake.
+func (f Faulty) LockFile(p string) (io.Closer, error) {
+	if err := f.check("lock", p); err != nil {
+		return nil, err
+	}
+	return f.Fake.LockFile(p)
 }
 
 // Rename fails when Fail names it, and else reaches the fake.

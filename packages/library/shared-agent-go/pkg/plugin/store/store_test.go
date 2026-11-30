@@ -46,15 +46,28 @@ func TestAnEmptyStoreHasAnEmptyLockAndRegistry(t *testing.T) {
 	}
 }
 
+func TestUpdateRequiresTheWriterLock(t *testing.T) {
+	s, _ := New(oshosttest.Faulty{Fake: oshosttest.New(), Fail: oshosttest.FailOn("lock")}, "/s")
+	err := s.Update(func(Edit) error {
+		t.Fatal("update entered without the writer lock")
+		return nil
+	})
+	if !errors.Is(err, oshosttest.ErrInjected) {
+		t.Fatalf("Update error = %v", err)
+	}
+}
+
 func TestLockAndRegistryRoundTripThroughTheDisk(t *testing.T) {
 	host := oshosttest.New()
 	store, _ := New(host, "/s")
 	digest := artifact.Tree{{Path: "a"}}.Digest()
 	lock := plugin.EmptyLock().With(plugin.Locked{Name: "a", Version: "1", Source: "/x", Digest: digest})
-	if err := store.SaveLock(lock); err != nil {
+	if err := store.Update(func(edit Edit) error { return edit.SaveLock(lock) }); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.SaveRegistry(plugin.EmptyRegistry().With(plugin.Source{Name: "m", Source: "/m"})); err != nil {
+	if err := store.Update(func(edit Edit) error {
+		return edit.SaveRegistry(plugin.EmptyRegistry().With(plugin.Source{Name: "m", Source: "/m"}))
+	}); err != nil {
 		t.Fatal(err)
 	}
 	got, err := store.Lock()
@@ -80,10 +93,10 @@ func TestACorruptLockOrRegistryFailsClosed(t *testing.T) {
 		t.Error("a corrupt registry passed")
 	}
 	bad := plugin.Lock{Version: 9}
-	if err := store.SaveLock(bad); err == nil {
+	if err := store.Update(func(edit Edit) error { return edit.SaveLock(bad) }); err == nil {
 		t.Error("an invalid lock was saved")
 	}
-	if err := store.SaveRegistry(plugin.Registry{Version: 9}); err == nil {
+	if err := store.Update(func(edit Edit) error { return edit.SaveRegistry(plugin.Registry{Version: 9}) }); err == nil {
 		t.Error("an invalid registry was saved")
 	}
 }
@@ -103,30 +116,32 @@ func TestWritesFailClosedOnEveryOperation(t *testing.T) {
 	tree := artifact.Tree{{Path: "a/run.sh", Executable: true, Content: []byte("x")}}
 	for _, op := range []string{"mkdir", "write", "rename"} {
 		store, _ := New(oshosttest.Faulty{Fake: oshosttest.New(), Fail: oshosttest.FailOn(op)}, "/s")
-		if err := store.SaveLock(plugin.EmptyLock()); !errors.Is(err, oshosttest.ErrInjected) {
+		if err := store.Update(func(edit Edit) error { return edit.SaveLock(plugin.EmptyLock()) }); !errors.Is(err, oshosttest.ErrInjected) {
 			t.Errorf("SaveLock with %s failing: %v", op, err)
 		}
-		if err := store.Put(tree); !errors.Is(err, oshosttest.ErrInjected) {
+		if err := store.Update(func(edit Edit) error { return edit.Put(tree) }); !errors.Is(err, oshosttest.ErrInjected) {
 			t.Errorf("Put with %s failing: %v", op, err)
 		}
 	}
 	store, _ := New(oshosttest.Faulty{Fake: oshosttest.New(), Fail: oshosttest.FailOn("removeall")}, "/s")
-	if err := store.Put(tree); !errors.Is(err, oshosttest.ErrInjected) {
+	if err := store.Update(func(edit Edit) error { return edit.Put(tree) }); !errors.Is(err, oshosttest.ErrInjected) {
 		t.Errorf("Put with removeall failing: %v", err)
 	}
-	if err := store.Delete(tree.Digest()); !errors.Is(err, oshosttest.ErrInjected) {
+	if err := store.Update(func(edit Edit) error { return edit.Delete(tree.Digest()) }); !errors.Is(err, oshosttest.ErrInjected) {
 		t.Errorf("Delete: %v", err)
 	}
-	// Only the nested directory of a file fails: the staging directory itself exists.
-	nested := oshosttest.Faulty{Fake: oshosttest.New(), Fail: func(op, p string) error {
-		if op == "mkdir" && strings.HasSuffix(p, "/a") {
-			return oshosttest.ErrInjected
+	staging := "/s/content/" + stagingPrefix + strings.TrimPrefix(tree.Digest(), artifact.DigestPrefix)
+	for _, directory := range []string{staging, staging + "/a"} {
+		faulty := oshosttest.Faulty{Fake: oshosttest.New(), Fail: func(op, p string) error {
+			if op == "mkdir" && p == directory {
+				return oshosttest.ErrInjected
+			}
+			return nil
+		}}
+		store, _ = New(faulty, "/s")
+		if err := store.Update(func(edit Edit) error { return edit.Put(tree) }); !errors.Is(err, oshosttest.ErrInjected) {
+			t.Errorf("Put with mkdir failing for %s: %v", directory, err)
 		}
-		return nil
-	}}
-	store, _ = New(nested, "/s")
-	if err := store.Put(tree); !errors.Is(err, oshosttest.ErrInjected) {
-		t.Errorf("Put with the nested mkdir failing: %v", err)
 	}
 }
 
@@ -137,10 +152,10 @@ func TestPutKeepsAnExistingTreeAndGetVerifiesTheDigest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := store.Put(tree); err != nil {
+	if err := store.Update(func(edit Edit) error { return edit.Put(tree) }); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.Put(tree); err != nil {
+	if err := store.Update(func(edit Edit) error { return edit.Put(tree) }); err != nil {
 		t.Fatalf("second Put: %v", err)
 	}
 	got, err := store.Get(tree.Digest())
@@ -158,7 +173,7 @@ func TestPutKeepsAnExistingTreeAndGetVerifiesTheDigest(t *testing.T) {
 	if _, err := store.Get(tree.Digest()); err == nil || !strings.Contains(err.Error(), "changed on disk") {
 		t.Errorf("tampered Get: %v", err)
 	}
-	if err := store.Delete(tree.Digest()); err != nil {
+	if err := store.Update(func(edit Edit) error { return edit.Delete(tree.Digest()) }); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := store.Get(tree.Digest()); !errors.Is(err, fs.ErrNotExist) {
@@ -231,10 +246,10 @@ func installed(t *testing.T) (*oshosttest.Fake, plugin.Locked) {
 		t.Fatal(err)
 	}
 	record := plugin.Locked{Name: "hello", Version: "1", Source: "/x", Digest: tree.Digest()}
-	if err := s.Put(tree); err != nil {
+	if err := s.Update(func(edit Edit) error { return edit.Put(tree) }); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SaveLock(plugin.EmptyLock().With(record)); err != nil {
+	if err := s.Update(func(edit Edit) error { return edit.SaveLock(plugin.EmptyLock().With(record)) }); err != nil {
 		t.Fatal(err)
 	}
 	return host, record

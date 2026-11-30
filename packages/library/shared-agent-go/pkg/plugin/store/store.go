@@ -8,6 +8,7 @@ package store
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"path"
 	"strings"
@@ -23,6 +24,7 @@ type Files interface {
 	Stat(path string) (fs.FileInfo, error)
 	WriteFile(path string, data []byte, perm fs.FileMode) error
 	MkdirAll(path string, perm fs.FileMode) error
+	LockFile(path string) (io.Closer, error)
 	Rename(oldPath, newPath string) error
 	RemoveAll(path string) error
 }
@@ -36,6 +38,7 @@ type Places interface {
 
 const (
 	lockFile         = "lock.json"
+	writerLock       = ".write.lock"
 	registryFile     = "marketplaces.json"
 	contentDirectory = "content"
 	stagingPrefix    = ".staging-"
@@ -91,6 +94,12 @@ type Store struct {
 	files Files
 }
 
+// Edit is a store mutation scoped to the callback of Update.
+type Edit struct {
+	Contents
+	writer Files
+}
+
 // New returns the store at dir, which must be absolute.
 func New(files Files, dir string) (Store, error) {
 	contents, err := NewContents(files, dir)
@@ -98,6 +107,20 @@ func New(files Files, dir string) (Store, error) {
 		return Store{}, err
 	}
 	return Store{Contents: contents, files: files}, nil
+}
+
+// Update serializes changes to the lock file, registry and content across
+// processes. Reads and dependency checks in change see the latest state.
+func (s Store) Update(change func(Edit) error) (err error) {
+	if err := s.files.MkdirAll(s.dir, 0o700); err != nil {
+		return err
+	}
+	guard, err := s.files.LockFile(path.Join(s.dir, writerLock))
+	if err != nil {
+		return fmt.Errorf("lock plugin store %s: %w", s.dir, err)
+	}
+	defer func() { err = errors.Join(err, guard.Close()) }()
+	return change(Edit{Contents: s.Contents, writer: s.files})
 }
 
 // Dir returns the directory of the store.
@@ -116,7 +139,7 @@ func (c Contents) Lock() (plugin.Lock, error) {
 }
 
 // SaveLock replaces the lock file.
-func (s Store) SaveLock(lock plugin.Lock) error {
+func (s Edit) SaveLock(lock plugin.Lock) error {
 	data, err := plugin.EncodeLock(lock)
 	if err != nil {
 		return err
@@ -137,7 +160,7 @@ func (c Contents) Registry() (plugin.Registry, error) {
 }
 
 // SaveRegistry replaces the marketplace registry.
-func (s Store) SaveRegistry(registry plugin.Registry) error {
+func (s Edit) SaveRegistry(registry plugin.Registry) error {
 	data, err := plugin.EncodeRegistry(registry)
 	if err != nil {
 		return err
@@ -147,15 +170,12 @@ func (s Store) SaveRegistry(registry plugin.Registry) error {
 
 // write replaces a file of the store through a rename, so a reader sees the old
 // file or the new one and never a part of it.
-func (s Store) write(name string, data []byte) error {
-	if err := s.files.MkdirAll(s.dir, 0o700); err != nil {
-		return err
-	}
+func (s Edit) write(name string, data []byte) error {
 	staged := path.Join(s.dir, name+".tmp")
-	if err := s.files.WriteFile(staged, data, 0o600); err != nil {
+	if err := s.writer.WriteFile(staged, data, 0o600); err != nil {
 		return err
 	}
-	return s.files.Rename(staged, path.Join(s.dir, name))
+	return s.writer.Rename(staged, path.Join(s.dir, name))
 }
 
 func (c Contents) contentDir(digest string) string {
@@ -165,33 +185,33 @@ func (c Contents) contentDir(digest string) string {
 // Put writes the tree below the directory of its digest. A tree that is already
 // there is kept. The files go into a staging directory first and move into place
 // in one rename.
-func (s Store) Put(tree artifact.Tree) error {
+func (s Edit) Put(tree artifact.Tree) error {
 	digest := tree.Digest()
 	target := s.contentDir(digest)
-	if _, err := s.files.Stat(target); err == nil {
+	if _, err := s.writer.Stat(target); err == nil {
 		return nil
 	}
 	staging := path.Join(path.Dir(target), stagingPrefix+path.Base(target))
-	if err := s.files.RemoveAll(staging); err != nil {
+	if err := s.writer.RemoveAll(staging); err != nil {
 		return err
 	}
-	if err := s.files.MkdirAll(staging, 0o700); err != nil {
+	if err := s.writer.MkdirAll(staging, 0o700); err != nil {
 		return err
 	}
 	for _, file := range tree {
 		full := path.Join(staging, file.Path)
-		if err := s.files.MkdirAll(path.Dir(full), 0o700); err != nil {
+		if err := s.writer.MkdirAll(path.Dir(full), 0o700); err != nil {
 			return err
 		}
 		perm := fs.FileMode(0o644)
 		if file.Executable {
 			perm = 0o755
 		}
-		if err := s.files.WriteFile(full, file.Content, perm); err != nil {
+		if err := s.writer.WriteFile(full, file.Content, perm); err != nil {
 			return err
 		}
 	}
-	return s.files.Rename(staging, target)
+	return s.writer.Rename(staging, target)
 }
 
 // Get reads the tree stored for digest and fails closed when the files on disk no
@@ -208,7 +228,7 @@ func (c Contents) Get(digest string) (artifact.Tree, error) {
 }
 
 // Delete removes the tree stored for digest.
-func (s Store) Delete(digest string) error { return s.files.RemoveAll(s.contentDir(digest)) }
+func (s Edit) Delete(digest string) error { return s.writer.RemoveAll(s.contentDir(digest)) }
 
 // Tree returns the stored files of an installed plugin, checked against the
 // digest its lock record holds. It authorizes nothing: a caller that only reads

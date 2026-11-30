@@ -18,21 +18,22 @@ import (
 // Service installs, lists and removes plugins and marketplaces of one store.
 type Service struct {
 	Store   store.Store
-	Files   store.Files
+	Files   source.Files
 	Origins origin.Registry
 }
 
 // Fetched is a plugin fetched from its source and not yet installed. The caller
 // shows it to the user, who then approves its digest.
 type Fetched struct {
-	Manifest     plugin.Manifest
-	Capabilities []plugin.Capability
-	Digest       string
-	FileCount    int
-	Source       string
-	Marketplace  string
-	Resolved     string
-	tree         artifact.Tree
+	Manifest          plugin.Manifest
+	Capabilities      []plugin.Capability
+	Digest            string
+	FileCount         int
+	Source            string
+	Marketplace       string
+	Resolved          string
+	tree              artifact.Tree
+	marketplaceSource string
 }
 
 // splitListed separates name@marketplace. A spec whose parts are not both
@@ -100,6 +101,7 @@ func (s Service) fetchListed(name, marketplace string) (Fetched, error) {
 	if fetched.Manifest.Name != name {
 		return Fetched{}, fmt.Errorf("marketplace %q lists %q, but the plugin names itself %q", marketplace, name, fetched.Manifest.Name)
 	}
+	fetched.marketplaceSource = registered.Source
 	return fetched, nil
 }
 
@@ -155,7 +157,27 @@ func (s Service) Commit(fetched Fetched, allow []plugin.Capability) (plugin.Lock
 	if err := plugin.Authorize(fetched.Capabilities, allow); err != nil {
 		return plugin.Locked{}, err
 	}
-	lock, err := s.Store.Lock()
+	var installed plugin.Locked
+	err := s.Store.Update(func(edit store.Edit) error {
+		var err error
+		installed, err = installFetched(edit, fetched)
+		return err
+	})
+	return installed, err
+}
+
+func installFetched(edit store.Edit, fetched Fetched) (plugin.Locked, error) {
+	if fetched.Marketplace != "" {
+		registry, err := edit.Registry()
+		if err != nil {
+			return plugin.Locked{}, err
+		}
+		registered, ok := registry.Find(fetched.Marketplace)
+		if !ok || registered.Source != fetched.marketplaceSource {
+			return plugin.Locked{}, fmt.Errorf("marketplace %q changed since the plugin was fetched", fetched.Marketplace)
+		}
+	}
+	lock, err := edit.Lock()
 	if err != nil {
 		return plugin.Locked{}, err
 	}
@@ -175,27 +197,27 @@ func (s Service) Commit(fetched Fetched, allow []plugin.Capability) (plugin.Lock
 		Dependencies: fetched.Manifest.Dependencies,
 	}
 	previous, replaced := lock.Find(record.Name)
-	if err := s.Store.Put(fetched.tree); err != nil {
+	if err := edit.Put(fetched.tree); err != nil {
 		return plugin.Locked{}, err
 	}
 	next := lock.With(record)
-	if err := s.Store.SaveLock(next); err != nil {
+	if err := edit.SaveLock(next); err != nil {
 		return plugin.Locked{}, err
 	}
 	if replaced && previous.Digest != record.Digest {
-		return record, s.collect(next, previous.Digest)
+		return record, collect(edit, next, previous.Digest)
 	}
 	return record, nil
 }
 
 // collect removes the stored files of digest when no plugin of lock uses them.
-func (s Service) collect(lock plugin.Lock, digest string) error {
+func collect(edit store.Edit, lock plugin.Lock, digest string) error {
 	for _, record := range lock.Plugins {
 		if record.Digest == digest {
 			return nil
 		}
 	}
-	return s.Store.Delete(digest)
+	return edit.Delete(digest)
 }
 
 // List returns the installed plugins.
@@ -209,22 +231,24 @@ func (s Service) List() ([]plugin.Locked, error) {
 
 // Remove uninstalls a plugin. It fails closed while another plugin depends on it.
 func (s Service) Remove(name string) error {
-	lock, err := s.Store.Lock()
-	if err != nil {
-		return err
-	}
-	record, ok := lock.Find(name)
-	if !ok {
-		return fmt.Errorf("plugin %q is not installed", name)
-	}
-	if dependents := lock.Dependents(name); len(dependents) > 0 {
-		return fmt.Errorf("plugin %q is a dependency of %s; remove those first", name, strings.Join(dependents, ", "))
-	}
-	next, _ := lock.Without(name)
-	if err := s.Store.SaveLock(next); err != nil {
-		return err
-	}
-	return s.collect(next, record.Digest)
+	return s.Store.Update(func(edit store.Edit) error {
+		lock, err := edit.Lock()
+		if err != nil {
+			return err
+		}
+		record, ok := lock.Find(name)
+		if !ok {
+			return fmt.Errorf("plugin %q is not installed", name)
+		}
+		if dependents := lock.Dependents(name); len(dependents) > 0 {
+			return fmt.Errorf("plugin %q is a dependency of %s; remove those first", name, strings.Join(dependents, ", "))
+		}
+		next, _ := lock.Without(name)
+		if err := edit.SaveLock(next); err != nil {
+			return err
+		}
+		return collect(edit, next, record.Digest)
+	})
 }
 
 // Load returns the artifacts of the named plugins and of their dependencies. It
@@ -288,12 +312,14 @@ func (s Service) AddMarketplace(spec string) (plugin.Source, plugin.Marketplace,
 		return plugin.Source{}, plugin.Marketplace{}, err
 	}
 	defer checkout.Release()
-	registry, err := s.Store.Registry()
-	if err != nil {
-		return plugin.Source{}, plugin.Marketplace{}, err
-	}
 	registered := plugin.Source{Name: listing.Name, Source: checkout.Source}
-	if err := s.Store.SaveRegistry(registry.With(registered)); err != nil {
+	if err := s.Store.Update(func(edit store.Edit) error {
+		registry, err := edit.Registry()
+		if err != nil {
+			return err
+		}
+		return edit.SaveRegistry(registry.With(registered))
+	}); err != nil {
 		return plugin.Source{}, plugin.Marketplace{}, err
 	}
 	return registered, listing, nil
@@ -329,28 +355,30 @@ func (s Service) Browse(name string) (plugin.Marketplace, error) {
 // RemoveMarketplace unregisters a marketplace. It fails closed while an installed
 // plugin came from it.
 func (s Service) RemoveMarketplace(name string) error {
-	registry, err := s.Store.Registry()
-	if err != nil {
-		return err
-	}
-	next, ok := registry.Without(name)
-	if !ok {
-		return fmt.Errorf("marketplace %q is not registered", name)
-	}
-	lock, err := s.Store.Lock()
-	if err != nil {
-		return err
-	}
-	var installed []string
-	for _, record := range lock.Plugins {
-		if record.Marketplace == name {
-			installed = append(installed, record.Name)
+	return s.Store.Update(func(edit store.Edit) error {
+		registry, err := edit.Registry()
+		if err != nil {
+			return err
 		}
-	}
-	if len(installed) > 0 {
-		return fmt.Errorf("marketplace %q is the source of %s; remove those plugins first", name, strings.Join(installed, ", "))
-	}
-	return s.Store.SaveRegistry(next)
+		next, ok := registry.Without(name)
+		if !ok {
+			return fmt.Errorf("marketplace %q is not registered", name)
+		}
+		lock, err := edit.Lock()
+		if err != nil {
+			return err
+		}
+		var installed []string
+		for _, record := range lock.Plugins {
+			if record.Marketplace == name {
+				installed = append(installed, record.Name)
+			}
+		}
+		if len(installed) > 0 {
+			return fmt.Errorf("marketplace %q is the source of %s; remove those plugins first", name, strings.Join(installed, ", "))
+		}
+		return edit.SaveRegistry(next)
+	})
 }
 
 func capabilityNames(capabilities []plugin.Capability) []string {

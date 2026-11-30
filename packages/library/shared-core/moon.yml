@@ -37,4 +37,5 @@ tags:
   - npm
   - scripts
   - typescript
+  - typescript-integration
 layer: library

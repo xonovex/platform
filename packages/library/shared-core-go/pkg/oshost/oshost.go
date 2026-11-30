@@ -174,6 +174,9 @@ func (System) ReadDir(path string) ([]fs.DirEntry, error) { return os.ReadDir(pa
 // ReadFile returns the content of the file at path.
 func (System) ReadFile(path string) ([]byte, error) { return os.ReadFile(path) }
 
+// OpenRead opens a file for streaming reads.
+func (System) OpenRead(path string) (io.ReadCloser, error) { return os.Open(path) }
+
 // ReadPrefix returns at most limit bytes from the start of the file at path, so
 // a caller can read the header of a large executable without reading all of it.
 func (System) ReadPrefix(path string, limit int) (data []byte, err error) {

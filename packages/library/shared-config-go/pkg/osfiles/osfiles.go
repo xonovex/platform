@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/discover"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 )
 
 // Files reads and writes the real disk.
@@ -19,6 +20,14 @@ type Files struct{}
 
 // ReadFile returns the content of a file.
 func (Files) ReadFile(path string) ([]byte, error) { return os.ReadFile(path) }
+
+// LockFile makes the ledger directory available on its first mutation.
+func (Files) LockFile(path string) (io.Closer, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, err
+	}
+	return (oshost.System{}).LockFile(path)
+}
 
 // Stat describes a path, following a symbolic link.
 func (Files) Stat(path string) (discover.Info, error) {

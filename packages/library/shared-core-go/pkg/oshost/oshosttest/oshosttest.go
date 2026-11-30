@@ -4,6 +4,7 @@
 package oshosttest
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -104,6 +105,22 @@ type Fake struct {
 
 	netMu     sync.Mutex
 	listeners map[string]*MemListener
+	fileLocks sync.Map
+}
+
+type fileLock struct{ *sync.Mutex }
+
+func (l fileLock) Close() error {
+	l.Unlock()
+	return nil
+}
+
+// LockFile shares a per-path lock with all users of the fake.
+func (f *Fake) LockFile(p string) (io.Closer, error) {
+	value, _ := f.fileLocks.LoadOrStore(path.Clean(p), &sync.Mutex{})
+	lock := fileLock{value.(*sync.Mutex)}
+	lock.Lock()
+	return lock, nil
 }
 
 // New returns a Linux Fake with an empty root directory, uid and gid 1000, 4
@@ -297,6 +314,15 @@ func (f *Fake) ReadFile(p string) ([]byte, error) {
 		return nil, &fs.PathError{Op: "read", Path: p, Err: fmt.Errorf("is a directory")}
 	}
 	return append([]byte(nil), e.data...), nil
+}
+
+// OpenRead streams a copy of the in-memory file.
+func (f *Fake) OpenRead(p string) (io.ReadCloser, error) {
+	data, err := f.ReadFile(p)
+	if err != nil {
+		return nil, err
+	}
+	return io.NopCloser(bytes.NewReader(data)), nil
 }
 
 // ReadPrefix returns at most limit bytes from the start of the file p.

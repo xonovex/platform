@@ -10,9 +10,10 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"hash"
+	"io"
 	iofs "io/fs"
 	"path/filepath"
-	"strings"
 	"time"
 )
 
@@ -22,6 +23,7 @@ const Interval = time.Second
 // Files is the part of the host the detector reads.
 type Files interface {
 	ReadDir(path string) ([]iofs.DirEntry, error)
+	OpenRead(path string) (io.ReadCloser, error)
 }
 
 // Detector polls the tree under the root of each Detect call.
@@ -49,24 +51,22 @@ func (d Detector) Detect(ctx context.Context, root string, changed func()) error
 	}
 }
 
-// fingerprint is a digest of the path, type, size and modification time of
-// every entry under root, without following links. A rename that replaces a
-// file changes its modification time or size, and a new directory adds its
-// entries.
+// fingerprint includes file contents because an edit can preserve both size
+// and modification time.
 func (d Detector) fingerprint(root string) [sha256.Size]byte {
-	var listing strings.Builder
-	d.walk(&listing, root, "")
-	return sha256.Sum256([]byte(listing.String()))
+	listing := sha256.New()
+	d.walk(listing, root, "")
+	return [sha256.Size]byte(listing.Sum(nil))
 }
 
-func (d Detector) walk(listing *strings.Builder, root, relative string) {
+func (d Detector) walk(listing hash.Hash, root, relative string) {
 	entries, err := d.Files.ReadDir(filepath.Join(root, relative))
 	if errors.Is(err, iofs.ErrNotExist) {
-		fmt.Fprintf(listing, "%q missing\n", relative)
+		_, _ = fmt.Fprintf(listing, "%q missing\n", relative)
 		return
 	}
 	if err != nil {
-		fmt.Fprintf(listing, "%q unreadable %v\n", relative, err)
+		_, _ = fmt.Fprintf(listing, "%q unreadable %v\n", relative, err)
 		return
 	}
 	for _, entry := range entries {
@@ -77,9 +77,30 @@ func (d Detector) walk(listing *strings.Builder, root, relative string) {
 			continue
 		}
 		name := filepath.Join(relative, entry.Name())
-		fmt.Fprintf(listing, "%q %v %d %d\n", name, info.Mode().Type(), info.Size(), info.ModTime().UnixNano())
+		_, _ = fmt.Fprintf(listing, "%q %v %d %d\n", name, info.Mode().Type(), info.Size(), info.ModTime().UnixNano())
 		if entry.IsDir() {
 			d.walk(listing, root, name)
 		}
+		if info.Mode().IsRegular() {
+			digest, err := d.content(filepath.Join(root, name))
+			if err != nil {
+				_, _ = fmt.Fprintf(listing, "unreadable %q\n", err.Error())
+			} else {
+				_, _ = fmt.Fprintf(listing, "%x\n", digest)
+			}
+		}
 	}
+}
+
+func (d Detector) content(path string) (digest []byte, err error) {
+	file, err := d.Files.OpenRead(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, file.Close()) }()
+	hash := sha256.New()
+	if _, err := io.Copy(hash, file); err != nil {
+		return nil, err
+	}
+	return hash.Sum(nil), nil
 }

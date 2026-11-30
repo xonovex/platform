@@ -7,6 +7,13 @@ import (
 
 func fileOperations(f Faulty) map[string]func() error {
 	return map[string]func() error{
+		"lock": func() error {
+			lock, err := f.LockFile("/d/lock")
+			if err != nil {
+				return err
+			}
+			return lock.Close()
+		},
 		"lstat":     func() error { _, err := f.Lstat("/d/a"); return err },
 		"readdir":   func() error { _, err := f.ReadDir("/d"); return err },
 		"read":      func() error { _, err := f.ReadFile("/d/a"); return err },

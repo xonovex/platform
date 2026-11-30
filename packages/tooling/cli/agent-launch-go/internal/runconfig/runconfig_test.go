@@ -349,6 +349,9 @@ func TestFilesWriteThroughARenameAndReportEachFailure(t *testing.T) {
 			t.Errorf("WriteFile() with a failing %s = %v", step, err)
 		}
 	}
+	if _, err := (Files{Host: failing{Fake: oshosttest.New(), step: "mkdir"}}).LockFile("/state/trust.json.lock"); err == nil || !strings.Contains(err.Error(), "mkdir") {
+		t.Errorf("LockFile() with a failing mkdir = %v", err)
+	}
 	if _, err := (Files{Host: host}).Stat("/missing"); err == nil {
 		t.Error("Stat() found a missing file")
 	}

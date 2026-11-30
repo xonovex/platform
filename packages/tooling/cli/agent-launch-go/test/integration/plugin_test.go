@@ -4,11 +4,17 @@
 package integration
 
 import (
+	"bytes"
+	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 )
 
 // pluginEnvironment runs the binary with a private home and store.
@@ -58,6 +64,96 @@ func digestOf(t *testing.T, output string) string {
 		t.Fatalf("no digest in %q", output)
 	}
 	return strings.Fields(after)[0]
+}
+
+func TestConcurrentPluginInstallsKeepBothPluginsAndApprovals(t *testing.T) {
+	env := newPluginEnvironment(t)
+	names := []string{"alpha", "beta"}
+	digests := make([]string, len(names))
+	sources := make([]string, len(names))
+	for i, name := range names {
+		sources[i] = filepath.Join(env.home, name)
+		writeFile(t, filepath.Join(sources[i], "plugin.json"), `{"name":"`+name+`","version":"1.0.0"}`, 0o644)
+		output, err := env.run("plugin", "install", sources[i], "--store", env.store)
+		if err == nil {
+			t.Fatalf("preview installed %s", name)
+		}
+		digests[i] = digestOf(t, output)
+	}
+
+	if err := os.MkdirAll(env.store, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	guard, err := (oshost.System{}).LockFile(filepath.Join(env.store, ".write.lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if guard != nil {
+			_ = guard.Close()
+		}
+	}()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	type install struct {
+		command *exec.Cmd
+		output  *bytes.Buffer
+	}
+	installs := make([]install, len(names))
+	for i, source := range sources {
+		command := exec.CommandContext(ctx, testBinary(t), "plugin", "install", source,
+			"--store", env.store, "--approve-config-digest", digests[i])
+		command.Env = isolatedEnv(env.home)
+		var output bytes.Buffer
+		command.Stdout, command.Stderr = &output, &output
+		if err := command.Start(); err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if command.ProcessState == nil {
+				cancel()
+				_ = command.Wait()
+			}
+		}()
+		installs[i] = install{command: command, output: &output}
+	}
+	ledger := filepath.Join(env.home, "state", "agentic", "trust.json")
+	for {
+		data, err := os.ReadFile(ledger)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			t.Fatal(err)
+		}
+		if bytes.Contains(data, []byte(digests[0])) && bytes.Contains(data, []byte(digests[1])) {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatalf("the ledger did not record both approvals: %s", data)
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	if _, err := os.Stat(filepath.Join(env.store, "lock.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("the store changed while its writer lock was held: %v", err)
+	}
+	if err := guard.Close(); err != nil {
+		t.Fatal(err)
+	}
+	guard = nil
+	for _, install := range installs {
+		if err := install.command.Wait(); err != nil {
+			t.Fatalf("install: %v\n%s", err, install.output)
+		}
+	}
+	output, err := env.run("plugin", "list", "--store", env.store)
+	if err != nil {
+		t.Fatal(err, output)
+	}
+	for i, name := range names {
+		if !strings.Contains(output, name+" 1.0.0 "+digests[i]) {
+			t.Errorf("missing installed plugin %s: %s", name, output)
+		}
+	}
 }
 
 func TestPluginLifecycleOnADisk(t *testing.T) {

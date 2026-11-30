@@ -2,6 +2,7 @@ package trust_test
 
 import (
 	"errors"
+	"io"
 	"strings"
 	"testing"
 
@@ -155,6 +156,9 @@ func TestLedgerFaultsSurface(t *testing.T) {
 	if err := (trust.Ledger{Store: failingStore{read: true}, StateDir: stateDir}).Approve(trust.Approval{Digest: doc.Digest}); !errors.Is(err, errBoom) {
 		t.Fatalf("write fault = %v", err)
 	}
+	if err := (trust.Ledger{Store: failingStore{lock: true}, StateDir: stateDir}).Approve(trust.Approval{Digest: doc.Digest}); !errors.Is(err, errBoom) {
+		t.Fatalf("lock fault = %v", err)
+	}
 	l, _ := ledger(nil)
 	if err := l.Approve(trust.Approval{Digest: "sha256:1"}); err == nil {
 		t.Fatal("a malformed digest must not be approved")
@@ -201,6 +205,14 @@ func TestApproveKeepsOneSortedRecordPerDigest(t *testing.T) {
 type failingStore struct {
 	read bool
 	held string
+	lock bool
+}
+
+func (s failingStore) LockFile(string) (io.Closer, error) {
+	if s.lock {
+		return nil, errBoom
+	}
+	return io.NopCloser(strings.NewReader("")), nil
 }
 
 func (s failingStore) ReadFile(string) ([]byte, error) {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	iofs "io/fs"
 	"path/filepath"
 	"regexp"
@@ -24,6 +25,7 @@ var sha256Digest = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 type Store interface {
 	ReadFile(path string) ([]byte, error)
 	WriteFile(path string, data []byte) error
+	LockFile(path string) (io.Closer, error)
 }
 
 // Ledger keeps the approvals in one JSON file in the state directory.
@@ -75,18 +77,16 @@ func (l Ledger) Approve(approval Approval) error {
 	if err != nil {
 		return err
 	}
-	approvals, err := read(l.Store, path)
-	if err != nil {
-		return err
-	}
-	for _, existing := range approvals {
-		if existing.Digest == approval.Digest {
-			return nil
+	return l.update(path, func(approvals []Approval) error {
+		for _, existing := range approvals {
+			if existing.Digest == approval.Digest {
+				return nil
+			}
 		}
-	}
-	approvals = append(approvals, approval)
-	sort.Slice(approvals, func(i, j int) bool { return approvals[i].Digest < approvals[j].Digest })
-	return write(l.Store, path, approvals)
+		approvals = append(approvals, approval)
+		sort.Slice(approvals, func(i, j int) bool { return approvals[i].Digest < approvals[j].Digest })
+		return write(l.Store, path, approvals)
+	})
 }
 
 // Revoke removes the approval of the digest and reports whether the ledger
@@ -96,20 +96,34 @@ func (l Ledger) Revoke(digest string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	var removed bool
+	err = l.update(path, func(approvals []Approval) error {
+		kept := make([]Approval, 0, len(approvals))
+		for _, approval := range approvals {
+			if approval.Digest != digest {
+				kept = append(kept, approval)
+			}
+		}
+		removed = len(kept) != len(approvals)
+		if !removed {
+			return nil
+		}
+		return write(l.Store, path, kept)
+	})
+	return removed, err
+}
+
+func (l Ledger) update(path string, change func([]Approval) error) (err error) {
+	lock, err := l.Store.LockFile(path + ".lock")
+	if err != nil {
+		return fmt.Errorf("lock the approval ledger %s: %w", path, err)
+	}
+	defer func() { err = errors.Join(err, lock.Close()) }()
 	approvals, err := read(l.Store, path)
 	if err != nil {
-		return false, err
+		return err
 	}
-	kept := make([]Approval, 0, len(approvals))
-	for _, approval := range approvals {
-		if approval.Digest != digest {
-			kept = append(kept, approval)
-		}
-	}
-	if len(kept) == len(approvals) {
-		return false, nil
-	}
-	return true, write(l.Store, path, kept)
+	return change(approvals)
 }
 
 func write(store Store, path string, approvals []Approval) error {

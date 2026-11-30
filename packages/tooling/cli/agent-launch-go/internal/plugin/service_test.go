@@ -97,7 +97,7 @@ func TestACapabilityNeedsAGrantAtInstallAndAtLoad(t *testing.T) {
 
 	record.Grants = nil
 	lock, _ := f.service.Store.Lock()
-	if err := f.service.Store.SaveLock(lock.With(record)); err != nil {
+	if err := f.service.Store.Update(func(edit store.Edit) error { return edit.SaveLock(lock.With(record)) }); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := f.service.Load([]string{"hello"}); err == nil || !strings.Contains(err.Error(), "carries hooks") {
@@ -121,7 +121,7 @@ func TestLoadFailsClosedOnTamperedOrMismatchedFiles(t *testing.T) {
 	other := install(t, g, "/src/hello")
 	other.Name = "renamed"
 	lock, _ := g.service.Store.Lock()
-	if err := g.service.Store.SaveLock(lock.With(other)); err != nil {
+	if err := g.service.Store.Update(func(edit store.Edit) error { return edit.SaveLock(lock.With(other)) }); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := g.service.Load([]string{"renamed"}); err == nil || !strings.Contains(err.Error(), `name the plugin "hello"`) {
@@ -196,7 +196,7 @@ func TestReplacingAPluginKeepsFilesAnotherPluginStillUses(t *testing.T) {
 	lock, _ := f.service.Store.Lock()
 	shared := old
 	shared.Name = "sibling"
-	if err := f.service.Store.SaveLock(lock.With(shared)); err != nil {
+	if err := f.service.Store.Update(func(edit store.Edit) error { return edit.SaveLock(lock.With(shared)) }); err != nil {
 		t.Fatal(err)
 	}
 	f.host.AddFile("/src/hello/skills/greet/extra.md", "new", 0o644)
@@ -362,7 +362,7 @@ func TestEveryFailureOfTheMachineStopsTheCommand(t *testing.T) {
 		"add marketplace": func(f fixture) error { _, _, err := f.service.AddMarketplace("/market"); return err },
 	}
 	for name, step := range steps {
-		for _, op := range []string{"lstat", "readdir", "read", "write", "mkdir", "rename", "removeall"} {
+		for _, op := range []string{"lstat", "readdir", "read", "write", "mkdir", "lock", "rename", "removeall"} {
 			f := newFixture(t, func(host *oshosttest.Fake) store.Files {
 				return oshosttest.Faulty{Fake: host, Fail: oshosttest.FailOn(op)}
 			})
@@ -374,6 +374,27 @@ func TestEveryFailureOfTheMachineStopsTheCommand(t *testing.T) {
 				t.Errorf("%s with %s failing: %v", name, op, err)
 			}
 		}
+	}
+}
+
+func TestInstallRequiresTheMarketplaceItFetchedFrom(t *testing.T) {
+	f := newFixture(t, nil)
+	if _, _, err := f.service.AddMarketplace("/market"); err != nil {
+		t.Fatal(err)
+	}
+	fetched, err := f.service.Fetch("hello@main")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.service.RemoveMarketplace("main"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.service.Commit(fetched, nil); err == nil || !strings.Contains(err.Error(), "changed since") {
+		t.Fatalf("Commit error = %v", err)
+	}
+	f.host.AddFile(storeDir+"/marketplaces.json", "{", 0o600)
+	if _, err := f.service.Commit(fetched, nil); err == nil {
+		t.Fatal("installed a plugin with an unreadable marketplace registry")
 	}
 }
 
@@ -461,12 +482,12 @@ func TestFailuresOfASingleStepStopTheCommand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := i.service.Store.Put(tree); err != nil {
+	if err := i.service.Store.Update(func(edit store.Edit) error { return edit.Put(tree) }); err != nil {
 		t.Fatal(err)
 	}
 	record.Name, record.Digest = "bare", tree.Digest()
 	lock, _ := i.service.Store.Lock()
-	if err := i.service.Store.SaveLock(lock.With(record)); err != nil {
+	if err := i.service.Store.Update(func(edit store.Edit) error { return edit.SaveLock(lock.With(record)) }); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := i.service.Load([]string{"bare"}); err == nil {

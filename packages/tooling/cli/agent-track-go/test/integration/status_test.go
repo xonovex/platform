@@ -47,11 +47,11 @@ func installWorkflowPlugin(t *testing.T, dir string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := plugins.Put(tree); err != nil {
+	if err := plugins.Update(func(edit store.Edit) error { return edit.Put(tree) }); err != nil {
 		t.Fatal(err)
 	}
 	record := plugin.Locked{Name: workflow.DefaultPlugin, Version: "0.0.0", Source: workflowPlugin(t), Digest: tree.Digest()}
-	if err := plugins.SaveLock(plugin.EmptyLock().With(record)); err != nil {
+	if err := plugins.Update(func(edit store.Edit) error { return edit.SaveLock(plugin.EmptyLock().With(record)) }); err != nil {
 		t.Fatal(err)
 	}
 }

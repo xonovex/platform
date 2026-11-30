@@ -3,10 +3,13 @@ package polling
 import (
 	"context"
 	"errors"
+	"io"
 	iofs "io/fs"
 	"path"
 	"sort"
+	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-track-go/internal/workflow/change"
@@ -22,7 +25,9 @@ type node struct {
 	dir, link, gone bool
 	size            int64
 	at              time.Time
+	content         string
 	err             error
+	readErr         error
 }
 
 // tree is an in-memory directory tree keyed by slash-separated paths.
@@ -34,11 +39,22 @@ var at = time.Date(2026, time.November, 26, 9, 0, 0, 0, time.UTC)
 func bundle() tree {
 	return tree{
 		"/b":              {dir: true, at: at},
-		"/b/plan.md":      {size: 10, at: at},
+		"/b/plan.md":      {size: 10, at: at, content: "first plan"},
 		"/b/work":         {dir: true, at: at},
 		"/b/work/item.md": {size: 20, at: at},
 		"/b/linked":       {link: true, at: at},
 	}
+}
+
+func (t tree) OpenRead(p string) (io.ReadCloser, error) {
+	n := t[p]
+	if n.err != nil {
+		return nil, n.err
+	}
+	if n.readErr != nil {
+		return io.NopCloser(iotest.ErrReader(n.readErr)), nil
+	}
+	return io.NopCloser(strings.NewReader(n.content)), nil
 }
 
 func (t tree) ReadDir(p string) ([]iofs.DirEntry, error) {
@@ -171,6 +187,15 @@ func TestEachKindOfChangeIsReportedOnce(t *testing.T) {
 		},
 		"a file replaced by a rename with the same size": func(t tree) {
 			t["/b/plan.md"] = &node{size: 10, at: at.Add(time.Millisecond)}
+		},
+		"an edit that keeps the size and modification time": func(t tree) {
+			t["/b/plan.md"].content = "revised it"
+		},
+		"a file that cannot be opened": func(t tree) {
+			t["/b/plan.md"].err = iofs.ErrPermission
+		},
+		"a file that cannot be read": func(t tree) {
+			t["/b/plan.md"].readErr = iofs.ErrPermission
 		},
 		"a file that grows":    func(t tree) { t["/b/work/item.md"].size++ },
 		"a removed file":       func(t tree) { delete(t, "/b/work/item.md") },

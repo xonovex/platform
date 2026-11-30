@@ -72,6 +72,19 @@ func TestFilesAndDirectories(t *testing.T) {
 	if err != nil || string(data) != "data" {
 		t.Errorf("ReadFile() = %q, %v", data, err)
 	}
+	file, err := f.OpenRead("/a/b/file")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data, err := io.ReadAll(file); err != nil || string(data) != "data" {
+		t.Errorf("OpenRead() = %q, %v", data, err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.OpenRead("/missing"); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("OpenRead(missing) = %v", err)
+	}
 	if _, err := f.ReadFile("/a/b"); err == nil {
 		t.Error("ReadFile(dir) error = nil")
 	}

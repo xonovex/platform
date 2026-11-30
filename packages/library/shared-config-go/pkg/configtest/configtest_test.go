@@ -11,6 +11,13 @@ import (
 
 func TestFiles(t *testing.T) {
 	files := configtest.NewFiles(map[string]string{"/a/b/c.json": "x", "/empty": ""})
+	lock, err := files.LockFile("/a/lock")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := lock.Close(); err != nil {
+		t.Fatal(err)
+	}
 	if data, err := files.ReadFile("/a/b/c.json"); err != nil || string(data) != "x" {
 		t.Fatalf("ReadFile = %q, %v", data, err)
 	}

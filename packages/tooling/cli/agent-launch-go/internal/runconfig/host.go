@@ -1,6 +1,7 @@
 package runconfig
 
 import (
+	"io"
 	"io/fs"
 	"path/filepath"
 
@@ -17,6 +18,7 @@ type Host interface {
 	ReadDir(path string) ([]fs.DirEntry, error)
 	WriteFile(path string, data []byte, perm fs.FileMode) error
 	MkdirAll(path string, perm fs.FileMode) error
+	LockFile(path string) (io.Closer, error)
 	Rename(oldPath, newPath string) error
 	Getenv(key string) string
 	Getwd() (string, error)
@@ -66,6 +68,14 @@ func (f Files) WriteFile(path string, data []byte) error {
 		return err
 	}
 	return f.Host.Rename(staged, path)
+}
+
+// LockFile makes the ledger directory available on its first mutation.
+func (f Files) LockFile(path string) (io.Closer, error) {
+	if err := f.Host.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, err
+	}
+	return f.Host.LockFile(path)
 }
 
 // Places names the directories of the layers from the facts of the host.
