@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/agents"
+	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/completion"
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/discover"
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/trust"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
@@ -83,6 +84,6 @@ func NewRootCommand(deps Dependencies) *cobra.Command {
 	root.SetOut(deps.Out)
 	root.SetErr(deps.Err)
 	root.AddCommand(newProtocolCommands(deps)...)
-	root.AddCommand(newBaselineCommand(deps), newCostCommand(deps), newMigrateCommand(deps), newConfigCommand(deps), newCompletionCommand(), newEgressBridgeCommand(deps.Bridge))
+	root.AddCommand(newBaselineCommand(deps), newCostCommand(deps), newMigrateCommand(deps), newConfigCommand(deps), completion.New(Name), newEgressBridgeCommand(deps.Bridge))
 	return root
 }

@@ -76,6 +76,7 @@ var libraries = map[string][]string{
 	"internal/audit":    {"shared-contract-go/pkg/findings", "shared-contract-go/pkg/fs", "shared-contract-go/pkg/sources"},
 	"internal/catalogs": {"shared-contract-go/pkg/discovery", "shared-contract-go/pkg/fs", "shared-contract-go/pkg/sources"},
 	"internal/cmd": {
+		"shared-cli-go/pkg/completion",
 		"shared-config-go/pkg/discover", "shared-config-go/pkg/explain", "shared-config-go/pkg/merge",
 		"shared-config-go/pkg/resolve", "shared-config-go/pkg/section/audit", "shared-config-go/pkg/spec",
 		"shared-contract-go/pkg/findings", "shared-contract-go/pkg/fs", "shared-contract-go/pkg/jsonschema",

@@ -9,6 +9,7 @@ tags:
 dependsOn:
   - asset-brand
   - shared-agent-go
+  - shared-cli-go
   - shared-config-go
   - shared-contract-go
   - shared-core-go

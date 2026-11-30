@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/jsonout"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/record"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/launch"
 )
@@ -68,7 +69,7 @@ func writeRunList(out io.Writer, records []record.Record, asJSON bool) error {
 		if records == nil {
 			records = []record.Record{}
 		}
-		return writeJSON(out, records)
+		return jsonout.Write(out, records)
 	}
 	if len(records) == 0 {
 		_, err := fmt.Fprintln(out, "No runs recorded.")

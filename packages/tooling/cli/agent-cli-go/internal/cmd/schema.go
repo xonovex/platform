@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"sort"
@@ -41,15 +40,6 @@ func schemaNames() []string {
 	}
 	sort.Strings(names)
 	return names
-}
-
-func writeJSON(out io.Writer, value any) error {
-	data, err := json.MarshalIndent(value, "", "  ")
-	if err != nil {
-		return fmt.Errorf("encode JSON: %w", err)
-	}
-	_, err = fmt.Fprintf(out, "%s\n", data)
-	return err
 }
 
 // newSchemaCommand builds `agent-cli schema`: it prints a JSON Schema, so an

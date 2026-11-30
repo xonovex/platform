@@ -11,6 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/completion"
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/discover"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/jsonschema"
@@ -65,6 +66,6 @@ func NewRootCommand(deps Dependencies) *cobra.Command {
 	}
 	root.SetOut(deps.Out)
 	root.SetErr(deps.Err)
-	root.AddCommand(newSourcesCommand(deps), newConvertCommand(deps), newConfigCommand(deps), newCompletionCommand())
+	root.AddCommand(newSourcesCommand(deps), newConvertCommand(deps), newConfigCommand(deps), completion.New(Name))
 	return root
 }

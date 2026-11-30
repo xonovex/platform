@@ -1,0 +1,40 @@
+$schema: https://moonrepo.dev/schemas/v2/project.json
+tags:
+  - go
+  - shared
+language: go
+layer: library
+dependsOn:
+  # The architecture tests read the source through pkg/archtest.
+  - shared-core-go
+tasks:
+  go-test-coverage:
+    env:
+      GO_COVERAGE_MIN: "100"
+      # Every package the module builds is named here.
+      GO_PACKAGE_FLOORS: |
+        ./pkg/completion=100
+        ./pkg/jsonout=100
+  # The architecture tests read the source tree, so they carry the arch build
+  # tag and run here instead of in go-test.
+  go-test-arch:
+    command:
+      - go
+      - test
+      - -tags=arch
+      - ./internal/arch/
+    inputs:
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - /packages/library/shared-core-go/pkg/archtest/**/*.go
+    outputs: []
+    options:
+      cache: true
+  test:
+    command: noop
+    deps:
+      - go-test
+      - go-test-arch
+    options:
+      cache: false
+      mergeDeps: replace

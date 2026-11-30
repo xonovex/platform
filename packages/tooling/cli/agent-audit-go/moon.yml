@@ -7,6 +7,7 @@ tags:
   - npm
   - cli
 dependsOn:
+  - shared-cli-go
   - shared-config-go
   - shared-contract-go
   - shared-core-go

@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/jsonout"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
 )
@@ -58,7 +59,7 @@ directory whose schemas win on a shared name.`,
 				return err
 			}
 			if asJSON {
-				err = writeJSON(ports.Out, status)
+				err = jsonout.Write(ports.Out, status)
 			} else {
 				err = printStatus(ports.Out, status)
 			}

@@ -70,9 +70,3 @@ func TestSchemaReportsAnUnreadableSchema(t *testing.T) {
 		t.Errorf("schema provider error = %v, want the read failure", err)
 	}
 }
-
-func TestWriteJSONReportsAnUnencodableValue(t *testing.T) {
-	if err := writeJSON(brokenWriter{}, make(chan int)); err == nil {
-		t.Error("writeJSON(chan) error = nil, want an encoding failure")
-	}
-}

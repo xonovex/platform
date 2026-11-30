@@ -13,6 +13,7 @@ replace github.com/xonovex/platform/packages/library/shared-launch-go => ../../.
 require (
 	github.com/spf13/cobra v1.10.2
 	github.com/xonovex/platform/packages/library/shared-agent-go v0.0.0-00010101000000-000000000000
+	github.com/xonovex/platform/packages/library/shared-cli-go v0.0.0-00010101000000-000000000000
 	github.com/xonovex/platform/packages/library/shared-config-go v0.0.0-00010101000000-000000000000
 	github.com/xonovex/platform/packages/library/shared-contract-go v0.0.0-00010101000000-000000000000
 	github.com/xonovex/platform/packages/library/shared-core-go v0.0.0-00010101000000-000000000000
@@ -27,3 +28,5 @@ require (
 )
 
 replace github.com/xonovex/platform/packages/library/shared-agent-go => ../../../library/shared-agent-go
+
+replace github.com/xonovex/platform/packages/library/shared-cli-go => ../../../library/shared-cli-go

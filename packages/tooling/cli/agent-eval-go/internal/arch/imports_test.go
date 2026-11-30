@@ -107,6 +107,7 @@ var libraries = map[string][]string{
 	"internal/budget":   {"shared-config-go/pkg/section/eval"},
 	"internal/catalog":  {"shared-agent-go/pkg/types", "shared-contract-go/pkg/fs"},
 	"internal/cmd": {
+		"shared-cli-go/pkg/completion",
 		"shared-agent-go/pkg/agents", "shared-agent-go/pkg/types",
 		"shared-config-go/pkg/discover", "shared-config-go/pkg/explain", "shared-config-go/pkg/merge",
 		"shared-config-go/pkg/resolve", "shared-config-go/pkg/section/eval", "shared-config-go/pkg/shard",

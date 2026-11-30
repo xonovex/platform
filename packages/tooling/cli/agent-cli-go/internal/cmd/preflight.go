@@ -1,13 +1,13 @@
 package cmd
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 
 	"github.com/spf13/cobra"
 
+	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/jsonout"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/launch"
 )
 
@@ -67,12 +67,7 @@ Exit code 0 means the run could start, 1 means it could not, 2 means the command
 
 func writeReport(out io.Writer, report launch.Report, asJSON bool) error {
 	if asJSON {
-		data, err := json.MarshalIndent(report, "", "  ")
-		if err != nil {
-			return fmt.Errorf("encode the preflight report: %w", err)
-		}
-		_, err = fmt.Fprintf(out, "%s\n", data)
-		return err
+		return jsonout.Write(out, report)
 	}
 	return writeReportText(out, report)
 }

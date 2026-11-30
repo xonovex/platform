@@ -425,7 +425,10 @@ const commandModule = modPath + "/internal/"
 // what the adapter prints or parses, so naming a deciding identifier of it,
 // such as trust.Decide or a runconfig function, fails here.
 var commandImports = map[string]map[string]bool{
-	"github.com/spf13/cobra":   nil,
+	"github.com/spf13/cobra": nil,
+	// What every tool prints in the same form.
+	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/completion": nil,
+	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/jsonout":    nil,
 	commandModule + "launch":   nil,
 	commandModule + "plugin":   nil,
 	commandModule + "workflow": nil,
