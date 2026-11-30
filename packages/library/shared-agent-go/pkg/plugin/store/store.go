@@ -1,9 +1,9 @@
-// Package plugin is the plugin store of agent-cli: a content-addressed directory
-// of installed plugins, a lock file that records each plugin with its source and
-// digest, and a registry of marketplaces. It reaches the machine through the
-// Files port and the sources through the origin axis, so a unit test runs on
-// in-memory doubles.
-package plugin
+// Package store is the plugin store on disk: a content-addressed directory of
+// installed plugins, a lock file that records each plugin with its source and
+// digest, and a registry of marketplaces. Contents is the half that reads and
+// Store adds the half that writes, so a tool that only reads installed plugins
+// holds nothing that could change them. Both reach the machine through a port.
+package store
 
 import (
 	"errors"
@@ -13,18 +13,25 @@ import (
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact/source"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin"
-	origin "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/shared"
 )
 
 // Files is the port the store reads and writes through.
 type Files interface {
-	origin.Files
+	source.Files
 	Stat(path string) (fs.FileInfo, error)
 	WriteFile(path string, data []byte, perm fs.FileMode) error
 	MkdirAll(path string, perm fs.FileMode) error
 	Rename(oldPath, newPath string) error
 	RemoveAll(path string) error
+}
+
+// Places is the port that names the directories a store is found by.
+type Places interface {
+	Getenv(key string) string
+	Getwd() (string, error)
+	UserHomeDir() (string, error)
 }
 
 const (
@@ -44,26 +51,61 @@ func DefaultDir(getenv func(string) string, home string) string {
 	return path.Join(data, "agentic", "plugins")
 }
 
-// Store is the plugin directory on disk.
-type Store struct {
-	files Files
+// Locate returns the directory of the store named by dir: the default store when
+// dir is empty, and a relative dir resolved against the working directory.
+func Locate(places Places, dir string) (string, error) {
+	cwd, err := places.Getwd()
+	if err != nil {
+		return "", fmt.Errorf("resolve current working directory: %w", err)
+	}
+	switch {
+	case dir == "":
+		home, err := places.UserHomeDir()
+		if err != nil {
+			return "", fmt.Errorf("resolve user home directory: %w", err)
+		}
+		dir = DefaultDir(places.Getenv, home)
+	case !path.IsAbs(dir):
+		dir = path.Join(cwd, dir)
+	}
+	return path.Clean(dir), nil
+}
+
+// Contents reads the plugin directory on disk.
+type Contents struct {
+	files source.Files
 	dir   string
 }
 
-// NewStore returns the store at dir, which must be absolute.
-func NewStore(files Files, dir string) (Store, error) {
+// NewContents returns the contents of the store at dir, which must be absolute.
+func NewContents(files source.Files, dir string) (Contents, error) {
 	if !path.IsAbs(dir) || path.Clean(dir) != dir {
-		return Store{}, fmt.Errorf("the plugin store %q is not a clean absolute path", dir)
+		return Contents{}, fmt.Errorf("the plugin store %q is not a clean absolute path", dir)
 	}
-	return Store{files: files, dir: dir}, nil
+	return Contents{files: files, dir: dir}, nil
+}
+
+// Store reads and writes the plugin directory on disk.
+type Store struct {
+	Contents
+	files Files
+}
+
+// New returns the store at dir, which must be absolute.
+func New(files Files, dir string) (Store, error) {
+	contents, err := NewContents(files, dir)
+	if err != nil {
+		return Store{}, err
+	}
+	return Store{Contents: contents, files: files}, nil
 }
 
 // Dir returns the directory of the store.
-func (s Store) Dir() string { return s.dir }
+func (c Contents) Dir() string { return c.dir }
 
 // Lock reads the lock file. A store without a lock file has an empty lock.
-func (s Store) Lock() (plugin.Lock, error) {
-	data, err := s.files.ReadFile(path.Join(s.dir, lockFile))
+func (c Contents) Lock() (plugin.Lock, error) {
+	data, err := c.files.ReadFile(path.Join(c.dir, lockFile))
 	if errors.Is(err, fs.ErrNotExist) {
 		return plugin.EmptyLock(), nil
 	}
@@ -83,8 +125,8 @@ func (s Store) SaveLock(lock plugin.Lock) error {
 }
 
 // Registry reads the marketplace registry. A store without one has an empty one.
-func (s Store) Registry() (plugin.Registry, error) {
-	data, err := s.files.ReadFile(path.Join(s.dir, registryFile))
+func (c Contents) Registry() (plugin.Registry, error) {
+	data, err := c.files.ReadFile(path.Join(c.dir, registryFile))
 	if errors.Is(err, fs.ErrNotExist) {
 		return plugin.EmptyRegistry(), nil
 	}
@@ -116,8 +158,8 @@ func (s Store) write(name string, data []byte) error {
 	return s.files.Rename(staged, path.Join(s.dir, name))
 }
 
-func (s Store) contentDir(digest string) string {
-	return path.Join(s.dir, contentDirectory, strings.TrimPrefix(digest, artifact.DigestPrefix))
+func (c Contents) contentDir(digest string) string {
+	return path.Join(c.dir, contentDirectory, strings.TrimPrefix(digest, artifact.DigestPrefix))
 }
 
 // Put writes the tree below the directory of its digest. A tree that is already
@@ -154,8 +196,8 @@ func (s Store) Put(tree artifact.Tree) error {
 
 // Get reads the tree stored for digest and fails closed when the files on disk no
 // longer have that digest.
-func (s Store) Get(digest string) (artifact.Tree, error) {
-	tree, err := origin.ReadTree(s.files, s.contentDir(digest))
+func (c Contents) Get(digest string) (artifact.Tree, error) {
+	tree, err := source.ReadTree(c.files, c.contentDir(digest))
 	if err != nil {
 		return nil, fmt.Errorf("read the stored plugin %s: %w", digest, err)
 	}
@@ -167,3 +209,41 @@ func (s Store) Get(digest string) (artifact.Tree, error) {
 
 // Delete removes the tree stored for digest.
 func (s Store) Delete(digest string) error { return s.files.RemoveAll(s.contentDir(digest)) }
+
+// Tree returns the stored files of an installed plugin, checked against the
+// digest its lock record holds. It authorizes nothing: a caller that only reads
+// data files of the plugin, such as schemas, runs none of its capabilities.
+func (c Contents) Tree(name string) (artifact.Tree, error) {
+	lock, err := c.Lock()
+	if err != nil {
+		return nil, err
+	}
+	record, found := lock.Find(name)
+	if !found {
+		return nil, fmt.Errorf("plugin %q is not installed in %s", name, c.dir)
+	}
+	return c.Get(record.Digest)
+}
+
+// ReadHost is the machine a Reader reaches. It can write nothing.
+type ReadHost interface {
+	source.Files
+	Places
+}
+
+// Reader reads installed plugins from the store a request names.
+type Reader struct{ Host ReadHost }
+
+// Tree returns the stored files of the named plugin in the store at dir, or in
+// the default store when dir is empty, checked against their digest.
+func (r Reader) Tree(dir, name string) (artifact.Tree, error) {
+	located, err := Locate(r.Host, dir)
+	if err != nil {
+		return nil, err
+	}
+	contents, err := NewContents(r.Host, located)
+	if err != nil {
+		return nil, err
+	}
+	return contents.Tree(name)
+}

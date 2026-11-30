@@ -5,7 +5,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact/source"
 	libplugin "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin"
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 	origin "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/shared"
 )
@@ -361,12 +363,14 @@ func TestEveryFailureOfTheMachineStopsTheCommand(t *testing.T) {
 	}
 	for name, step := range steps {
 		for _, op := range []string{"lstat", "readdir", "read", "write", "mkdir", "rename", "removeall"} {
-			f := newFixture(t, func(host *oshosttest.Fake) Files { return faulty{host, failOn(op)} })
+			f := newFixture(t, func(host *oshosttest.Fake) store.Files {
+				return oshosttest.Faulty{Fake: host, Fail: oshosttest.FailOn(op)}
+			})
 			err := step(f)
 			if err == nil {
 				continue // the step never used this operation
 			}
-			if !errors.Is(err, errInjected) {
+			if !errors.Is(err, oshosttest.ErrInjected) {
 				t.Errorf("%s with %s failing: %v", name, op, err)
 			}
 		}
@@ -434,16 +438,16 @@ func TestFailuresOfASingleStepStopTheCommand(t *testing.T) {
 	}
 
 	// A lock file that cannot be written after the files were stored.
-	h := newFixture(t, func(host *oshosttest.Fake) Files {
-		return faulty{host, func(op, p string) error {
+	h := newFixture(t, func(host *oshosttest.Fake) store.Files {
+		return oshosttest.Faulty{Fake: host, Fail: func(op, p string) error {
 			if op == "rename" && strings.HasSuffix(p, "lock.json") {
-				return errInjected
+				return oshosttest.ErrInjected
 			}
 			return nil
 		}}
 	})
 	fetched, _ := h.service.Fetch("/src/hello")
-	if _, err := h.service.Commit(fetched, nil); !errors.Is(err, errInjected) {
+	if _, err := h.service.Commit(fetched, nil); !errors.Is(err, oshosttest.ErrInjected) {
 		t.Errorf("Commit: %v", err)
 	}
 	// A stored plugin whose lock record outlives the files of its manifest.
@@ -453,7 +457,7 @@ func TestFailuresOfASingleStepStopTheCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	i.host.AddFile("/src/bare/skills/x/SKILL.md", "---\nname: x\ndescription: d\n---\n", 0o644)
-	tree, err := origin.ReadTree(i.host, "/src/bare")
+	tree, err := source.ReadTree(i.host, "/src/bare")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -473,18 +477,21 @@ func TestFailuresOfASingleStepStopTheCommand(t *testing.T) {
 func TestRemoveFailsClosedWhenTheLockCannotBeWritten(t *testing.T) {
 	f := newFixture(t, nil)
 	install(t, f, "/src/hello")
-	failing := Service{Store: f.service.Store, Files: f.service.Files, Origins: f.service.Origins}
-	failing.Store.files = faulty{f.host, failOn("rename")}
-	if err := failing.Remove("hello"); !errors.Is(err, errInjected) {
+	readonly, err := store.New(oshosttest.Faulty{Fake: f.host, Fail: oshosttest.FailOn("rename")}, storeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failing := Service{Store: readonly, Files: f.service.Files, Origins: f.service.Origins}
+	if err := failing.Remove("hello"); !errors.Is(err, oshosttest.ErrInjected) {
 		t.Errorf("Remove: %v", err)
 	}
 }
 
 func TestAListedPluginThatCannotBeReadStopsTheInstall(t *testing.T) {
-	f := newFixture(t, func(host *oshosttest.Fake) Files {
-		return faulty{host, func(op, p string) error {
+	f := newFixture(t, func(host *oshosttest.Fake) store.Files {
+		return oshosttest.Faulty{Fake: host, Fail: func(op, p string) error {
 			if op == "readdir" && p == "/market/plugins/hello" {
-				return errInjected
+				return oshosttest.ErrInjected
 			}
 			return nil
 		}}
@@ -492,35 +499,7 @@ func TestAListedPluginThatCannotBeReadStopsTheInstall(t *testing.T) {
 	if _, _, err := f.service.AddMarketplace("/market"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.service.Fetch("hello@main"); !errors.Is(err, errInjected) {
+	if _, err := f.service.Fetch("hello@main"); !errors.Is(err, oshosttest.ErrInjected) {
 		t.Errorf("Fetch: %v", err)
-	}
-}
-
-func TestTreeReturnsTheVerifiedFilesOfAnInstalledPlugin(t *testing.T) {
-	f := newFixture(t, nil)
-	record := install(t, f, "/src/hello")
-	tree, err := f.service.Tree("hello")
-	if err != nil || tree.Digest() != record.Digest {
-		t.Fatalf("Tree = %d files, %v; want the digest %s", len(tree), err, record.Digest)
-	}
-	if file, ok := tree.Get("skills/greet/SKILL.md"); !ok || !strings.HasPrefix(string(file.Content), "---\nname: greet") {
-		t.Errorf("Tree lacks the skill file: %+v", file)
-	}
-	if _, err := f.service.Tree("absent"); err == nil || err.Error() != `plugin "absent" is not installed in `+storeDir {
-		t.Errorf("Tree(absent) error = %v", err)
-	}
-	hex := strings.TrimPrefix(record.Digest, "sha256:")
-	if err := f.host.WriteFile(storeDir+"/content/"+hex+"/skills/greet/SKILL.md", []byte("tampered"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := f.service.Tree("hello"); err == nil || !strings.Contains(err.Error(), "changed on disk") {
-		t.Errorf("Tree of tampered files error = %v", err)
-	}
-	if err := f.host.WriteFile(storeDir+"/lock.json", []byte("{"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := f.service.Tree("hello"); err == nil {
-		t.Error("Tree with a corrupt lock error = nil")
 	}
 }

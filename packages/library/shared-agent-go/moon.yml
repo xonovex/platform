@@ -25,6 +25,7 @@ tasks:
         ./pkg/agents=100
         ./pkg/egress=100
         ./pkg/artifact=100
+        ./pkg/artifact/source=100
         ./pkg/isolation=100
         ./pkg/network=100
         ./pkg/overlay=100
@@ -36,6 +37,7 @@ tasks:
         ./pkg/overlay/pi=100
         ./pkg/overlay/shared=100
         ./pkg/plugin=100
+        ./pkg/plugin/store=100
         ./pkg/policy=100
         ./pkg/providers=98
         ./pkg/provision=exempt

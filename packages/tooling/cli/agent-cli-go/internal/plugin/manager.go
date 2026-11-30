@@ -3,10 +3,9 @@ package plugin
 import (
 	"fmt"
 	"io"
-	"path"
 
-	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin"
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/trust"
 	origin "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/shared"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/runconfig"
@@ -16,7 +15,7 @@ import (
 // the store, the working and home directories, the environment, and the
 // approval ledger and terminal of the trust gate.
 type Host interface {
-	Files
+	store.Files
 	runconfig.Host
 }
 
@@ -34,25 +33,15 @@ type Manager struct {
 // Open returns the service of the store at dir, or of the default store when dir
 // is empty. A relative dir resolves against the working directory.
 func (m Manager) Open(dir string) (Service, error) {
-	cwd, err := m.Host.Getwd()
-	if err != nil {
-		return Service{}, fmt.Errorf("resolve current working directory: %w", err)
-	}
-	switch {
-	case dir == "":
-		home, err := m.Host.UserHomeDir()
-		if err != nil {
-			return Service{}, fmt.Errorf("resolve user home directory: %w", err)
-		}
-		dir = DefaultDir(m.Host.Getenv, home)
-	case !path.IsAbs(dir):
-		dir = path.Join(cwd, dir)
-	}
-	store, err := NewStore(m.Host, path.Clean(dir))
+	located, err := store.Locate(m.Host, dir)
 	if err != nil {
 		return Service{}, err
 	}
-	return Service{Store: store, Files: m.Host, Origins: m.Origins}, nil
+	opened, err := store.New(m.Host, located)
+	if err != nil {
+		return Service{}, err
+	}
+	return Service{Store: opened, Files: m.Host, Origins: m.Origins}, nil
 }
 
 // InstallRequest asks for the install of one plugin.
@@ -99,16 +88,6 @@ func (m Manager) Install(request InstallRequest, preview func(Fetched)) (plugin.
 		return plugin.Locked{}, err
 	}
 	return service.Commit(fetched, capabilities)
-}
-
-// Tree returns the stored files of the named plugin in the store at dir, or in
-// the default store when dir is empty, checked against their digest.
-func (m Manager) Tree(dir, name string) (artifact.Tree, error) {
-	service, err := m.Open(dir)
-	if err != nil {
-		return nil, err
-	}
-	return service.Tree(name)
 }
 
 // CapabilityNames lists every capability a user may grant a plugin.

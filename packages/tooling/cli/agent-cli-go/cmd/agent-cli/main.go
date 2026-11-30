@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
 	wsp "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/workspace"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/wiring"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
@@ -82,7 +83,7 @@ func main() {
 	}
 
 	plugins := plugin.Manager{Host: host, Origins: origins, Out: os.Stdout}
-	reader := workflow.Reader{Host: host, Decoder: goyaml.New(), Plugins: plugins}
+	reader := workflow.Reader{Host: host, Decoder: goyaml.New(), Plugins: store.Reader{Host: host}}
 	viewer := serve.Server{
 		Host:      host,
 		Snapshots: reader,

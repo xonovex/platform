@@ -1,3 +1,6 @@
+// Package plugin installs, lists and removes the plugins and the marketplaces of
+// a plugin store. It reaches the store through the store library and the sources
+// through the origin axis, so a unit test runs on in-memory doubles.
 package plugin
 
 import (
@@ -6,14 +9,16 @@ import (
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact/source"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin"
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
 	origin "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/shared"
 )
 
 // Service installs, lists and removes plugins and marketplaces of one store.
 type Service struct {
-	Store   Store
-	Files   Files
+	Store   store.Store
+	Files   store.Files
 	Origins origin.Registry
 }
 
@@ -52,7 +57,7 @@ func (s Service) Fetch(spec string) (Fetched, error) {
 		return Fetched{}, err
 	}
 	defer checkout.Release()
-	tree, err := origin.ReadTree(s.Files, checkout.Dir)
+	tree, err := source.ReadTree(s.Files, checkout.Dir)
 	if err != nil {
 		return Fetched{}, err
 	}
@@ -64,11 +69,11 @@ func (s Service) fetchListed(name, marketplace string) (Fetched, error) {
 	if err != nil {
 		return Fetched{}, err
 	}
-	source, ok := registry.Find(marketplace)
+	registered, ok := registry.Find(marketplace)
 	if !ok {
 		return Fetched{}, fmt.Errorf("marketplace %q is not registered; add it with `agent-cli marketplace add <source>`", marketplace)
 	}
-	checkout, listing, err := s.fetchMarketplace(source.Source)
+	checkout, listing, err := s.fetchMarketplace(registered.Source)
 	if err != nil {
 		return Fetched{}, err
 	}
@@ -81,10 +86,10 @@ func (s Service) fetchListed(name, marketplace string) (Fetched, error) {
 	if err != nil {
 		return Fetched{}, err
 	}
-	if err := origin.CheckNoSymlinks(s.Files, checkout.Dir, relative); err != nil {
+	if err := source.CheckNoSymlinks(s.Files, checkout.Dir, relative); err != nil {
 		return Fetched{}, err
 	}
-	tree, err := origin.ReadTree(s.Files, path.Join(checkout.Dir, relative))
+	tree, err := source.ReadTree(s.Files, path.Join(checkout.Dir, relative))
 	if err != nil {
 		return Fetched{}, err
 	}
@@ -114,7 +119,7 @@ func (s Service) fetchMarketplace(spec string) (origin.Checkout, plugin.Marketpl
 	if err != nil {
 		return origin.Checkout{}, plugin.Marketplace{}, err
 	}
-	files, err := origin.ReadFiles(s.Files, checkout.Dir, plugin.MarketplacePaths())
+	files, err := source.ReadFiles(s.Files, checkout.Dir, plugin.MarketplacePaths())
 	if err == nil {
 		var listing plugin.Marketplace
 		if listing, err = plugin.ReadMarketplace(files); err == nil {
@@ -275,21 +280,6 @@ func (s Service) load(record plugin.Locked) (artifact.Set, error) {
 	return artifact.FromTree(record.Name, tree)
 }
 
-// Tree returns the stored files of an installed plugin, checked against the
-// digest its lock record holds. It authorizes nothing: a caller that only reads
-// data files of the plugin, such as schemas, runs none of its capabilities.
-func (s Service) Tree(name string) (artifact.Tree, error) {
-	lock, err := s.Store.Lock()
-	if err != nil {
-		return nil, err
-	}
-	record, found := lock.Find(name)
-	if !found {
-		return nil, fmt.Errorf("plugin %q is not installed in %s", name, s.Store.Dir())
-	}
-	return s.Store.Get(record.Digest)
-}
-
 // AddMarketplace registers the marketplace at spec under the name its listing
 // gives it, and returns the listing.
 func (s Service) AddMarketplace(spec string) (plugin.Source, plugin.Marketplace, error) {
@@ -302,11 +292,11 @@ func (s Service) AddMarketplace(spec string) (plugin.Source, plugin.Marketplace,
 	if err != nil {
 		return plugin.Source{}, plugin.Marketplace{}, err
 	}
-	source := plugin.Source{Name: listing.Name, Source: checkout.Source}
-	if err := s.Store.SaveRegistry(registry.With(source)); err != nil {
+	registered := plugin.Source{Name: listing.Name, Source: checkout.Source}
+	if err := s.Store.SaveRegistry(registry.With(registered)); err != nil {
 		return plugin.Source{}, plugin.Marketplace{}, err
 	}
-	return source, listing, nil
+	return registered, listing, nil
 }
 
 // Marketplaces returns the registered marketplaces.
@@ -324,11 +314,11 @@ func (s Service) Browse(name string) (plugin.Marketplace, error) {
 	if err != nil {
 		return plugin.Marketplace{}, err
 	}
-	source, ok := registry.Find(name)
+	registered, ok := registry.Find(name)
 	if !ok {
 		return plugin.Marketplace{}, fmt.Errorf("marketplace %q is not registered", name)
 	}
-	checkout, listing, err := s.fetchMarketplace(source.Source)
+	checkout, listing, err := s.fetchMarketplace(registered.Source)
 	if err != nil {
 		return plugin.Marketplace{}, err
 	}

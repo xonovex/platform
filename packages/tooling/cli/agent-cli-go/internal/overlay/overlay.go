@@ -12,8 +12,10 @@ import (
 	"path"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
+	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact/source"
 	libplugin "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/overlay"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/overlay/shared"
+	pluginstore "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/launch"
 	origin "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/shared"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/plugin"
@@ -24,7 +26,7 @@ const dryRunRoot = "/tmp/agent-cli-overlay-dry-run"
 
 // Host is the machine the builder consults.
 type Host interface {
-	plugin.Files
+	pluginstore.Files
 	Getenv(key string) string
 	UserHomeDir() (string, error)
 	MkdirTemp(pattern string) (string, error)
@@ -91,7 +93,7 @@ func (b Builder) gather(request launch.OverlayRequest) (artifact.Set, []launch.O
 		sets = append(sets, set)
 	}
 	for _, dir := range request.Directories {
-		tree, err := origin.ReadTree(b.Host, dir)
+		tree, err := source.ReadTree(b.Host, dir)
 		if err != nil {
 			return artifact.Set{}, nil, fmt.Errorf("overlay directory %s: %w", dir, err)
 		}
@@ -115,13 +117,13 @@ func (b Builder) service(dir string) (plugin.Service, error) {
 		if err != nil {
 			return plugin.Service{}, fmt.Errorf("resolve user home directory: %w", err)
 		}
-		dir = plugin.DefaultDir(b.Host.Getenv, home)
+		dir = pluginstore.DefaultDir(b.Host.Getenv, home)
 	}
-	store, err := plugin.NewStore(b.Host, dir)
+	opened, err := pluginstore.New(b.Host, dir)
 	if err != nil {
 		return plugin.Service{}, err
 	}
-	return plugin.Service{Store: store, Files: b.Host, Origins: b.Origins}, nil
+	return plugin.Service{Store: opened, Files: b.Host, Origins: b.Origins}, nil
 }
 
 // root creates the private directory of the overlay, or names the placeholder of

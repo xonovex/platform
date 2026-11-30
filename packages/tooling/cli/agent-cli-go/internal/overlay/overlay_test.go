@@ -1,6 +1,8 @@
 package overlay
 
 import (
+	pluginstore "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
+
 	"errors"
 	"io/fs"
 	"regexp"
@@ -89,7 +91,7 @@ func builder(h host) Builder {
 
 func installHello(t *testing.T, b Builder) {
 	t.Helper()
-	dir, err := plugin.NewStore(b.Host, store)
+	dir, err := pluginstore.New(b.Host, store)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -211,7 +213,7 @@ func TestThePluginStoreFollowsTheRequestAndTheEnvironment(t *testing.T) {
 	fake := machine()
 	fake.Env["XDG_DATA_HOME"] = "/data"
 	b := builder(host{Fake: fake})
-	dir, _ := plugin.NewStore(fake, "/data/agentic/plugins")
+	dir, _ := pluginstore.New(fake, "/data/agentic/plugins")
 	service := plugin.Service{Store: dir, Files: fake, Origins: b.Origins}
 	fetched, _ := service.Fetch("/src/hello")
 	if _, err := service.Commit(fetched, nil); err != nil {
