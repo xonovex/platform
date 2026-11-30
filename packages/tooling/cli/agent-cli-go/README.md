@@ -58,9 +58,6 @@ agent-cli config show --sources
 # Print a JSON Schema
 agent-cli schema agentic
 agent-cli schema provider
-
-# Show the work packages of a Workflow bundle, what can start and how far each work item has come
-agent-cli workflow status plans/invoice-feed
 ```
 
 ## Commands
@@ -360,18 +357,6 @@ agent-cli marketplace remove <name>
 ```
 
 `remove` fails while an installed plugin came from the marketplace.
-
-### workflow
-
-Use `workflow status` to read a Workflow bundle, the `plans/<change>` directory that the workflow skills write, or every bundle of a family directory that holds `roadmap.md`, together with the findings of that roadmap against its member bundles. The command only reads: the skills stay the only writers of a bundle.
-
-```
-agent-cli workflow status <bundle> [--json] [--skills <dir>] [--schemas <dir>] [--plugin <name>] [--store <dir>]
-```
-
-- The command checks each bundle with the rules of the `plan-bundle.py validate` script of the `recording-handoff` skill, except the check that the generated `index.md` and `log.md` files are current. It prints the findings, then each work package with its work items in `depends_on` order: the readiness, the stage (`defined`, `implemented`, `failing`, `validated` or `delivery-prepared`), the acceptance criteria that the latest verdict passes, the failed or blocked criteria that a settled decision accepts (`accepted c2` in the text, an `accepted` list in the JSON), the dependencies, and the decisions that a waiting item waits on. The work items that have no package come last.
-- A bundle with a finding that fails shows its findings and no work, and the command exits 1.
-- The schemas come from the skills of the installed `xonovex-workflow` plugin, read from the plugin store and checked against the digest in the lock. `--plugin` and `--store` name another plugin or store, and `--skills` reads the schemas from the `skills/` directory of a checkout instead. Each `--schemas` directory adds schemas that win on a shared schema name.
 
 ### completion
 

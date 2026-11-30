@@ -21,18 +21,12 @@
 //   - TestInternalPackagesDoNotPrint: output goes through a logger or writer.
 //   - TestNoHarnessIsNamedOutsideTheAgentRegistry: the planner and the
 //     adapters compare the facts a harness declares, never its name.
-//   - TestApplicationCoreNamesNoAdapter: the launch and workflow cores and the
-//     cobra adapter name no concrete plugin, no OS adapter, no origin leaf and
-//     no overlay adapter, and the workflow core, its Snapshot core, its change
-//     and tree-check ports, its server, its HTML adapter and its test inputs no
-//     disk, YAML, change detection or tree-check adapter; the Snapshot core and
-//     the ports do not reach back into the reader, nothing below the server
-//     reaches up into it, the server names no page renderer, the HTML adapter
-//     and the Markdown renderer serve nothing, and the URL scheme and the graph
-//     layout write no markup.
+//   - TestApplicationCoreNamesNoAdapter: the launch core and the cobra adapter
+//     name no concrete plugin, no OS adapter, no origin leaf and no overlay
+//     adapter.
 //   - TestCommandLayerUsesOnlyItsEntryPoints: the cobra adapter reaches the
-//     application through the launch, plugin and workflow entry points, and names of
-//     any other package only what it prints or parses.
+//     application through the launch and plugin entry points, and names of any
+//     other package only what it prints or parses.
 //   - TestCommandLayerReachesNoPort: the cobra adapter selects no port of the
 //     dependencies it hands to the core; it prints to their Out only.
 //
@@ -176,12 +170,6 @@ var concrete = map[string][]string{
 	"internal/origin/plugins":                        {"cmd/agent-cli"},
 	"internal/overlay":                               {"cmd/agent-cli"},
 	"internal/sandbox/plugins":                       {"cmd/agent-cli"},
-	"internal/workflow/change/polling":               {"cmd/agent-cli"},
-	"internal/workflow/change/osnotify":              {"cmd/agent-cli"},
-	"internal/workflow/html":                         {"cmd/agent-cli"},
-	// osnotify implements the notifier port that the watching adapter declares.
-	"internal/workflow/change/watching": {"cmd/agent-cli", "internal/workflow/change/osnotify"},
-	"internal/workflow/treecheck/git":   {"cmd/agent-cli"},
 }
 
 // packageImports returns the non-test imports of every package of the module,
@@ -350,43 +338,14 @@ func TestApplicationCoreNamesNoAdapter(t *testing.T) {
 		modPath + "/internal/origin/plugins",
 		modPath + "/internal/overlay",
 	}
-	workflowAdapters := []string{
-		"github.com/spf13/cobra",
-		modPath + "/internal/cmd",
-		modPath + "/internal/plugin",
-		"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs/osfs",
-		"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml",
-		"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/wiring",
-		"github.com/fsnotify/fsnotify",
-		modPath + "/internal/workflow/change/osnotify",
-		modPath + "/internal/workflow/change/polling",
-		modPath + "/internal/workflow/change/watching",
-		modPath + "/internal/workflow/treecheck/git",
-	}
-	// The server and the HTML adapter sit above the reader, the Snapshot core and the
-	// ports, which therefore name neither.
-	viewer := []string{modPath + "/internal/workflow/serve", modPath + "/internal/workflow/html"}
-	below := append(append([]string{}, workflowAdapters...), viewer...)
 	for pkg, extra := range map[string][]string{
-		"launch":                {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
-		"cmd":                   nil,
-		"workflow":              below,
-		"workflow/snapshot":     append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/change":       append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/treecheck":    append([]string{modPath + "/internal/workflow"}, below...),
-		"workflow/workflowtest": below,
-		"workflow/serve":        append([]string{modPath + "/internal/workflow/html"}, workflowAdapters...),
-		"workflow/html":         append([]string{"net", "net/http", modPath + "/internal/workflow/serve"}, workflowAdapters...),
-		"workflow/route":        append([]string{"net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/html", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
-		"workflow/markdown":     append([]string{"net", "net/http", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/html"}, workflowAdapters...),
-		"workflow/screen/graph": append([]string{"net", "net/http", "html", "html/template", modPath + "/internal/workflow/serve", modPath + "/internal/workflow/html", modPath + "/internal/workflow/snapshot"}, workflowAdapters...),
+		"launch": {"github.com/spf13/cobra", modPath + "/internal/cmd", modPath + "/internal/plugin"},
+		"cmd":    nil,
 	} {
 		banned := append(append([]string{}, adapters...), extra...)
 		for _, imp := range dirImports(files, "internal/"+pkg) {
 			for _, b := range banned {
-				// The reader is banned alone: the ports and cores below it are
-				// not part of it.
-				if imp == b || (b != modPath+"/internal/workflow" && strings.HasPrefix(imp, b+"/")) {
+				if imp == b || strings.HasPrefix(imp, b+"/") {
 					t.Errorf("internal/%s imports adapter %s", pkg, imp)
 				}
 			}
@@ -421,7 +380,7 @@ const commandModule = modPath + "/internal/"
 // the identifiers it may name of it; nil allows every identifier. The cobra
 // layer is a driving adapter: a rule that decides (a default, a selection, a
 // path, an approval) belongs to the application core, which the adapter reaches
-// through launch, plugin and workflow. Any other package is allowed only for
+// through launch and plugin. Any other package is allowed only for
 // what the adapter prints or parses, so naming a deciding identifier of it,
 // such as trust.Decide or a runconfig function, fails here.
 var commandImports = map[string]map[string]bool{
@@ -429,11 +388,8 @@ var commandImports = map[string]map[string]bool{
 	// What every tool prints in the same form.
 	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/completion": nil,
 	"github.com/xonovex/platform/packages/library/shared-cli-go/pkg/jsonout":    nil,
-	commandModule + "launch":   nil,
-	commandModule + "plugin":   nil,
-	commandModule + "workflow": nil,
-	// The serve command hands its request to the server.
-	commandModule + "workflow/serve": {"Server": true},
+	commandModule + "launch": nil,
+	commandModule + "plugin": nil,
 	// The name of the approval flag is shared by every command that approves.
 	"github.com/xonovex/platform/packages/library/shared-config-go/pkg/trust": {"ApproveFlag": true},
 	// The sources of `config show --sources` are rendered by the library.
@@ -453,7 +409,7 @@ func TestCommandLayerUsesOnlyItsEntryPoints(t *testing.T) {
 				continue
 			}
 			if _, ok := commandImports[imported]; !ok {
-				t.Errorf("%s imports %s; reach the application through launch, plugin or workflow", f.Path, imported)
+				t.Errorf("%s imports %s; reach the application through launch or plugin", f.Path, imported)
 				continue
 			}
 			name := path.Base(imported)
@@ -487,10 +443,8 @@ type dependency struct{ dir, name string }
 // commandDependencies are the types that carry the ports the cobra adapter
 // hands to the core, by package name.
 var commandDependencies = map[string]dependency{
-	"launch":   {"internal/launch", "Dependencies"},
-	"plugin":   {"internal/plugin", "Manager"},
-	"workflow": {"internal/workflow", "Reader"},
-	"serve":    {"internal/workflow/serve", "Server"},
+	"launch": {"internal/launch", "Dependencies"},
+	"plugin": {"internal/plugin", "Manager"},
 }
 
 // dependencyNames returns the names that f declares, as a parameter, a result,

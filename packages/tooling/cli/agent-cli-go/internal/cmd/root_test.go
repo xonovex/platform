@@ -127,7 +127,7 @@ func newTestRoot() *testRoot {
 }
 
 func (r *testRoot) execute(args ...string) error {
-	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
+	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
 	root.SetArgs(args)
 	root.SetOut(io.Discard)
 	root.SetErr(io.Discard)
@@ -135,7 +135,7 @@ func (r *testRoot) execute(args ...string) error {
 }
 
 func TestNewRootCommandRegistersSubcommandsAndFlags(t *testing.T) {
-	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{}, WorkflowPorts{}, &recordingBridge{})
+	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{}, &recordingBridge{})
 
 	for _, name := range []string{"run", "completion"} {
 		if command, _, err := root.Find([]string{name}); err != nil || command.Name() != name {
@@ -204,7 +204,7 @@ func TestRunCommandYieldsToThePinnedPairOnlyWithoutAnExplicitAxis(t *testing.T) 
 func TestRunCommandSilencesTheAgentExitCode(t *testing.T) {
 	r := newTestRoot()
 	r.isolator.exitCode = 4
-	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
+	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
 	root.SetArgs([]string{"run"})
 	var output bytes.Buffer
 	root.SetOut(&output)
@@ -224,7 +224,7 @@ func TestRunCommandSilencesTheAgentExitCode(t *testing.T) {
 
 func TestRunCommandReportsOtherErrorsWithUsage(t *testing.T) {
 	r := newTestRoot()
-	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
+	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
 	root.SetArgs([]string{"run", "--agent", "unknown"})
 	var output bytes.Buffer
 	root.SetOut(&output)
@@ -264,7 +264,7 @@ func TestRunCommandRejectsAnUnknownAgentAndAProviderForALoginAgent(t *testing.T)
 }
 
 func TestRunCommandHelpListsEveryHarness(t *testing.T) {
-	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{}, WorkflowPorts{}, &recordingBridge{})
+	root := NewRootCommand(newTestRoot().deps, plugin.Manager{}, RecordPorts{}, &recordingBridge{})
 	run, _, _ := root.Find([]string{"run"})
 
 	usage := run.Flags().Lookup("agent").Usage
@@ -286,7 +286,7 @@ func complete(t *testing.T, args ...string) []string {
 // root r.
 func completeWith(t *testing.T, r *testRoot, args ...string) []string {
 	t.Helper()
-	root := NewRootCommand(r.deps, plugin.Manager{}, RecordPorts{}, WorkflowPorts{}, &recordingBridge{})
+	root := NewRootCommand(r.deps, plugin.Manager{}, RecordPorts{}, &recordingBridge{})
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetErr(io.Discard)
@@ -365,7 +365,7 @@ func TestCompletionOffersCredentialSchemesAfterTheVariableName(t *testing.T) {
 	r.deps.Credentials = credshared.NewRegistry().
 		Register("env", func() credshared.Store { return nil }).
 		Register("pass", func() credshared.Store { return nil })
-	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
+	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetErr(io.Discard)
@@ -384,7 +384,7 @@ func TestCompletionOffersTheRegisteredTerminals(t *testing.T) {
 	r := newTestRoot()
 	r.deps.Terminals = map[termshared.TerminalType]termshared.TerminalExecutor{"tmux": nil, "herdr-core": nil, "herdr-tui": nil}
 	r.deps.AutoTerminals = []termshared.TerminalType{"herdr-core", "herdr-tui"}
-	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
+	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetErr(io.Discard)

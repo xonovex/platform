@@ -1,0 +1,52 @@
+{
+  "name": "@xonovex/agent-track-go",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xonovex/platform.git",
+    "directory": "packages/tooling/cli/agent-track-go"
+  },
+  "files": [
+    "dist/bin.js",
+    "dist/bin.js.map"
+  ],
+  "bin": {
+    "agent-track": "dist/bin.js",
+    "agent-track-go": "dist/bin.js"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@xonovex/core": "0.3.0"
+  },
+  "devDependencies": {
+    "@xonovex/eslint-config-cli": "0.2.0",
+    "@xonovex/ts-config-cli": "0.2.0",
+    "@xonovex/vitest-config-node": "0.2.0"
+  },
+  "optionalDependencies": {
+    "@xonovex/agent-track-go-linux-x64": "0.1.0",
+    "@xonovex/agent-track-go-linux-arm64": "0.1.0",
+    "@xonovex/agent-track-go-darwin-x64": "0.1.0",
+    "@xonovex/agent-track-go-darwin-arm64": "0.1.0",
+    "@xonovex/agent-track-go-win32-x64": "0.1.0"
+  },
+  "description": "Viewer of the Workflow bundles that the workflow skills write (Go implementation)",
+  "type": "module",
+  "author": "Xonovex",
+  "bugs": {
+    "url": "https://github.com/xonovex/platform/issues"
+  },
+  "homepage": "https://github.com/xonovex/platform/tree/main/packages/tooling/cli/agent-track-go#readme",
+  "keywords": [
+    "xonovex",
+    "agent",
+    "track",
+    "workflow",
+    "cli",
+    "go"
+  ]
+}

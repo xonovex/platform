@@ -9,36 +9,7 @@ linters:
     - ineffassign
     - misspell
     - forbidigo
-    - depguard
   settings:
-    # The layers of the workflow viewer: the pure packages know no transport and
-    # no markup, and the HTML adapter and the screens know no server.
-    depguard:
-      rules:
-        no-transport:
-          files:
-            - "**/internal/workflow/screen/**"
-            - "**/internal/workflow/snapshot/**"
-            - "**/internal/workflow/route/**"
-            - "**/internal/workflow/markdown/**"
-          deny:
-            - pkg: net/http
-              desc: a pure package of the viewer knows no transport; the server owns net/http
-        no-markup:
-          files:
-            - "**/internal/workflow/screen/**"
-            - "**/internal/workflow/snapshot/**"
-            - "**/internal/workflow/route/**"
-          deny:
-            - pkg: html/template
-              desc: a pure package of the viewer writes no markup; the html package owns it
-        no-server:
-          files:
-            - "**/internal/workflow/html/**"
-            - "**/internal/workflow/screen/**"
-          deny:
-            - pkg: github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve
-              desc: the html adapter and the screens are consumed by the server and never import it
     forbidigo:
       forbid:
         - pattern: ^os\.UserHomeDir$

@@ -1,0 +1,28 @@
+{
+  "name": "@xonovex/agent-track-go-github",
+  "version": "0.0.0",
+  "private": true,
+  "description": "GitHub release orchestration for agent-track-go",
+  "optionalDependencies": {
+    "@xonovex/agent-track-go-darwin-arm64": "0.1.0",
+    "@xonovex/agent-track-go-darwin-x64": "0.1.0",
+    "@xonovex/agent-track-go-linux-arm64": "0.1.0",
+    "@xonovex/agent-track-go-linux-x64": "0.1.0",
+    "@xonovex/agent-track-go-win32-x64": "0.1.0"
+  },
+  "keywords": [
+    "xonovex",
+    "agent",
+    "track",
+    "cli",
+    "go",
+    "github"
+  ],
+  "dependencies": {
+    "@xonovex/agent-track-go-darwin-arm64": "0.1.0",
+    "@xonovex/agent-track-go-darwin-x64": "0.1.0",
+    "@xonovex/agent-track-go-linux-arm64": "0.1.0",
+    "@xonovex/agent-track-go-linux-x64": "0.1.0",
+    "@xonovex/agent-track-go-win32-x64": "0.1.0"
+  }
+}

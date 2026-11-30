@@ -1,0 +1,76 @@
+version: "2"
+
+linters:
+  enable:
+    - govet
+    - errcheck
+    - staticcheck
+    - unused
+    - ineffassign
+    - misspell
+    - forbidigo
+    - depguard
+  settings:
+    # The layers of the workflow viewer: the pure packages know no transport and
+    # no markup, and the HTML adapter and the screens know no server.
+    depguard:
+      rules:
+        no-transport:
+          files:
+            - "**/internal/workflow/screen/**"
+            - "**/internal/workflow/snapshot/**"
+            - "**/internal/workflow/route/**"
+            - "**/internal/workflow/markdown/**"
+          deny:
+            - pkg: net/http
+              desc: a pure package of the viewer knows no transport; the server owns net/http
+        no-markup:
+          files:
+            - "**/internal/workflow/screen/**"
+            - "**/internal/workflow/snapshot/**"
+            - "**/internal/workflow/route/**"
+          deny:
+            - pkg: html/template
+              desc: a pure package of the viewer writes no markup; the html package owns it
+        no-server:
+          files:
+            - "**/internal/workflow/html/**"
+            - "**/internal/workflow/screen/**"
+          deny:
+            - pkg: github.com/xonovex/platform/packages/tooling/cli/agent-track-go/internal/workflow/serve
+              desc: the html adapter and the screens are consumed by the server and never import it
+    forbidigo:
+      forbid:
+        - pattern: ^os\.UserHomeDir$
+          msg: a test must not read the host home directory; give the code under test an oshosttest.Fake with its own Home instead
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+      # forbidigo guards the tests only: the oshost adapter of shared-core-go
+      # reads the host home in production, and a test that reads it measures
+      # the workstation.
+      - path-except: _test\.go
+        linters:
+          - forbidigo
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      simplify: true
+    goimports:
+      local-prefixes:
+        - github.com/xonovex/platform
+
+run:
+  timeout: 5m
+  tests: true
+  # The architecture and integration tests carry build tags, so lint reads them.
+  build-tags:
+    - arch
+    - integration
+  modules-download-mode: readonly

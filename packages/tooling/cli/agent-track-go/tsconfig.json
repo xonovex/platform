@@ -1,0 +1,38 @@
+{
+  "extends": "@xonovex/ts-config-cli",
+  "compilerOptions": {
+    "outDir": "dist",
+    "paths": {
+      "@xonovex/core/*": ["../../../library/shared-core/src/*"],
+      "@xonovex/eslint-config-cli": [
+        "../../../config/eslint-config-cli/src/index.ts"
+      ],
+      "@xonovex/eslint-config-cli/*": [
+        "../../../config/eslint-config-cli/src/*"
+      ],
+      "@xonovex/vitest-config-node": [
+        "../../../config/vitest-config-node/src/index.ts"
+      ],
+      "@xonovex/vitest-config-node/*": [
+        "../../../config/vitest-config-node/src/*"
+      ],
+      "@xonovex/core": ["../../../library/shared-core/src/index.ts"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "internal/workflow/html/assets/js/core/**/*.js"
+  ],
+  "references": [
+    {
+      "path": "../../../library/shared-core"
+    },
+    {
+      "path": "../../../config/eslint-config-cli"
+    },
+    {
+      "path": "../../../config/vitest-config-node"
+    }
+  ]
+}

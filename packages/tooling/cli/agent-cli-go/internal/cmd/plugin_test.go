@@ -204,7 +204,7 @@ func TestAMissingWorkingOrHomeDirectoryStopsTheCommand(t *testing.T) {
 			if host.relative {
 				args = append(append([]string{}, args...), "--store", "s")
 			}
-			root := NewRootCommand(newTestRoot().deps, plugin.Manager{Host: host, Out: io.Discard}, RecordPorts{}, WorkflowPorts{}, &recordingBridge{})
+			root := NewRootCommand(newTestRoot().deps, plugin.Manager{Host: host, Out: io.Discard}, RecordPorts{}, &recordingBridge{})
 			root.SetArgs(args)
 			root.SetOut(io.Discard)
 			root.SetErr(io.Discard)
@@ -215,7 +215,7 @@ func TestAMissingWorkingOrHomeDirectoryStopsTheCommand(t *testing.T) {
 	}
 	// A relative store needs no home directory.
 	host := brokenHost{Fake: oshosttest.New(), home: true}
-	root := NewRootCommand(newTestRoot().deps, plugin.Manager{Host: host, Out: io.Discard}, RecordPorts{}, WorkflowPorts{}, &recordingBridge{})
+	root := NewRootCommand(newTestRoot().deps, plugin.Manager{Host: host, Out: io.Discard}, RecordPorts{}, &recordingBridge{})
 	root.SetArgs([]string{"plugin", "list", "--store", "s"})
 	root.SetOut(io.Discard)
 	root.SetErr(io.Discard)
@@ -241,7 +241,7 @@ func TestAFailedWriteToTheOutputIsAnError(t *testing.T) {
 		{"plugin", "list"}, {"plugin", "remove", "hello"},
 		{"marketplace", "add", "/market"}, {"marketplace", "list"}, {"marketplace", "list", "main"}, {"marketplace", "remove", "main"},
 	} {
-		root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
+		root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
 		root.SetArgs(args)
 		root.SetOut(io.Discard)
 		root.SetErr(io.Discard)
@@ -259,7 +259,7 @@ func TestThePreviewNamesTheRevisionOfARepository(t *testing.T) {
 
 func TestTheAllowFlagCompletesTheCapabilities(t *testing.T) {
 	r := pluginRoot()
-	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, WorkflowPorts{}, r.bridge)
+	root := NewRootCommand(r.deps, r.ports, RecordPorts{}, r.bridge)
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetErr(io.Discard)

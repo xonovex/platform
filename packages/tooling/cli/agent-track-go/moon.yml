@@ -1,0 +1,252 @@
+$schema: https://moonrepo.dev/schemas/v2/project.json
+language: go
+layer: application
+tags:
+  - go
+  - typescript
+  - npm
+  - cli
+dependsOn:
+  - asset-brand
+  - shared-agent-go
+  - shared-cli-go
+  - shared-contract-go
+  - shared-core-go
+  - shared-workflow-go
+  - shared-core
+  - id: eslint-config-cli
+    scope: development
+  - id: ts-config-cli
+    scope: development
+  - id: vitest-config-node
+    scope: development
+fileGroups:
+  # The HTML adapter embeds its templates, stylesheets and scripts, so a
+  # change to one is a change of the build.
+  sources:
+    - internal/workflow/html/assets/**/*
+  # The TypeScript project of the browser scripts stands beside the assets,
+  # because the binary embeds every file below them.
+  configs:
+    - internal/workflow/html/tsconfig.json
+  # The golden tests embed their goldens and the workflow tests their fixture
+  # bundles, so a change to one invalidates the test and coverage runs.
+  tests:
+    - "**/*_test.go"
+    - test/specs/**/*.ts
+    - internal/cmd/testdata/status/*
+    - internal/workflow/snapshot/testdata/*
+    - internal/workflow/html/testdata/**/*
+    - internal/workflow/workflowtest/testdata/**/*
+  # The src of every internal package this project reads: what dependsOn
+  # reaches, plus the config packages its own config files name.
+  dependencySources:
+    - /packages/config/eslint-config-base/src/**/*
+    - /packages/config/eslint-config-cli/src/**/*
+    - /packages/config/ts-config-build/src/**/*
+    - /packages/config/ts-config-cli/src/**/*
+    - /packages/config/ts-config-node/src/**/*
+    - /packages/config/vitest-config-base/src/**/*
+    - /packages/config/vitest-config-node/src/**/*
+    - /packages/library/shared-core/src/**/*
+tasks:
+  go-test-coverage:
+    env:
+      GO_COVERAGE_MIN: "99"
+      # Every package the module builds is named here. cmd/agent-track is the
+      # composition root, which go-integration covers, because a unit test may
+      # not start a process or touch a file, and internal/workflow/change/osnotify
+      # opens the watch of the operating system, so go-integration covers it
+      # too. Every other package reaches the machine through a port, so the
+      # unit tier covers it with the oshosttest double of shared-core-go.
+      GO_PACKAGE_FLOORS: |
+        ./cmd/agent-track=exempt
+        ./internal/cmd=100
+        ./internal/workflow=100
+        ./internal/workflow/change=100
+        ./internal/workflow/change/changetest=100
+        ./internal/workflow/change/osnotify=exempt
+        ./internal/workflow/change/polling=100
+        ./internal/workflow/change/watching=100
+        ./internal/workflow/html=100
+        ./internal/workflow/markdown=100
+        ./internal/workflow/route=100
+        ./internal/workflow/screen=100
+        ./internal/workflow/screen/flowtest=100
+        ./internal/workflow/screen/graph=100
+        ./internal/workflow/serve=100
+        ./internal/workflow/snapshot=100
+        ./internal/workflow/treecheck=100
+        ./internal/workflow/treecheck/git=100
+        ./internal/workflow/treecheck/treechecktest=100
+        ./internal/workflow/workflowtest=100
+  ts-build:
+    script: npx tsc -p tsconfig.build.json
+    deps:
+      - eslint-config-cli:build
+      - ts-config-cli:build
+      - shared-core:build
+    inputs:
+      - src/**/*.ts
+      - tsconfig*.json
+    outputs:
+      - dist
+  # The browser scripts are a TypeScript project of their own: JavaScript
+  # with JSDoc types against the DOM library, without the types of Node.
+  ts-typecheck:
+    script: npx tsc --noEmit && npx tsc -p internal/workflow/html/tsconfig.json
+    inputs:
+      - "@globs(configs)"
+  ts-lint:
+    script: npx eslint src test/specs/unit internal/workflow/html/assets
+    deps:
+      - eslint-config-cli:build
+    inputs:
+      - src/**/*.ts
+  ts-test:
+    command: [npx, vitest, run, test/specs/unit]
+    inputs:
+      - src/**/*.ts
+      - vitest.config.ts
+    options:
+      cache: true
+  # The unit tests cover the core of the browser scripts whole.
+  ts-coverage:
+    script: >-
+      npx vitest run test/specs/unit --coverage
+      --coverage.include='internal/workflow/html/assets/js/core/**'
+      --coverage.thresholds.lines "$TS_COVERAGE_MIN_LINES"
+      --coverage.thresholds.functions "$TS_COVERAGE_MIN_FUNCTIONS"
+      --coverage.thresholds.branches "$TS_COVERAGE_MIN_BRANCHES"
+      --coverage.thresholds.statements "$TS_COVERAGE_MIN_STATEMENTS"
+    env:
+      TS_COVERAGE_MIN_LINES: "100"
+      TS_COVERAGE_MIN_FUNCTIONS: "100"
+      TS_COVERAGE_MIN_BRANCHES: "100"
+      TS_COVERAGE_MIN_STATEMENTS: "100"
+    inputs:
+      - vitest.config.ts
+    outputs:
+      - coverage
+  go-integration:
+    script: |
+      set -euo pipefail
+      version="$(node -p "require('./package.json').version")"
+      binary="$projectRoot/dist/agent-track"
+      go build -ldflags="-s -w -X github.com/xonovex/platform/packages/tooling/cli/agent-track-go/internal/cmd.version=$version" -o "$binary" ./cmd/agent-track
+      AGENT_TRACK_BINARY="$binary" AGENT_TRACK_VERSION="$version" go test -tags=integration ./test/integration/ ./internal/...
+    inputs:
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - package.json
+      - go.mod
+      - go.sum
+      # The scenarios install and read the workflow plugin.
+      - /packages/runtime/plugin/plugin-workflow/**/*
+      # The tree check tests run the hash routines of this reference.
+      - /packages/runtime/plugin/plugin-core/skills/using-git/references/workflow-operations.md
+    options:
+      cache: false
+      runInCI: false
+  # The architecture tests read the source tree, so they carry the arch build
+  # tag and run here instead of in go-test.
+  go-test-arch:
+    command:
+      - go
+      - test
+      - -tags=arch
+      - ./internal/arch/
+    inputs:
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - /packages/library/shared-core-go/pkg/archtest/**/*.go
+    outputs: []
+    options:
+      cache: true
+  test:
+    command: noop
+    deps:
+      - go-test
+      - go-test-arch
+      - ts-test
+    options:
+      cache: false
+      mergeDeps: replace
+  coverage:
+    command: noop
+    deps:
+      - go-test-coverage
+      - ts-coverage
+    options:
+      cache: false
+      mergeDeps: replace
+  ci-check:
+    script: echo 'ci-check complete'
+    deps:
+      - build
+      - lint
+      - typecheck
+      - test
+      - coverage
+      - format-check
+      - npm-check
+    options:
+      cache: false
+      mergeDeps: replace
+  # go-integration builds the real binary and executes it, and the internal
+  # packages behind the integration build tag drive git and watch files, so
+  # this is an integration tier rather than a ci-check gate.
+  ci-integration:
+    command: noop
+    deps:
+      - go-integration
+    options:
+      cache: false
+      runInCI: false
+  # The accessibility gate of the workflow viewer: axe-core in the headless
+  # Chromium of the development shell, which builds it for Linux only.
+  ts-test-e2e:
+    script: |
+      set -euo pipefail
+      binary="$projectRoot/dist/agent-track"
+      go build -o "$binary" ./cmd/agent-track
+      AGENT_TRACK_BINARY="$binary" npx vitest run test/specs/e2e
+    deps:
+      - ~:ts-typecheck
+      - ^:build
+    inputs:
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - vitest.config.ts
+      - go.mod
+      - go.sum
+      # The viewer reads the schemas of the workflow plugin.
+      - /packages/runtime/plugin/plugin-workflow/**/*
+    options:
+      cache: false
+      runInCI: false
+  ci-e2e:
+    command: noop
+    deps:
+      - ts-test-e2e
+    options:
+      cache: false
+      runInCI: false
+  # The launcher resolves these exact versions at install time, so they
+  # reach the registry first.
+  npm-publish:
+    deps:
+      - agent-track-go-darwin-arm64:npm-publish
+      - agent-track-go-darwin-x64:npm-publish
+      - agent-track-go-linux-arm64:npm-publish
+      - agent-track-go-linux-x64:npm-publish
+      - agent-track-go-win32-x64:npm-publish
+    options:
+      mergeDeps: append
+  ci-publish:
+    script: echo 'ci-publish complete'
+    deps:
+      - npm-publish
+      - agent-track-go-github:ci-publish
+    options:
+      cache: false

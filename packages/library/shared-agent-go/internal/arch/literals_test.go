@@ -26,6 +26,7 @@ var modules = []string{
 	"library/shared-launch-go",
 	"tooling/cli/agent-cli-go",
 	"tooling/cli/agent-eval-go",
+	"tooling/cli/agent-track-go",
 	"sandbox/operator/agent-operator-go",
 }
 

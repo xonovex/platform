@@ -10,9 +10,6 @@
     },
     {
       "path": "../../../config/eslint-config-cli"
-    },
-    {
-      "path": "../../../config/vitest-config-node"
     }
   ]
 }

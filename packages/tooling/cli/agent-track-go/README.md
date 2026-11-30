@@ -1,0 +1,65 @@
+# @xonovex/agent-track-go
+
+Use `agent-track` to follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write: `status` prints how far the work has come, and `serve` shows a live view in the browser. The tool only reads: the skills stay the only writers of a bundle.
+
+## Installation
+
+Install the command globally from npm. The package selects the binary for the platform; the supported platforms are Linux and macOS on x64 and arm64, and Windows on x64.
+
+```bash
+npm install -g @xonovex/agent-track-go
+```
+
+## Commands
+
+Each command takes one bundle, or a family directory that holds `roadmap.md`, and reads it together with the findings of that roadmap against its member bundles.
+
+| Command | Does |
+| --- | --- |
+| `agent-track status <bundle>` | Prints the work packages, what can start and how far each work item has come |
+| `agent-track serve <bundle>` | Serves a live, read-only view to a browser on this machine |
+| `agent-track completion <shell>` | Prints a shell completion script |
+
+### Schema options
+
+Both `status` and `serve` check a bundle against the Workflow schemas. The schemas come from the skills of the installed `xonovex-workflow` plugin, read from the plugin store that `agent-cli plugin install` fills and checked against the digest in its lock.
+
+| Option | Effect |
+| --- | --- |
+| `--plugin <name>` | Reads the schemas of another installed plugin |
+| `--store <dir>` | Reads another plugin store, `$XDG_DATA_HOME/agentic/plugins` by default |
+| `--skills <dir>` | Reads the schemas from the `skills/` directory of a checkout instead |
+| `--schemas <dir>` | Adds a directory whose schemas win on a shared schema name; repeatable |
+
+### status
+
+```
+agent-track status <bundle> [--json] [--skills <dir>] [--schemas <dir>] [--plugin <name>] [--store <dir>]
+```
+
+- The command checks each bundle with the rules of the `plan-bundle.py validate` script of the `recording-handoff` skill, except the check that the generated `index.md` and `log.md` files are current. It prints the findings, then each work package with its work items in `depends_on` order: the readiness, the stage (`defined`, `implemented`, `failing`, `validated` or `delivery-prepared`), the acceptance criteria that the latest verdict passes, the failed or blocked criteria that a settled decision accepts (`accepted c2` in the text, an `accepted` list in the JSON), the dependencies, and the decisions that a waiting item waits on. The work items that have no package come last.
+- A bundle with a finding that fails shows its findings and no work, and the command exits 1.
+
+### serve
+
+```
+agent-track serve <bundle> [--skills <dir>] [--schemas <dir>] [--plugin <name>] [--store <dir>]
+```
+
+- The command serves the view on a free port of `127.0.0.1`, prints the URL to open, and runs until it is interrupted.
+- The URL carries a one-time token. The first request with the token sets a session cookie of this server alone, and every other request needs the cookie.
+- An open page updates when a file of the bundle changes.
+
+## Testing
+
+Run the unit tests for local logic, the integration tests for the real binary, and the end-to-end tests for the pages in a headless browser.
+
+```bash
+npx moon run agent-track-go:ci-check         # unit tests, architecture tests, coverage floors, lint
+npx moon run agent-track-go:ci-integration   # the real binary, git and file watching
+npx moon run agent-track-go:ci-e2e           # the pages in headless Chromium, on Linux only
+```
+
+## License
+
+MIT

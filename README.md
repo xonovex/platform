@@ -12,6 +12,7 @@ Choose the component that matches the task. Skills provide instructions and supp
 | --- | --- |
 | Run Claude Code or OpenCode locally | [Agent CLI](packages/tooling/cli/agent-cli-go/README.md) |
 | Validate skills, plugins and instructions | [Agent Validate](packages/tooling/cli/agent-validate-go/README.md) |
+| Follow a Workflow bundle in the terminal or the browser | [Agent Track](packages/tooling/cli/agent-track-go/README.md) |
 | Audit the sources of skills and documents | [Agent Audit](packages/tooling/cli/agent-audit-go/README.md) |
 | Measure skills and instructions with model evals | [Agent Eval](packages/tooling/cli/agent-eval-go/README.md) |
 | Run agents as Kubernetes Jobs | [Agent Operator quick start](packages/sandbox/operator/agent-operator-go/docs/quick-start.md) |

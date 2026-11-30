@@ -27,6 +27,9 @@
       "path": "./packages/tooling/cli/agent-cli-go"
     },
     {
+      "path": "./packages/tooling/cli/agent-track-go"
+    },
+    {
       "path": "./packages/tooling/cli/agent-audit-go"
     },
     {

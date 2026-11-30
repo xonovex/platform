@@ -4,21 +4,16 @@
 package main
 
 import (
-	"crypto/rand"
 	"errors"
 	"os"
 	"path/filepath"
-	"time"
 
-	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
 	wsp "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/workspace"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/wiring"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/egress/managed"
 	"github.com/xonovex/platform/packages/library/shared-launch-go/pkg/record"
-	"github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/frontmatter/goyaml"
-	sharedworkflow "github.com/xonovex/platform/packages/library/shared-workflow-go/pkg/workflow"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/cmd"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/launch"
 	originplugins "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/origin/plugins"
@@ -30,15 +25,6 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/terminal/herdrtui"
 	termshared "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/terminal/shared"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/terminal/tmux"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/change"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/change/osnotify"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/change/polling"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/change/watching"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/html"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/serve"
-	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck"
-	treecheckgit "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workflow/treecheck/git"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workspace/git"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workspace/jj"
 	wsshared "github.com/xonovex/platform/packages/tooling/cli/agent-cli-go/internal/workspace/shared"
@@ -83,25 +69,7 @@ func main() {
 	}
 
 	plugins := plugin.Manager{Host: host, Origins: origins, Out: os.Stdout}
-	reader := workflow.Reader{Host: host, Decoder: goyaml.New(), Plugins: store.Reader{Host: host}}
-	viewer := serve.Server{
-		Host:      host,
-		Snapshots: reader,
-		Detector: change.ForPlatform(host.GOOS(),
-			watching.Detector{Dirs: host, Open: osnotify.Open, After: time.After},
-			polling.Detector{Files: host, After: time.After},
-			log),
-		Pages: html.Renderer{},
-		Checker: treecheck.Checker{
-			Adapters: map[sharedworkflow.HashMethod]treecheck.Adapter{sharedworkflow.HashGit: treecheckgit.Adapter{Host: host}},
-			Clock:    host,
-		},
-		Random: rand.Reader,
-		Log:    log,
-		Out:    os.Stdout,
-	}
-	workflows := cmd.WorkflowPorts{Reader: reader, Server: viewer, Out: os.Stdout}
-	err = cmd.NewRootCommand(deps, plugins, cmd.RecordPorts{Records: records, Out: os.Stdout}, workflows, managed.Bridge{Host: host}).Execute()
+	err = cmd.NewRootCommand(deps, plugins, cmd.RecordPorts{Records: records, Out: os.Stdout}, managed.Bridge{Host: host}).Execute()
 	var exit launch.ExitError
 	var usage cmd.UsageError
 	switch {

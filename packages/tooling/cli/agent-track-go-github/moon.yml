@@ -1,0 +1,10 @@
+$schema: https://moonrepo.dev/schemas/v2/project.json
+tags: [github-release]
+language: unknown
+dependsOn:
+  - agent-track-go-darwin-arm64
+  - agent-track-go-darwin-x64
+  - agent-track-go-linux-arm64
+  - agent-track-go-linux-x64
+  - agent-track-go-win32-x64
+layer: unknown

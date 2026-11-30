@@ -10,6 +10,8 @@
     "packages/runtime/plugin/*",
     "packages/tooling/cli/agent-cli-go",
     "packages/tooling/cli/agent-cli-go-github",
+    "packages/tooling/cli/agent-track-go",
+    "packages/tooling/cli/agent-track-go-github",
     "packages/tooling/cli/agent-validate-go",
     "packages/tooling/cli/agent-validate-go-github",
     "packages/tooling/cli/agent-audit-go",
