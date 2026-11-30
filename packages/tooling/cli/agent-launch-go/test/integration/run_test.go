@@ -4,6 +4,7 @@
 package integration
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -86,6 +87,17 @@ func TestVersion(t *testing.T) {
 	}
 	if outputStr := string(output); !strings.Contains(outputStr, expected) {
 		t.Errorf("Version output = %q, want %q", outputStr, expected)
+	}
+}
+
+func TestInvalidFlagReportsOneError(t *testing.T) {
+	output, err := testCommand(t, "--bad-flag").CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+		t.Fatalf("invalid flag returned %v, want exit code 1", err)
+	}
+	if count := strings.Count(string(output), "unknown flag: --bad-flag"); count != 1 {
+		t.Errorf("invalid flag reported %d errors, want one:\n%s", count, output)
 	}
 }
 

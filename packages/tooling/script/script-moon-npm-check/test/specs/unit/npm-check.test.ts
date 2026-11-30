@@ -17,6 +17,8 @@ const PUBLISHABLE = {
   publishConfig: {access: "public"},
 };
 
+const installedCli = {platform: "linux-x64", run: () => ""};
+
 const dependencies = (
   manifest: unknown,
   packed: readonly string[] = ["package.json", "dist/index.js"],
@@ -28,6 +30,7 @@ const dependencies = (
     },
   }),
   listPackedFiles: () => packed,
+  installedCli,
   output,
 });
 
@@ -66,6 +69,7 @@ describe("main", () => {
       main([], ROOT, {
         fs: memoryFileSystem(),
         listPackedFiles: () => [],
+        installedCli,
         output,
       }),
     ).toBe(1);
@@ -118,5 +122,36 @@ describe("main", () => {
     expect(printed().join("\n")).toContain(
       "@xonovex/example@1.0.0 is ready for publishing",
     );
+  });
+
+  it("can verify the installed CLI independently of inspecting package contents", () => {
+    const ready = dependencies({
+      ...PUBLISHABLE,
+      dependencies: {"@xonovex/core": "0.3.0"},
+      optionalDependencies: {"@xonovex/example-linux-x64": "1.0.0"},
+    });
+    const core = "/repo/packages/core";
+    ready.fs.writeFile(
+      `${core}/package.json`,
+      '{"name":"@xonovex/core","version":"0.3.0"}',
+    );
+    ready.fs.writeFile(
+      `${ROOT}-linux-x64/package.json`,
+      '{"name":"@xonovex/example-linux-x64","version":"1.0.0"}',
+    );
+    const run = vi.fn(() => "example version 1.0.0\n");
+    expect(
+      main(["--installed-cli", core], ROOT, {
+        ...ready,
+        installedCli: {...installedCli, run},
+      }),
+    ).toBe(0);
+    expect(run).toHaveBeenCalledWith({
+      packageRoots: [ROOT, core, `${ROOT}-linux-x64`],
+      command: "example",
+    });
+    expect(printed()).toEqual([
+      expect.stringContaining("Verified installed example version 1.0.0"),
+    ]);
   });
 });

@@ -76,10 +76,8 @@ func main() {
 	case errors.As(err, &exit):
 		os.Exit(exit.Code)
 	case errors.As(err, &usage):
-		log.Error(err.Error())
 		os.Exit(cmd.ExitUsage)
 	case err != nil:
-		log.Error(err.Error())
 		os.Exit(1)
 	}
 }

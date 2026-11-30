@@ -3,10 +3,14 @@ $schema: https://moonrepo.dev/schemas/v2/tasks.json
 # package it releases, with the suffix -github, and depends on the platform
 # packages whose binaries it archives.
 tasks:
+  go-build-platforms:
+    command: noop
+    deps:
+      - ^:go-build
   build:
     script: bash "$workspaceRoot/.moon/scripts/build-release-archives.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets"
     deps:
-      - ^:go-build
+      - go-build-platforms
     inputs:
       - /.moon/scripts/build-release-archives.sh
     outputs:

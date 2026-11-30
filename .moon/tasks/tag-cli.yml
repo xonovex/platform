@@ -1,3 +1,20 @@
 $schema: https://moonrepo.dev/schemas/v2/tasks.json
+tasks:
+  npm-cli-check:
+    script: npx moon-npm-check --installed-cli "$workspaceRoot/packages/library/shared-core"
+    deps:
+      - ~:ts-build
+      - script-moon-npm-check:build
+    options:
+      cache: false
+      runInCI: true
+  npm-publish:
+    deps: [npm-cli-check]
+    options:
+      mergeDeps: append
+  npm-publish-dry-run:
+    deps: [npm-cli-check]
+    options:
+      mergeDeps: append
 inheritedBy:
   tag: cli

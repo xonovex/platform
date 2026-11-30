@@ -8,12 +8,17 @@ import {
 } from "@xonovex/script-moon-common/logging";
 import type {Output} from "@xonovex/script-moon-common/output";
 import {readPkg} from "@xonovex/script-moon-common/package-json";
+import {checkInstalledCli, type RunInstalledCli} from "./installed-cli.js";
 import {validatePackedPackage, type PackLister} from "./packed-package.js";
 import {validateDeclaredFiles, validatePackage} from "./validate.js";
 
 export interface NpmCheckDependencies {
   readonly fs: FileSystem;
   readonly listPackedFiles: PackLister;
+  readonly installedCli: {
+    readonly platform: string;
+    readonly run: RunInstalledCli;
+  };
   readonly output: Output;
 }
 
@@ -30,6 +35,13 @@ const attempt = <Value>(run: () => Value): Attempt<Value> => {
 const cliSpec = {
   name: "moon-npm-check",
   description: "Validate a package is ready for npm publishing",
+  options: {
+    "installed-cli": {
+      type: "string",
+      description:
+        "Install the CLI and its binary from tarballs with the given core package directory",
+    },
+  },
 } as const;
 
 /** Checks that the package at packageRoot is ready to publish. */
@@ -41,6 +53,19 @@ export const main = (
   const args = parseCliArgs(cliSpec, argv);
   if (args.kind === "help") {
     dependencies.output.stdout(args.text);
+    return 0;
+  }
+  const coreRoot = args.values["installed-cli"];
+  if (typeof coreRoot === "string") {
+    const {platform, run} = dependencies.installedCli;
+    const version = checkInstalledCli(
+      packageRoot,
+      coreRoot,
+      platform,
+      dependencies.fs,
+      run,
+    );
+    dependencies.output.stdout(successLine(`Verified installed ${version}`));
     return 0;
   }
   const {fs, listPackedFiles, output} = dependencies;

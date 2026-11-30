@@ -83,7 +83,7 @@ The versioning workflow:
 2. Updates all workspace packages that depend on it
 3. Generates a `CHANGELOG.md` entry from the conventional commits since the last version change
 
-Changed-version packages are detected by comparing each `package.json` `version` against a base git ref (default the previous commit).
+The release workflow lists the packages and versions selected by Moon from the base Git ref. For a manual dry run, choose a ref before the intended release changes. An empty selection fails the workflow.
 
 ## Agent Skills
 

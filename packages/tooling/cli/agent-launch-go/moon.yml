@@ -124,6 +124,11 @@ tasks:
     options:
       cache: false
       runInCI: false
+  npm-cli-check:
+    deps:
+      - agent-launch-go-github:go-build-platforms
+    options:
+      mergeDeps: append
   # The launcher resolves these exact versions at install time, so they
   # reach the registry first.
   npm-publish:
