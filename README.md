@@ -24,7 +24,7 @@ The CLI and operator support Claude Code and OpenCode, model-provider routing, G
 
 ## Quick Start
 
-Choose local Agent Launch, Kubernetes operator, or plugin installation path for the required use case.
+Choose Agent Launch, the Kubernetes operator, or the plugin installation path for the required use case.
 
 ### Agent Launch
 

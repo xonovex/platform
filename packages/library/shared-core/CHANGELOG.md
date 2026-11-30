@@ -4,6 +4,7 @@
 
 ### Minor Changes
 
+- [`a4a67be`](https://github.com/xonovex/platform/commit/a4a67be613c6c6779ddc4940682fc57a1177e910) [@Deorder](https://github.com/Deorder)! - share the launcher of the command-line tools
 - [`9404fb4`](https://github.com/xonovex/platform/commit/9404fb4078adcd42a4008630fa82c778b90ba4b4) [@Deorder](https://github.com/Deorder)! - write log lines through an injected sink
 - [`891a19f`](https://github.com/xonovex/platform/commit/891a19f05bbcc348716d573a86fe7d3b07f554c7) [@Deorder](https://github.com/Deorder)! - organize packages and group agent plugins
 
