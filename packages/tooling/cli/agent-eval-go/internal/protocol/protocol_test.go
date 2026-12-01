@@ -1,6 +1,7 @@
 package protocol_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/catalog"
@@ -61,5 +62,16 @@ func TestHelpers(t *testing.T) {
 	})
 	if len(lines) != 2 || lines[0] != "failed: b" || lines[1] != "failed: c@absent (boom)" {
 		t.Fatalf("%v", lines)
+	}
+}
+
+func TestPredicateInputsDistinguishExplicitZeroFromAnOmittedValue(t *testing.T) {
+	zero := 0
+	base := model.Predicate{Kind: model.KindSession, Event: "command", Match: "test"}
+	withMaximum := base
+	withMaximum.Max = &zero
+	if slices.Equal(protocol.AppendPredicateInputs(nil, []model.Predicate{base}),
+		protocol.AppendPredicateInputs(nil, []model.Predicate{withMaximum})) {
+		t.Fatal("an explicit zero maximum must affect the digest")
 	}
 }

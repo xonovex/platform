@@ -73,8 +73,13 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 		if protocol.HasKind(c.Expect, model.KindLLM) {
 			calls = 2
 			plan.JudgeHarness = spec.Harness
+			plan.JudgeModel = spec.Model
 		}
-		plan.Inputs = append(plan.Inputs, c.ID, c.Text, string(c.Gate), fmt.Sprint(c.Expect), fmt.Sprint(c.Fixtures))
+		plan.Inputs = append(plan.Inputs, c.ID, c.Text, string(c.Gate), fmt.Sprint(len(c.Fixtures)))
+		for _, fixture := range c.Fixtures {
+			plan.Inputs = append(plan.Inputs, fixture.Path, fixture.Text)
+		}
+		plan.Inputs = protocol.AppendPredicateInputs(plan.Inputs, c.Expect)
 		for _, arm := range arms(s) {
 			c, arm := c, arm
 			plan.Units = append(plan.Units, protocol.Unit{

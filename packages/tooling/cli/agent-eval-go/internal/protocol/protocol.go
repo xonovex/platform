@@ -67,8 +67,9 @@ type Plan struct {
 	// changed document or setting starts a new run instead of resuming an old one.
 	Inputs []string
 	Units  []Unit
-	// JudgeHarness names the harness used for LLM grading, when present.
+	// JudgeHarness and JudgeModel record the resolved output judge when the plan grades with a model.
 	JudgeHarness string
+	JudgeModel   string
 	// Decide turns the results of every unit into the verdict.
 	Decide func(cases []model.CaseResult) Verdict
 }

@@ -179,8 +179,12 @@ func runProtocol(c *cobra.Command, deps Dependencies, spec protocolSpec, o *opti
 	plan.Inputs = append(plan.Inputs, fmt.Sprint(resolved.RunTimeoutSeconds(spec.name)), string(execution))
 	resultsDir := resolvePath(deps.Dir, o.resultsDir)
 	st := store.Store{FS: resultFiles{deps.FS, deps.ReplaceFile}, Reader: deps.reader(), Dir: resultsDir}
+	judgeModel := plan.JudgeModel
+	if judgeModel == "" {
+		judgeModel = resolved.JudgeModelLabel()
+	}
 	opts := run.Options{
-		Protocol: spec.name, Profile: resolved.ProfileName, Model: resolved.ModelLabel(), JudgeModel: resolved.JudgeModelLabel(),
+		Protocol: spec.name, Profile: resolved.ProfileName, Model: resolved.ModelLabel(), JudgeModel: judgeModel,
 		Resume: o.resume, DryRun: o.dryRun,
 		Concurrency: resolved.Concurrency, BatchSize: resolved.BatchSize, Guard: budget.New(resolved.Limits), Store: st,
 		Now: deps.Now, NewID: deps.NewRunID,

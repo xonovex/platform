@@ -386,7 +386,7 @@ func TestResumeMatchesSandboxAndHarnessSettings(t *testing.T) {
 
 func TestOutputResumeMatchesTheJudgeHarnessSettings(t *testing.T) {
 	files := baseFiles()
-	files["/w/plugins/core/skills/alpha/eval-output.json"] = `{"version":1,"skill":"alpha","judge":{"harness":"codex"},"cases":[{"id":"one","prompt":"evaluate","gate":"required","expect":[{"kind":"llm","criterion":"is good"}]}]}`
+	files["/w/plugins/core/skills/alpha/eval-output.json"] = `{"version":1,"skill":"alpha","judge":{"harness":"codex","model":"document-judge"},"cases":[{"id":"one","prompt":"evaluate","gate":"required","expect":[{"kind":"llm","criterion":"is good","threshold":0.5}]}]}`
 	exec := &protocoltest.Exec{Respond: func(r harness.Request) (harness.Observation, error) {
 		if r.Role == harness.RoleJudge {
 			return harness.Observation{Structured: `{"assertion_results":[{"text":"is good","passed":true,"evidence":"e"}]}`}, nil
@@ -396,13 +396,17 @@ func TestOutputResumeMatchesTheJudgeHarnessSettings(t *testing.T) {
 	f := newFixture(t, files, exec)
 	resume := func() model.Results {
 		t.Helper()
-		if code, err := f.run("output", "alpha", "--runs", "1", "--with-skill-only", "--resume", "--format", "json"); err != nil || code != 0 {
+		if code, err := f.run("output", "alpha", "--runs", "1", "--with-skill-only", "--judge-model", "flag-judge", "--resume", "--format", "json"); err != nil || code != 0 {
 			t.Fatalf("%d %v\n%s", code, err, f.out)
 		}
 		return resultReport(t, f.out.Bytes())
 	}
 
 	first := resume()
+	calls := exec.Calls()
+	if len(calls) != 2 || calls[1].Role != harness.RoleJudge || calls[1].Model != "document-judge" || first.JudgeModel != calls[1].Model {
+		t.Fatalf("reported judge model = %q, requests = %+v, want the output document's judge", first.JudgeModel, calls)
+	}
 	if same := resume(); same.RunID != first.RunID || len(exec.Calls()) != 2 {
 		t.Fatal("unchanged judge settings did not reuse the completed run")
 	}
@@ -411,6 +415,54 @@ func TestOutputResumeMatchesTheJudgeHarnessSettings(t *testing.T) {
 	changed := resume()
 	if changed.InputsDigest == first.InputsDigest || changed.RunID == first.RunID || len(exec.Calls()) != 4 {
 		t.Fatal("changing the judge harness binary did not start a fresh run")
+	}
+}
+
+func TestPredicateValuesDetermineTheInputsDigest(t *testing.T) {
+	files := baseFiles()
+	const outputFile = "plugins/core/skills/alpha/eval-output.json"
+	files["/w/"+outputFile] = `{"version":1,"skill":"alpha","cases":[{"id":"one","prompt":"evaluate","gate":"required","fixtures":[{"path":"input.txt","contentFile":"fixture.txt"}],"expect":[{"kind":"session","event":"command","match":"test","min":1}]}]}`
+	files["/w/plugins/core/skills/alpha/fixture.txt"] = "original fixture"
+	files["/w/e/eval.json"] = `{"version":1,"instruction":"AGENTS.md","cases":[{"id":"c","prompt":"p","anchor":{"heading":"Tests"},"expect":{"present":[{"kind":"session","event":"command","match":"test","min":1}]}}]}`
+	files["/w/e/AGENTS.md"] = "# R\n\n## Tests\n\nRun tests.\n"
+	files["/w/flow.json"] = `{"version":1,"id":"f","agents":[{"id":"a","harness":"claude"}],"steps":[{"id":"s","prompt":"go","agent":"a","expect":[{"kind":"session","event":"command","match":"test","min":1}]}]}`
+	for _, tc := range []struct{ protocol, target, file string }{
+		{"output", "alpha", outputFile},
+		{"instruction", "e/eval.json", "e/eval.json"},
+		{"orchestration", "flow.json", "flow.json"},
+	} {
+		t.Run(tc.protocol, func(t *testing.T) {
+			f := newFixture(t, files, selects(good))
+			digest := func() string {
+				t.Helper()
+				if code, err := f.run(tc.protocol, tc.target, "--dry-run", "--format", "json"); err != nil || code != 0 {
+					t.Fatalf("%d %v\n%s", code, err, f.out)
+				}
+				return resultReport(t, f.out.Bytes()).InputsDigest
+			}
+
+			original := digest()
+			if got := digest(); got != original {
+				t.Fatalf("reloading the same predicates changed the digest from %s to %s", original, got)
+			}
+			file := "/w/" + tc.file
+			changed := strings.Replace(files[file], `"min":1`, `"min":2`, 1)
+			if err := f.fs.WriteFile(file, []byte(changed)); err != nil {
+				t.Fatal(err)
+			}
+			withNewMinimum := digest()
+			if withNewMinimum == original {
+				t.Fatal("changing the minimum did not change the digest")
+			}
+			if tc.protocol == "output" {
+				if err := f.fs.WriteFile("/w/plugins/core/skills/alpha/fixture.txt", []byte("changed fixture")); err != nil {
+					t.Fatal(err)
+				}
+				if got := digest(); got == withNewMinimum {
+					t.Fatal("changing the fixture did not change the digest")
+				}
+			}
+		})
 	}
 }
 

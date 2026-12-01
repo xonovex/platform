@@ -44,7 +44,9 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 	s := in.Settings
 	plan := protocol.Plan{Subject: doc.ID}
 	for _, step := range steps {
-		plan.Inputs = append(plan.Inputs, step.ID, step.Text, step.Agent, fmt.Sprint(step.After, step.Expect))
+		plan.Inputs = append(plan.Inputs, step.ID, step.Text, step.Agent, fmt.Sprint(len(step.After)))
+		plan.Inputs = append(plan.Inputs, step.After...)
+		plan.Inputs = protocol.AppendPredicateInputs(plan.Inputs, step.Expect)
 	}
 	for _, agent := range doc.Agents {
 		plan.Inputs = append(plan.Inputs, fmt.Sprint(agent))

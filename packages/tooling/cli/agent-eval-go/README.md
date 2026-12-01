@@ -33,7 +33,7 @@ npm install -g @xonovex/agent-eval-go
 | `--approve-config-digest DIGEST` | Approves a project file with this digest: the eval section of the project `agentic.json`, or a harness override in `harnesses.d` beside it |
 | `--profile NAME` | Profile of the eval section |
 | `--harness claude\|codex` | Agent harness, from `SKILL_EVAL_HARNESS` or the profile by default |
-| `--model`, `--judge-model` | Models that answer and that grade. Without them, a profile model or the variables `CLAUDE_MODEL`, `JUDGE_MODEL`, `CODEX_MODEL` and `CODEX_JUDGE_MODEL`, the run names no model and the harness uses its own default; the report and the results say `harness default` |
+| `--model`, `--judge-model` | Models that answer and that grade. An output document's `judge.model` takes precedence over `--judge-model`. The environment variables are `CLAUDE_MODEL` and `JUDGE_MODEL` for Claude or `CODEX_MODEL` and `CODEX_JUDGE_MODEL` for Codex. If no setting supplies a model, the harness selects it and the report and results say `harness default` |
 | `--runs N` | Runs per query or arm, at most 3 |
 | `--with-skill-only` | `output` only: runs the arm with the skill and starts no run without it. The run reports `MEASURED`, exits 0 when it completes, and gives no tier verdict, because the lift and the win rate need the other arm. It reports the passed assertion runs and the runs that loaded the skill, for `baseline record` and `baseline compare`. `protocols.output.withSkillOnly` in the eval section sets it |
 | `--concurrency N` | Parallel model runs, at most 2 |
@@ -52,7 +52,7 @@ npm install -g @xonovex/agent-eval-go
 
 The exit status is 0 on a pass or on a complete run with `--with-skill-only`, 1 on a fail, 2 when the input is invalid or an infrastructure fault voided the run, and 3 when a budget stop or interruption leaves work to resume. On SIGINT or SIGTERM, the runner saves completed cases and reported usage before exiting.
 
-Checkpoints from versions that omitted sandbox or harness settings remain readable. This includes output evaluations that used a separate judge harness before its settings were tracked. Start a fresh run to establish a checkpoint that can be resumed.
+Checkpoints from older versions remain readable. Start a fresh output, instruction or orchestration run to establish a checkpoint with the current inputs digest. To compare new results with a baseline for one of these protocols, record the baseline from runs with the current digest.
 
 ### Baselines
 

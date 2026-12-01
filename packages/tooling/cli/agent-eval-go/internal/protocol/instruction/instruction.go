@@ -44,7 +44,10 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 	s := in.Settings
 	plan := protocol.Plan{Subject: path.Base(instructionFile), Inputs: []string{string(data)}}
 	for _, c := range doc.Cases {
-		plan.Inputs = append(plan.Inputs, c.ID, c.Text, fmt.Sprint(c.Anchor, c.Expect, c.Ablate))
+		plan.Inputs = append(plan.Inputs, c.ID, c.Text, c.Anchor.Heading, c.Anchor.Text, c.Ablate)
+		plan.Inputs = protocol.AppendPredicateInputs(plan.Inputs, c.Expect.Present)
+		plan.Inputs = protocol.AppendPredicateInputs(plan.Inputs, c.Expect.Absent)
+		plan.Inputs = protocol.AppendPredicateInputs(plan.Inputs, c.Expect.Ablated)
 		for _, condition := range c.Conditions() {
 			text, err := ablation.Apply(string(data), c.Anchor, c.Ablate, condition)
 			if err != nil {
