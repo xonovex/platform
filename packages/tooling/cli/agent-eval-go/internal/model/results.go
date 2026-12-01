@@ -108,6 +108,7 @@ type Results struct {
 	JudgeModel string       `json:"judgeModel,omitempty"`
 	Stop       Stop         `json:"stop,omitempty"`
 	Cases      []CaseResult `json:"cases"`
+	ModelRuns  int          `json:"modelRuns,omitempty"`
 	Usage      *Usage       `json:"usage,omitempty"`
 }
 

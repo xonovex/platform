@@ -281,11 +281,12 @@ func contracts() map[string]contract {
 		schemas.Results: {
 			valid: []string{
 				`{"version":1,"runId":"run-1","protocol":"instruction","profile":"cheap","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","finishedAt":"2026-01-01T10:05:00Z","status":"complete",
-				  "cases":[{"id":"c1","condition":"present","outcome":"passed","score":1,"controlScore":0.25,"runs":3,"trials":{"passed":5,"total":6},"loadedRuns":3,"selected":["target","none","target"],"skillTriggered":true,"durationMs":1200,"usage":` + usageJSON + `,"predicates":[{"kind":"session","passed":true,"detail":"saw it"}]},
+				  "modelRuns":6,"cases":[{"id":"c1","condition":"present","outcome":"passed","score":1,"controlScore":0.25,"runs":3,"trials":{"passed":5,"total":6},"loadedRuns":3,"selected":["target","none","target"],"skillTriggered":true,"durationMs":1200,"usage":` + usageJSON + `,"predicates":[{"kind":"session","passed":true,"detail":"saw it"}]},
 				           {"id":"c2","outcome":"errored","error":"timeout"}],"usage":` + usageJSON + `}`,
 				`{"version":1,"runId":"run-2","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","stop":"budget","cases":[]}`,
 			},
 			invalid: []invalid{
+				{"negative model runs", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","cases":[],"modelRuns":-1}`, "/modelRuns"},
 				{"finished case without trials", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","cases":[{"id":"c","outcome":"passed","runs":3}]}`, "/cases/0"},
 				{"negative passed trials", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","cases":[{"id":"c","outcome":"passed","trials":{"passed":-1,"total":3}}]}`, "/cases/0/trials/passed"},
 				{"unknown stop reason", `{"version":1,"runId":"r","protocol":"trigger","profile":"p","inputsDigest":"` + digest + `","startedAt":"2026-01-01T10:00:00Z","status":"incomplete","stop":"boredom","cases":[]}`, "/stop"},

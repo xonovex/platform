@@ -189,7 +189,7 @@ func runProtocol(c *cobra.Command, deps Dependencies, spec protocolSpec, o *opti
 		return err
 	}
 	if !rep.Dry {
-		if err := recordCost(deps, resultsDir, rep, resolved.ModelLabel(), guard, deps.Now()); err != nil {
+		if err := recordCost(deps, resultsDir, rep.Results); err != nil {
 			return err
 		}
 	}
@@ -199,22 +199,26 @@ func runProtocol(c *cobra.Command, deps Dependencies, spec protocolSpec, o *opti
 	return nil
 }
 
-// recordCost appends the run to the cost history. A run that spent nothing is
-// not recorded.
-func recordCost(deps Dependencies, resultsDir string, rep run.Report, modelName string, guard *budget.Guard, now time.Time) error {
-	if rep.Results.Usage == nil {
+func recordCost(deps Dependencies, resultsDir string, results model.Results) error {
+	if results.Usage == nil {
 		return nil
 	}
-	runs, _ := guard.Spent()
 	file := resultsDir + "/" + CostFile
 	s := cost.Store{FS: deps.FS, Reader: deps.reader()}
 	history, err := s.Load(file)
 	if err != nil {
 		return err
 	}
-	history = cost.Append(history, model.CostEntry{
-		RunID: rep.Results.RunID, RecordedAt: now.UTC().Format(time.RFC3339), Protocol: rep.Results.Protocol,
-		Profile: rep.Results.Profile, Model: modelName, ModelRuns: runs, Usage: *rep.Results.Usage,
-	})
-	return s.Save(file, history)
+	entry := model.CostEntry{
+		RunID: results.RunID, Protocol: results.Protocol, Profile: results.Profile,
+		Model: results.Model, ModelRuns: results.ModelRuns, Usage: *results.Usage,
+	}
+	for _, previous := range history.Entries {
+		previous.RecordedAt = ""
+		if previous == entry {
+			return nil
+		}
+	}
+	entry.RecordedAt = deps.Now().UTC().Format(time.RFC3339)
+	return s.Save(file, cost.Append(history, entry))
 }

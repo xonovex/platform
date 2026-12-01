@@ -20,10 +20,15 @@ func TriggerRequest(s settings.Settings, prompt, target string, offer []harness.
 		Prompt: prompt, Target: target, Offer: offer,
 		Caps: harness.Caps{
 			Timeout:        time.Duration(RunSeconds(s.TimeoutSeconds, settings.TriggerTimeoutSeconds)) * time.Second,
-			BudgetUSD:      RunBudgetUSD(s.RunBudgetUSD, settings.TriggerRunBudgetUSD),
+			BudgetUSD:      TriggerBudgetUSD(s),
 			MaxOutputChars: 2000,
 		},
 	}
+}
+
+// TriggerBudgetUSD returns the effective budget shared by trigger and routing requests.
+func TriggerBudgetUSD(s settings.Settings) float64 {
+	return RunBudgetUSD(s.RunBudgetUSD, settings.TriggerRunBudgetUSD)
 }
 
 // Trial is one request run several times and checked against predicates.

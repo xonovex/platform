@@ -33,6 +33,10 @@
       "type": "array",
       "items": {"$ref": "#/$defs/caseResult"}
     },
+    "modelRuns": {
+      "description": "The number of model runs reserved for cases processed across all invocations of this run.",
+      "$ref": "common.schema.json#/$defs/count"
+    },
     "usage": {"$ref": "common.schema.json#/$defs/usage"}
   },
   "required": [

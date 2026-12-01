@@ -296,6 +296,22 @@ func TestBudgetStopExitsThreeAndResumeFinishes(t *testing.T) {
 	if err != nil || code != 0 || !strings.Contains(f.out.String(), `"pass": true`) || !strings.Contains(f.out.String(), `"resumed": 1`) {
 		t.Fatalf("%d %v\n%s", code, err, f.out)
 	}
+	const costPath = "/w/.agent-eval/results/cost-history.json"
+	before, err := f.fs.ReadFile(costPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.deps.Now = func() time.Time { return today.Add(time.Hour) }
+	if code, err := f.run("trigger", "alpha", "--runs", "1", "--resume"); err != nil || code != 0 {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+	after, err := f.fs.ReadFile(costPath)
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("cost history changed after reusing a complete run: %s (%v)", after, err)
+	}
+	if code, err := f.run("cost"); err != nil || code != 0 || !strings.Contains(f.out.String(), "2 model runs $0.0200") {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
 }
 
 func TestAFailingQueryExitsOne(t *testing.T) {
@@ -381,6 +397,27 @@ func TestRoutingTakesAnOptionalPlugin(t *testing.T) {
 	}
 	if _, err := f.run("routing", "nope"); err == nil {
 		t.Fatal("unknown plugin")
+	}
+}
+
+func TestRoutingResumeUsesTheEffectiveBudget(t *testing.T) {
+	files := baseFiles()
+	files["/w/plugins/core/skills/beta/SKILL.md"] = "b"
+	files["/w/plugins/core/skills/beta/eval-trigger.json"] = `{"version":1,"skill":"beta","queries":[{"id":"x","prompt":"load it","shouldTrigger":false,"split":"validation"}]}`
+	f := newFixture(t, files, selects(map[string]string{"load it": "target"}))
+
+	for _, args := range [][]string{
+		{"routing", "--runs", "1"},
+		{"routing", "--runs", "1", "--run-budget-usd", "0.05", "--resume"},
+		{"routing", "--runs", "1", "--run-budget-usd", "0.8", "--resume"},
+	} {
+		if code, err := f.run(args...); err != nil || code != 0 {
+			t.Fatalf("%v: %d %v\n%s", args, code, err, f.out)
+		}
+	}
+	calls := f.exec.Calls()
+	if len(calls) != 2 || calls[0].Caps.BudgetUSD != 0.05 || calls[1].Caps.BudgetUSD != 0.8 {
+		t.Fatalf("want two calls with different budgets, got %+v", calls)
 	}
 }
 

@@ -61,7 +61,8 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 	if len(plan.Units) == 0 {
 		return protocol.Plan{}, fmt.Errorf("no routing scenario in %s: a prompt needs one skill that wants it and another that does not", subject)
 	}
-	plan.Inputs = append(plan.Inputs, fmt.Sprint(in.Settings.Runs, in.Settings.Threshold, in.Settings.Harness, in.Settings.Model, in.Settings.Effort, in.Settings.Split))
+	s := in.Settings
+	plan.Inputs = append(plan.Inputs, fmt.Sprint(s.Runs, s.Threshold, s.Harness, s.Model, s.Effort, s.Split), fmt.Sprint(protocol.TriggerBudgetUSD(s)))
 	plan.Decide = decide
 	return plan, nil
 }

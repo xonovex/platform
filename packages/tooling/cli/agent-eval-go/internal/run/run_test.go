@@ -84,18 +84,41 @@ func TestBudgetStopsTheRunAndResumeFinishesIt(t *testing.T) {
 	s := newStore(t)
 	c := &counter{ran: map[string]int{}}
 	rep, err := run.Execute(context.Background(), plan(c, nil), options(s, budget.New(budget.Limits{MaxModelRuns: 2})))
-	if err != nil || rep.Results.Status != model.Incomplete || rep.Results.Stop != model.StopBudget || len(rep.Results.Cases) != 2 || rep.Pending != 1 {
+	if err != nil || rep.Results.Status != model.Incomplete || rep.Results.Stop != model.StopBudget || len(rep.Results.Cases) != 2 || rep.Results.ModelRuns != 2 || rep.Pending != 1 {
 		t.Fatalf("%v %+v", err, rep)
 	}
 	o := options(s, budget.New(budget.Limits{}))
 	o.Resume = true
 	rep, err = run.Execute(context.Background(), plan(c, nil), o)
-	if err != nil || rep.Results.Status != model.Complete || rep.Resumed != 2 || len(rep.Results.Cases) != 3 || c.ran["a"] != 1 || c.ran["c"] != 1 {
+	if err != nil || rep.Results.Status != model.Complete || rep.Resumed != 2 || rep.Results.ModelRuns != 3 || len(rep.Results.Cases) != 3 || c.ran["a"] != 1 || c.ran["c"] != 1 {
 		t.Fatalf("%v %+v %v", err, rep, c.ran)
 	}
 	again, err := run.Execute(context.Background(), plan(c, nil), o)
-	if err != nil || !again.Verdict.Pass || c.ran["a"] != 1 {
+	if err != nil || !again.Verdict.Pass || again.Results.ModelRuns != 3 || c.ran["a"] != 1 {
 		t.Fatalf("a complete run is returned, not rerun: %v %+v", err, again)
+	}
+}
+
+func TestResumeRestoresTheReservedModelRunsFromOlderCheckpoints(t *testing.T) {
+	s := newStore(t)
+	c := &counter{ran: map[string]int{}}
+	p := plan(c, nil)
+	p.Units[0].ModelRuns = 3
+	o := options(s, budget.New(budget.Limits{MaxModelRuns: 3}))
+	rep, err := run.Execute(context.Background(), p, o)
+	if err != nil || rep.Results.ModelRuns != 3 || len(rep.Results.Cases) != 1 {
+		t.Fatalf("%v %+v", err, rep)
+	}
+	old := rep.Results
+	old.ModelRuns = 0
+	if err := s.Save(old); err != nil {
+		t.Fatal(err)
+	}
+	o.Resume = true
+	o.Guard = budget.New(budget.Limits{MaxModelRuns: 2})
+	rep, err = run.Execute(context.Background(), p, o)
+	if err != nil || rep.Results.Status != model.Complete || rep.Results.ModelRuns != 5 || c.ran["a"] != 1 {
+		t.Fatalf("%v %+v %v", err, rep, c.ran)
 	}
 }
 

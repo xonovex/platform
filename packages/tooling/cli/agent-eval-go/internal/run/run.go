@@ -79,10 +79,14 @@ func Execute(ctx context.Context, plan protocol.Plan, opts Options) (Report, err
 	done := results.Done()
 	var pending []protocol.Unit
 	modelRuns := 0
+	// Older checkpoints only record the cases that used the reservations.
+	restoreModelRuns := results.ModelRuns == 0
 	for _, unit := range plan.Units {
 		if _, ok := done[unit.Key()]; !ok {
 			pending = append(pending, unit)
 			modelRuns += unit.ModelRuns
+		} else if restoreModelRuns {
+			results.ModelRuns += unit.ModelRuns
 		}
 	}
 	report := Report{
@@ -125,6 +129,7 @@ func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report,
 		chunk = chunk[:admitted]
 		failed := false
 		for i, o := range runChunk(ctx, opts.Guard, chunk) {
+			results.ModelRuns += chunk[i].ModelRuns
 			if o.err == nil {
 				results.Cases = append(results.Cases, o.result)
 				continue
