@@ -11,6 +11,7 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	ctrl "sigs.k8s.io/controller-runtime"
 
@@ -209,6 +210,31 @@ func TestAgentWorkspaceReconcile_FailsWhenItsRecordedInitJobIsGone(t *testing.T)
 	}
 	if h.store.JobCount() != 0 || !slices.Contains(h.events.reasons(), "WorkspaceFailed") {
 		t.Errorf("Jobs = %d, events = %v, want no new Job and a failure event", h.store.JobCount(), h.events.reasons())
+	}
+}
+
+func TestAgentWorkspaceReconcile_ReportsAndClearsBlockedStorage(t *testing.T) {
+	workspace := sandboxedWorkspace(testutil.WithWorkspacePhase(agentv1alpha1.AgentWorkspacePhaseInitializing))
+	workspace.Status.WorkspacePVC = "repo-ws"
+	workspace.Status.InitJobName = "repo-init"
+	job := &batchv1.Job{ObjectMeta: metav1.ObjectMeta{Name: "repo-init", Namespace: workspace.Namespace}}
+	setController(workspace, agentWorkspaceKind, job)
+	h := newWorkspaceHarness(workspace, job)
+
+	result := reconcileWorkspace(t, h)
+	status := getWorkspace(t, h).Status
+	condition := meta.FindStatusCondition(status.Conditions, workspaceStorageReady)
+	if condition == nil || condition.Status != metav1.ConditionFalse || condition.Reason != "ClaimMissing" ||
+		result.RequeueAfter != pendingRequeue || status.Phase != agentv1alpha1.AgentWorkspacePhaseInitializing {
+		t.Fatalf("status = %+v, requeue = %v", status, result.RequeueAfter)
+	}
+	if err := h.store.CreatePersistentVolumeClaim(t.Context(), wsshared.BuildWorkspacePVC(status.WorkspacePVC, workspace)); err != nil {
+		t.Fatal(err)
+	}
+	reconcileWorkspace(t, h)
+	status = getWorkspace(t, h).Status
+	if meta.FindStatusCondition(status.Conditions, workspaceStorageReady) != nil || status.Phase != agentv1alpha1.AgentWorkspacePhaseInitializing {
+		t.Fatalf("status after storage recovered = %+v", status)
 	}
 }
 

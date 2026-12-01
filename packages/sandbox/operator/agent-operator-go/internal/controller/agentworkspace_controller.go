@@ -64,12 +64,27 @@ func (r *AgentWorkspaceReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	}
 
 	claims, status := workspaceClaims(workspace)
-	if err := reconcileWorkspaceClaims(ctx, r.deps.Store, claims, workspace.Status.InitJobName == ""); err != nil {
+	err = reconcileWorkspaceClaims(ctx, r.deps.Store, claims, workspace.Status.InitJobName == "")
+	blocked, changed := updateWorkspaceStorageCondition(&status.Conditions, workspace.Generation, r.deps.Clock.Now(), err)
+	if blocked {
+		if changed {
+			workspace.Status.Conditions = status.Conditions
+			if err := r.deps.Store.UpdateAgentWorkspaceStatus(ctx, workspace); err != nil {
+				return ctrl.Result{}, err
+			}
+		}
+		return ctrl.Result{RequeueAfter: pendingRequeue}, nil
+	}
+	if err != nil {
 		return ctrl.Result{}, err
 	}
 	workspace.Status = status
 	if workspace.Status.Phase == "" {
 		if _, err := r.setPhase(ctx, workspace, agentv1alpha1.AgentWorkspacePhasePending, ""); err != nil {
+			return ctrl.Result{}, err
+		}
+	} else if changed {
+		if err := r.deps.Store.UpdateAgentWorkspaceStatus(ctx, workspace); err != nil {
 			return ctrl.Result{}, err
 		}
 	}

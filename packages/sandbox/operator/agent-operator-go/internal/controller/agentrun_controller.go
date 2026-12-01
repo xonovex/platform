@@ -92,16 +92,20 @@ func (r *AgentRunReconciler) reconcileStandalone(ctx context.Context, run *agent
 	}
 
 	volume := standaloneVolume(run)
-	if run.Status.WorkspacePVC == "" {
-		if err := ensureClaim(ctx, r.deps.Store, volume.claim); err != nil {
-			return ctrl.Result{}, err
-		}
+	newClaim := run.Status.WorkspacePVC == ""
+	if newClaim {
+		err = ensureClaim(ctx, r.deps.Store, volume.claim)
+	} else {
+		err = verifyClaim(ctx, r.deps.Store, volume.claim)
+	}
+	if result, err := r.observeWorkspaceStorage(ctx, run, err); err != nil || result.RequeueAfter > 0 {
+		return result, err
+	}
+	if newClaim {
 		run.Status.WorkspacePVC = volume.pvcName
 		if _, err := r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseInitializing, ""); err != nil {
 			return ctrl.Result{}, err
 		}
-	} else if err := verifyClaim(ctx, r.deps.Store, volume.claim); err != nil {
-		return ctrl.Result{}, err
 	}
 	return r.reconcileExecution(ctx, run, execution, volume)
 }
@@ -110,10 +114,13 @@ func (r *AgentRunReconciler) reconcileWithWorkspace(ctx context.Context, run *ag
 	logger := log.FromContext(ctx).WithValues("agentRun", run.Name, "namespace", run.Namespace)
 
 	workspace, err := r.deps.Store.GetAgentWorkspace(ctx, types.NamespacedName{Namespace: run.Namespace, Name: run.Spec.WorkspaceRef})
-	if err != nil {
+	if apierrors.IsNotFound(err) {
 		logger.Error(err, "failed to resolve workspace", "workspaceRef", run.Spec.WorkspaceRef)
 		return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed,
 			fmt.Sprintf("WorkspaceResolutionFailed: failed to get workspace %s: %v", run.Spec.WorkspaceRef, err))
+	}
+	if err != nil {
+		return ctrl.Result{}, fmt.Errorf("read workspace %q: %w", run.Spec.WorkspaceRef, err)
 	}
 	if workspace.Status.Phase == agentv1alpha1.AgentWorkspacePhaseFailed {
 		message := fmt.Sprintf("WorkspaceResolutionFailed: workspace %s failed", workspace.Name)
@@ -126,8 +133,9 @@ func (r *AgentRunReconciler) reconcileWithWorkspace(ctx context.Context, run *ag
 		logger.Info("workspace not ready, requeuing", "workspace", workspace.Name, "phase", workspace.Status.Phase)
 		return ctrl.Result{RequeueAfter: pendingRequeue}, nil
 	}
-	if err := verifyWorkspaceClaims(ctx, r.deps.Store, workspace); err != nil {
-		return ctrl.Result{}, err
+	claimErr := verifyWorkspaceClaims(ctx, r.deps.Store, workspace)
+	if result, err := r.observeWorkspaceStorage(ctx, run, claimErr); err != nil || result.RequeueAfter > 0 {
+		return result, err
 	}
 	if run.Status.WorkspacePVC == "" {
 		run.Status.WorkspacePVC = workspace.Status.WorkspacePVC
@@ -142,6 +150,19 @@ func (r *AgentRunReconciler) reconcileWithWorkspace(ctx context.Context, run *ag
 		return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed, err.Error())
 	}
 	return r.reconcileExecution(ctx, run, execution, sharedWorkspaceVolume(run, workspace))
+}
+
+func (r *AgentRunReconciler) observeWorkspaceStorage(ctx context.Context, run *agentv1alpha1.AgentRun, claimErr error) (ctrl.Result, error) {
+	blocked, changed := updateWorkspaceStorageCondition(&run.Status.Conditions, run.Generation, r.deps.Clock.Now(), claimErr)
+	if changed {
+		if err := r.deps.Store.UpdateAgentRunStatus(ctx, run); err != nil {
+			return ctrl.Result{}, err
+		}
+	}
+	if blocked {
+		return ctrl.Result{RequeueAfter: pendingRequeue}, nil
+	}
+	return ctrl.Result{}, claimErr
 }
 
 // resolveExecution reads the harness, provider and toolchain a run names and

@@ -101,6 +101,20 @@ func TestStore_ReadsAJobFromTheAPIOnACacheMiss(t *testing.T) {
 	}
 }
 
+func TestStore_ConfirmsAnAgentWorkspaceCacheMissWithTheAPI(t *testing.T) {
+	_, cache := newStore(nil)
+	_, api := newStore(nil, &agentv1alpha1.AgentWorkspace{ObjectMeta: meta("ns", "new-workspace")})
+	store := NewStore(cache, api)
+
+	workspace, err := store.GetAgentWorkspace(t.Context(), key("ns", "new-workspace"))
+	if err != nil || workspace.Name != "new-workspace" {
+		t.Fatalf("GetAgentWorkspace() = (%v, %v), want the workspace from the API", workspace, err)
+	}
+	if _, err := store.GetAgentWorkspace(t.Context(), key("ns", "absent")); !apierrors.IsNotFound(err) {
+		t.Errorf("GetAgentWorkspace() error = %v, want NotFound", err)
+	}
+}
+
 func TestStore_SetsJobTTLOnTheObservedVersion(t *testing.T) {
 	jobKey := key("ns", "job")
 	store, _ := newStore(nil, &batchv1.Job{ObjectMeta: meta(jobKey.Namespace, jobKey.Name)})

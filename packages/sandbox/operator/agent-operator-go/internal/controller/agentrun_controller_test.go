@@ -12,6 +12,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -434,9 +435,7 @@ func TestAgentRunReconcile_RejectsAWorkspaceWithAliasedClaims(t *testing.T) {
 	claim := wsshared.BuildWorkspacePVC(workspace.Status.WorkspacePVC, workspace)
 	h := newRunHarness(workspace, claim, runnableAgentRun("attached", testutil.WithWorkspaceRef("shared")))
 
-	if err := reconcileRunError(h, "attached"); err == nil || !strings.Contains(err.Error(), "multiple volumes") || h.store.JobCount() != 0 {
-		t.Fatalf("error = %v, Jobs = %d", err, h.store.JobCount())
-	}
+	assertRunStorageBlocked(t, h, "attached", "DuplicateClaim", "multiple volumes")
 }
 
 func TestAgentRunReconcile_RejectsAnExistingClaimFromAPreviousRun(t *testing.T) {
@@ -448,9 +447,7 @@ func TestAgentRunReconcile_RejectsAnExistingClaimFromAPreviousRun(t *testing.T) 
 			run.Status.WorkspacePVC = claim.Name
 		}
 		h := newRunHarness(run, claim)
-		if err := reconcileRunError(h, run.Name); err == nil || !strings.Contains(err.Error(), "unavailable") || h.store.JobCount() != 0 {
-			t.Fatalf("recorded = %t, error = %v, Jobs = %d", recorded, err, h.store.JobCount())
-		}
+		assertRunStorageBlocked(t, h, run.Name, "ClaimUnavailable", "unavailable")
 	}
 }
 
@@ -459,8 +456,63 @@ func TestAgentRunReconcile_RejectsAClaimWithDifferentStorage(t *testing.T) {
 	claim := standaloneVolume(run).claim
 	claim.Spec.AccessModes = []corev1.PersistentVolumeAccessMode{corev1.ReadWriteMany}
 	h := newRunHarness(run, claim)
-	if err := reconcileRunError(h, run.Name); err == nil || !strings.Contains(err.Error(), "differs from") || h.store.JobCount() != 0 {
-		t.Fatalf("error = %v, Jobs = %d", err, h.store.JobCount())
+	assertRunStorageBlocked(t, h, run.Name, "ClaimMismatch", "differs from")
+}
+
+func assertRunStorageBlocked(t *testing.T, h runHarness, name, reason, message string) {
+	t.Helper()
+	result := reconcileRun(t, h, name)
+	run := getRun(t, h, name)
+	condition := meta.FindStatusCondition(run.Status.Conditions, workspaceStorageReady)
+	if condition == nil || condition.Status != metav1.ConditionFalse || condition.Reason != reason ||
+		!strings.Contains(condition.Message, message) || result.RequeueAfter != pendingRequeue ||
+		runFinished(run) || h.store.JobCount() != 0 {
+		t.Fatalf("status = %+v, requeue = %v, Jobs = %d", run.Status, result.RequeueAfter, h.store.JobCount())
+	}
+}
+
+func TestAgentRunReconcile_ContinuesAfterItsClaimBecomesAvailable(t *testing.T) {
+	run := runnableAgentRun("solo", testutil.WithPhase(agentv1alpha1.AgentRunPhaseInitializing))
+	claim := standaloneVolume(run).claim
+	run.Status.WorkspacePVC = claim.Name
+	h := newRunHarness(run)
+
+	assertRunStorageBlocked(t, h, run.Name, "ClaimMissing", claim.Name)
+	writes := h.store.StatusWrites()
+	assertRunStorageBlocked(t, h, run.Name, "ClaimMissing", claim.Name)
+	if h.store.StatusWrites() != writes {
+		t.Fatal("unchanged storage condition was written again")
+	}
+	if err := h.store.CreatePersistentVolumeClaim(t.Context(), claim); err != nil {
+		t.Fatal(err)
+	}
+	reconcileRun(t, h, run.Name)
+	status := getRun(t, h, run.Name).Status
+	if status.JobName == "" || meta.FindStatusCondition(status.Conditions, workspaceStorageReady) != nil {
+		t.Fatalf("status after storage recovered = %+v", status)
+	}
+}
+
+func TestAgentRunReconcile_RetriesAWorkspaceReadFailure(t *testing.T) {
+	workspace := testutil.NewAgentWorkspace("default", "shared",
+		testutil.WithWorkspacePhase(agentv1alpha1.AgentWorkspacePhaseReady))
+	workspace.Status.WorkspacePVC = "shared-ws"
+	claim := wsshared.BuildWorkspacePVC(workspace.Status.WorkspacePVC, workspace)
+	run := runnableAgentRun("attached", testutil.WithWorkspaceRef(workspace.Name))
+	h := newRunHarness(workspace, claim, run)
+	retryable := apierrors.NewServiceUnavailable("test workspace lookup")
+	h.store.Fail("GetAgentWorkspace", retryable)
+
+	if err := reconcileRunError(h, run.Name); !errors.Is(err, retryable) {
+		t.Fatalf("Reconcile() = %v, want retryable read error", err)
+	}
+	if runFinished(getRun(t, h, run.Name)) || h.store.StatusWrites() != 0 {
+		t.Fatal("workspace read failure changed the run status")
+	}
+	h.store.Fail("GetAgentWorkspace", nil)
+	reconcileRun(t, h, run.Name)
+	if status := getRun(t, h, run.Name).Status; status.JobName == "" {
+		t.Fatalf("status after the workspace read recovered = %+v", status)
 	}
 }
 

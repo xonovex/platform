@@ -2,6 +2,7 @@ package controller
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -12,6 +13,7 @@ import (
 	networkingv1 "k8s.io/api/networking/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
@@ -108,6 +110,28 @@ func ensureJob(ctx context.Context, store resourceStore, owner metav1.Object, ow
 	return false, nil
 }
 
+const workspaceStorageReady = "WorkspaceStorageReady"
+
+type workspaceStorageError struct {
+	reason string
+	error
+}
+
+func updateWorkspaceStorageCondition(conditions *[]metav1.Condition, generation int64, now time.Time, err error) (blocked, changed bool) {
+	if err == nil {
+		return false, meta.RemoveStatusCondition(conditions, workspaceStorageReady)
+	}
+	var storage *workspaceStorageError
+	if !errors.As(err, &storage) {
+		return false, false
+	}
+	return true, meta.SetStatusCondition(conditions, metav1.Condition{
+		Type: workspaceStorageReady, Status: metav1.ConditionFalse,
+		Reason: storage.reason, Message: storage.Error(),
+		ObservedGeneration: generation, LastTransitionTime: metav1.NewTime(now),
+	})
+}
+
 func ensureClaim(ctx context.Context, store resourceStore, claim *corev1.PersistentVolumeClaim) error {
 	err := store.CreatePersistentVolumeClaim(ctx, claim)
 	if apierrors.IsAlreadyExists(err) {
@@ -121,6 +145,9 @@ func ensureClaim(ctx context.Context, store resourceStore, claim *corev1.Persist
 
 func verifyClaim(ctx context.Context, store resourceStore, desired *corev1.PersistentVolumeClaim) error {
 	current, err := store.GetPersistentVolumeClaim(ctx, keyOf(desired))
+	if apierrors.IsNotFound(err) {
+		return &workspaceStorageError{"ClaimMissing", fmt.Errorf("PersistentVolumeClaim %q does not exist", desired.Name)}
+	}
 	if err != nil {
 		return fmt.Errorf("get PersistentVolumeClaim %q: %w", desired.Name, err)
 	}
@@ -128,7 +155,7 @@ func verifyClaim(ctx context.Context, store resourceStore, desired *corev1.Persi
 	if !slices.ContainsFunc(current.OwnerReferences, func(ref metav1.OwnerReference) bool {
 		return ref.UID == owner.UID && ref.Name == owner.Name && ref.Kind == owner.Kind && ref.APIVersion == owner.APIVersion
 	}) || !current.DeletionTimestamp.IsZero() {
-		return fmt.Errorf("PersistentVolumeClaim %q is unavailable for %s UID %q", desired.Name, owner.Kind, owner.UID)
+		return &workspaceStorageError{"ClaimUnavailable", fmt.Errorf("PersistentVolumeClaim %q is unavailable for %s UID %q", desired.Name, owner.Kind, owner.UID)}
 	}
 	actualSize := current.Spec.Resources.Requests[corev1.ResourceStorage]
 	wantSize := desired.Spec.Resources.Requests[corev1.ResourceStorage]
@@ -137,7 +164,7 @@ func verifyClaim(ctx context.Context, store resourceStore, desired *corev1.Persi
 		(desired.Spec.StorageClassName != nil && !equality.Semantic.DeepEqual(desired.Spec.StorageClassName, current.Spec.StorageClassName)) ||
 		(current.Spec.VolumeMode != nil && *current.Spec.VolumeMode != corev1.PersistentVolumeFilesystem) ||
 		desired.Labels["app.kubernetes.io/component"] != current.Labels["app.kubernetes.io/component"] {
-		return fmt.Errorf("PersistentVolumeClaim %q differs from the requested workspace storage", desired.Name)
+		return &workspaceStorageError{"ClaimMismatch", fmt.Errorf("PersistentVolumeClaim %q differs from the requested workspace storage", desired.Name)}
 	}
 	return nil
 }
@@ -145,7 +172,7 @@ func verifyClaim(ctx context.Context, store resourceStore, desired *corev1.Persi
 func verifyWorkspaceClaims(ctx context.Context, store resourceStore, workspace *agentv1alpha1.AgentWorkspace) error {
 	claims, status := workspaceClaims(workspace)
 	if status.WorkspacePVC != workspace.Status.WorkspacePVC || !maps.Equal(status.SharedVolumePVCs, workspace.Status.SharedVolumePVCs) {
-		return fmt.Errorf("workspace %q has unrecorded storage claims", workspace.Name)
+		return &workspaceStorageError{"UnrecordedClaims", fmt.Errorf("workspace %q has unrecorded storage claims", workspace.Name)}
 	}
 	return reconcileWorkspaceClaims(ctx, store, claims, false)
 }
@@ -154,7 +181,7 @@ func reconcileWorkspaceClaims(ctx context.Context, store resourceStore, claims [
 	names := make(map[string]bool, len(claims))
 	for _, claim := range claims {
 		if names[claim.Name] {
-			return fmt.Errorf("workspace assigns PersistentVolumeClaim %q to multiple volumes", claim.Name)
+			return &workspaceStorageError{"DuplicateClaim", fmt.Errorf("workspace assigns PersistentVolumeClaim %q to multiple volumes", claim.Name)}
 		}
 		names[claim.Name] = true
 	}

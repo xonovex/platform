@@ -49,9 +49,13 @@ func (s Store) GetAgentRun(ctx context.Context, key types.NamespacedName) (*agen
 	return get[agentv1alpha1.AgentRun](ctx, s.client, key)
 }
 
-// GetAgentWorkspace reads an AgentWorkspace.
+// GetAgentWorkspace confirms a cache miss before a run fails for a missing workspace.
 func (s Store) GetAgentWorkspace(ctx context.Context, key types.NamespacedName) (*agentv1alpha1.AgentWorkspace, error) {
-	return get[agentv1alpha1.AgentWorkspace](ctx, s.client, key)
+	workspace, err := get[agentv1alpha1.AgentWorkspace](ctx, s.client, key)
+	if apierrors.IsNotFound(err) {
+		return get[agentv1alpha1.AgentWorkspace](ctx, s.apiReader, key)
+	}
+	return workspace, err
 }
 
 // GetAgentProvider reads an AgentProvider.

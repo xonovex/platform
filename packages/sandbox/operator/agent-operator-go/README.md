@@ -55,6 +55,8 @@ spec:
 
 The lifecycle moves from `Pending` to `Initializing` to `Running`, then ends as `Succeeded`, `Failed`, or `TimedOut`.
 
+The operator retries temporary workspace lookup errors and fails the run if the API confirms that its referenced workspace is absent. If the run's storage check fails, the `WorkspaceStorageReady` condition names the blocked claim and clears when the claims pass verification.
+
 #### Submission boundary
 
 External systems submit work by creating `AgentRun` resources through the Kubernetes API. The operator does not schedule requests, listen for external events, or interpret caller-specific trigger metadata. Manual tools, harness hooks, continuous integration systems, webhook handlers, and Kubernetes CronJobs remain outside this boundary.
@@ -188,6 +190,8 @@ spec:
 ```
 
 The lifecycle moves from `Pending` to `Initializing`, then ends as `Ready` or `Failed`.
+
+During initialization, the `WorkspaceStorageReady` condition shows a missing or incompatible claim while the operator waits for storage to recover.
 
 #### Full spec reference
 
