@@ -1,6 +1,6 @@
 // Package report turns the outcome of a run into text or JSON and into the
 // process exit code. The exit code tells a script what happened without parsing
-// the text: 0 pass, 1 fail, 2 invalid, 3 stopped by a budget with work left.
+// the text: 0 pass, 1 fail, 2 invalid, 3 budget stop or interruption with work left.
 package report
 
 import (
@@ -85,7 +85,11 @@ func renderText(r run.Report) string {
 	}
 	switch res.Status {
 	case model.Incomplete:
-		fmt.Fprintf(&b, "stopped: %s limit reached with %d units left; run again with --resume\n", res.Stop, r.Pending)
+		if res.Stop == model.StopInterrupted {
+			fmt.Fprintf(&b, "interrupted with %d units left; run again with --resume\n", r.Pending)
+		} else {
+			fmt.Fprintf(&b, "stopped: %s limit reached with %d units left; run again with --resume\n", res.Stop, r.Pending)
+		}
 	case model.Invalid:
 		fmt.Fprintf(&b, "invalid: an infrastructure fault voids the run; it is no pass and no fail\n")
 	}

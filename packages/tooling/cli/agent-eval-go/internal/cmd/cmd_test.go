@@ -343,6 +343,34 @@ func TestResumeUsesTheEffectiveTimeout(t *testing.T) {
 	}
 }
 
+func TestResumeMatchesSandboxAndHarnessSettings(t *testing.T) {
+	files := baseFiles()
+	f := newFixture(t, files, selects(good))
+	args := []string{"trigger", "alpha", "--runs", "1", "--resume", "--format", "json"}
+	resume := func(extra ...string) model.Results {
+		t.Helper()
+		if code, err := f.run(append(args, extra...)...); err != nil || code != 0 {
+			t.Fatalf("%d %v\n%s", code, err, f.out)
+		}
+		return resultReport(t, f.out.Bytes())
+	}
+
+	host := resume()
+	if explicit := resume("--sandbox", "none"); explicit.RunID != host.RunID {
+		t.Fatal("explicit host execution did not reuse the default host run")
+	}
+	isolated := resume("--sandbox", "bwrap")
+	if isolated.InputsDigest == host.InputsDigest || isolated.RunID == host.RunID {
+		t.Fatal("sandbox execution reused the host run")
+	}
+	files["/home/u/.config/agentic/harnesses.d/claude.json"] = `{"binary":"/opt/claude"}`
+	f.deps.ConfigFiles = approved(files)
+	overridden := resume("--sandbox", "bwrap")
+	if overridden.InputsDigest == isolated.InputsDigest || overridden.RunID == isolated.RunID || len(f.exec.Calls()) != 6 {
+		t.Fatal("changing the harness binary did not start a fresh run")
+	}
+}
+
 func TestBudgetStopExitsThreeAndResumeFinishes(t *testing.T) {
 	f := newFixture(t, baseFiles(), selects(good))
 	code, err := f.run("trigger", "alpha", "--runs", "1", "--max-model-runs", "1")

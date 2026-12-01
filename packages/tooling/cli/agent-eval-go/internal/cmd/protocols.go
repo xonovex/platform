@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"context"
 	"fmt"
 	"path"
 	"strings"
@@ -173,7 +172,11 @@ func runProtocol(c *cobra.Command, deps Dependencies, spec protocolSpec, o *opti
 	if err != nil {
 		return err
 	}
-	plan.Inputs = append(plan.Inputs, fmt.Sprint(resolved.RunTimeoutSeconds(spec.name)))
+	execution, err := executionInputs(project.Sandbox, facts, resolved.Harness, spec.name)
+	if err != nil {
+		return err
+	}
+	plan.Inputs = append(plan.Inputs, fmt.Sprint(resolved.RunTimeoutSeconds(spec.name)), string(execution))
 	resultsDir := resolvePath(deps.Dir, o.resultsDir)
 	st := store.Store{FS: resultFiles{deps.FS, deps.ReplaceFile}, Reader: deps.reader(), Dir: resultsDir}
 	opts := run.Options{
@@ -190,7 +193,7 @@ func runProtocol(c *cobra.Command, deps Dependencies, spec protocolSpec, o *opti
 		}
 		defer unlock()
 	}
-	rep, err := run.Execute(context.Background(), plan, opts)
+	rep, err := run.Execute(c.Context(), plan, opts)
 	if err != nil {
 		return err
 	}

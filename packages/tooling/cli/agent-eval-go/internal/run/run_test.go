@@ -209,13 +209,42 @@ func TestUnitFaultInvalidatesTheRun(t *testing.T) {
 	}
 }
 
-func TestCancelledContextIsAnError(t *testing.T) {
+func TestInterruptionSavesCompletedCasesAndAttempts(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	c := &counter{ran: map[string]int{}}
 	p := plan(c, nil)
-	p.Units[0].Run = func(context.Context) (model.CaseResult, error) { cancel(); return model.CaseResult{}, context.Canceled }
-	if _, err := run.Execute(ctx, p, options(newStore(t), budget.New(budget.Limits{}))); !errors.Is(err, context.Canceled) {
-		t.Fatalf("%v", err)
+	completed := make(chan struct{})
+	first := p.Units[0].Run
+	p.Units[0].Run = func(ctx context.Context) (model.CaseResult, error) {
+		defer close(completed)
+		return first(ctx)
+	}
+	p.Units[1].Run = func(ctx context.Context) (model.CaseResult, error) {
+		<-completed
+		_, finish, err := budget.Begin(ctx, 0.05, false)
+		if err != nil {
+			return model.CaseResult{}, err
+		}
+		finish(model.Usage{InputTokens: 7})
+		cancel()
+		return model.CaseResult{}, ctx.Err()
+	}
+	s := newStore(t)
+	rep, err := run.Execute(ctx, p, options(s, budget.New(budget.Limits{})))
+	if err != nil || rep.Results.Status != model.Incomplete || rep.Results.Stop != model.StopInterrupted || rep.Pending != 2 {
+		t.Fatalf("interrupted run = %+v, error = %v", rep, err)
+	}
+	saved, found, err := s.Load(rep.Results.RunID)
+	if err != nil || !found || len(saved.Cases) != 1 || saved.Cases[0].ID != "a" ||
+		saved.ModelRuns != 2 || saved.Usage == nil || saved.Usage.InputTokens != 7 || saved.Usage.CostUSD != 0.01 {
+		t.Fatalf("saved = %+v, found = %t, error = %v", saved, found, err)
+	}
+	next := options(s, budget.New(budget.Limits{}))
+	next.Resume = true
+	rep, err = run.Execute(context.Background(), plan(c, nil), next)
+	if err != nil || rep.Results.Status != model.Complete || rep.Resumed != 1 || rep.Results.ModelRuns != 4 || c.ran["a"] != 1 {
+		t.Fatalf("resumed run = %+v, error = %v, runs = %v", rep, err, c.ran)
 	}
 }
 

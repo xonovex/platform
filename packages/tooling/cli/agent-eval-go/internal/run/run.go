@@ -123,7 +123,12 @@ func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report,
 	priorUsage := checkpointUsage(results)
 	ran := 0
 	blocked := 0
+	interrupted := 0
 	for len(pending) > 0 {
+		if ctx.Err() != nil {
+			results.Stop = model.StopInterrupted
+			break
+		}
 		room := len(pending)
 		if opts.BatchSize > 0 {
 			room = opts.BatchSize - ran
@@ -149,8 +154,9 @@ func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report,
 				blocked++
 				continue
 			}
-			if ctx.Err() != nil {
-				return Report{}, ctx.Err()
+			if errors.Is(o.err, ctx.Err()) {
+				interrupted++
+				continue
 			}
 			failed = true
 			results.Cases = append(results.Cases, model.CaseResult{
@@ -170,6 +176,10 @@ func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report,
 		}
 		ran += len(chunk)
 		pending = pending[len(chunk):]
+		if interrupted > 0 || (ctx.Err() != nil && len(pending)+blocked > 0) {
+			results.Stop = model.StopInterrupted
+			break
+		}
 		if blocked > 0 {
 			results.Stop = model.StopBudget
 			break
@@ -178,7 +188,7 @@ func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report,
 			return Report{}, err
 		}
 	}
-	report.Pending = len(pending) + blocked
+	report.Pending = len(pending) + blocked + interrupted
 	if report.Pending == 0 {
 		results.Status, results.Stop = model.Complete, ""
 		results.FinishedAt = opts.Now().UTC().Format(time.RFC3339Nano)

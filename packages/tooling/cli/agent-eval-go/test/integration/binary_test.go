@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -56,6 +57,13 @@ case "$last" in
     touch "$FAKE_CLAUDE_LOG.failed"
     echo '{"type":"result","result":"retry","total_cost_usd":0.03,"usage":{"input_tokens":3,"output_tokens":1}}'
     exit 1
+  fi
+  ;;
+*"wait for interrupt"*)
+  if [ ! -f "$FAKE_CLAUDE_LOG.interrupt" ]; then
+    echo '{"type":"result","result":"partial","total_cost_usd":0.02,"usage":{"input_tokens":2}}'
+    touch "$FAKE_CLAUDE_LOG.interrupt"
+    exec sleep 45
   fi
   ;;
 esac
@@ -117,10 +125,7 @@ func (w *workspace) run(t *testing.T, args ...string) result {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, binary(t), args...)
-	command.Dir = filepath.Join(w.root, "work")
-	command.Env = append(os.Environ(), "PATH="+w.bin+string(os.PathListSeparator)+os.Getenv("PATH"), "FAKE_CLAUDE_LOG="+w.log,
-		"HOME="+filepath.Join(w.root, "home"), "XDG_CONFIG_HOME="+filepath.Join(w.root, "config"), "XDG_STATE_HOME="+filepath.Join(w.root, "state"))
+	command := w.command(t, ctx, args...)
 	var stdout, stderr bytes.Buffer
 	command.Stdout, command.Stderr = &stdout, &stderr
 	err := command.Run()
@@ -131,6 +136,15 @@ func (w *workspace) run(t *testing.T, args ...string) result {
 		t.Fatal(err)
 	}
 	return result{stdout.String(), stderr.String(), code}
+}
+
+func (w *workspace) command(t *testing.T, ctx context.Context, args ...string) *exec.Cmd {
+	t.Helper()
+	command := exec.CommandContext(ctx, binary(t), args...)
+	command.Dir = filepath.Join(w.root, "work")
+	command.Env = append(os.Environ(), "PATH="+w.bin+string(os.PathListSeparator)+os.Getenv("PATH"), "FAKE_CLAUDE_LOG="+w.log,
+		"HOME="+filepath.Join(w.root, "home"), "XDG_CONFIG_HOME="+filepath.Join(w.root, "config"), "XDG_STATE_HOME="+filepath.Join(w.root, "state"))
+	return command
 }
 
 func (w *workspace) calls(t *testing.T) []string {
@@ -216,6 +230,61 @@ func TestABudgetStopExitsThreeAndResumeFinishes(t *testing.T) {
 	}
 	if n := len(w.calls(t)); n != 2 {
 		t.Fatalf("resume runs only the unit that was left: %d calls", n)
+	}
+}
+
+func TestSignalsSaveTheCheckpointAndCostBeforeExit(t *testing.T) {
+	for _, sig := range []os.Signal{os.Interrupt, syscall.SIGTERM} {
+		t.Run(sig.String(), func(t *testing.T) {
+			w := newWorkspace(t)
+			w.write(t, "work/plugins/core/skills/alpha/eval-trigger.json",
+				`{"version":1,"skill":"alpha","queries":[
+					{"id":"done","prompt":"leave it alone","shouldTrigger":false,"split":"validation"},
+					{"id":"later","prompt":"wait for interrupt","shouldTrigger":false,"split":"validation"}]}`)
+			args := []string{"trigger", "alpha", "--runs", "1", "--concurrency", "1", "--format", "json"}
+			ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+			defer cancel()
+			command := w.command(t, ctx, args...)
+			var stdout, stderr bytes.Buffer
+			command.Stdout, command.Stderr = &stdout, &stderr
+			if err := command.Start(); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if command.ProcessState == nil {
+					_ = command.Process.Kill()
+					_ = command.Wait()
+				}
+			})
+			for {
+				if _, err := os.Stat(w.log + ".interrupt"); err == nil {
+					break
+				} else if !os.IsNotExist(err) {
+					t.Fatal(err)
+				}
+				select {
+				case <-ctx.Done():
+					t.Fatal("the fake harness did not start its second case")
+				case <-time.After(20 * time.Millisecond):
+				}
+			}
+			if err := command.Process.Signal(sig); err != nil {
+				t.Fatal(err)
+			}
+			err := command.Wait()
+			if command.ProcessState.ExitCode() != 3 || !strings.Contains(stdout.String(), `"stop": "interrupted"`) {
+				t.Fatalf("interrupted run returned %v\n%s\n%s", err, stdout.String(), stderr.String())
+			}
+			if got := w.run(t, "cost"); got.code != 0 || !strings.Contains(got.stdout, "2 model runs $0.0300") {
+				t.Fatalf("cost after interruption = %+v", got)
+			}
+			if got := w.run(t, append(args, "--resume")...); got.code != 0 || !strings.Contains(got.stdout, `"resumed": 1`) || len(w.calls(t)) != 3 {
+				t.Fatalf("resume after interruption = %+v, calls = %v", got, w.calls(t))
+			}
+			if got := w.run(t, "cost"); got.code != 0 || !strings.Contains(got.stdout, "3 model runs $0.0400") {
+				t.Fatalf("cost after resume = %+v", got)
+			}
+		})
 	}
 }
 

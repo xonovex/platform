@@ -123,19 +123,22 @@ func (e Executor) once(ctx context.Context, h harness.Harness, req harness.Reque
 	}
 	defer confined.Release()
 	result, err := e.Runner.Run(ctx, confined.Process, process.Lines(scanner.Feed))
+	obs := scanner.Finish(result, e.Now().Sub(started).Milliseconds())
 	if confined.Stop != nil && (err != nil || result.TimedOut || result.Stopped) {
 		if stopErr := e.stop(ctx, *confined.Stop); stopErr != nil {
-			return harness.Observation{}, errors.Join(stopErr, err)
+			if ctx.Err() != nil {
+				return obs, stopErr
+			}
+			return obs, errors.Join(stopErr, err)
 		}
 	}
 	if err != nil {
 		if ctx.Err() != nil {
-			return harness.Observation{}, ctx.Err()
+			return obs, ctx.Err()
 		}
 		// A program that cannot start is retried like any other fault.
 		return harness.Observation{Failure: err.Error()}, nil
 	}
-	obs := scanner.Finish(result, e.Now().Sub(started).Milliseconds())
 	if req.Role == harness.RoleGenerate || req.Role == harness.RoleAgent {
 		obs.Files = e.snapshot(workspace, plan.Stage)
 	}

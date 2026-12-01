@@ -22,8 +22,8 @@
       "$ref": "common.schema.json#/$defs/text"
     },
     "stop": {
-      "description": "Why an incomplete or invalid run ended early: the budget ran out, or an infrastructure fault voided it.",
-      "enum": ["budget", "infrastructure"]
+      "description": "Why a run ended early: a budget limit, an interruption, or an infrastructure fault.",
+      "enum": ["budget", "interrupted", "infrastructure"]
     },
     "status": {
       "description": "complete holds a verdict; incomplete awaits a resume; invalid means an infrastructure fault voids the run.",

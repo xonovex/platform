@@ -17,6 +17,7 @@ type Stop string
 // The stop reasons.
 const (
 	StopBudget         Stop = "budget"
+	StopInterrupted    Stop = "interrupted"
 	StopInfrastructure Stop = "infrastructure"
 )
 

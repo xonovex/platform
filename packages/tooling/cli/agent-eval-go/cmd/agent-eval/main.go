@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"errors"
 	"fmt"
@@ -74,7 +75,11 @@ func run() int {
 		LockFile: host.LockFile, ReplaceFile: (osfiles.Files{}).WriteFile,
 	}
 
-	err = cmd.NewRootCommand(deps).Execute()
+	ctx, stop := host.NotifyInterrupt(context.Background())
+	defer stop()
+	restoreSignals := context.AfterFunc(ctx, stop)
+	defer restoreSignals()
+	err = cmd.NewRootCommand(deps).ExecuteContext(ctx)
 	var exit cmd.ExitError
 	switch {
 	case err == nil:

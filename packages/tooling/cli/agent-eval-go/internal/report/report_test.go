@@ -73,6 +73,11 @@ func TestTextForEachStatus(t *testing.T) {
 	if !strings.Contains(text(t, rep(model.Incomplete, false)), "budget limit reached with 2 units left; run again with --resume") {
 		t.Fatal("incomplete")
 	}
+	interrupted := rep(model.Incomplete, false)
+	interrupted.Results.Stop = model.StopInterrupted
+	if got := text(t, interrupted); !strings.Contains(got, "interrupted with 2 units left; run again with --resume") {
+		t.Fatal(got)
+	}
 	if !strings.Contains(text(t, rep(model.Invalid, false)), "no pass and no fail") {
 		t.Fatal("invalid")
 	}

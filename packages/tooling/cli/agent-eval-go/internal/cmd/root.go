@@ -79,7 +79,7 @@ func NewRootCommand(deps Dependencies) *cobra.Command {
 		Use:   Name,
 		Short: "Evaluate skills, instructions and agent flows against real models",
 		Long: "Evaluate skills, instructions and agent flows against real models.\n\n" +
-			"Exit codes: 0 pass, 1 fail, 2 invalid input or infrastructure fault, 3 stopped by a budget with work left.",
+			"Exit codes: 0 pass, 1 fail, 2 invalid input or infrastructure fault, 3 budget stop or interruption with work left.",
 		Version:       version,
 		SilenceUsage:  true,
 		SilenceErrors: true,

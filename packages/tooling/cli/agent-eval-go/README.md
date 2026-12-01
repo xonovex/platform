@@ -40,7 +40,7 @@ npm install -g @xonovex/agent-eval-go
 | `--max-model-runs N`, `--max-cost-usd USD` | Budget of one invocation, including retries. The eval section sets the default, with a fallback of 24 attempts and 2 US dollars. Spend uses reported usage and harness support for per-attempt caps |
 | `--run-budget-usd USD` | Spend one trigger, generation or agent run may reach, at most 1 US dollar; by default 0.05 for a trigger run, 0.10 for a generation run and 0.25 for an agent run. The judge keeps 0.10 |
 | `--batch-size N` | Most units to run in one invocation |
-| `--resume` | Uses the latest run with the same inputs, including the effective timeout, and processes its remaining cases |
+| `--resume` | Uses the latest run with the same inputs, including the effective timeout, sandbox and harness settings, and processes its remaining cases |
 | `--dry-run` | Plans the work and runs no model |
 | `--plugin-dir DIR` | Plugin package, or directory of plugins, to search for skills (repeatable) |
 | `--results-dir DIR` | Checkpoints and cost history, `.agent-eval/results` by default |
@@ -50,7 +50,9 @@ npm install -g @xonovex/agent-eval-go
 | `--sandbox-init-command`, `--sandbox-nix-package`, `--sandbox-allow-host`, `--sandbox-credential`, `--sandbox-env` | Items the sandbox adds to the lists of the files (repeatable) |
 | `--sandbox-require pinned-provision\|host-tools-unreachable\|egress-restricted\|kernel-isolation` | Guarantee the sandbox must give, or the run stops (repeatable) |
 
-The exit status is 0 on a pass or on a complete run with `--with-skill-only`, 1 on a fail, 2 when the input is invalid or an infrastructure fault voided the run, and 3 when a budget stopped the run with work left.
+The exit status is 0 on a pass or on a complete run with `--with-skill-only`, 1 on a fail, 2 when the input is invalid or an infrastructure fault voided the run, and 3 when a budget stop or interruption leaves work to resume. On SIGINT or SIGTERM, the runner saves completed cases and reported usage before exiting.
+
+Checkpoints from versions that did not record the sandbox and harness settings remain readable. Start a fresh run to establish a checkpoint that can be resumed.
 
 ### Baselines
 

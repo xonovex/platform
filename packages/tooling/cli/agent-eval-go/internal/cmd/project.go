@@ -98,6 +98,29 @@ func (d Dependencies) loadHarnesses(r configRequest) (agents.Catalog, error) {
 	return base.Apply(d.Validator, overrides...)
 }
 
+func executionInputs(sandbox model.Sandbox, catalog agents.Catalog, harness string, protocol model.Protocol) ([]byte, error) {
+	if sandbox.Unconfined() {
+		sandbox = model.Sandbox{}
+	}
+	names := []types.AgentType{types.AgentType(harness)}
+	if protocol == model.Orchestration {
+		// The flow document can select a different harness for each agent.
+		names = catalog.Types()
+	}
+	harnesses := make([]*types.AgentConfig, 0, len(names))
+	for _, name := range names {
+		facts, err := catalog.Get(name)
+		if err != nil {
+			return nil, err
+		}
+		harnesses = append(harnesses, facts)
+	}
+	return json.Marshal(struct {
+		Sandbox   model.Sandbox
+		Harnesses []*types.AgentConfig
+	}{sandbox, harnesses})
+}
+
 // loadProject decodes the merged eval section and checks that its default
 // profile exists. It returns the directory that relative plugin directories
 // resolve against: the directory of the file that set them, else the working
