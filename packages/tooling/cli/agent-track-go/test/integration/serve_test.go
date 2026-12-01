@@ -531,31 +531,44 @@ func TestAScriptInADiagramThatIsOpenedDirectlyDoesNotRun(t *testing.T) {
 
 const runMark = "A run is writing to this bundle now."
 
-func TestTheViewerMarksARunInProgressFromAWrittenDocumentUntilANewerLogEntry(t *testing.T) {
-	bundle := filepath.Join(t.TempDir(), "bundle")
-	copyBundle(t, bundle)
-	v := startViewer(t, bundle)
+func TestTheViewerMarksARunOnItsBundlePageAndFamilyCardUntilANewerLogEntry(t *testing.T) {
+	family := filepath.Join(t.TempDir(), "shop")
+	fixture := filepath.Join("..", "..", "internal", "workflow", "workflowtest", "testdata", "plans", "shop")
+	if err := os.CopyFS(family, os.DirFS(fixture)); err != nil {
+		t.Fatal(err)
+	}
+	bundle := filepath.Join(family, "payments-api")
+	v := startViewer(t, family)
 	client := browser(t)
 	admit(t, client, v)
 	next := watchEvents(t, client, v)
 	client.Timeout = 10 * time.Second
 
-	// pageShows polls the page until it shows the mark, or stops showing it.
-	pageShows := func(shown bool) bool {
+	readPage := func(path string) string {
+		page := send(t, client, http.MethodGet, v.base+path, nil)
+		if page.StatusCode != http.StatusOK {
+			t.Fatalf("%s got %d\n%s", path, page.StatusCode, v.log)
+		}
+		return body(page)
+	}
+	pagesShow := func(shown bool) bool {
+		wantMarks := 0
+		if shown {
+			wantMarks = 1
+		}
 		for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); {
-			page := send(t, client, http.MethodGet, v.base+"/", nil)
-			if page.StatusCode != http.StatusOK {
-				t.Fatalf("the page got %d\n%s", page.StatusCode, v.log)
-			}
-			if strings.Contains(body(page), runMark) == shown {
+			page := readPage("/")
+			if strings.Contains(readPage("/payments-api/"), runMark) == shown &&
+				strings.Count(page, "Run in progress") == wantMarks &&
+				strings.Contains(page, `data-announce="A run is writing to Payments API."`) == shown {
 				return true
 			}
 			next(200 * time.Millisecond)
 		}
 		return false
 	}
-	if !pageShows(false) {
-		t.Fatalf("a fresh copy of the bundle shows %q\n%s", runMark, v.log)
+	if !pagesShow(false) {
+		t.Fatalf("a fresh copy of the family shows a run in progress\n%s", v.log)
 	}
 
 	plan := filepath.Join(bundle, "plan.md")
@@ -564,8 +577,8 @@ func TestTheViewerMarksARunInProgressFromAWrittenDocumentUntilANewerLogEntry(t *
 		t.Fatal(err)
 	}
 	writeFile(t, plan, string(text)+"\nOne more line.\n", 0o644)
-	if !pageShows(true) {
-		t.Fatalf("the page does not show %q after a document is written\n%s", runMark, v.log)
+	if !pagesShow(true) {
+		t.Fatalf("the member page and its family card did not show a run after the write\n%s", v.log)
 	}
 
 	// A log instant carries whole seconds; the entry that ends the run is
@@ -573,8 +586,8 @@ func TestTheViewerMarksARunInProgressFromAWrittenDocumentUntilANewerLogEntry(t *
 	ends := time.Now().UTC().Add(time.Minute).Truncate(time.Second)
 	entry := fmt.Sprintf("---\ntype: Workflow Log Entry\nschema: workflow/log-entry/1\ntitle: Edit the plan\ndescription: Edited the plan.\ngenerated: {by: recording-handoff/7.0.0, at: %s}\nskill: recording-handoff\naction: Update\ntouched:\n  - plan\n---\n\nEdited the plan.\n", ends.Format(time.RFC3339))
 	writeFile(t, filepath.Join(bundle, "log", ends.Format("2006-01-02")+"-recording-handoff-b2c3.md"), entry, 0o644)
-	if !pageShows(false) {
-		t.Fatalf("the page still shows %q after a newer log entry is written\n%s", runMark, v.log)
+	if !pagesShow(false) {
+		t.Fatalf("a run still shows after a newer log entry is written\n%s", v.log)
 	}
 }
 

@@ -97,7 +97,7 @@
 <li class="change-list__item">
 <div class="change-list__head">
 <h3 class="change-list__title"><a href="/payments-api/">Payments API</a></h3>
-<p class="change-list__needs"><span>Nothing needs you now.</span></p>
+<p class="change-list__needs"><span data-announce="A run is writing to Payments API."><span class="badge">Run in progress</span></span><span>Nothing needs you now.</span></p>
 <p class="change-list__meta"><code>payments-api</code></p>
 </div>
 <div class="change-list__part">

@@ -92,6 +92,11 @@ func rendered(t *testing.T, s snapshot.Snapshot, p string) string {
 
 func TestTheGoldenPagesOfTheBundleAndTheFamily(t *testing.T) {
 	r, f, l, big := refunds(t), shop(t), loyalty(t), large()
+	for i := range f.Bundles {
+		if f.Bundles[i].Name == "payments-api" {
+			f.Bundles[i].RunChange = f.At
+		}
+	}
 	for name, page := range map[string]struct {
 		s snapshot.Snapshot
 		p string

@@ -9,7 +9,7 @@
 <li class="change-list__item">
 <div class="change-list__head">
 <h3 class="change-list__title">{{template "value" .Title}}</h3>
-<p class="change-list__needs">{{if .Needs.Text}}<span>{{template "value" .Needs}}</span>{{end}}{{if .Read.Text}}<span>read {{template "value" .Read}}</span>{{end}}</p>
+<p class="change-list__needs">{{if .Running.Text}}<span data-announce="A run is writing to {{.Title.Text}}.">{{template "value" .Running}}</span>{{end}}{{if .Needs.Text}}<span>{{template "value" .Needs}}</span>{{end}}{{if .Read.Text}}<span>read {{template "value" .Read}}</span>{{end}}</p>
 <p class="change-list__meta"><code>{{.Name}}</code>{{with .DependsOn}}<span>Depends on {{template "values" .}}</span>{{end}}{{if .CloseOut.Text}}<span>Close-out {{template "value" .CloseOut}}</span>{{end}}</p>
 </div>
 {{- if .Phases.Steps}}

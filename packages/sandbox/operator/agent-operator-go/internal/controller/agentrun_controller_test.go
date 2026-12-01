@@ -582,19 +582,24 @@ func TestAgentRunReconcile_MapsTheJobStateToThePhase(t *testing.T) {
 			want: agentv1alpha1.AgentRunPhaseRunning,
 		},
 		{
-			name:      "timed out",
-			run:       runningRun("solo", timeout),
-			job:       batchv1.JobStatus{Active: 1},
-			elapsed:   2 * time.Second,
+			name: "timed out before the operator saw the Job running",
+			run:  startedRun("solo", timeout),
+			job: batchv1.JobStatus{Conditions: []batchv1.JobCondition{{
+				Type:    batchv1.JobFailed,
+				Status:  corev1.ConditionTrue,
+				Reason:  batchv1.JobReasonDeadlineExceeded,
+				Message: "the Job reached its active deadline",
+			}}},
 			want:      agentv1alpha1.AgentRunPhaseTimedOut,
 			event:     "AgentRunTimedOut",
 			completed: true,
 		},
 		{
-			name: "within the timeout",
-			run:  runningRun("solo", timeout),
-			job:  batchv1.JobStatus{Active: 1},
-			want: agentv1alpha1.AgentRunPhaseRunning,
+			name:    "still active past the estimated deadline",
+			run:     runningRun("solo", timeout),
+			job:     batchv1.JobStatus{Active: 1},
+			elapsed: 2 * time.Second,
+			want:    agentv1alpha1.AgentRunPhaseRunning,
 		},
 	}
 	for _, test := range tests {

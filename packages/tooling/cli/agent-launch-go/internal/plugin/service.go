@@ -4,8 +4,10 @@
 package plugin
 
 import (
+	"errors"
 	"fmt"
 	"path"
+	"reflect"
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
@@ -251,37 +253,56 @@ func (s Service) Remove(name string) error {
 	})
 }
 
-// Load returns the artifacts of the named plugins and of their dependencies. It
-// fails closed on a plugin that is not installed, whose stored files changed,
-// whose manifest names another plugin, or that carries a capability the user did
-// not grant at install time.
-func (s Service) Load(names []string) (artifact.Set, error) {
-	closure, err := s.Locked(names)
+// Loaded pairs the artifacts of installed plugins with the records verified
+// while reading them.
+type Loaded struct {
+	Artifacts artifact.Set
+	Plugins   []plugin.Locked
+}
+
+// Load verifies the artifacts of the named plugins and their dependencies
+// against records from one read of the lock.
+func (s Service) Load(names []string) (Loaded, error) {
+	lock, err := s.Store.Lock()
 	if err != nil {
-		return artifact.Set{}, err
+		return Loaded{}, err
+	}
+	loaded, err := s.load(lock, names)
+	if err == nil {
+		return loaded, nil
+	}
+	// A writer can replace the lock and remove the old tree during load.
+	next, readErr := s.Store.Lock()
+	if readErr != nil {
+		return Loaded{}, errors.Join(err, readErr)
+	}
+	if reflect.DeepEqual(next, lock) {
+		return Loaded{}, err
+	}
+	return s.load(next, names)
+}
+
+func (s Service) load(lock plugin.Lock, names []string) (Loaded, error) {
+	closure, err := lock.Closure(names)
+	if err != nil {
+		return Loaded{}, err
 	}
 	sets := make([]artifact.Set, 0, len(closure))
 	for _, record := range closure {
-		set, err := s.load(record)
+		set, err := s.loadPlugin(record)
 		if err != nil {
-			return artifact.Set{}, fmt.Errorf("plugin %q: %w", record.Name, err)
+			return Loaded{}, fmt.Errorf("plugin %q: %w", record.Name, err)
 		}
 		sets = append(sets, set)
 	}
-	return artifact.Merge(sets...)
-}
-
-// Locked returns the lock records of the named plugins and of every plugin they
-// depend on, each with the digest of its stored content.
-func (s Service) Locked(names []string) ([]plugin.Locked, error) {
-	lock, err := s.Store.Lock()
+	merged, err := artifact.Merge(sets...)
 	if err != nil {
-		return nil, err
+		return Loaded{}, err
 	}
-	return lock.Closure(names)
+	return Loaded{Artifacts: merged, Plugins: closure}, nil
 }
 
-func (s Service) load(record plugin.Locked) (artifact.Set, error) {
+func (s Service) loadPlugin(record plugin.Locked) (artifact.Set, error) {
 	tree, err := s.Store.Get(record.Digest)
 	if err != nil {
 		return artifact.Set{}, err

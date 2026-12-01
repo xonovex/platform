@@ -1,8 +1,6 @@
 package overlay
 
 import (
-	pluginstore "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
-
 	"errors"
 	"io/fs"
 	"regexp"
@@ -13,6 +11,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/agents"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/artifact"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/overlay/shared"
+	pluginstore "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/plugin/store"
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/types"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-launch-go/internal/launch"
@@ -149,6 +148,55 @@ func TestPrepareWritesTheOverlayOfAPluginAndADirectory(t *testing.T) {
 	result.Cleanup()
 	if h.Exists(result.Root) {
 		t.Error("Cleanup left the overlay")
+	}
+}
+
+type upgradeDuringRead struct {
+	host
+	upgrade func()
+}
+
+func (h *upgradeDuringRead) ReadFile(name string) ([]byte, error) {
+	data, err := h.host.ReadFile(name)
+	if name == store+"/lock.json" && h.upgrade != nil {
+		h.upgrade()
+		h.upgrade = nil
+	}
+	return data, err
+}
+
+func TestPrepareRecordsTheDigestOfThePluginItPlacesDuringAnUpgrade(t *testing.T) {
+	h := host{Fake: machine()}
+	b := builder(h)
+	installHello(t, b)
+
+	service, err := b.service(store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.AddFile("/src/hello/.claude-plugin/plugin.json", `{"name":"hello","version":"2.0.0"}`, 0o644).
+		AddFile("/src/hello/skills/greet/SKILL.md", "---\nname: greet\ndescription: Use when greeting.\n---\n# Version two\n", 0o644)
+	fetched, err := service.Fetch("/src/hello")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.Host = &upgradeDuringRead{host: h, upgrade: func() {
+		if _, err := service.Commit(fetched, nil); err != nil {
+			t.Fatal(err)
+		}
+	}}
+
+	result, err := b.Prepare(request(t, types.AgentClaude))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer result.Cleanup()
+	skill, err := h.ReadFile(result.Root + "/.claude/skills/greet/SKILL.md")
+	if err != nil || !strings.Contains(string(skill), "Version two") {
+		t.Fatalf("placed skill = %q, %v, want version two", skill, err)
+	}
+	if len(result.Sources) != 2 || result.Sources[0].Digest != fetched.Digest {
+		t.Errorf("recorded sources = %+v, want plugin digest %s and a directory", result.Sources, fetched.Digest)
 	}
 }
 

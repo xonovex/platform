@@ -195,6 +195,13 @@ func observeRunJob(run *agentv1alpha1.AgentRun, job *batchv1.Job, pods []corev1.
 		}
 	case failed != nil:
 		status.CompletionTime = &stamp
+		if failed.Reason == batchv1.JobReasonDeadlineExceeded {
+			return runObservation{
+				status: withRunPhase(status, agentv1alpha1.AgentRunPhaseTimedOut, failed.Message, now),
+				events: []event{warningEvent("AgentRunTimedOut", "Agent Job timed out: "+failed.Message)},
+				write:  true,
+			}
+		}
 		return runObservation{
 			status: withRunPhase(status, agentv1alpha1.AgentRunPhaseFailed, failed.Message, now),
 			events: []event{warningEvent("AgentRunFailed", "Agent Job failed: "+failed.Message)},
@@ -202,19 +209,9 @@ func observeRunJob(run *agentv1alpha1.AgentRun, job *batchv1.Job, pods []corev1.
 		}
 	}
 
-	if job.Status.Active > 0 {
-		if status.Phase != agentv1alpha1.AgentRunPhaseRunning {
-			status.StartTime = &stamp
-			return runObservation{status: withRunPhase(status, agentv1alpha1.AgentRunPhaseRunning, "", now), write: true}
-		}
-		if run.Spec.Timeout != nil && status.StartTime != nil && now.Sub(status.StartTime.Time) > run.Spec.Timeout.Duration {
-			status.CompletionTime = &stamp
-			return runObservation{
-				status: withRunPhase(status, agentv1alpha1.AgentRunPhaseTimedOut, "agent run exceeded timeout", now),
-				events: []event{warningEvent("AgentRunTimedOut", fmt.Sprintf("Agent Job exceeded timeout of %v", run.Spec.Timeout.Duration))},
-				write:  true,
-			}
-		}
+	if job.Status.Active > 0 && status.Phase != agentv1alpha1.AgentRunPhaseRunning {
+		status.StartTime = &stamp
+		return runObservation{status: withRunPhase(status, agentv1alpha1.AgentRunPhaseRunning, "", now), write: true}
 	}
 	return runObservation{status: status, result: ctrl.Result{RequeueAfter: runningRequeue}, write: podChanged}
 }

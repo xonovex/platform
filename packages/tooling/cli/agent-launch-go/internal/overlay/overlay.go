@@ -79,18 +79,14 @@ func (b Builder) gather(request launch.OverlayRequest) (artifact.Set, []launch.O
 		if err != nil {
 			return artifact.Set{}, nil, err
 		}
-		locked, err := service.Locked(request.Plugins)
+		loaded, err := service.Load(request.Plugins)
 		if err != nil {
 			return artifact.Set{}, nil, err
 		}
-		for _, record := range locked {
+		for _, record := range loaded.Plugins {
 			sources = append(sources, launch.OverlaySource{Kind: launch.SourcePlugin, Name: record.Name, Digest: record.Digest})
 		}
-		set, err := service.Load(request.Plugins)
-		if err != nil {
-			return artifact.Set{}, nil, err
-		}
-		sets = append(sets, set)
+		sets = append(sets, loaded.Artifacts)
 	}
 	for _, dir := range request.Directories {
 		tree, err := source.ReadTree(b.Host, dir)

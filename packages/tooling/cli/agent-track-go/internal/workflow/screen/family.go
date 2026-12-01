@@ -27,14 +27,14 @@ type Family struct {
 // Card is one change of a family: its title and directory, what needs the
 // reader, its phases as marks with the sentence of its progress, its work
 // items by state, the result of its close-out when it has one and the
-// changes it depends on. Read is the state of its read when that is not
-// valid. A change without a valid read has no status to show: its card has
-// the read state and neither needs, phases nor work.
+// changes it depends on. Read is the state of its read when that is not valid.
+// Running marks a write since the latest log entry.
 type Card struct {
 	Title     Value
 	Name      string
 	Read      Value
 	Needs     Value
+	Running   Value
 	Phases    Pipeline
 	Progress  string
 	Work      Meter
@@ -97,6 +97,9 @@ func (s site) familyPage() Page {
 		card := Card{Title: link(b.title(), b.overviewURL()), Name: b.Name}
 		if state := b.State(); state != snapshot.Valid {
 			card.Read, page.Valid = readState(state), false
+		}
+		if b.RunInProgress() {
+			card.Running = word("Run in progress", Neutral)
 		}
 		for _, name := range dependsOn[b.Name] {
 			on := code(name)

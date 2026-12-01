@@ -298,27 +298,25 @@ func TestAgentRun_PhaseTimedOut(t *testing.T) {
 		return r.Status.JobName != ""
 	})
 
-	// Simulate active Job so reconciler enters Running + timeout check
+	// envtest has no Job controller to enforce the active deadline.
 	var job batchv1.Job
 	jobKey := types.NamespacedName{Name: "test-run", Namespace: ns}
 	if err := k8sClient.Get(ctx, jobKey, &job); err != nil {
 		t.Fatalf("failed to get Job: %v", err)
 	}
-	job.Status.Active = 1
-	if err := k8sClient.Status().Update(ctx, &job); err != nil {
-		t.Fatalf("failed to update Job status: %v", err)
+	if job.Spec.ActiveDeadlineSeconds == nil || *job.Spec.ActiveDeadlineSeconds != 1 {
+		t.Fatalf("expected a one-second Job deadline, got %v", job.Spec.ActiveDeadlineSeconds)
 	}
-
-	// Wait for Running first (sets StartTime)
-	testutil.WaitForAgentRunPhase(t, ctx, k8sClient, client.ObjectKeyFromObject(run), agentv1alpha1.AgentRunPhaseRunning, 30*time.Second)
-
-	// The timeout is 1s; the reconciler requeues every 10s, so we need to wait for the next reconcile.
-	// Force a re-reconcile by re-patching the Job status.
-	time.Sleep(2 * time.Second)
-	if err := k8sClient.Get(ctx, jobKey, &job); err != nil {
-		t.Fatalf("failed to get Job: %v", err)
+	now := metav1.Now()
+	job.Status.StartTime = &now
+	for _, condition := range []batchv1.JobConditionType{batchv1.JobFailureTarget, batchv1.JobFailed} {
+		job.Status.Conditions = append(job.Status.Conditions, batchv1.JobCondition{
+			Type:    condition,
+			Status:  corev1.ConditionTrue,
+			Reason:  batchv1.JobReasonDeadlineExceeded,
+			Message: "the Job reached its active deadline",
+		})
 	}
-	job.Status.Active = 1
 	if err := k8sClient.Status().Update(ctx, &job); err != nil {
 		t.Fatalf("failed to update Job status: %v", err)
 	}

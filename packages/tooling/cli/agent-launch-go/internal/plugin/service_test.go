@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"errors"
+	"io/fs"
 	"strings"
 	"testing"
 
@@ -47,7 +48,8 @@ func TestFetchDescribesThePluginAndCommitInstallsIt(t *testing.T) {
 	if err != nil || len(list) != 1 || list[0].Name != "hello" {
 		t.Errorf("List = %+v, %v", list, err)
 	}
-	set, err := f.service.Load([]string{"hello"})
+	loaded, err := f.service.Load([]string{"hello"})
+	set := loaded.Artifacts
 	if err != nil || len(set.Skills) != 1 || set.Skills[0].Name != "greet" || set.Skills[0].Source != "hello" || len(set.Skills[0].Files) != 1 {
 		t.Errorf("Load = %+v, %v", set, err)
 	}
@@ -129,6 +131,45 @@ func TestLoadFailsClosedOnTamperedOrMismatchedFiles(t *testing.T) {
 	}
 }
 
+func TestLoadReportsWhenItCannotRereadTheLockAfterAReadFailure(t *testing.T) {
+	readFailed := false
+	f := newFixture(t, func(host *oshosttest.Fake) store.Files {
+		return oshosttest.Faulty{Fake: host, Fail: func(op, p string) error {
+			if op == "readdir" && strings.HasPrefix(p, storeDir+"/content/") {
+				readFailed = true
+				return fs.ErrPermission
+			}
+			if readFailed && op == "read" && p == storeDir+"/lock.json" {
+				return oshosttest.ErrInjected
+			}
+			return nil
+		}}
+	})
+	install(t, f, "/src/hello")
+	if _, err := f.service.Load([]string{"hello"}); !errors.Is(err, fs.ErrPermission) || !errors.Is(err, oshosttest.ErrInjected) {
+		t.Errorf("Load = %v, want the content and lock read errors", err)
+	}
+}
+
+func TestLoadChecksTheNewLockWhenAPluginIsRemovedDuringRead(t *testing.T) {
+	f := newFixture(t, nil)
+	install(t, f, "/src/hello")
+	files := oshosttest.Faulty{Fake: f.host, Fail: func(op, p string) error {
+		if op != "readdir" || !strings.HasPrefix(p, storeDir+"/content/") {
+			return nil
+		}
+		if err := f.service.Remove("hello"); err != nil {
+			t.Fatal(err)
+		}
+		return fs.ErrNotExist
+	}}
+	reader := f.service
+	reader.Store, _ = store.New(files, storeDir)
+	if _, err := reader.Load([]string{"hello"}); err == nil || !strings.Contains(err.Error(), "not installed") {
+		t.Errorf("Load = %v, want the plugin to be absent in the new lock", err)
+	}
+}
+
 func TestLoadFailsClosedOnAnUnreadableManifestAndAnUnknownGrant(t *testing.T) {
 	f := newFixture(t, nil)
 	record := install(t, f, "/src/hello")
@@ -163,9 +204,10 @@ func TestADependencyMustBeInstalledFirstAndCannotBeRemovedWhileUsed(t *testing.T
 	if _, err := f.service.Commit(app, nil); err != nil {
 		t.Fatal(err)
 	}
-	set, err := f.service.Load([]string{"app"})
-	if err != nil || len(set.Skills) != 2 {
-		t.Errorf("Load = %+v, %v", set, err)
+	loaded, err := f.service.Load([]string{"app"})
+	if err != nil || len(loaded.Artifacts.Skills) != 2 || len(loaded.Plugins) != 2 ||
+		loaded.Plugins[0].Name != "hello" || loaded.Plugins[1].Name != "app" {
+		t.Errorf("Load = %+v, %v", loaded, err)
 	}
 	if err := f.service.Remove("hello"); err == nil || !strings.Contains(err.Error(), "dependency of app") {
 		t.Errorf("Remove of a used dependency: %v", err)
@@ -253,9 +295,9 @@ func TestMarketplaceLifecycle(t *testing.T) {
 	if err != nil || record.Marketplace != "main" {
 		t.Fatalf("Commit = %+v, %v", record, err)
 	}
-	set, err := f.service.Load([]string{"hello"})
-	if err != nil || len(set.Agents) != 1 {
-		t.Errorf("Load = %+v, %v", set, err)
+	loaded, err := f.service.Load([]string{"hello"})
+	if err != nil || len(loaded.Artifacts.Agents) != 1 {
+		t.Errorf("Load = %+v, %v", loaded, err)
 	}
 
 	if err := f.service.RemoveMarketplace("main"); err == nil || !strings.Contains(err.Error(), "source of hello") {
