@@ -220,6 +220,32 @@ func TestADependencyMustBeInstalledFirstAndCannotBeRemovedWhileUsed(t *testing.T
 	}
 }
 
+func TestReplacingAPluginCannotIntroduceADependencyCycle(t *testing.T) {
+	f := newFixture(t, nil)
+	original := install(t, f, "/src/hello")
+	f.host.AddFile("/src/app/plugin.json", manifest("app", "hello"), 0o644)
+	install(t, f, "/src/app")
+
+	f.host.AddFile("/src/hello/.claude-plugin/plugin.json", manifest("hello", "app"), 0o644)
+	replacement, err := f.service.Fetch("/src/hello")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.service.Commit(replacement, nil); err == nil || !strings.Contains(err.Error(), "depends on itself") {
+		t.Errorf("Commit of a cycle = %v", err)
+	}
+	if _, err := f.service.Store.Get(replacement.Digest); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("reading the rejected replacement = %v, want not exist", err)
+	}
+	loaded, err := f.service.Load([]string{"app"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(loaded.Plugins) != 2 || loaded.Plugins[0].Digest != original.Digest {
+		t.Errorf("Load after the rejected replacement = %+v, want the original dependency", loaded.Plugins)
+	}
+}
+
 func TestLoadFailsWhenTwoPluginsDefineOneSkill(t *testing.T) {
 	f := newFixture(t, nil)
 	install(t, f, "/src/hello")

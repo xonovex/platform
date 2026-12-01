@@ -367,6 +367,35 @@ func TestAgentRunReconcile_WaitsForAWorkspaceThatIsNotReady(t *testing.T) {
 	}
 }
 
+func TestAgentRunReconcile_FailsWhenItsWorkspaceFails(t *testing.T) {
+	const summary = "WorkspaceResolutionFailed: workspace shared failed"
+	for _, tt := range []struct {
+		name        string
+		initFailure string
+		wantMessage string
+	}{
+		{name: "with a condition", initFailure: "clone failed", wantMessage: summary + ": clone failed"},
+		{name: "without a condition", wantMessage: summary},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			workspace := testutil.NewAgentWorkspace("default", "shared")
+			workspace.Status = withWorkspacePhase(workspace.Status, agentv1alpha1.AgentWorkspacePhaseFailed, tt.initFailure, testEpoch)
+			h := newRunHarness(workspace, runnableAgentRun("attached", testutil.WithWorkspaceRef("shared")))
+
+			if result := reconcileRun(t, h, "attached"); result != (ctrl.Result{}) {
+				t.Errorf("Reconcile() = %+v, want no requeue", result)
+			}
+			run := getRun(t, h, "attached")
+			if run.Status.Phase != agentv1alpha1.AgentRunPhaseFailed || run.Status.JobName != "" {
+				t.Errorf("phase = %q, Job = %q, want a failed run without a Job", run.Status.Phase, run.Status.JobName)
+			}
+			if message := phaseMessage(run, agentv1alpha1.AgentRunPhaseFailed); message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", message, tt.wantMessage)
+			}
+		})
+	}
+}
+
 func TestAgentRunReconcile_MountsAReadyWorkspace(t *testing.T) {
 	workspace := testutil.NewAgentWorkspace("default", "shared",
 		testutil.WithWorkspaceRepository("https://github.com/org/repo.git"),

@@ -199,10 +199,13 @@ func installFetched(edit store.Edit, fetched Fetched) (plugin.Locked, error) {
 		Dependencies: fetched.Manifest.Dependencies,
 	}
 	previous, replaced := lock.Find(record.Name)
+	next := lock.With(record)
+	if _, err := next.Closure([]string{record.Name}); err != nil {
+		return plugin.Locked{}, err
+	}
 	if err := edit.Put(fetched.tree); err != nil {
 		return plugin.Locked{}, err
 	}
-	next := lock.With(record)
 	if err := edit.SaveLock(next); err != nil {
 		return plugin.Locked{}, err
 	}

@@ -7,6 +7,7 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/log"
@@ -103,6 +104,13 @@ func (r *AgentRunReconciler) reconcileWithWorkspace(ctx context.Context, run *ag
 		logger.Error(err, "failed to resolve workspace", "workspaceRef", run.Spec.WorkspaceRef)
 		return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed,
 			fmt.Sprintf("WorkspaceResolutionFailed: failed to get workspace %s: %v", run.Spec.WorkspaceRef, err))
+	}
+	if workspace.Status.Phase == agentv1alpha1.AgentWorkspacePhaseFailed {
+		message := fmt.Sprintf("WorkspaceResolutionFailed: workspace %s failed", workspace.Name)
+		if condition := meta.FindStatusCondition(workspace.Status.Conditions, string(agentv1alpha1.AgentWorkspacePhaseFailed)); condition != nil && condition.Message != "" {
+			message += ": " + condition.Message
+		}
+		return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed, message)
 	}
 	if workspace.Status.Phase != agentv1alpha1.AgentWorkspacePhaseReady {
 		logger.Info("workspace not ready, requeuing", "workspace", workspace.Name, "phase", workspace.Status.Phase)
