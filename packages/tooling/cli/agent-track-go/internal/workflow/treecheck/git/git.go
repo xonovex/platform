@@ -69,7 +69,7 @@ func (a Adapter) Worktree(ctx context.Context, w treecheck.Worktree) (treecheck.
 		path = filepath.Join(root, path)
 	}
 	path = a.real(path)
-	listing, err := a.git(ctx, root, env, "worktree", "list", "--porcelain")
+	listing, err := a.git(ctx, root, env, "worktree", "list", "--porcelain", "-z")
 	if err != nil {
 		return treecheck.Found{}, err
 	}
@@ -214,19 +214,18 @@ func (a Adapter) real(path string) string {
 	return filepath.Clean(path)
 }
 
-// listed is one worktree of `git worktree list --porcelain`.
+// listed is one worktree of `git worktree list --porcelain -z`.
 type listed struct {
 	path     string
 	branch   string
 	prunable bool
 }
 
-// worktrees reads the porcelain listing: blocks separated by an empty line,
-// each starting with its worktree line.
+// worktrees reads NUL-delimited attributes because a directory name can contain a newline.
 func worktrees(listing string) []listed {
 	var out []listed
-	for line := range strings.SplitSeq(listing, "\n") {
-		key, value, _ := strings.Cut(line, " ")
+	for field := range strings.SplitSeq(listing, "\x00") {
+		key, value, _ := strings.Cut(field, " ")
 		switch {
 		case key == "worktree":
 			out = append(out, listed{path: value})

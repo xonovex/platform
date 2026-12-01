@@ -18,7 +18,7 @@ const (
 	scratchDir = "/tmp/agent-track-tree-check-1"
 	tree       = "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
 	change     = "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"
-	listing    = "worktree /repo\nHEAD 1111\nbranch refs/heads/main\n\nworktree /repo-feature\nHEAD 2222\nbranch refs/heads/feature\n\nworktree /repo-old\nHEAD 3333\ndetached\nprunable gitdir file points to non-existent location\n"
+	listing    = "worktree /repo\x00HEAD 1111\x00branch refs/heads/main\x00\x00worktree /repo-feature\x00HEAD 2222\x00branch refs/heads/feature\x00\x00worktree /repo-old\x00HEAD 3333\x00detached\x00prunable gitdir file points to non-existent location\x00\x00"
 )
 
 var (
@@ -36,7 +36,7 @@ func host() *oshosttest.Fake {
 	f := oshosttest.New().AddDir(bundle).AddDir("/repo-feature")
 	f.Env = map[string]string{"PATH": "/bin", "GIT_DIR": "/elsewhere/.git", "GIT_INDEX_FILE": "/elsewhere/index", "GIT_CONFIG_KEY_0": "x", "GIT_CONFIG_VALUE_0": "y"}
 	f.Outcomes[oshosttest.InDir(bundle, line("rev-parse", "--show-toplevel"))] = oshosttest.Outcome{Stdout: "/repo\n"}
-	f.Outcomes[oshosttest.InDir("/repo", line("worktree", "list", "--porcelain"))] = oshosttest.Outcome{Stdout: listing}
+	f.Outcomes[oshosttest.InDir("/repo", line("worktree", "list", "--porcelain", "-z"))] = oshosttest.Outcome{Stdout: listing}
 	f.Outcomes[oshosttest.InDir("/repo-feature", line("rev-parse", "--path-format=absolute", "--git-path", "objects"))] = oshosttest.Outcome{Stdout: "/repo/.git/objects\n"}
 	f.Outcomes[oshosttest.InDir("/repo-feature", line("add", "-A"))] = oshosttest.Outcome{Stderr: "warning: CRLF will be replaced by LF"}
 	f.Outcomes[oshosttest.InDir("/repo-feature", line("write-tree"))] = oshosttest.Outcome{Stdout: tree + "\n"}
@@ -117,9 +117,9 @@ func TestAWorktreeThatIsNotListedIsGoneOrElsewhere(t *testing.T) {
 	}
 }
 
-func TestTheListingIgnoresLinesBeforeTheFirstWorktree(t *testing.T) {
-	got := worktrees("locked\nworktree /a\nbranch refs/heads/a\nlocked reason\n\nworktree /b\nbare\n")
-	if len(got) != 2 || got[0] != (listed{path: "/a", branch: "refs/heads/a"}) || got[1] != (listed{path: "/b"}) {
+func TestTheListingPreservesPathBytesAndIgnoresAttributesBeforeTheFirstWorktree(t *testing.T) {
+	got := worktrees("locked\x00worktree /a\nfeature \x00branch refs/heads/a\x00locked reason\x00\x00worktree /b\x00bare\x00\x00")
+	if len(got) != 2 || got[0] != (listed{path: "/a\nfeature ", branch: "refs/heads/a"}) || got[1] != (listed{path: "/b"}) {
 		t.Errorf("worktrees = %+v", got)
 	}
 }
@@ -176,7 +176,7 @@ func TestAFailureOfTheHostOrOfGitIsAnError(t *testing.T) {
 		want   string
 	}{
 		{"toplevel", "", "../repo-feature", exit("rev-parse", "--show-toplevel"), "git rev-parse --show-toplevel exited 128: fatal: not a git repository"},
-		{"listing", "", "../repo-feature", exit("worktree", "list", "--porcelain"), "git worktree list --porcelain exited 128"},
+		{"listing", "", "../repo-feature", exit("worktree", "list", "--porcelain", "-z"), "git worktree list --porcelain -z exited 128"},
 		{"objects", "", "../repo-feature", exit("rev-parse", "--path-format=absolute", "--git-path", "objects"), "git rev-parse --path-format=absolute --git-path objects exited 128"},
 		{"add", "", "../repo-feature", exit("add", "-A"), "git add -A exited 128"},
 		{"write-tree", "", "../repo-feature", exit("write-tree"), "git write-tree exited 128"},

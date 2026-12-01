@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -433,6 +434,24 @@ func TestAMovedWorktreeIsElsewhere(t *testing.T) {
 	gitIn(t, filepath.Join(root, "repo-moved-again"), "switch", "--detach")
 	if r := checkItem(t, repo, verdict); r.State != treecheck.Elsewhere || !strings.Contains(r.Reason, "is not a worktree that the repository lists") {
 		t.Errorf("plain directory = %+v", r)
+	}
+}
+
+func TestAWorktreePathCanContainANewline(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows paths cannot contain a newline")
+	}
+	root, _ := scratch(t)
+	repo, worktree := lfsRepository(t, root)
+	moved := filepath.Join(root, "repo\nfeature")
+	gitIn(t, repo, "worktree", "move", worktree, moved)
+	real, err := filepath.EvalSymlinks(moved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := present(t, repo, moved, "feature")
+	if want := gitIn(t, moved, "rev-parse", "HEAD^{tree}"); found.Presence != treecheck.Present || found.Path != real || found.Hash != want {
+		t.Fatalf("worktree = %+v, want present at %q with hash %s", found, real, want)
 	}
 }
 
