@@ -640,8 +640,14 @@ func TestAgentRunReconcile_IsIdempotentBeforeTheJobFinishes(t *testing.T) {
 // A Job of the same name that the run does not control is a collision the
 // controller must refuse to adopt.
 func TestAgentRunReconcile_RejectsAnUnownedExistingJob(t *testing.T) {
-	foreign := &batchv1.Job{ObjectMeta: metav1.ObjectMeta{Name: "solo", Namespace: "default"}}
-	h := newRunHarness(runnableAgentRun("solo"), foreign)
+	run := runnableAgentRun("solo")
+	claim := standaloneVolume(run).claim
+	run.Status.WorkspacePVC = claim.Name
+	replaced := run.DeepCopy()
+	replaced.UID = "previous-run-uid"
+	foreign := runJob(replaced, batchv1.JobStatus{})
+	foreign.Annotations = map[string]string{isoshared.RunJobTTLAnnotation: "3600"}
+	h := newRunHarness(run, claim, foreign)
 
 	err := reconcileRunError(h, "solo")
 
@@ -741,6 +747,42 @@ func TestAgentRunReconcile_ObservesTheJobAfterItsHarnessIsRemoved(t *testing.T) 
 	result := reconcileRun(t, h, "solo")
 	if phase := getRun(t, h, "solo").Status.Phase; phase != agentv1alpha1.AgentRunPhaseSucceeded || result.RequeueAfter != 0 {
 		t.Errorf("phase = %q, requeue = %v, want Succeeded", phase, result.RequeueAfter)
+	}
+}
+
+func TestAgentRunReconcile_RecoversAJobAfterTheStatusWriteFails(t *testing.T) {
+	run := runnableAgentRun("solo", testutil.WithHarnessRef("claude"))
+	claim := standaloneVolume(run).claim
+	run.Status.WorkspacePVC = claim.Name
+	h := newRunHarness(run, claim, testutil.NewAgentHarness(run.Namespace, "claude"))
+	h.store.Fail("UpdateAgentRunStatus", errInjected)
+
+	if err := reconcileRunError(h, run.Name); !errors.Is(err, errInjected) {
+		t.Fatalf("reconcile error = %v, want the injected status write failure", err)
+	}
+	job := getJob(t, h.store, run.Name)
+	if !metav1.IsControlledBy(job, run) || getRun(t, h, run.Name).Status.JobName != "" {
+		t.Fatal("expected a created Job with no name recorded in the run status")
+	}
+	h.store.Fail("UpdateAgentRunStatus", nil)
+	h.store.Fail("GetAgentHarness", apierrors.NewNotFound(agentv1alpha1.GroupVersion.WithResource("agentharnesses").GroupResource(), "claude"))
+	h.store.Fail("GetJob", errInjected)
+	if err := reconcileRunError(h, run.Name); !errors.Is(err, errInjected) {
+		t.Fatalf("reconcile error = %v, want the injected Job read failure", err)
+	}
+	h.store.Fail("GetJob", nil)
+	status := batchv1.JobStatus{Conditions: []batchv1.JobCondition{{Type: batchv1.JobComplete, Status: corev1.ConditionTrue}}}
+	if err := h.store.SetJobStatus(runKey(run.Name), status); err != nil {
+		t.Fatal(err)
+	}
+
+	reconcileRun(t, h, run.Name)
+	if got := getRun(t, h, run.Name).Status; got.JobName != job.Name || got.Phase != agentv1alpha1.AgentRunPhaseSucceeded {
+		t.Fatalf("status = %+v, want the recovered Job and Succeeded", got)
+	}
+	reconcileRun(t, h, run.Name)
+	if h.store.JobCount() != 1 || getJob(t, h.store, run.Name).Spec.TTLSecondsAfterFinished == nil {
+		t.Fatal("expected one Job with cleanup enabled")
 	}
 }
 

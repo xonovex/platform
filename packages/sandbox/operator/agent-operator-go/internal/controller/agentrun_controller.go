@@ -78,6 +78,19 @@ func (r *AgentRunReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 	if run.Status.JobName != "" {
 		return r.reconcileStarted(ctx, run)
 	}
+	// A Job can outlive a failed status write. Recover it before resolving
+	// launch inputs, which may have changed since the Job was created.
+	if run.Status.WorkspacePVC != "" {
+		job, err := r.deps.Store.GetJob(ctx, keyOf(run))
+		if err != nil && !apierrors.IsNotFound(err) {
+			return ctrl.Result{}, fmt.Errorf("read unrecorded Job %q: %w", run.Name, err)
+		}
+		if err == nil && metav1.IsControlledBy(job, run) {
+			if _, deferred := job.Annotations[isoshared.RunJobTTLAnnotation]; deferred {
+				return r.recordAndObserveJob(ctx, run, job.Name)
+			}
+		}
+	}
 	if run.Spec.WorkspaceRef != "" {
 		return r.reconcileWithWorkspace(ctx, run)
 	}
@@ -227,7 +240,11 @@ func (r *AgentRunReconciler) reconcileExecution(ctx context.Context, run *agentv
 		r.record(run, normalEvent("AgentRunStarted", fmt.Sprintf(
 			"Created Job %s (agent=%s, provider=%s, runtimeClass=%s)", job.Name, execution.agentType, run.Spec.ProviderRef, ptrOrEmpty(run.Spec.RuntimeClassName))))
 	}
-	run.Status.JobName = job.Name
+	return r.recordAndObserveJob(ctx, run, job.Name)
+}
+
+func (r *AgentRunReconciler) recordAndObserveJob(ctx context.Context, run *agentv1alpha1.AgentRun, name string) (ctrl.Result, error) {
+	run.Status.JobName = name
 	if err := r.deps.Store.UpdateAgentRunStatus(ctx, run); err != nil {
 		return ctrl.Result{}, err
 	}
