@@ -29,15 +29,15 @@ The current flow, when the options only make sense against it, is a state of a n
 
 ## An explanation
 
-A request to explain a plan or a design, or to walk through it, gets two text pictures before any prose, and then one table:
+A request to explain the plan, or to walk through it, gets two text pictures before any prose, and then one table:
 
-1. The order of the work: the `work` source, or a model file of kind `work-dependencies` when no bundle holds the work items.
+1. The order of the work: the `work` source.
 2. The packages in their layers: a model file of kind `package-dependencies` with `layers`.
 3. The table, with one row for each package that is new, changed, removed or not made, and a few words on it. A package that is not made is one that the scope excludes or that a settled decision did not choose, so no picture holds it.
 
-Leave out a picture that has nothing to show, such as the order of one work item, and say so in one line. An explanation needs no decision file. A request to draw the diagrams of a change is not an explanation and keeps the precondition of the skill.
+When the script cannot run, the model files and the commands that draw them open the reply in the place of the pictures, with one line on why, and the table and the prose follow. Leave out a picture that has nothing to show, such as the order of one work item, and say so in one line. An explanation needs `plan.md` and no decision file. A request to draw the diagrams of a change is not an explanation and keeps the precondition of the skill.
 
-An explanation changes nothing in the repository: the model files go to a scratch directory outside it and no log entry is written, with or without a bundle. Offer an image only for a bundle.
+An explanation changes nothing in the repository: the model file goes to a scratch directory outside it and no log entry is written. Offer an image.
 
 ## The diagrams of the options
 
@@ -53,7 +53,7 @@ When asked for one of these, say in one line why the table is better and offer t
 
 ## The choice line
 
-The reply lists every decision once, and the work, the checks and the packages once each, before any drawing:
+The reply lists every decision once, and the work, the checks and the packages once each, before any drawing. An explanation has no choice lines, because its pictures come first:
 
 - `<decision title>`: the options with a diagram for each, because the options move the call from the app to the service.
 - `<decision title>`: the options as a table, no diagrams: a payload shape.

@@ -1,6 +1,6 @@
 ---
 name: illustrating-plan
-description: "Use when a plan or a design is to be explained, or the choices of a change are to be shown as pictures: the options of a decision with their gains, costs, scores and the chosen one, the settled flow, the order and the checks of the work, and the packages in their layers. A bundled script draws each picture from a source through one model, as text boxes and arrows for the reply or as a PlantUML source with a rendered SVG image, or PNG on request, in the bundle's diagrams directory. Triggers on 'explain this plan', 'draw the diagram', 'compare the options', 'show the work order as a picture', 'which package uses which', or a diagram that went stale, even when the user doesn't say 'PlantUML'. Not for deciding what the plan says, charts of measured data, or linking the pictures into the plan."
+description: "Use when the plan of a change is to be explained, or the choices of a change are to be shown as pictures: the options of a decision with their gains, costs, scores and the chosen one, the settled flow, the order and the checks of the work, and the packages in their layers. A bundled script draws each picture from a source through one model, as text boxes and arrows for the reply or as a PlantUML source with a rendered SVG image, or PNG on request, in the bundle's diagrams directory. Triggers on 'explain this plan', 'draw the diagram', 'compare the options', 'show the work order as a picture', 'which package uses which', or a diagram that went stale, even when the user doesn't say 'PlantUML'. Not for deciding what the plan says, charts of measured data, or linking the pictures into the plan."
 compatibility: "Python 3.12+ with uv runs the bundled script that draws every picture; PlantUML renders the images, locally or through Docker or Podman with the plantuml/plantuml image; Graphviz is needed for images other than sequences; the structurizr/structurizr image exports the views of an optional system model. A container route pulls its image from a registry on first use."
 allowed-tools: "Read Bash(uv:*) Bash(plantuml:*) Bash(date:*)"
 ---
@@ -9,7 +9,7 @@ allowed-tools: "Read Bash(uv:*) Bash(plantuml:*) Bash(date:*)"
 
 Purpose: show the choices of a change as pictures a reader can take in within a minute, and keep every picture true to the files: what is settled, what each option of a decision gains, costs and scores, and what follows for the work and the packages. A script draws every picture; no picture is drawn by hand.
 
-**Load first:** **recording-handoff**, and run its entry step before anything below. An explanation of a design without a bundle needs neither.
+**Load first:** **recording-handoff**, and run its entry step before anything below.
 
 ## Essentials
 
@@ -17,7 +17,7 @@ Purpose: show the choices of a change as pictures a reader can take in within a 
 - The sources: `decision` reads the options of a decision file, `work` and `checks` read the bundle, and `model` reads a view that you write, such as the settled flow or the packages.
 - The presentations: `text` is boxes and arrows in plain characters for the reply, and `plantuml` is a source that is rendered to an image.
 - The options of a decision can always be shown: their gains, costs, scores and the chosen one. Give each option its own diagram only when the options change who calls whom or which package uses which.
-- An explanation of a plan or a design opens with two pictures in the reply, the order of the work and the packages in their layers, and then a short table of what is new, changed, removed and not made, see [references/selection.md](references/selection.md).
+- An explanation of the plan opens with two pictures in the reply, the order of the work and the packages in their layers, and then a short table of what is new, changed, removed and not made, see [references/selection.md](references/selection.md).
 - The settled flow shows what is settled and nothing else. A node is marked with its state in color and in text.
 - Text goes into the reply and changes nothing in the bundle. An image needs files in `diagrams/`: the model you wrote as `.json`, the generated `.puml`, and the image. No markdown file is created there.
 - Images are SVG. Render PNG only when the user asks for it, and then keep PNG for every image of the change.
@@ -26,9 +26,9 @@ Purpose: show the choices of a change as pictures a reader can take in within a 
 
 ## Procedure
 
-1. **Run the entry step** of **recording-handoff**. A run that writes into `diagrams/` confirms the branch of that repository; a run that only shows text reads only. The precondition is `plan.md` and at least one decision file, and for an explanation only the plan or the design it explains. If it is missing, say which step normally writes it and stop.
+1. **Run the entry step** of **recording-handoff**. A run that writes into `diagrams/` confirms the branch of that repository; a run that only shows text reads only. The precondition is `plan.md` and at least one decision file, and for an explanation only `plan.md`. If one is missing, say which step normally writes it and stop.
 2. **Read** the plan, the decisions in every state through the decisions index, the research they rest on for the current topology, and a listing of `diagrams/`. When an image is wanted, detect the renderer now with the commands in [references/rendering.md](references/rendering.md).
-3. **Choose and announce what gets a picture.** Write one line for each decision and one each for the work, the checks and the packages: the picture, or the reason for none. Apply [references/selection.md](references/selection.md).
+3. **Choose and announce what gets a picture.** An explanation announces nothing. Otherwise write one line for each decision and one each for the work, the checks and the packages: the picture, or the reason for none. Apply [references/selection.md](references/selection.md).
 4. **Write the models** that the choice needs, from the templates: the settled flow, the diagram of each option of a decision, the packages. See [references/models.md](references/models.md), [references/views.md](references/views.md) and [references/labels.md](references/labels.md). Announce each write in one line.
 5. **Draw** with the script, as [references/script.md](references/script.md) says: the text presentation into the reply in a fenced code block, and the PlantUML presentation into `diagrams/` when an image is wanted. If the script cannot run, stop at the models and report the command.
 6. **Render** each generated source to SVG from the `diagrams/` directory with the command for the context: [references/macos.md](references/macos.md), [references/linux.md](references/linux.md) or [references/windows.md](references/windows.md). Use `--png` only when the user asked for PNG. A container image is pulled from a registry on first use: say so before the first run.

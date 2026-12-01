@@ -200,10 +200,10 @@
     },
     {
       "id": "query-0029",
-      "prompt": "walk me through the price-core design before I approve it: which steps come first and which package ends up using which",
+      "prompt": "walk me through plans/price-core before I approve it: which steps come first and which package ends up using which",
       "shouldTrigger": true,
       "split": "train",
-      "rationale": "explanation of a design as pictures"
+      "rationale": "explanation of a plan as pictures"
     },
     {
       "id": "query-0030",
