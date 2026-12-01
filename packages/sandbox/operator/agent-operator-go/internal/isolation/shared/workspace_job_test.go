@@ -312,8 +312,8 @@ func TestBuildWorkspaceJob_DefaultTTL(t *testing.T) {
 		WorkspaceRef:   "my-workspace",
 	})
 
-	if job.Spec.TTLSecondsAfterFinished == nil || *job.Spec.TTLSecondsAfterFinished != 3600 {
-		t.Error("expected default TTL 3600")
+	if ttl := job.Annotations[RunJobTTLAnnotation]; job.Spec.TTLSecondsAfterFinished != nil || ttl != "3600" {
+		t.Errorf("Job TTL = %v, annotation = %q, want unset TTL and default annotation", job.Spec.TTLSecondsAfterFinished, ttl)
 	}
 }
 

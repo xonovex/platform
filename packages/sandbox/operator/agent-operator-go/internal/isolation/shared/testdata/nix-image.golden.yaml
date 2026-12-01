@@ -1,4 +1,6 @@
 metadata:
+  annotations:
+    agent.xonovex.com/ttl-seconds-after-finished: "3600"
   labels:
     agent.xonovex.com/agent-type: claude
     app.kubernetes.io/component: agent-run
@@ -118,5 +120,4 @@ spec:
         name: tmp
       - emptyDir: {}
         name: home
-  ttlSecondsAfterFinished: 3600
 status: {}

@@ -484,6 +484,42 @@ func TestAgentRunReconcile_SkipsTerminalPhases(t *testing.T) {
 	}
 }
 
+func TestAgentRunReconcile_EnablesJobCleanupAfterSavingTheOutcome(t *testing.T) {
+	run := startedRun("solo")
+	job := runJob(run, batchv1.JobStatus{Conditions: []batchv1.JobCondition{{Type: batchv1.JobComplete, Status: corev1.ConditionTrue}}})
+	job.Annotations = map[string]string{isoshared.RunJobTTLAnnotation: "0"}
+	h := newRunHarness(run, job)
+
+	transient := errors.New("temporary write failure")
+	h.store.Fail("UpdateAgentRunStatus", transient)
+	if err := reconcileRunError(h, run.Name); !errors.Is(err, transient) {
+		t.Fatalf("want status write error, got %v", err)
+	}
+	if ttl := getJob(t, h.store, job.Name).Spec.TTLSecondsAfterFinished; ttl != nil {
+		t.Fatalf("Job cleanup enabled before status write: %d", *ttl)
+	}
+	h.store.Fail("UpdateAgentRunStatus", nil)
+	reconcileRun(t, h, run.Name)
+	if phase := getRun(t, h, run.Name).Status.Phase; phase != agentv1alpha1.AgentRunPhaseSucceeded {
+		t.Fatalf("phase = %q, want Succeeded", phase)
+	}
+
+	h.store.Fail("SetJobTTL", transient)
+	if err := reconcileRunError(h, run.Name); !errors.Is(err, transient) {
+		t.Fatalf("want Job TTL patch error, got %v", err)
+	}
+	h.store.Fail("SetJobTTL", nil)
+	reconcileRun(t, h, run.Name)
+	if ttl := getJob(t, h.store, job.Name).Spec.TTLSecondsAfterFinished; ttl == nil || *ttl != 0 {
+		t.Fatalf("Job TTL = %v, want zero after a successful retry", ttl)
+	}
+	h.store.Fail("SetJobTTL", transient)
+	reconcileRun(t, h, run.Name)
+	if writes := h.store.StatusWrites(); writes != 1 {
+		t.Fatalf("status writes = %d, want one", writes)
+	}
+}
+
 func TestAgentRunReconcile_IsIdempotentBeforeTheJobFinishes(t *testing.T) {
 	h := newRunHarness(runnableAgentRun("solo"))
 

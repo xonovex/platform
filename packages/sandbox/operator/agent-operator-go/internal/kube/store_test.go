@@ -99,6 +99,29 @@ func TestStore_ReadsAJobFromTheAPIOnACacheMiss(t *testing.T) {
 	}
 }
 
+func TestStore_SetsJobTTLOnTheObservedVersion(t *testing.T) {
+	jobKey := key("ns", "job")
+	store, _ := newStore(nil, &batchv1.Job{ObjectMeta: meta(jobKey.Namespace, jobKey.Name)})
+	ctx := context.Background()
+	job, err := store.GetJob(ctx, jobKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetJobTTL(ctx, job, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetJobTTL(ctx, job, 60); !apierrors.IsConflict(err) {
+		t.Fatalf("want conflict for the stale Job version, got %v", err)
+	}
+	current, err := store.GetJob(ctx, jobKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ttl := current.Spec.TTLSecondsAfterFinished; ttl == nil || *ttl != 0 {
+		t.Fatalf("want zero TTL, got %v", ttl)
+	}
+}
+
 func TestStore_ListsWithinOneNamespace(t *testing.T) {
 	store, _ := newStore(nil,
 		&agentv1alpha1.AgentProvider{ObjectMeta: meta("ns", "provider")},

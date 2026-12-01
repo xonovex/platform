@@ -171,6 +171,7 @@ func TestAgentRun_PhaseRunningWhenJobActive(t *testing.T) {
 func TestAgentRun_PhaseSucceededOnJobComplete(t *testing.T) {
 	ns := createNamespace(t, "phase-succeeded")
 	run := testutil.NewAgentRun(ns, "test-run")
+	run.Spec.TTLSecondsAfterFinished = new(int32(0))
 
 	if err := k8sClient.Create(ctx, run); err != nil {
 		t.Fatalf("failed to create AgentRun: %v", err)
@@ -191,6 +192,9 @@ func TestAgentRun_PhaseSucceededOnJobComplete(t *testing.T) {
 	jobKey := types.NamespacedName{Name: "test-run", Namespace: ns}
 	if err := k8sClient.Get(ctx, jobKey, &job); err != nil {
 		t.Fatalf("failed to get Job: %v", err)
+	}
+	if ttl := job.Spec.TTLSecondsAfterFinished; ttl != nil {
+		t.Fatalf("Job TTL set before completion: %d", *ttl)
 	}
 	job.Status.StartTime = &started
 	job.Status.CompletionTime = &finished
@@ -217,6 +221,11 @@ func TestAgentRun_PhaseSucceededOnJobComplete(t *testing.T) {
 	if !updated.Status.StartTime.Equal(&started) || !updated.Status.CompletionTime.Equal(&finished) {
 		t.Errorf("run started at %v and completed at %v, want %v and %v from the Job", updated.Status.StartTime, updated.Status.CompletionTime, started, finished)
 	}
+	testutil.WaitForCondition(t, ctx, 30*time.Second, func() bool {
+		var current batchv1.Job
+		return k8sClient.Get(ctx, jobKey, &current) == nil &&
+			current.Spec.TTLSecondsAfterFinished != nil && *current.Spec.TTLSecondsAfterFinished == 0
+	})
 }
 
 func TestAgentRun_PhaseFailedOnJobFailure(t *testing.T) {

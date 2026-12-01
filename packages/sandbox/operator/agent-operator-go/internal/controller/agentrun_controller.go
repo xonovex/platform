@@ -3,6 +3,7 @@ package controller
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	batchv1 "k8s.io/api/batch/v1"
 	networkingv1 "k8s.io/api/networking/v1"
@@ -68,8 +69,11 @@ func (r *AgentRunReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 		}
 		return ctrl.Result{}, err
 	}
-	if runSettled(run) {
+	if !run.DeletionTimestamp.IsZero() {
 		return ctrl.Result{}, nil
+	}
+	if runFinished(run) {
+		return ctrl.Result{}, r.enableJobCleanup(ctx, run)
 	}
 	if run.Status.JobName != "" {
 		return r.reconcileStarted(ctx, run)
@@ -272,6 +276,34 @@ func (r *AgentRunReconciler) observeJob(ctx context.Context, run *agentv1alpha1.
 		r.record(run, e)
 	}
 	return observation.result, nil
+}
+
+// enableJobCleanup runs on a persisted terminal AgentRun so the TTL controller
+// cannot delete its Job before the outcome is recorded.
+func (r *AgentRunReconciler) enableJobCleanup(ctx context.Context, run *agentv1alpha1.AgentRun) error {
+	if run.Status.JobName == "" {
+		return nil
+	}
+	job, err := r.deps.Store.GetJob(ctx, types.NamespacedName{Namespace: run.Namespace, Name: run.Status.JobName})
+	if apierrors.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	ttl, deferred := job.Annotations[isoshared.RunJobTTLAnnotation]
+	if !deferred || job.Spec.TTLSecondsAfterFinished != nil || !metav1.IsControlledBy(job, run) || jobOutcome(job) == nil {
+		return nil
+	}
+	seconds, err := strconv.ParseInt(ttl, 10, 32)
+	if err != nil {
+		return fmt.Errorf("read cleanup TTL for Job %q: %w", job.Name, err)
+	}
+	err = r.deps.Store.SetJobTTL(ctx, job, int32(seconds))
+	if apierrors.IsNotFound(err) {
+		return nil
+	}
+	return err
 }
 
 // buildJob resolves the VCS leaf of the run and builds its Job from the plan.

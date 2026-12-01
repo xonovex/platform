@@ -4,11 +4,14 @@ package e2e
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -158,4 +161,28 @@ func TestE2E_InitContainerFailurePath(t *testing.T) {
 
 	// AgentRun should transition to Failed
 	testutil.WaitForAgentRunPhase(t, ctx, k8sClient, client.ObjectKeyFromObject(run), agentv1alpha1.AgentRunPhaseFailed, 60*time.Second)
+}
+
+func TestE2E_ZeroTTLRetainsTheRunOutcome(t *testing.T) {
+	ns := createNamespace(t, "e2e-zero-ttl")
+	opts := append([]testutil.AgentRunOption{testutil.WithImage(busyboxImage)}, testutil.E2ESecurityOverrides()...)
+	run := testutil.NewAgentRun(ns, "test-run", opts...)
+	run.Spec.TTLSecondsAfterFinished = new(int32(0))
+	if err := k8sClient.Create(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+
+	key := client.ObjectKeyFromObject(run)
+	phase := agentv1alpha1.AgentRunPhaseFailed
+	testutil.WaitForAgentRunPhase(t, ctx, k8sClient, key, phase, 120*time.Second)
+	testutil.WaitForCondition(t, ctx, 60*time.Second, func() bool {
+		return apierrors.IsNotFound(k8sClient.Get(ctx, key, &batchv1.Job{}))
+	})
+	if err := k8sClient.Get(ctx, key, run); err != nil {
+		t.Fatal(err)
+	}
+	condition := meta.FindStatusCondition(run.Status.Conditions, string(phase))
+	if run.Status.Phase != phase || condition == nil || condition.Message == "" || strings.HasPrefix(condition.Message, "JobMissing:") {
+		t.Fatalf("run lost the Job's failure outcome after cleanup: %+v", run.Status)
+	}
 }

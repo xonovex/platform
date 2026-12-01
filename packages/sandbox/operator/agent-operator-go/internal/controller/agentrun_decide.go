@@ -28,12 +28,7 @@ const (
 	defaultVolumeSize = "10Gi"
 )
 
-// runSettled reports whether a run needs no reconcile: it is being deleted or
-// reached a terminal phase.
-func runSettled(run *agentv1alpha1.AgentRun) bool {
-	if !run.DeletionTimestamp.IsZero() {
-		return true
-	}
+func runFinished(run *agentv1alpha1.AgentRun) bool {
 	switch run.Status.Phase {
 	case agentv1alpha1.AgentRunPhaseSucceeded, agentv1alpha1.AgentRunPhaseFailed, agentv1alpha1.AgentRunPhaseTimedOut:
 		return true

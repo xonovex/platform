@@ -58,6 +58,7 @@ type RunStore interface {
 	GetAgentRun(ctx context.Context, key types.NamespacedName) (*agentv1alpha1.AgentRun, error)
 	GetAgentWorkspace(ctx context.Context, key types.NamespacedName) (*agentv1alpha1.AgentWorkspace, error)
 	ListJobPods(ctx context.Context, namespace, jobName string) ([]corev1.Pod, error)
+	SetJobTTL(ctx context.Context, job *batchv1.Job, ttl int32) error
 	UpdateAgentRunStatus(ctx context.Context, run *agentv1alpha1.AgentRun) error
 }
 

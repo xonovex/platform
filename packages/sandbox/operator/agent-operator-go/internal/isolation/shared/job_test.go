@@ -460,11 +460,8 @@ func TestBuildJob_DefaultTTL(t *testing.T) {
 
 	job := mustBuildJob(t, run, nil, "pvc", "image", time.Hour, agentv1alpha1.AgentTypeClaude, agentv1alpha1.WorkspaceTypeGit, nil, nil)
 
-	if job.Spec.TTLSecondsAfterFinished == nil {
-		t.Fatal("TTLSecondsAfterFinished should not be nil")
-	}
-	if *job.Spec.TTLSecondsAfterFinished != 3600 {
-		t.Errorf("TTLSecondsAfterFinished = %d, want 3600", *job.Spec.TTLSecondsAfterFinished)
+	if ttl := job.Annotations[RunJobTTLAnnotation]; job.Spec.TTLSecondsAfterFinished != nil || ttl != "3600" {
+		t.Errorf("Job TTL = %v, annotation = %q, want unset TTL and default annotation", job.Spec.TTLSecondsAfterFinished, ttl)
 	}
 }
 
@@ -481,10 +478,19 @@ func TestBuildJob_ExplicitTTL(t *testing.T) {
 	ttl := int32(0)
 	job := mustBuildJob(t, run, nil, "pvc", "image", time.Hour, agentv1alpha1.AgentTypeClaude, agentv1alpha1.WorkspaceTypeGit, &ttl, nil)
 
-	if job.Spec.TTLSecondsAfterFinished == nil {
-		t.Fatal("TTLSecondsAfterFinished should not be nil")
+	if ttl := job.Annotations[RunJobTTLAnnotation]; job.Spec.TTLSecondsAfterFinished != nil || ttl != "0" {
+		t.Errorf("Job TTL = %v, annotation = %q, want unset TTL and explicit zero annotation", job.Spec.TTLSecondsAfterFinished, ttl)
 	}
-	if *job.Spec.TTLSecondsAfterFinished != 0 {
-		t.Errorf("TTLSecondsAfterFinished = %d, want 0", *job.Spec.TTLSecondsAfterFinished)
+}
+
+func TestBuildJob_RejectsNegativeTTL(t *testing.T) {
+	run := &agentv1alpha1.AgentRun{}
+	input := RunJob{
+		Spec:    planFor(t, run, agentv1alpha1.AgentTypeClaude, "image"),
+		Timeout: time.Hour,
+		TTL:     new(int32(-1)),
+	}
+	if _, err := BuildJob(run, input, DefaultJobPolicy()); err == nil {
+		t.Fatal("BuildJob() should reject a negative TTL")
 	}
 }

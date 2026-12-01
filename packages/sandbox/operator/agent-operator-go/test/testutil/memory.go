@@ -270,6 +270,19 @@ func (s *MemoryStore) CreateJob(_ context.Context, job *batchv1.Job) error {
 	return insert(s.jobs, "jobs", job)
 }
 
+// SetJobTTL stores the cleanup TTL of the Job.
+func (s *MemoryStore) SetJobTTL(ctx context.Context, job *batchv1.Job, ttl int32) error {
+	if err := s.failure("SetJobTTL"); err != nil {
+		return err
+	}
+	key := types.NamespacedName{Namespace: job.Namespace, Name: job.Name}
+	if _, err := s.GetJob(ctx, key); err != nil {
+		return err
+	}
+	s.jobs[key].Spec.TTLSecondsAfterFinished = &ttl
+	return nil
+}
+
 // UpdateAgentRunStatus replaces the stored status and copies the stored run
 // back into run. An absent run is not an error.
 func (s *MemoryStore) UpdateAgentRunStatus(_ context.Context, run *agentv1alpha1.AgentRun) error {

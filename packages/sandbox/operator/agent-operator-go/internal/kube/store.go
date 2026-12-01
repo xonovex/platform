@@ -137,6 +137,14 @@ func (s Store) CreateJob(ctx context.Context, job *batchv1.Job) error {
 	return s.client.Create(ctx, job)
 }
 
+// SetJobTTL patches the observed version so a replacement Job is left alone.
+func (s Store) SetJobTTL(ctx context.Context, job *batchv1.Job, ttl int32) error {
+	desired := job.DeepCopy()
+	desired.Spec.TTLSecondsAfterFinished = &ttl
+	patch := client.MergeFromWithOptions(job, client.MergeFromWithOptimisticLock{})
+	return s.client.Patch(ctx, desired, patch)
+}
+
 // UpdateAgentRunStatus writes the status of run onto the latest stored run and
 // copies the stored status and resource version back into run. The spec of run
 // stays as the caller resolved it, because the controller applies the harness

@@ -33,13 +33,14 @@ func DefaultJobPolicy() JobPolicy {
 	}
 }
 
-// resolveTTL returns the run TTL, or the policy default when the run sets none.
-func resolveTTL(ttl *int32, policy JobPolicy) *int32 {
+// RunJobTTLAnnotation records the TTL to set after the AgentRun outcome is saved.
+const RunJobTTLAnnotation = "agent.xonovex.com/ttl-seconds-after-finished"
+
+func resolveTTL(ttl *int32, policy JobPolicy) int32 {
 	if ttl != nil {
-		return ttl
+		return *ttl
 	}
-	defaultTTL := policy.DefaultTTLSecondsAfterFinished
-	return &defaultTTL
+	return policy.DefaultTTLSecondsAfterFinished
 }
 
 // RunJob is the resolved input of the agent Job of one AgentRun. Spec is the
@@ -110,6 +111,10 @@ func BuildJob(run *agentv1alpha1.AgentRun, input RunJob, policy JobPolicy) (*bat
 	if input.Spec.Agent == nil {
 		return nil, fmt.Errorf("build Job: the plan names no agent")
 	}
+	ttl := resolveTTL(input.TTL, policy)
+	if ttl < 0 {
+		return nil, fmt.Errorf("cleanup TTL must be non-negative")
+	}
 	image := input.Spec.Run.Image
 	activeDeadlineSeconds := int64(math.Ceil(input.Timeout.Seconds()))
 	backoffLimit := int32(0)
@@ -153,14 +158,14 @@ func BuildJob(run *agentv1alpha1.AgentRun, input RunJob, policy JobPolicy) (*bat
 
 	job := &batchv1.Job{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      run.Name,
-			Namespace: run.Namespace,
-			Labels:    labels,
+			Name:        run.Name,
+			Namespace:   run.Namespace,
+			Labels:      labels,
+			Annotations: map[string]string{RunJobTTLAnnotation: fmt.Sprint(ttl)},
 		},
 		Spec: batchv1.JobSpec{
-			ActiveDeadlineSeconds:   &activeDeadlineSeconds,
-			BackoffLimit:            &backoffLimit,
-			TTLSecondsAfterFinished: resolveTTL(input.TTL, policy),
+			ActiveDeadlineSeconds: &activeDeadlineSeconds,
+			BackoffLimit:          &backoffLimit,
 			Template: corev1.PodTemplateSpec{
 				// Clone so the pod-template labels are independent of the Job's; a
 				// later mutation of one must not corrupt the other's identity/selector.
