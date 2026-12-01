@@ -185,14 +185,15 @@ func TestAgentRun_PhaseSucceededOnJobComplete(t *testing.T) {
 	})
 
 	// Simulate Job completion (K8s 1.35+ requires startTime, completionTime, and SuccessCriteriaMet)
-	now := metav1.Now()
+	started := metav1.NewTime(time.Now().Truncate(time.Second).Add(-2 * time.Minute))
+	finished := metav1.NewTime(started.Add(time.Minute))
 	var job batchv1.Job
 	jobKey := types.NamespacedName{Name: "test-run", Namespace: ns}
 	if err := k8sClient.Get(ctx, jobKey, &job); err != nil {
 		t.Fatalf("failed to get Job: %v", err)
 	}
-	job.Status.StartTime = &now
-	job.Status.CompletionTime = &now
+	job.Status.StartTime = &started
+	job.Status.CompletionTime = &finished
 	job.Status.Conditions = append(job.Status.Conditions,
 		batchv1.JobCondition{
 			Type:   batchv1.JobSuccessCriteriaMet,
@@ -213,8 +214,8 @@ func TestAgentRun_PhaseSucceededOnJobComplete(t *testing.T) {
 	if err := k8sClient.Get(ctx, client.ObjectKeyFromObject(run), &updated); err != nil {
 		t.Fatalf("failed to get AgentRun: %v", err)
 	}
-	if updated.Status.CompletionTime == nil {
-		t.Error("CompletionTime not set on Succeeded")
+	if !updated.Status.StartTime.Equal(&started) || !updated.Status.CompletionTime.Equal(&finished) {
+		t.Errorf("run started at %v and completed at %v, want %v and %v from the Job", updated.Status.StartTime, updated.Status.CompletionTime, started, finished)
 	}
 }
 

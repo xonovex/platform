@@ -183,37 +183,54 @@ func observeRunJob(run *agentv1alpha1.AgentRun, job *batchv1.Job, pods []corev1.
 	status := *run.Status.DeepCopy()
 	stamp := metav1.NewTime(now)
 	podChanged := observePod(&status, pods)
+	startChanged := !job.Status.StartTime.IsZero() && !job.Status.StartTime.Equal(status.StartTime)
+	if startChanged {
+		status.StartTime = job.Status.StartTime.DeepCopy()
+	}
 
-	complete, failed := jobOutcome(job)
-	switch {
-	case complete:
-		status.CompletionTime = &stamp
-		return runObservation{
-			status: withRunPhase(status, agentv1alpha1.AgentRunPhaseSucceeded, "", now),
-			events: []event{normalEvent("AgentRunSucceeded", "Agent Job completed successfully")},
-			write:  true,
-		}
-	case failed != nil:
-		status.CompletionTime = &stamp
-		if failed.Reason == batchv1.JobReasonDeadlineExceeded {
-			return runObservation{
-				status: withRunPhase(status, agentv1alpha1.AgentRunPhaseTimedOut, failed.Message, now),
-				events: []event{warningEvent("AgentRunTimedOut", "Agent Job timed out: "+failed.Message)},
-				write:  true,
-			}
-		}
-		return runObservation{
-			status: withRunPhase(status, agentv1alpha1.AgentRunPhaseFailed, failed.Message, now),
-			events: []event{warningEvent("AgentRunFailed", "Agent Job failed: "+failed.Message)},
-			write:  true,
-		}
+	if outcome := jobOutcome(job); outcome != nil {
+		return observeRunOutcome(status, job, outcome, stamp)
 	}
 
 	if job.Status.Active > 0 && status.Phase != agentv1alpha1.AgentRunPhaseRunning {
-		status.StartTime = &stamp
+		if status.StartTime.IsZero() {
+			status.StartTime = &stamp
+		}
 		return runObservation{status: withRunPhase(status, agentv1alpha1.AgentRunPhaseRunning, "", now), write: true}
 	}
-	return runObservation{status: status, result: ctrl.Result{RequeueAfter: runningRequeue}, write: podChanged}
+	return runObservation{status: status, result: ctrl.Result{RequeueAfter: runningRequeue}, write: podChanged || startChanged}
+}
+
+func observeRunOutcome(status agentv1alpha1.AgentRunStatus, job *batchv1.Job, outcome *batchv1.JobCondition, now metav1.Time) runObservation {
+	completedAt := job.Status.CompletionTime
+	if completedAt.IsZero() {
+		completedAt = &outcome.LastTransitionTime
+	}
+	if completedAt.IsZero() {
+		completedAt = &now
+	}
+	status.CompletionTime = completedAt.DeepCopy()
+
+	switch {
+	case outcome.Type == batchv1.JobComplete:
+		return runObservation{
+			status: withRunPhase(status, agentv1alpha1.AgentRunPhaseSucceeded, "", now.Time),
+			events: []event{normalEvent("AgentRunSucceeded", "Agent Job completed successfully")},
+			write:  true,
+		}
+	case outcome.Reason == batchv1.JobReasonDeadlineExceeded:
+		return runObservation{
+			status: withRunPhase(status, agentv1alpha1.AgentRunPhaseTimedOut, outcome.Message, now.Time),
+			events: []event{warningEvent("AgentRunTimedOut", "Agent Job timed out: "+outcome.Message)},
+			write:  true,
+		}
+	default:
+		return runObservation{
+			status: withRunPhase(status, agentv1alpha1.AgentRunPhaseFailed, outcome.Message, now.Time),
+			events: []event{warningEvent("AgentRunFailed", "Agent Job failed: "+outcome.Message)},
+			write:  true,
+		}
+	}
 }
 
 // observePod records the newest pod of the Job and the exit code of its agent

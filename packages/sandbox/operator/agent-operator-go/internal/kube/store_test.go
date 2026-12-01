@@ -3,6 +3,7 @@ package kube
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	batchv1 "k8s.io/api/batch/v1"
@@ -239,6 +240,43 @@ func TestStore_RetriesAStatusWriteOnConflict(t *testing.T) {
 	var stored agentv1alpha1.AgentRun
 	if err := c.Get(context.Background(), key("ns", "run"), &stored); err != nil || stored.Status.Phase != agentv1alpha1.AgentRunPhaseSucceeded {
 		t.Errorf("stored phase = %q, %v, want Succeeded after the retry", stored.Status.Phase, err)
+	}
+}
+
+func TestStore_LeavesAReplacementUntouchedOnStatusRetry(t *testing.T) {
+	previous := &agentv1alpha1.AgentRun{ObjectMeta: meta("ns", "run")}
+	previous.UID = "previous-run"
+	replacement := &agentv1alpha1.AgentRun{ObjectMeta: meta("ns", "run")}
+	replacement.UID = "replacement-run"
+	updates := 0
+	store, c := newStore(&interceptor.Funcs{SubResourceUpdate: func(ctx context.Context, c client.Client, subResource string, object client.Object, opts ...client.SubResourceUpdateOption) error {
+		updates++
+		if updates > 1 {
+			return c.SubResource(subResource).Update(ctx, object, opts...)
+		}
+		if err := c.Delete(ctx, previous); err != nil {
+			return err
+		}
+		if err := c.Create(ctx, replacement); err != nil {
+			return err
+		}
+		return apierrors.NewConflict(schema.GroupResource{Resource: "agentruns"}, object.GetName(), errInjected)
+	}}, previous)
+	ctx := context.Background()
+	stale := previous.DeepCopy()
+	stale.Status.Phase = agentv1alpha1.AgentRunPhaseSucceeded
+	stale.Status.JobName = "previous-job"
+
+	err := store.UpdateAgentRunStatus(ctx, stale)
+	if err == nil || !strings.Contains(err.Error(), "resource UID changed") {
+		t.Fatalf("UpdateAgentRunStatus() error = %v, want the UID mismatch", err)
+	}
+	var stored agentv1alpha1.AgentRun
+	if err := c.Get(ctx, key("ns", "run"), &stored); err != nil {
+		t.Fatal(err)
+	}
+	if updates != 1 || stored.UID != replacement.UID || stored.Status.Phase != "" || stored.Status.JobName != "" || stale.UID != previous.UID {
+		t.Errorf("updates = %d, replacement status = %+v, caller UID = %q", updates, stored.Status, stale.UID)
 	}
 }
 

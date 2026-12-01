@@ -6,6 +6,7 @@ package kube
 
 import (
 	"context"
+	"fmt"
 
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -177,8 +178,8 @@ func (s Store) UpdateAgentProviderStatus(ctx context.Context, provider *agentv1a
 	})
 }
 
-// updateStatus re-reads the object on every conflict retry, so a status write
-// never overwrites a newer spec or metadata with the reconciler's stale copy.
+// updateStatus re-reads the object on every conflict retry. Its UID must still
+// match because a replacement can reuse the same namespace and name.
 func updateStatus[T any, P object[T]](ctx context.Context, c client.Client, key types.NamespacedName, target P, apply func(P) bool) error {
 	return retry.RetryOnConflict(retry.DefaultRetry, func() error {
 		var current T
@@ -187,6 +188,9 @@ func updateStatus[T any, P object[T]](ctx context.Context, c client.Client, key 
 				return nil
 			}
 			return err
+		}
+		if uid := P(&current).GetUID(); uid != target.GetUID() {
+			return fmt.Errorf("update status of %s: resource UID changed from %q to %q", key, target.GetUID(), uid)
 		}
 		if apply(P(&current)) {
 			if err := c.Status().Update(ctx, P(&current)); err != nil {

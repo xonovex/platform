@@ -75,20 +75,21 @@ type workspaceObservation struct {
 
 // observeInitJob maps the init Job of a workspace to the workspace status.
 func observeInitJob(workspace *agentv1alpha1.AgentWorkspace, job *batchv1.Job, now time.Time) workspaceObservation {
-	complete, failed := jobOutcome(job)
+	outcome := jobOutcome(job)
 	switch {
-	case complete:
+	case outcome == nil:
+		return workspaceObservation{status: workspace.Status, result: ctrl.Result{RequeueAfter: pendingRequeue}}
+	case outcome.Type == batchv1.JobComplete:
 		return workspaceObservation{
 			status: withWorkspacePhase(*workspace.Status.DeepCopy(), agentv1alpha1.AgentWorkspacePhaseReady, "", now),
 			events: []event{normalEvent("WorkspaceReady", "Repository cloned successfully, workspace is ready")},
 			write:  true,
 		}
-	case failed != nil:
+	default:
 		return workspaceObservation{
-			status: withWorkspacePhase(*workspace.Status.DeepCopy(), agentv1alpha1.AgentWorkspacePhaseFailed, failed.Message, now),
-			events: []event{warningEvent("WorkspaceFailed", "Init Job failed: "+failed.Message)},
+			status: withWorkspacePhase(*workspace.Status.DeepCopy(), agentv1alpha1.AgentWorkspacePhaseFailed, outcome.Message, now),
+			events: []event{warningEvent("WorkspaceFailed", "Init Job failed: "+outcome.Message)},
 			write:  true,
 		}
 	}
-	return workspaceObservation{status: workspace.Status, result: ctrl.Result{RequeueAfter: pendingRequeue}}
 }

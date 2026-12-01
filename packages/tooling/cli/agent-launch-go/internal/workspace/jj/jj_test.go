@@ -2,6 +2,7 @@ package jj
 
 import (
 	"errors"
+	"io/fs"
 	"slices"
 	"strings"
 	"testing"
@@ -70,9 +71,12 @@ func TestSetup_ResolvesARelativeDirectoryAgainstTheRepository(t *testing.T) {
 	}
 }
 
-func TestSetup_ReusesAnExistingWorkspaceWithoutRunningJJ(t *testing.T) {
+func TestSetup_ReusesAWorkspaceOfTheSourceRepository(t *testing.T) {
 	for _, verbose := range []bool{false, true} {
-		host := onBranch("main").AddDir(target)
+		host := onBranch("main").AddDir(repoDir+"/.jj/repo").
+			AddFile(target+"/.jj/repo", "../../repo/.jj/repo", 0o644)
+		host.Outcomes[oshosttest.InDir(repoDir, "jj --ignore-working-copy root")] = oshosttest.Outcome{Stdout: repoDir + "\n"}
+		host.Outcomes[oshosttest.InDir(target, `jj --ignore-working-copy log --no-graph -r @ -T ""`)] = oshosttest.Outcome{}
 
 		dir, err := New(host, testLog).Setup(wsshared.Config{Dir: target}, repoDir, verbose)
 
@@ -82,9 +86,71 @@ func TestSetup_ReusesAnExistingWorkspaceWithoutRunningJJ(t *testing.T) {
 		if dir != target {
 			t.Errorf("Setup() = %q, want the existing directory %q", dir, target)
 		}
-		if len(host.Calls) != 0 {
-			t.Errorf("Setup() ran %v, want nothing for an existing workspace", host.Calls)
+		if got := streamed(host); len(got) != 0 {
+			t.Errorf("Setup() modified an existing workspace: %v", got)
 		}
+	}
+}
+
+func TestSetup_RejectsAnExistingDestinationItCannotReuse(t *testing.T) {
+	rootCommand := oshosttest.InDir(repoDir, "jj --ignore-working-copy root")
+	logCommand := oshosttest.InDir(target, `jj --ignore-working-copy log --no-graph -r @ -T ""`)
+	tests := []struct {
+		name    string
+		prepare func(*oshosttest.Fake)
+		want    string
+	}{
+		{"file", func(host *oshosttest.Fake) { host.AddFile(target, "existing", 0o600) }, "is not a directory"},
+		{"plain directory", func(host *oshosttest.Fake) { host.AddDir(target) }, "cannot reuse jj workspace"},
+		{"different repository", func(host *oshosttest.Fake) { host.AddDir(target + "/.jj/repo") }, "different jj repository"},
+		{"special file as pointer", func(host *oshosttest.Fake) {
+			host.AddFile(target+"/.jj/repo", "", fs.ModeNamedPipe|0o600)
+		}, "invalid jj repository pointer"},
+		{"source lookup failed", func(host *oshosttest.Fake) {
+			host.AddFile(target+"/.jj/repo", repoDir+"/.jj/repo", 0o644)
+			host.Outcomes[rootCommand] = oshosttest.Outcome{Err: errors.New("no jj repository")}
+		}, "find source jj workspace"},
+		{"source metadata missing", func(host *oshosttest.Fake) {
+			host.AddFile(target+"/.jj/repo", repoDir+"/.jj/repo", 0o644)
+			host.Outcomes[rootCommand] = oshosttest.Outcome{Stdout: "/missing"}
+		}, "find source jj repository"},
+		{"forgotten workspace", func(host *oshosttest.Fake) {
+			host.AddFile(target+"/.jj/repo", repoDir+"/.jj/repo", 0o644)
+			host.Outcomes[logCommand] = oshosttest.Outcome{Err: errors.New("workspace is forgotten")}
+		}, "resolve destination working copy"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			host := onBranch("main").AddDir(repoDir + "/.jj/repo")
+			host.Outcomes[rootCommand] = oshosttest.Outcome{Stdout: repoDir}
+			test.prepare(host)
+
+			dir, err := New(host, testLog).Setup(wsshared.Config{Dir: target}, repoDir, false)
+			if err == nil || !strings.Contains(err.Error(), test.want) || dir != "" {
+				t.Errorf("Setup() = %q, %v, want %q", dir, err, test.want)
+			}
+			if got := streamed(host); len(got) != 0 {
+				t.Errorf("Setup() modified the destination: %v", got)
+			}
+		})
+	}
+}
+
+func TestSetup_ReportsAnUnreadableWorkspacePointer(t *testing.T) {
+	pointer := target + "/.jj/repo"
+	host := oshosttest.Faulty{
+		Fake: onBranch("main").AddFile(pointer, repoDir+"/.jj/repo", 0o644),
+		Fail: oshosttest.FailOn("read"),
+	}
+	if _, err := New(host, testLog).Setup(wsshared.Config{Dir: target}, repoDir, false); !errors.Is(err, oshosttest.ErrInjected) {
+		t.Errorf("Setup() error = %v, want the read failure", err)
+	}
+}
+
+func TestSetup_ReportsAnUninspectableDestination(t *testing.T) {
+	host := onBranch("main").AddLink(target, target)
+	if _, err := New(host, testLog).Setup(wsshared.Config{Dir: target}, repoDir, false); err == nil || !strings.Contains(err.Error(), "inspect workspace destination") {
+		t.Errorf("Setup() error = %v, want the stat failure", err)
 	}
 }
 

@@ -2,7 +2,9 @@
 package jj
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"path/filepath"
 
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/logging"
@@ -34,16 +36,24 @@ func (w Workspace) Setup(config wsshared.Config, repoDir string, verbose bool) (
 		resolvedDir = filepath.Join(repoDir, config.Dir)
 	}
 
-	// Reuse an existing workspace directory.
-	if _, err := w.host.Stat(resolvedDir); err == nil {
+	info, err := w.host.Stat(resolvedDir)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return "", fmt.Errorf("inspect workspace destination %q: %w", resolvedDir, err)
+	}
+	if !w.Available() {
+		return "", fmt.Errorf("jj is not installed or not on PATH; install from https://jj-vcs.dev/")
+	}
+	if err == nil {
+		if !info.IsDir() {
+			return "", fmt.Errorf("workspace destination %q is not a directory", resolvedDir)
+		}
+		if err := checkWorkspace(w.host, repoDir, resolvedDir); err != nil {
+			return "", fmt.Errorf("cannot reuse jj workspace %q: %w", resolvedDir, err)
+		}
 		if verbose {
 			w.log.Info(fmt.Sprintf("Reusing existing jj workspace at %s", config.Dir))
 		}
 		return resolvedDir, nil
-	}
-
-	if !w.Available() {
-		return "", fmt.Errorf("jj is not installed or not on PATH; install from https://martinvonz.github.io/jj/")
 	}
 
 	sourceBranch := config.SourceBranch
@@ -66,4 +76,52 @@ func (w Workspace) Setup(config wsshared.Config, repoDir string, verbose bool) (
 		w.log.Success("jj workspace created successfully")
 	}
 	return resolvedDir, nil
+}
+
+func checkWorkspace(host wsshared.Host, source, target string) error {
+	targetRepo, err := workspaceRepo(host, target)
+	if err != nil {
+		return err
+	}
+	root, err := host.Capture("jj", []string{"--ignore-working-copy", "root"}, source)
+	if err != nil {
+		return fmt.Errorf("find source jj workspace: %w", err)
+	}
+	sourceRepo, err := workspaceRepo(host, root)
+	if err != nil {
+		return fmt.Errorf("find source jj repository: %w", err)
+	}
+	if sourceRepo != targetRepo {
+		return fmt.Errorf("destination belongs to a different jj repository")
+	}
+	// A forgotten workspace still has a repository pointer on disk, but its
+	// working-copy revision no longer resolves.
+	if _, err := host.Capture("jj", []string{"--ignore-working-copy", "log", "--no-graph", "-r", "@", "-T", `""`}, target); err != nil {
+		return fmt.Errorf("resolve destination working copy: %w", err)
+	}
+	return nil
+}
+
+// Secondary workspaces store a path to the shared repository in .jj/repo.
+func workspaceRepo(host wsshared.Host, root string) (string, error) {
+	metadata := filepath.Join(root, ".jj")
+	repo := filepath.Join(metadata, "repo")
+	info, err := host.Stat(repo)
+	if err != nil {
+		return "", err
+	}
+	if !info.IsDir() {
+		if !info.Mode().IsRegular() {
+			return "", fmt.Errorf("invalid jj repository pointer %q", repo)
+		}
+		data, err := host.ReadFile(repo)
+		if err != nil {
+			return "", err
+		}
+		repo = string(data)
+		if !filepath.IsAbs(repo) {
+			repo = filepath.Join(metadata, repo)
+		}
+	}
+	return host.EvalSymlinks(repo)
 }

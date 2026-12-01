@@ -28,15 +28,50 @@ func installFakeJJ(t *testing.T, body string) {
 	t.Setenv("PATH", binDir)
 }
 
-func TestSetup_ReusesExistingWorkspace(t *testing.T) {
-	tmpDir := t.TempDir()
-
-	result, err := New(realHost(), testLog).Setup(wsshared.Config{Branch: "test-branch", Dir: tmpDir}, t.TempDir(), true)
+func TestSetup_ReusesOnlyARegisteredWorkspaceOfTheSourceRepository(t *testing.T) {
+	binary, err := exec.LookPath("jj")
 	if err != nil {
-		t.Fatalf("Setup() error = %v", err)
+		t.Skip("jj is not on PATH")
 	}
-	if result != tmpDir {
-		t.Errorf("Setup() = %q, want %q", result, tmpDir)
+	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"} {
+		t.Setenv(name, t.TempDir())
+	}
+	t.Setenv("JJ_USER", "Workspace test")
+	t.Setenv("JJ_EMAIL", "workspace@example.invalid")
+	root := t.TempDir()
+	repoDir := filepath.Join(root, "repo")
+	foreign := filepath.Join(root, "foreign")
+	runJJ := func(dir string, args ...string) {
+		t.Helper()
+		cmd := exec.Command(binary, args...)
+		cmd.Dir = dir
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("jj %v: %v\n%s", args, err, output)
+		}
+	}
+	runJJ(root, "git", "init", repoDir)
+	runJJ(root, "git", "init", foreign)
+	plain := filepath.Join(repoDir, "plain")
+	if err := os.Mkdir(plain, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	workspace := New(realHost(), testLog)
+	target := filepath.Join(root, "checkout")
+	config := wsshared.Config{Dir: target, SourceBranch: "root()"}
+	if got, err := workspace.Setup(config, repoDir, false); err != nil || got != target {
+		t.Fatalf("create workspace = %q, %v, want %q", got, err, target)
+	}
+	if got, err := workspace.Setup(config, plain, true); err != nil || got != target {
+		t.Errorf("reuse workspace = %q, %v, want %q", got, err, target)
+	}
+	for _, dir := range []string{plain, foreign} {
+		if got, err := workspace.Setup(wsshared.Config{Dir: dir}, repoDir, false); err == nil || got != "" {
+			t.Errorf("reuse %q = %q, %v, want refusal", dir, got, err)
+		}
+	}
+	runJJ(repoDir, "workspace", "forget", filepath.Base(target))
+	if got, err := workspace.Setup(config, repoDir, false); err == nil || got != "" {
+		t.Errorf("reuse forgotten workspace = %q, %v, want refusal", got, err)
 	}
 }
 

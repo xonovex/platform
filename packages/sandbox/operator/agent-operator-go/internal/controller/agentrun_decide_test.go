@@ -6,6 +6,7 @@ import (
 
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	agentv1alpha1 "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/api/v1alpha1"
 	"github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/internal/provider"
@@ -86,6 +87,52 @@ func TestObserveRunJob_LeavesTheStoredRunUnchanged(t *testing.T) {
 	}
 	if observation.status.Phase != agentv1alpha1.AgentRunPhaseFailed {
 		t.Errorf("observed phase = %q, want Failed", observation.status.Phase)
+	}
+}
+
+func TestObserveRunJob_UsesTheJobTimestampsOnFirstTerminalObservation(t *testing.T) {
+	started := metav1.NewTime(testEpoch.Add(-3 * time.Minute))
+	finished := metav1.NewTime(testEpoch.Add(-2 * time.Minute))
+	transitioned := metav1.NewTime(testEpoch.Add(-time.Minute))
+	tests := []struct {
+		name          string
+		condition     batchv1.JobConditionType
+		reason        string
+		jobCompletion *metav1.Time
+		wantPhase     agentv1alpha1.AgentRunPhase
+		wantEnd       *metav1.Time
+	}{
+		{"completed", batchv1.JobComplete, "", &finished, agentv1alpha1.AgentRunPhaseSucceeded, &finished},
+		{"completed without completion time", batchv1.JobComplete, "", nil, agentv1alpha1.AgentRunPhaseSucceeded, &transitioned},
+		{"failed", batchv1.JobFailed, "BackoffLimitExceeded", nil, agentv1alpha1.AgentRunPhaseFailed, &transitioned},
+		{"timed out", batchv1.JobFailed, batchv1.JobReasonDeadlineExceeded, nil, agentv1alpha1.AgentRunPhaseTimedOut, &transitioned},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			run := startedRun("solo")
+			job := runJob(run, batchv1.JobStatus{
+				StartTime:      &started,
+				CompletionTime: test.jobCompletion,
+				Conditions: []batchv1.JobCondition{{
+					Type: test.condition, Status: corev1.ConditionTrue, Reason: test.reason, LastTransitionTime: transitioned,
+				}},
+			})
+			status := observeRunJob(run, job, nil, testEpoch).status
+			if status.Phase != test.wantPhase || !status.StartTime.Equal(&started) || !status.CompletionTime.Equal(test.wantEnd) {
+				t.Errorf("observed %s from %v to %v, want %s from %v to %v", status.Phase, status.StartTime, status.CompletionTime, test.wantPhase, started, test.wantEnd)
+			}
+		})
+	}
+}
+
+func TestObserveRunJob_ReplacesAnEstimatedStartTime(t *testing.T) {
+	run := runningRun("solo")
+	started := metav1.NewTime(testEpoch.Add(-time.Minute))
+	job := runJob(run, batchv1.JobStatus{StartTime: &started, Active: 1})
+
+	observation := observeRunJob(run, job, nil, testEpoch)
+	if !observation.write || !observation.status.StartTime.Equal(&started) {
+		t.Errorf("observed start = %v, write = %t, want %v written", observation.status.StartTime, observation.write, started)
 	}
 }
 

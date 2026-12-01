@@ -126,18 +126,16 @@ func ensureAgentServiceAccount(ctx context.Context, store resourceStore, namespa
 }
 
 // jobOutcome reports the terminal condition of a Job, if it has one.
-func jobOutcome(job *batchv1.Job) (complete bool, failed *batchv1.JobCondition) {
+func jobOutcome(job *batchv1.Job) *batchv1.JobCondition {
 	for index := range job.Status.Conditions {
 		condition := &job.Status.Conditions[index]
 		if condition.Status != corev1.ConditionTrue {
 			continue
 		}
 		switch condition.Type {
-		case batchv1.JobComplete:
-			return true, nil
-		case batchv1.JobFailed:
-			return false, condition
+		case batchv1.JobComplete, batchv1.JobFailed:
+			return condition
 		}
 	}
-	return false, nil
+	return nil
 }
