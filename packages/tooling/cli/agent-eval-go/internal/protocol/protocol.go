@@ -154,15 +154,6 @@ func RunBudgetUSD(chosen, role float64) float64 {
 	return role
 }
 
-// RunSeconds returns the timeout in seconds: the profile timeout when set,
-// else the protocol default.
-func RunSeconds(profile, fallback int) int {
-	if profile > 0 {
-		return profile
-	}
-	return fallback
-}
-
 // Failures lists the keys of the cases that did not pass, as verdict lines.
 func Failures(cases []model.CaseResult) []string {
 	var lines []string

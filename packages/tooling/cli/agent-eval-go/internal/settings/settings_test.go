@@ -12,15 +12,15 @@ func f(v float64) *float64 { return &v }
 
 func TestDefaultsPerProtocol(t *testing.T) {
 	for protocol, want := range map[model.Protocol]struct {
-		runs  int
-		batch int
+		runs, batch, seconds int
 	}{
-		model.Trigger: {3, 8}, model.Routing: {3, 0}, model.Output: {1, 0}, model.Instruction: {1, 0}, model.Orchestration: {1, 0},
+		model.Trigger: {3, 8, 60}, model.Routing: {3, 0, 60}, model.Output: {1, 0, 180},
+		model.Instruction: {1, 0, 300}, model.Orchestration: {1, 0, 300},
 	} {
 		s, err := settings.Resolve(model.Project{}, settings.Flags{}, nil, protocol)
 		if err != nil || s.Runs != want.runs || s.BatchSize != want.batch || s.Harness != "claude" ||
 			s.Model != "" || s.JudgeModel != "" || s.Concurrency != 2 ||
-			s.ProfileName != "default" || s.Threshold != 0.5 || s.MinimumLift != 0.5 {
+			s.ProfileName != "default" || s.Threshold != 0.5 || s.MinimumLift != 0.5 || s.RunTimeoutSeconds(protocol) != want.seconds {
 			t.Errorf("%s: %v %+v", protocol, err, s)
 		}
 	}
@@ -35,7 +35,7 @@ func TestPrecedenceFlagEnvProjectDefault(t *testing.T) {
 	}
 	s, err := settings.Resolve(project, settings.Flags{}, nil, model.Trigger)
 	if err != nil || s.Harness != "codex" || s.Model != "from-project" || s.JudgeModel != "" ||
-		s.Runs != 2 || s.BatchSize != 5 || s.Threshold != 0.7 || s.Effort != "low" || s.TimeoutSeconds != 90 ||
+		s.Runs != 2 || s.BatchSize != 5 || s.Threshold != 0.7 || s.Effort != "low" || s.RunTimeoutSeconds(model.Trigger) != 90 ||
 		s.Limits.MaxModelRuns != 10 || s.Limits.MaxCostUSD != 1 {
 		t.Fatalf("%v %+v", err, s)
 	}

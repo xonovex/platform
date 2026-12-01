@@ -177,7 +177,7 @@ func runStep(ctx context.Context, in protocol.Input, agent model.Agent, step mod
 		Role: harness.RoleAgent, Harness: agent.Harness, Model: modelName, Effort: s.Effort,
 		Prompt: prompt, Fixtures: files,
 		Caps: harness.Caps{
-			Timeout:   time.Duration(protocol.RunSeconds(s.TimeoutSeconds, settings.AgentTimeoutSeconds)) * time.Second,
+			Timeout:   time.Duration(s.RunTimeoutSeconds(model.Orchestration)) * time.Second,
 			BudgetUSD: protocol.RunBudgetUSD(s.RunBudgetUSD, settings.AgentRunBudgetUSD), MaxTurns: 12,
 		},
 	}

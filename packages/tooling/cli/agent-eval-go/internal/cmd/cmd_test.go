@@ -2,7 +2,9 @@ package cmd_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -69,6 +71,7 @@ func newFixture(t *testing.T, files map[string]string, exec *protocoltest.Exec) 
 		t.Fatal(err)
 	}
 	f := &fixture{out: &bytes.Buffer{}, fs: fsys, exec: exec}
+	nextID := 0
 	f.deps = cmd.Dependencies{
 		FS: fsys, Validator: validator, ConfigFiles: approved(files), Prompter: &configtest.Prompter{},
 		Places: configtest.Places{User: "/home/u/.config/agentic", State: stateDir, Wd: "/w"}, Protocols: registry.Protocols(),
@@ -78,6 +81,7 @@ func newFixture(t *testing.T, files map[string]string, exec *protocoltest.Exec) 
 		},
 		Env: map[string]string{}, Dir: "/w",
 		Now: func() time.Time { return today }, Out: f.out, Err: &bytes.Buffer{},
+		NewRunID: func() string { nextID++; return strconv.Itoa(nextID) },
 	}
 	return f
 }
@@ -158,15 +162,11 @@ func checkpoints(t *testing.T, f *fixture, dirs int, extra ...string) []string {
 	var files []string
 	for i := range dirs {
 		dir := "/w/runs/" + string(rune('a'+i))
-		if code, err := f.run(append([]string{"trigger", "alpha", "--runs", "3", "--results-dir", dir}, extra...)...); err != nil || code != 0 {
+		if code, err := f.run(append([]string{"trigger", "alpha", "--runs", "3", "--results-dir", dir, "--format", "json"}, extra...)...); err != nil || code != 0 {
 			t.Fatalf("%d %v\n%s", code, err, f.out)
 		}
-		entries, _ := f.fs.ReadDir(dir)
-		for _, e := range entries {
-			if e.IsDir {
-				files = append(files, dir+"/"+e.Name+"/results.json")
-			}
-		}
+		report := resultReport(t, f.out.Bytes())
+		files = append(files, dir+"/"+report.RunID+"/results.json")
 	}
 	return files
 }
@@ -283,6 +283,63 @@ func TestDryRunRunsNoModel(t *testing.T) {
 	code, err := f.run("trigger", "alpha", "--dry-run")
 	if err != nil || code != 0 || !strings.Contains(f.out.String(), "dry run: 2 units planned") || len(f.exec.Calls()) != 0 {
 		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+}
+
+func TestFreshRunsWithMatchingInputsKeepSeparateResultsAndCosts(t *testing.T) {
+	f := newFixture(t, baseFiles(), selects(good))
+	args := []string{"trigger", "alpha", "--runs", "1", "--format", "json"}
+	var ids []string
+	for i := range 2 {
+		f.deps.Now = func() time.Time { return today.Add(time.Duration(i)) }
+		if code, err := f.run(args...); err != nil || code != 0 {
+			t.Fatalf("%d %v\n%s", code, err, f.out)
+		}
+		ids = append(ids, resultReport(t, f.out.Bytes()).RunID)
+	}
+	if ids[0] == ids[1] {
+		t.Fatal("fresh runs reused a run ID")
+	}
+	for _, id := range ids {
+		if _, err := f.fs.ReadFile("/w/.agent-eval/results/" + id + "/results.json"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if code, err := f.run(append(args, "--resume")...); err != nil || code != 0 ||
+		!strings.Contains(f.out.String(), ids[1]) || len(f.exec.Calls()) != 4 {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+	if code, err := f.run("cost"); err != nil || code != 0 || !strings.Contains(f.out.String(), "4 model runs $0.0400") {
+		t.Fatalf("%d %v\n%s", code, err, f.out)
+	}
+}
+
+func resultReport(t *testing.T, data []byte) model.Results {
+	t.Helper()
+	var report struct{ Results model.Results }
+	if err := json.Unmarshal(data, &report); err != nil || report.Results.RunID == "" {
+		t.Fatalf("%v\n%s", err, data)
+	}
+	return report.Results
+}
+
+func TestResumeUsesTheEffectiveTimeout(t *testing.T) {
+	files := baseFiles()
+	f := newFixture(t, files, selects(good))
+	args := []string{"trigger", "alpha", "--runs", "1", "--resume"}
+	for _, profile := range []string{project,
+		strings.Replace(project, `"model":"m"`, `"model":"m","timeoutSeconds":60`, 1),
+		strings.Replace(project, `"model":"m"`, `"model":"m","timeoutSeconds":1`, 1),
+	} {
+		files[projectFile] = profile
+		f.deps.ConfigFiles = approved(files)
+		if code, err := f.run(args...); err != nil || code != 0 {
+			t.Fatalf("%d %v\n%s", code, err, f.out)
+		}
+	}
+	calls := f.exec.Calls()
+	if len(calls) != 4 || calls[0].Caps.Timeout != time.Minute || calls[2].Caps.Timeout != time.Second {
+		t.Fatalf("want two calls at each effective timeout, got %+v", calls)
 	}
 }
 

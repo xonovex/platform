@@ -57,7 +57,10 @@ type Dependencies struct {
 	// Dir is the working directory that relative paths resolve against.
 	Dir string
 	// Now returns the current instant.
-	Now func() time.Time
+	Now         func() time.Time
+	NewRunID    func() string
+	LockFile    func(string) (io.Closer, error)
+	ReplaceFile func(string, []byte) error
 	// Out receives the report, Err the notes about what the tool did.
 	Out io.Writer
 	Err io.Writer

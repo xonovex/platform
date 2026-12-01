@@ -1,9 +1,12 @@
 package store_test
 
 import (
+	"errors"
+	"math"
 	"strings"
 	"testing"
 
+	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs/memfs"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/wiring"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/document"
@@ -42,6 +45,9 @@ func TestRunID(t *testing.T) {
 	if store.RunID(model.Output, "///", "ab") != "output-run-ab" {
 		t.Fatal("an empty subject gets a placeholder")
 	}
+	if id := store.RunID(model.Instruction, strings.Repeat("x", 159)+"_AGENTS.md", "ab"); id != "instruction-"+strings.Repeat("x", 159)+"-ab" {
+		t.Fatal(id)
+	}
 }
 
 func TestSaveThenLoad(t *testing.T) {
@@ -67,6 +73,13 @@ func TestSaveThenLoad(t *testing.T) {
 	if err := s.Save(model.Results{}); err == nil {
 		t.Fatal("a run id is required")
 	}
+	r.Usage = &model.Usage{CostUSD: math.NaN()}
+	if err := s.Save(r); err == nil {
+		t.Fatal("an invalid charge must not replace the checkpoint")
+	}
+	if got, found, err := s.Load(r.RunID); err != nil || !found || got.Usage != nil {
+		t.Fatalf("the previous checkpoint was lost: %+v, %t, %v", got, found, err)
+	}
 }
 
 func TestLoadRejectsAnInvalidCheckpoint(t *testing.T) {
@@ -74,5 +87,61 @@ func TestLoadRejectsAnInvalidCheckpoint(t *testing.T) {
 	_ = s.FS.WriteFile(s.File("bad"), []byte(`{"version":1}`))
 	if _, _, err := s.Load("bad"); err == nil {
 		t.Fatal("want an error")
+	}
+}
+
+func TestLatestMatchesTheFullDigestAndUsesTheStartTime(t *testing.T) {
+	s := newStore(t)
+	digest := store.Digest("d")
+	prefix := store.RunID(model.Trigger, "x", digest)
+	if _, found, err := s.Latest(prefix, digest); found || err != nil {
+		t.Fatalf("found = %t, error = %v", found, err)
+	}
+	results := model.Results{
+		Version: 1, Protocol: model.Trigger, Profile: "default",
+		InputsDigest: digest, Status: model.Incomplete, Cases: []model.CaseResult{},
+	}
+	for _, start := range []struct{ suffix, time string }{
+		{"", "2026-11-20T10:00:00Z"},
+		{"-z", "2026-11-20T10:00:00.000000001Z"},
+		{"-a", "2026-11-20T10:00:00.000000002Z"},
+	} {
+		results.RunID, results.StartedAt = prefix+start.suffix, start.time
+		if err := s.Save(results); err != nil {
+			t.Fatal(err)
+		}
+	}
+	results.RunID, results.InputsDigest, results.StartedAt = prefix+"-other", store.Digest("other"), "2026-11-20T10:10:00Z"
+	if err := s.Save(results); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.FS.MkdirAll(s.Dir + "/" + prefix + "-empty"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.FS.MkdirAll(s.Dir + "/unrelated"); err != nil {
+		t.Fatal(err)
+	}
+	if got, found, err := s.Latest(prefix, digest); !found || err != nil || got.RunID != prefix+"-a" {
+		t.Fatalf("run = %q, found = %t, error = %v", got.RunID, found, err)
+	}
+	if err := s.FS.WriteFile(s.File(prefix+"-bad"), []byte("{}")); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.Latest(prefix, digest); err == nil {
+		t.Fatal("want an error for a malformed checkpoint")
+	}
+}
+
+type unreadableDirectory struct{ fs.FileSystem }
+
+func (unreadableDirectory) ReadDir(string) ([]fs.Entry, error) {
+	return nil, errors.New("access denied")
+}
+
+func TestLatestReportsDirectoryReadErrors(t *testing.T) {
+	s := newStore(t)
+	s.FS = unreadableDirectory{s.FS}
+	if _, _, err := s.Latest("trigger-x-aaaaaaaa", store.Digest("d")); err == nil {
+		t.Fatal("want a directory read error")
 	}
 }

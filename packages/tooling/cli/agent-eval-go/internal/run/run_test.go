@@ -35,14 +35,26 @@ type counter struct {
 }
 
 func unit(c *counter, id string, runs int, fail error) protocol.Unit {
-	return protocol.Unit{ID: id, ModelRuns: runs, Run: func(context.Context) (model.CaseResult, error) {
+	return protocol.Unit{ID: id, ModelRuns: runs, Run: func(ctx context.Context) (model.CaseResult, error) {
 		c.mu.Lock()
 		c.ran[id]++
 		c.mu.Unlock()
+		usage := model.Usage{CostUSD: 0.01}
+		for i := 0; i < runs; i++ {
+			_, finish, err := budget.Begin(ctx, 0.05, false)
+			if err != nil {
+				return model.CaseResult{}, err
+			}
+			if i == 0 && fail == nil {
+				finish(usage)
+			} else {
+				finish(model.Usage{})
+			}
+		}
 		if fail != nil {
 			return model.CaseResult{}, fail
 		}
-		return model.CaseResult{ID: id, Outcome: model.Passed, Trials: &model.Trials{Passed: 1, Total: 1}, Usage: &model.Usage{CostUSD: 0.01}}, nil
+		return model.CaseResult{ID: id, Outcome: model.Passed, Trials: &model.Trials{Passed: 1, Total: 1}, Usage: &usage}, nil
 	}}
 }
 
@@ -51,7 +63,7 @@ func decide(cases []model.CaseResult) protocol.Verdict {
 }
 
 func options(s store.Store, g *budget.Guard) run.Options {
-	return run.Options{Protocol: model.Trigger, Profile: "p", Concurrency: 2, Guard: g, Store: s, Now: now}
+	return run.Options{Protocol: model.Trigger, Profile: "p", Concurrency: 2, Guard: g, Store: s, Now: now, NewID: func() string { return "test" }}
 }
 
 func plan(c *counter, fail error) protocol.Plan {
@@ -103,7 +115,7 @@ func TestResumeRestoresTheReservedModelRunsFromOlderCheckpoints(t *testing.T) {
 	s := newStore(t)
 	c := &counter{ran: map[string]int{}}
 	p := plan(c, nil)
-	p.Units[0].ModelRuns = 3
+	p.Units[0] = unit(c, "a", 3, nil)
 	o := options(s, budget.New(budget.Limits{MaxModelRuns: 3}))
 	rep, err := run.Execute(context.Background(), p, o)
 	if err != nil || rep.Results.ModelRuns != 3 || len(rep.Results.Cases) != 1 {
@@ -119,6 +131,33 @@ func TestResumeRestoresTheReservedModelRunsFromOlderCheckpoints(t *testing.T) {
 	rep, err = run.Execute(context.Background(), p, o)
 	if err != nil || rep.Results.Status != model.Complete || rep.Results.ModelRuns != 5 || c.ran["a"] != 1 {
 		t.Fatalf("%v %+v %v", err, rep, c.ran)
+	}
+}
+
+func TestBudgetStopsAUnitWithUsageAndKeepsItPending(t *testing.T) {
+	s := newStore(t)
+	c := &counter{ran: map[string]int{}}
+	p := plan(c, nil)
+	p.Units[0].Run = func(ctx context.Context) (model.CaseResult, error) {
+		_, finish, err := budget.Begin(ctx, 0.05, false)
+		if err != nil {
+			return model.CaseResult{}, err
+		}
+		finish(model.Usage{CostUSD: 0.05})
+		_, _, err = budget.Begin(ctx, 0.05, true)
+		return model.CaseResult{}, err
+	}
+	o := options(s, budget.New(budget.Limits{MaxModelRuns: 1}))
+	rep, err := run.Execute(context.Background(), p, o)
+	if err != nil || rep.Results.Status != model.Incomplete || rep.Pending != 3 || len(rep.Results.Cases) != 0 ||
+		rep.Results.ModelRuns != 1 || rep.Results.Usage == nil || rep.Results.Usage.CostUSD != 0.05 {
+		t.Fatalf("%v %+v", err, rep)
+	}
+	o.Resume, o.Guard = true, budget.New(budget.Limits{})
+	rep, err = run.Execute(context.Background(), plan(c, nil), o)
+	if err != nil || rep.Results.Status != model.Complete || rep.Results.ModelRuns != 4 ||
+		rep.Results.Usage == nil || rep.Results.Usage.CostUSD != 0.08 {
+		t.Fatalf("%v %+v", err, rep)
 	}
 }
 

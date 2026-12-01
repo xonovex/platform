@@ -12,6 +12,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/types"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs/memfs"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/wiring"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/budget"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/catalog"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/document"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/harness"
@@ -31,11 +32,18 @@ type Exec struct {
 }
 
 // Execute records the request and answers it.
-func (e *Exec) Execute(_ context.Context, req harness.Request) (harness.Observation, error) {
+func (e *Exec) Execute(ctx context.Context, req harness.Request) (harness.Observation, error) {
+	capUSD, finish, err := budget.Begin(ctx, req.Caps.BudgetUSD, false)
+	if err != nil {
+		return harness.Observation{}, err
+	}
+	req.Caps.BudgetUSD = capUSD
 	e.mu.Lock()
 	e.calls = append(e.calls, req)
 	e.mu.Unlock()
-	return e.Respond(req)
+	obs, err := e.Respond(req)
+	finish(obs.Usage)
+	return obs, err
 }
 
 // Calls returns the recorded requests.

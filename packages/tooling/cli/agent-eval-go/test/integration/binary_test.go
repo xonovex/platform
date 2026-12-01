@@ -51,6 +51,13 @@ for arg; do last=$arg; done
 printf '%s\n' "$*" >> "$FAKE_CLAUDE_LOG"
 case "$last" in
 *crash*) echo "claude is down" >&2; exit 1 ;;
+*transient*)
+  if [ ! -f "$FAKE_CLAUDE_LOG.failed" ]; then
+    touch "$FAKE_CLAUDE_LOG.failed"
+    echo '{"type":"result","result":"retry","total_cost_usd":0.03,"usage":{"input_tokens":3,"output_tokens":1}}'
+    exit 1
+  fi
+  ;;
 esac
 echo '{"type":"system","subtype":"init","skills":["alpha"]}'
 case "$last" in
@@ -219,6 +226,27 @@ func TestAFailingHarnessInvalidatesTheRun(t *testing.T) {
 	got := w.run(t, "trigger", "alpha", "--runs", "1")
 	if got.code != 2 || !strings.Contains(got.stdout, "INVALID") {
 		t.Fatalf("%d\n%s\n%s", got.code, got.stdout, got.stderr)
+	}
+}
+
+func TestAFailedAttemptCountsAgainstTheBudgetAndPersistsAcrossResume(t *testing.T) {
+	w := newWorkspace(t)
+	w.write(t, "work/plugins/core/skills/alpha/eval-trigger.json",
+		`{"version":1,"skill":"alpha","queries":[{"id":"x","prompt":"transient failure","shouldTrigger":false,"split":"validation"}]}`)
+	args := []string{"trigger", "alpha", "--runs", "1", "--max-model-runs", "1", "--max-cost-usd", "0.04"}
+	if got := w.run(t, args...); got.code != 3 || len(w.calls(t)) != 1 {
+		t.Fatalf("%d\n%s\n%s\n%v", got.code, got.stdout, got.stderr, w.calls(t))
+	}
+	if got := w.run(t, "cost"); got.code != 0 || !strings.Contains(got.stdout, "1 model runs $0.0300") {
+		t.Fatalf("%d\n%s\n%s", got.code, got.stdout, got.stderr)
+	}
+	for range 2 {
+		if got := w.run(t, append(args, "--resume")...); got.code != 0 {
+			t.Fatalf("%d\n%s\n%s", got.code, got.stdout, got.stderr)
+		}
+	}
+	if got := w.run(t, "cost"); got.code != 0 || len(w.calls(t)) != 2 || !strings.Contains(got.stdout, "2 model runs $0.0400") {
+		t.Fatalf("%d\n%s\n%s\n%v", got.code, got.stdout, got.stderr, w.calls(t))
 	}
 }
 

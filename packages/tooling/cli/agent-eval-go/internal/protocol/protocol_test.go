@@ -52,9 +52,6 @@ func TestHelpers(t *testing.T) {
 	if protocol.UsagePtr(model.Usage{}) != nil || protocol.UsagePtr(model.Usage{CostUSD: 1}) == nil {
 		t.Fatal("empty usage is nil")
 	}
-	if protocol.RunSeconds(0, 60) != 60 || protocol.RunSeconds(30, 60) != 30 {
-		t.Fatal("seconds")
-	}
 	if protocol.RunBudgetUSD(0, 0.1) != 0.1 || protocol.RunBudgetUSD(0.6, 0.1) != 0.6 {
 		t.Fatal("budget")
 	}

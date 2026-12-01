@@ -17,8 +17,10 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/process"
 	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/scratch"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/budget"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/confine"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/harness"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/model"
 )
 
 // Attempts is how many times a run is tried before its failure voids the batch.
@@ -59,15 +61,25 @@ func (e Executor) Execute(ctx context.Context, req harness.Request) (harness.Obs
 		return harness.Observation{}, err
 	}
 	var last harness.Observation
+	var usage model.Usage
 	for attempt := 1; attempt <= Attempts; attempt++ {
 		if err := ctx.Err(); err != nil {
 			return harness.Observation{}, err
 		}
-		last, err = e.once(ctx, h, req)
+		capUSD, finish, err := budget.Begin(ctx, req.Caps.BudgetUSD, attempt > 1)
+		if err != nil {
+			return harness.Observation{}, err
+		}
+		request := req
+		request.Caps.BudgetUSD = capUSD
+		last, err = e.once(ctx, h, request)
+		finish(last.Usage)
+		usage = usage.Add(last.Usage)
 		if err != nil {
 			return harness.Observation{}, err
 		}
 		if last.Failure == "" {
+			last.Usage = usage
 			return last, nil
 		}
 		if attempt < Attempts && e.Pause != nil {

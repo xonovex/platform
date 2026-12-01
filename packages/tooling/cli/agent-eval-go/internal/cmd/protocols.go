@@ -3,12 +3,15 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"path"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
 	evalsection "github.com/xonovex/platform/packages/library/shared-config-go/pkg/section/eval"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
+	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 	contractreport "github.com/xonovex/platform/packages/library/shared-contract-go/pkg/report"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/budget"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/cost"
@@ -170,16 +173,31 @@ func runProtocol(c *cobra.Command, deps Dependencies, spec protocolSpec, o *opti
 	if err != nil {
 		return err
 	}
-	guard := budget.New(resolved.Limits)
+	plan.Inputs = append(plan.Inputs, fmt.Sprint(resolved.RunTimeoutSeconds(spec.name)))
 	resultsDir := resolvePath(deps.Dir, o.resultsDir)
-	st := store.Store{FS: deps.FS, Reader: deps.reader(), Dir: resultsDir}
-	rep, err := run.Execute(context.Background(), plan, run.Options{
+	st := store.Store{FS: resultFiles{deps.FS, deps.ReplaceFile}, Reader: deps.reader(), Dir: resultsDir}
+	opts := run.Options{
 		Protocol: spec.name, Profile: resolved.ProfileName, Model: resolved.ModelLabel(), JudgeModel: resolved.JudgeModelLabel(),
 		Resume: o.resume, DryRun: o.dryRun,
-		Concurrency: resolved.Concurrency, BatchSize: resolved.BatchSize, Guard: guard, Store: st, Now: deps.Now,
-	})
+		Concurrency: resolved.Concurrency, BatchSize: resolved.BatchSize, Guard: budget.New(resolved.Limits), Store: st,
+		Now: deps.Now, NewID: deps.NewRunID,
+	}
+	if !opts.DryRun {
+		digest := strings.TrimPrefix(run.InputsDigest(plan, opts), store.DigestPrefix)
+		unlock, err := lockResults(deps, resultsDir, ".run-"+digest+".lock")
+		if err != nil {
+			return err
+		}
+		defer unlock()
+	}
+	rep, err := run.Execute(context.Background(), plan, opts)
 	if err != nil {
 		return err
+	}
+	if !rep.Dry {
+		if err := recordCost(deps, resultsDir, rep.Results); err != nil {
+			return err
+		}
 	}
 	out, err := report.Render(rep, format)
 	if err != nil {
@@ -188,30 +206,59 @@ func runProtocol(c *cobra.Command, deps Dependencies, spec protocolSpec, o *opti
 	if _, err := c.OutOrStdout().Write(out); err != nil {
 		return err
 	}
-	if !rep.Dry {
-		if err := recordCost(deps, resultsDir, rep.Results); err != nil {
-			return err
-		}
-	}
 	if code := report.ExitCode(rep); code != findings.ExitClean {
 		return ExitError{Code: code}
 	}
 	return nil
 }
 
+type resultFiles struct {
+	fs.FileSystem
+	replace func(string, []byte) error
+}
+
+func (f resultFiles) WriteFile(name string, data []byte) error {
+	if f.replace != nil {
+		return f.replace(name, data)
+	}
+	return f.FileSystem.WriteFile(name, data)
+}
+
+func lockResults(deps Dependencies, dir, name string) (func(), error) {
+	if deps.LockFile == nil {
+		return func() {}, nil
+	}
+	if err := deps.FS.MkdirAll(dir); err != nil {
+		return nil, err
+	}
+	lock, err := deps.LockFile(path.Join(dir, name))
+	if err != nil {
+		return nil, err
+	}
+	return func() { _ = lock.Close() }, nil
+}
+
 func recordCost(deps Dependencies, resultsDir string, results model.Results) error {
-	if results.Usage == nil {
+	if results.Usage == nil && results.ModelRuns == 0 {
 		return nil
 	}
-	file := resultsDir + "/" + CostFile
-	s := cost.Store{FS: deps.FS, Reader: deps.reader()}
+	unlock, err := lockResults(deps, resultsDir, "."+CostFile+".lock")
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	file := path.Join(resultsDir, CostFile)
+	s := cost.Store{FS: resultFiles{deps.FS, deps.ReplaceFile}, Reader: deps.reader()}
 	history, err := s.Load(file)
 	if err != nil {
 		return err
 	}
 	entry := model.CostEntry{
 		RunID: results.RunID, Protocol: results.Protocol, Profile: results.Profile,
-		Model: results.Model, ModelRuns: results.ModelRuns, Usage: *results.Usage,
+		Model: results.Model, ModelRuns: results.ModelRuns,
+	}
+	if results.Usage != nil {
+		entry.Usage = *results.Usage
 	}
 	for _, previous := range history.Entries {
 		previous.RecordedAt = ""

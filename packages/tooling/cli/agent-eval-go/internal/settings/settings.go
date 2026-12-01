@@ -117,6 +117,21 @@ func (s Settings) ModelLabel() string { return first(s.Model, HarnessDefault) }
 // HarnessDefault.
 func (s Settings) JudgeModelLabel() string { return first(s.JudgeModel, HarnessDefault) }
 
+// RunTimeoutSeconds is the timeout for the primary harness of a protocol.
+func (s Settings) RunTimeoutSeconds(protocol model.Protocol) int {
+	if s.TimeoutSeconds > 0 {
+		return s.TimeoutSeconds
+	}
+	switch protocol {
+	case model.Trigger, model.Routing:
+		return TriggerTimeoutSeconds
+	case model.Output:
+		return GenerateTimeoutSeconds
+	default:
+		return AgentTimeoutSeconds
+	}
+}
+
 // Resolve merges flags, environment and project for a protocol.
 func Resolve(project model.Project, flags Flags, env map[string]string, protocol model.Protocol) (Settings, error) {
 	name := first(flags.Profile, project.DefaultProfile, DefaultProfileName)

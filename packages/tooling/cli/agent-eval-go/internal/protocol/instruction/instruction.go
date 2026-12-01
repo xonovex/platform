@@ -92,7 +92,7 @@ func runCase(ctx context.Context, in protocol.Input, c model.InstructionCase, co
 			Role: harness.RoleAgent, Harness: s.Harness, Model: s.Model, Effort: s.Effort,
 			Prompt: c.Text, Instructions: text,
 			Caps: harness.Caps{
-				Timeout:   time.Duration(protocol.RunSeconds(s.TimeoutSeconds, settings.AgentTimeoutSeconds)) * time.Second,
+				Timeout:   time.Duration(s.RunTimeoutSeconds(model.Instruction)) * time.Second,
 				BudgetUSD: protocol.RunBudgetUSD(s.RunBudgetUSD, settings.AgentRunBudgetUSD), MaxTurns: 12,
 			},
 		},

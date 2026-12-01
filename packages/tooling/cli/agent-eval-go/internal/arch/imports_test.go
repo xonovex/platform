@@ -59,7 +59,7 @@ var allowed = map[string][]string{
 	"internal/migrate":  {"internal/document", "internal/model"},
 	"internal/report":   {"internal/model", "internal/run"},
 	"internal/run":      {"internal/budget", "internal/model", "internal/protocol", "internal/store"},
-	"internal/execute":  {"internal/confine", "internal/harness"},
+	"internal/execute":  {"internal/budget", "internal/confine", "internal/harness", "internal/model"},
 	"internal/judge":    {"internal/harness", "internal/model"},
 
 	// Ports. A port holds the contract and the test double holds a fake.
@@ -71,7 +71,7 @@ var allowed = map[string][]string{
 		"internal/predicate", "internal/settings",
 	},
 	"internal/protocol/protocoltest": {
-		"internal/catalog", "internal/document", "internal/harness", "internal/model", "internal/predicate",
+		"internal/budget", "internal/catalog", "internal/document", "internal/harness", "internal/model", "internal/predicate",
 		"internal/predicate/filesystem", "internal/predicate/session", "internal/protocol",
 	},
 

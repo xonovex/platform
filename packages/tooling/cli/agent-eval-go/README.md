@@ -37,10 +37,10 @@ npm install -g @xonovex/agent-eval-go
 | `--runs N` | Runs per query or arm, at most 3 |
 | `--with-skill-only` | `output` only: runs the arm with the skill and starts no run without it. The run reports `MEASURED`, exits 0 when it completes, and gives no tier verdict, because the lift and the win rate need the other arm. It reports the passed assertion runs and the runs that loaded the skill, for `baseline record` and `baseline compare`. `protocols.output.withSkillOnly` in the eval section sets it |
 | `--concurrency N` | Parallel model runs, at most 2 |
-| `--max-model-runs N`, `--max-cost-usd USD` | Budget of one invocation, up to the managed cap; the eval section, else 24 runs and 2 US dollars, by default |
+| `--max-model-runs N`, `--max-cost-usd USD` | Budget of one invocation, including retries. The eval section sets the default, with a fallback of 24 attempts and 2 US dollars. Spend uses reported usage and harness support for per-attempt caps |
 | `--run-budget-usd USD` | Spend one trigger, generation or agent run may reach, at most 1 US dollar; by default 0.05 for a trigger run, 0.10 for a generation run and 0.25 for an agent run. The judge keeps 0.10 |
 | `--batch-size N` | Most units to run in one invocation |
-| `--resume` | Continues the incomplete run with the same inputs |
+| `--resume` | Uses the latest run with the same inputs, including the effective timeout, and processes its remaining cases |
 | `--dry-run` | Plans the work and runs no model |
 | `--plugin-dir DIR` | Plugin package, or directory of plugins, to search for skills (repeatable) |
 | `--results-dir DIR` | Checkpoints and cost history, `.agent-eval/results` by default |
@@ -58,7 +58,7 @@ The exit status is 0 on a pass or on a complete run with `--with-skill-only`, 1 
 
 The comparison pools the trials of every case in both the baseline and the run. With p1 the pooled pass rate of the run and p0 that of the baseline, it takes the one-sided 95 percent lower bound of p1 - p0 from the Newcombe hybrid score interval (Newcombe 1998, method 10) with Wilson intervals at z = 1.6448536. The run regresses when that bound is at or below minus the tolerance of the baseline (`--tolerance` of `record`, 0.1 by default), when a baseline case is missing from the run, or when the two share no trial. A case of the run that the baseline lacks is listed and not pooled. The report shows the pooled counts of both sides, the difference, the bound, the tolerance, the share of runs that loaded the skill, the cases whose pass rate changed, and the missing and added cases; the per-case changes inform and do not decide.
 
-A small sample cannot show that a run is not worse: with every trial passed on both sides, the bound is -z²/(n + z²), so it stays above -0.1 only from 25 trials a side. The runs cap is 3, so pool several invocations: run each one with the same settings and its own `--results-dir`, and name every results file to `record` and to `compare`. The files of one side must share the protocol, the profile and the inputs digest. A baseline without trial counts does not match the schema; record it again.
+A small sample cannot show that a run is not worse: with every trial passed on both sides, the bound is -z²/(n + z²), so it stays above -0.1 only from 25 trials a side. The runs cap is 3. To pool several invocations, run each one with the same settings and omit `--resume` to create a separate results file. Pass every results file to `record` or `compare`. The files of one side must share the protocol, the profile and the inputs digest. A baseline without trial counts does not match the schema; record it again.
 
 ## Configuration
 

@@ -127,7 +127,7 @@ func runCase(ctx context.Context, in protocol.Input, skill string, offer []harne
 			Role: harness.RoleGenerate, Harness: s.Harness, Model: s.Model, Effort: s.Effort,
 			Prompt: prompt, Target: skill, Offer: offer, WithSkill: arm == model.Present, Fixtures: files,
 			Caps: harness.Caps{
-				Timeout:   time.Duration(protocol.RunSeconds(s.TimeoutSeconds, settings.GenerateTimeoutSeconds)) * time.Second,
+				Timeout:   time.Duration(s.RunTimeoutSeconds(model.Output)) * time.Second,
 				BudgetUSD: protocol.RunBudgetUSD(s.RunBudgetUSD, settings.GenerateRunBudgetUSD), MaxTurns: 12,
 			},
 		},

@@ -19,7 +19,7 @@ func TriggerRequest(s settings.Settings, prompt, target string, offer []harness.
 		Role: harness.RoleTrigger, Harness: s.Harness, Model: s.Model, Effort: s.Effort,
 		Prompt: prompt, Target: target, Offer: offer,
 		Caps: harness.Caps{
-			Timeout:        time.Duration(RunSeconds(s.TimeoutSeconds, settings.TriggerTimeoutSeconds)) * time.Second,
+			Timeout:        time.Duration(s.RunTimeoutSeconds(model.Trigger)) * time.Second,
 			BudgetUSD:      TriggerBudgetUSD(s),
 			MaxOutputChars: 2000,
 		},

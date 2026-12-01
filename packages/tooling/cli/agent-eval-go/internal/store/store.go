@@ -11,6 +11,7 @@ import (
 	"path"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/document"
@@ -20,7 +21,7 @@ import (
 // ResultsFile is the name of the checkpoint file inside a run directory.
 const ResultsFile = "results.json"
 
-var unsafeName = regexp.MustCompile(`[^a-zA-Z0-9._-]+`)
+var unsafeName = regexp.MustCompile(`[^a-z0-9]+`)
 
 // DigestPrefix starts every digest, as the results schema requires.
 const DigestPrefix = "sha256:"
@@ -36,10 +37,12 @@ func Digest(parts ...string) string {
 	return DigestPrefix + hex.EncodeToString(h.Sum(nil))
 }
 
-// RunID names a run by protocol, subject and the first eight digits of the
-// inputs digest.
+// RunID is the common prefix of the attempts with matching inputs.
 func RunID(protocol model.Protocol, subject, digest string) string {
-	name := strings.Trim(unsafeName.ReplaceAllString(subject, "-"), "-")
+	name := strings.Trim(unsafeName.ReplaceAllString(strings.ToLower(subject), "-"), "-")
+	if len(name) > 160 {
+		name = strings.TrimRight(name[:160], "-")
+	}
 	if name == "" {
 		name = "run"
 	}
@@ -72,6 +75,40 @@ func (s Store) Load(runID string) (model.Results, bool, error) {
 		return model.Results{}, false, err
 	}
 	return results, true, nil
+}
+
+// Latest finds the most recent checkpoint with these inputs, including
+// checkpoints whose path predates the per-attempt suffix.
+func (s Store) Latest(prefix, digest string) (model.Results, bool, error) {
+	children, err := s.FS.ReadDir(s.Dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return model.Results{}, false, nil
+	}
+	if err != nil {
+		return model.Results{}, false, err
+	}
+	var latest model.Results
+	var latestStart time.Time
+	for _, entry := range children {
+		if !entry.IsDir || (entry.Name != prefix && !strings.HasPrefix(entry.Name, prefix+"-")) {
+			continue
+		}
+		results, found, err := s.Load(entry.Name)
+		if err != nil {
+			return model.Results{}, false, err
+		}
+		if !found || results.InputsDigest != digest || results.RunID != entry.Name {
+			continue
+		}
+		start, err := time.Parse(time.RFC3339Nano, results.StartedAt)
+		if err != nil {
+			return model.Results{}, false, err
+		}
+		if !start.Before(latestStart) {
+			latest, latestStart = results, start
+		}
+	}
+	return latest, latest.RunID != "", nil
 }
 
 // Save writes the results of a run, replacing the earlier checkpoint.

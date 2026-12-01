@@ -37,6 +37,8 @@ type Options struct {
 	Store     store.Store
 	// Now is the clock. The composition root passes time.Now.
 	Now func() time.Time
+	// NewID supplies a unique suffix for each fresh run.
+	NewID func() string
 }
 
 // Report is the outcome of an invocation.
@@ -48,7 +50,7 @@ type Report struct {
 	Planned int
 	// Pending is the number of units still to run.
 	Pending int
-	// ModelRuns is the most model runs the pending units may start.
+	// ModelRuns counts planned requests for the pending units before retries.
 	ModelRuns int
 	// Resumed is the number of cases carried over from the saved run.
 	Resumed int
@@ -56,23 +58,33 @@ type Report struct {
 	Dry bool
 }
 
+func InputsDigest(plan protocol.Plan, opts Options) string {
+	return store.Digest(append([]string{string(opts.Protocol), opts.Profile, plan.Subject}, plan.Inputs...)...)
+}
+
 // Execute runs the plan.
 func Execute(ctx context.Context, plan protocol.Plan, opts Options) (Report, error) {
-	digest := store.Digest(append([]string{string(opts.Protocol), opts.Profile, plan.Subject}, plan.Inputs...)...)
-	id := store.RunID(opts.Protocol, plan.Subject, digest)
+	digest := InputsDigest(plan, opts)
+	prefix := store.RunID(opts.Protocol, plan.Subject, digest)
 	results := model.Results{
-		Version: model.Version, RunID: id, Protocol: opts.Protocol, Profile: opts.Profile,
-		InputsDigest: digest, StartedAt: opts.Now().UTC().Format(time.RFC3339), Status: model.Incomplete,
+		Version: model.Version, Protocol: opts.Protocol, Profile: opts.Profile,
+		InputsDigest: digest, StartedAt: opts.Now().UTC().Format(time.RFC3339Nano), Status: model.Incomplete,
 		Cases: []model.CaseResult{},
 	}
 	if opts.Resume {
-		saved, found, err := opts.Store.Load(id)
+		saved, found, err := opts.Store.Latest(prefix, digest)
 		if err != nil {
 			return Report{}, err
 		}
-		if found && saved.InputsDigest == digest && saved.Status != model.Invalid {
+		if found && saved.Status != model.Invalid {
 			results = saved
 			results.Stop = ""
+		}
+	}
+	if results.RunID == "" {
+		results.RunID = prefix
+		if !opts.DryRun {
+			results.RunID += "-" + opts.NewID()
 		}
 	}
 	results.Model, results.JudgeModel = opts.Model, opts.JudgeModel
@@ -107,7 +119,10 @@ func Execute(ctx context.Context, plan protocol.Plan, opts Options) (Report, err
 // checkpoint after each chunk.
 func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report, pending []protocol.Unit) (Report, error) {
 	results := report.Results
+	priorRuns := results.ModelRuns
+	priorUsage := checkpointUsage(results)
 	ran := 0
+	blocked := 0
 	for len(pending) > 0 {
 		room := len(pending)
 		if opts.BatchSize > 0 {
@@ -118,20 +133,20 @@ func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report,
 			break
 		}
 		chunk := pending[:min(max(opts.Concurrency, 1), len(pending), room)]
-		admitted, err := admit(opts.Guard, chunk)
-		if admitted == 0 {
-			if !errors.Is(err, budget.ErrExceeded) {
-				return Report{}, err
-			}
+		reservations := reserve(opts.Guard, chunk)
+		if len(reservations) == 0 {
 			results.Stop = model.StopBudget
 			break
 		}
-		chunk = chunk[:admitted]
+		chunk = chunk[:len(reservations)]
 		failed := false
-		for i, o := range runChunk(ctx, opts.Guard, chunk) {
-			results.ModelRuns += chunk[i].ModelRuns
+		for i, o := range runChunk(ctx, chunk, reservations) {
 			if o.err == nil {
 				results.Cases = append(results.Cases, o.result)
+				continue
+			}
+			if errors.Is(o.err, budget.ErrExceeded) {
+				blocked++
 				continue
 			}
 			if ctx.Err() != nil {
@@ -142,50 +157,67 @@ func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report,
 				ID: chunk[i].ID, Condition: chunk[i].Condition, Outcome: model.Errored, Error: o.err.Error(),
 			})
 		}
+		runs, usage := opts.Guard.Spent()
+		results.ModelRuns = priorRuns + runs
+		total := priorUsage.Add(usage)
+		if total != (model.Usage{}) {
+			results.Usage = &total
+		}
 		if failed {
 			results.Status, results.Stop = model.Invalid, model.StopInfrastructure
-			results.FinishedAt = opts.Now().UTC().Format(time.RFC3339)
+			results.FinishedAt = opts.Now().UTC().Format(time.RFC3339Nano)
 			return save(opts, report, results)
 		}
 		ran += len(chunk)
 		pending = pending[len(chunk):]
+		if blocked > 0 {
+			results.Stop = model.StopBudget
+			break
+		}
 		if err := opts.Store.Save(results); err != nil {
 			return Report{}, err
 		}
 	}
-	report.Pending = len(pending)
-	if len(pending) == 0 {
+	report.Pending = len(pending) + blocked
+	if report.Pending == 0 {
 		results.Status, results.Stop = model.Complete, ""
-		results.FinishedAt = opts.Now().UTC().Format(time.RFC3339)
+		results.FinishedAt = opts.Now().UTC().Format(time.RFC3339Nano)
 		report.Verdict = plan.Decide(results.Cases)
 	}
 	return save(opts, report, results)
 }
 
-// save totals the usage of the cases and writes the final checkpoint.
 func save(opts Options, report Report, results model.Results) (Report, error) {
+	report.Results = results
+	return report, opts.Store.Save(results)
+}
+
+// Older intermediate checkpoints counted only the usage of the last saved batch.
+func checkpointUsage(results model.Results) model.Usage {
 	var total model.Usage
 	for _, c := range results.Cases {
 		if c.Usage != nil {
 			total = total.Add(*c.Usage)
 		}
 	}
-	if total != (model.Usage{}) {
-		results.Usage = &total
+	if usage := results.Usage; usage != nil {
+		total.InputTokens = max(total.InputTokens, usage.InputTokens)
+		total.OutputTokens = max(total.OutputTokens, usage.OutputTokens)
+		total.CostUSD = max(total.CostUSD, usage.CostUSD)
 	}
-	report.Results = results
-	return report, opts.Store.Save(results)
+	return total
 }
 
-// admit reserves the model runs of each unit of the chunk in order and returns
-// how many units it reserved. It stops at the first unit that does not fit.
-func admit(guard *budget.Guard, chunk []protocol.Unit) (int, error) {
-	for i, unit := range chunk {
-		if err := guard.Admit(unit.ModelRuns); err != nil {
-			return i, err
+func reserve(guard *budget.Guard, chunk []protocol.Unit) []*budget.Reservation {
+	reservations := make([]*budget.Reservation, 0, len(chunk))
+	for _, unit := range chunk {
+		reservation, err := guard.Reserve(unit.ModelRuns)
+		if err != nil {
+			break
 		}
+		reservations = append(reservations, reservation)
 	}
-	return len(chunk), nil
+	return reservations
 }
 
 type outcome struct {
@@ -193,20 +225,19 @@ type outcome struct {
 	err    error
 }
 
-func runChunk(ctx context.Context, guard *budget.Guard, chunk []protocol.Unit) []outcome {
+func runChunk(ctx context.Context, chunk []protocol.Unit, reservations []*budget.Reservation) []outcome {
 	outcomes := make([]outcome, len(chunk))
 	var wg sync.WaitGroup
 	for i, unit := range chunk {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			result, err := unit.Run(ctx)
+			reservation := reservations[i]
+			defer reservation.Release()
+			result, err := unit.Run(reservation.Context(ctx))
 			if err != nil {
 				outcomes[i] = outcome{err: fmt.Errorf("%s: %w", unit.Key(), err)}
 				return
-			}
-			if result.Usage != nil {
-				guard.Record(*result.Usage)
 			}
 			outcomes[i] = outcome{result: result}
 		}()

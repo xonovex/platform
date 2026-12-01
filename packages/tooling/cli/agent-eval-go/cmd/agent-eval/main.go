@@ -4,6 +4,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"os"
@@ -69,6 +70,8 @@ func run() int {
 		FS: fsys, Validator: validator, ConfigFiles: osfiles.Files{}, Places: osfiles.Places{},
 		Prompter: osfiles.NewPrompter(), Protocols: registry.Protocols(), Engine: engine, Bridge: registry.Bridge(host),
 		Env: environment(), Dir: dir, Now: time.Now, Out: os.Stdout, Err: os.Stderr,
+		NewRunID: func() string { return strings.ToLower(rand.Text()) },
+		LockFile: host.LockFile, ReplaceFile: (osfiles.Files{}).WriteFile,
 	}
 
 	err = cmd.NewRootCommand(deps).Execute()

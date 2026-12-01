@@ -34,7 +34,7 @@
       "items": {"$ref": "#/$defs/caseResult"}
     },
     "modelRuns": {
-      "description": "The number of model runs reserved for cases processed across all invocations of this run.",
+      "description": "The number of model attempts charged to the budget across all invocations of this run.",
       "$ref": "common.schema.json#/$defs/count"
     },
     "usage": {"$ref": "common.schema.json#/$defs/usage"}
