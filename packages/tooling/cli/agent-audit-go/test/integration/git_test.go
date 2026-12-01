@@ -59,6 +59,38 @@ func TestBinaryComparesWithABaseRef(t *testing.T) {
 	}
 }
 
+func TestBinaryDetectsChangesToAFeedWithAUnicodeName(t *testing.T) {
+	root := t.TempDir()
+	git(t, root, "init", "--quiet", "--initial-branch=main")
+	const feed = "references/référence.md"
+	write(t, root, "skill/"+feed, "# Original\n")
+	write(t, root, "skill/sources.json", strings.Replace(catalog("2099-01-01", ""), "references/a.md", feed, 1))
+	git(t, root, "add", ".")
+	git(t, root, "commit", "--quiet", "-m", "base")
+
+	write(t, root, "skill/"+feed, "# Changed\n")
+	result := run(t, root, "sources", "skill", "--base", "HEAD")
+	if result.code != 1 || !strings.Contains(result.stdout, "audit.git-file-changed") || !strings.Contains(result.stdout, feed) {
+		t.Fatalf("changed feed: %+v", result)
+	}
+}
+
+func TestBinaryReportsAMalformedBaseCatalog(t *testing.T) {
+	root := t.TempDir()
+	git(t, root, "init", "--quiet", "--initial-branch=main")
+	write(t, root, "skill/references/a.md", "# A\n")
+	write(t, root, "skill/sources.json", `{"version":1,"sources":[`)
+	git(t, root, "add", ".")
+	git(t, root, "commit", "--quiet", "-m", "malformed base")
+
+	write(t, root, "skill/sources.json", catalog("2099-01-01", ""))
+	result := run(t, root, "sources", "skill", "--base", "HEAD")
+	if result.code != 1 || !strings.Contains(result.stdout, "sources.schema") ||
+		!strings.Contains(result.stdout, "skill/sources.json") || !strings.Contains(result.stdout, `base ref "HEAD"`) {
+		t.Fatalf("malformed base: %+v", result)
+	}
+}
+
 func TestBinaryAuditsAGitCheckoutSource(t *testing.T) {
 	root := t.TempDir()
 	upstream := root + "/upstream"

@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
 	"strings"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/findings"
@@ -45,24 +46,28 @@ func (b Base) verify(dir string) error {
 
 // Catalog loads the catalog in dir as it was at the ref. A catalog that was not
 // there yet is empty.
-func (b Base) Catalog(dir string) (sources.Catalog, error) {
+func (b Base) Catalog(dir string) (sources.Catalog, []findings.Finding, error) {
 	if err := b.verify(dir); err != nil {
-		return sources.Catalog{}, err
+		return sources.Catalog{}, nil, err
 	}
 	loader, err := b.LoaderFor(gitfs.FS{Runner: b.Runner, Dir: dir, Ref: b.Ref})
 	if err != nil {
-		return sources.Catalog{}, err
+		return sources.Catalog{}, nil, err
 	}
 	catalog, loaded, err := loader.Load(".")
 	if err != nil {
-		return sources.Catalog{}, err
+		return sources.Catalog{}, nil, err
 	}
+	var issues []findings.Finding
 	for _, f := range loaded {
-		if f.Code == sources.CodeMissing && f.Level == findings.Fail {
-			return sources.Catalog{}, nil
+		if f.Level == findings.Pass || f.Code == sources.CodeMissing {
+			continue
 		}
+		f.Path = path.Join(dir, f.Path)
+		f.Message = fmt.Sprintf("base ref %q: %s", b.Ref, f.Message)
+		issues = append(issues, f)
 	}
-	return catalog, nil
+	return catalog, issues, nil
 }
 
 // ChangedFiles lists the files below dir that differ between the ref and the
@@ -71,7 +76,7 @@ func (b Base) ChangedFiles(dir string) ([]string, error) {
 	if err := b.verify(dir); err != nil {
 		return nil, err
 	}
-	result, err := b.git(dir, "diff", "--name-only", "--relative", b.Ref, "--", ".")
+	result, err := b.git(dir, "diff", "--name-only", "-z", "--relative", b.Ref, "--", ".")
 	if err != nil {
 		return nil, err
 	}
@@ -79,9 +84,9 @@ func (b Base) ChangedFiles(dir string) ([]string, error) {
 		return nil, fmt.Errorf("git diff against %q failed with status %d", b.Ref, result.ExitCode)
 	}
 	var files []string
-	for _, line := range strings.Split(string(result.Stdout), "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			files = append(files, line)
+	for file := range strings.SplitSeq(string(result.Stdout), "\x00") {
+		if file != "" {
+			files = append(files, file)
 		}
 	}
 	return files, nil

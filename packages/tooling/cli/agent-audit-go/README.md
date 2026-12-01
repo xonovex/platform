@@ -29,7 +29,7 @@ npm install -g @xonovex/agent-audit-go
 | `--fetch` | Reads the documents of web and http sources |
 | `--pull` | Refreshes the tags of each checkout before the comparison |
 | `--mark-reviewed` | Sets the review date of the sources to today, limited by `--match TITLE` |
-| `--base REF` | Compares each catalog with the catalog at a git ref |
+| `--base REF` | Compares each catalog with the catalog at a git ref. A malformed base catalog fails the audit and names the ref and file |
 | `--cover-dir DIR` | Directory whose Markdown files each need a source, `references` by default |
 | `--format text\|json\|sarif`, `--json` | Output format |
 | `--strict` | Fails on a warning as well |

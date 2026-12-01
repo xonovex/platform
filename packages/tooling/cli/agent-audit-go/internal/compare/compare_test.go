@@ -110,12 +110,16 @@ func TestDiffFedFilesChangedWithoutAReview(t *testing.T) {
 type base struct {
 	catalog sources.Catalog
 	changed []string
+	issues  []findings.Finding
 	catErr  error
 	chgErr  error
 }
 
-func (b base) Catalog(string) (sources.Catalog, error) { return b.catalog, b.catErr }
-func (b base) ChangedFiles(string) ([]string, error)   { return b.changed, b.chgErr }
+func (b base) Catalog(string) (sources.Catalog, []findings.Finding, error) {
+	return b.catalog, b.issues, b.catErr
+}
+
+func (b base) ChangedFiles(string) ([]string, error) { return b.changed, b.chgErr }
 
 func TestAgainst(t *testing.T) {
 	got, err := compare.Against(base{catalog: catalog(source(nil)), changed: []string{"references/a.md"}}, "d", catalog(source(nil)))
@@ -131,4 +135,10 @@ func TestAgainst(t *testing.T) {
 	if _, err := compare.Against(base{chgErr: boom}, "d", sources.Catalog{}); !errors.Is(err, boom) {
 		t.Errorf("changed fault: %v", err)
 	}
+	issue := findings.Finding{Check: rules.CheckName, Level: findings.Fail, Code: sources.CodeSchema, Message: "malformed base catalog"}
+	got, err = compare.Against(base{issues: []findings.Finding{issue}, chgErr: boom}, "d", sources.Catalog{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, got, want{sources.CodeSchema, findings.Fail, "malformed base catalog"})
 }

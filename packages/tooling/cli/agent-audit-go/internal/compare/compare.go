@@ -17,9 +17,9 @@ import (
 
 // Base is the catalog as it stood at the base ref.
 type Base interface {
-	// Catalog returns the catalog in dir at the base ref. A catalog that did not
-	// exist yet is empty.
-	Catalog(dir string) (sources.Catalog, error)
+	// Catalog returns the catalog in dir at the base ref and its findings. A
+	// catalog that did not exist yet is empty.
+	Catalog(dir string) (sources.Catalog, []findings.Finding, error)
 	// ChangedFiles returns the files below dir that differ between the base ref
 	// and the working tree, as slash paths relative to dir.
 	ChangedFiles(dir string) ([]string, error)
@@ -29,15 +29,18 @@ type Base interface {
 // and the head catalog. A source whose review date moved forward was reviewed
 // in the change, so its other changes are expected.
 func Against(base Base, dir string, head sources.Catalog) ([]findings.Finding, error) {
-	before, err := base.Catalog(dir)
+	before, issues, err := base.Catalog(dir)
 	if err != nil {
 		return nil, err
+	}
+	if findings.Worst(issues) == findings.Fail {
+		return issues, nil
 	}
 	changed, err := base.ChangedFiles(dir)
 	if err != nil {
 		return nil, err
 	}
-	return Diff(before, head, changed), nil
+	return append(issues, Diff(before, head, changed)...), nil
 }
 
 // Diff compares two catalogs. changed lists the files that differ between the

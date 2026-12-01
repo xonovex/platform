@@ -181,7 +181,7 @@ func TestSourcesCompareWithBase(t *testing.T) {
 		On("git cat-file -s main:./sources.json", processtest.Reply{Stdout: "1\n"}).
 		On("git show main:./sources.json", processtest.Reply{Stdout: current}).
 		On("git cat-file -t main:./sources.d", processtest.Reply{ExitCode: 128}).
-		On("git diff --name-only --relative main -- .", processtest.Reply{})
+		On("git diff --name-only -z --relative main -- .", processtest.Reply{})
 	code, _ := h.run(t, "sources", "skill", "--base", "main", "--max-age", "9999", "--version-max-age", "9999")
 	if code != 1 || !strings.Contains(h.out.String(), "audit.metadata-changed") {
 		t.Fatalf("code = %d, out:\n%s", code, h.out)
