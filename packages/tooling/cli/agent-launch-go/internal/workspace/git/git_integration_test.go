@@ -129,6 +129,25 @@ func TestSetup_RejectsWorktreeOnWrongBranch(t *testing.T) {
 	}
 }
 
+func TestSetup_RejectsADetachedWorktree(t *testing.T) {
+	repoDir := initializeRepository(t)
+	target := filepath.Join(t.TempDir(), "worktree")
+	config := wsshared.Config{Branch: "feature/example", SourceBranch: "main", Dir: target}
+	worktree := New(realHost(), testLog)
+	if _, err := worktree.Setup(config, repoDir, false); err != nil {
+		t.Fatal(err)
+	}
+	runGit(t, target, "switch", "--detach")
+
+	dir, err := worktree.Setup(config, repoDir, false)
+	if dir != "" || err == nil || !strings.Contains(err.Error(), "cannot verify the branch") {
+		t.Fatalf("Setup() = (%q, %v), want a branch verification error", dir, err)
+	}
+	if branch := runGit(t, target, "branch", "--show-current"); branch != "" {
+		t.Errorf("worktree branch = %q after rejection, want detached HEAD", branch)
+	}
+}
+
 func TestSetup_RejectsWorktreeFromDifferentRepository(t *testing.T) {
 	firstRepo := initializeRepository(t)
 	secondRepo := initializeRepository(t)

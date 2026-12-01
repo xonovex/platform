@@ -141,7 +141,10 @@ func (w Worktree) Setup(config wsshared.Config, repoDir string, verbose bool) (s
 			w.log.Error(fmt.Sprintf("Worktree %s exists but belongs to a different repository", config.Dir))
 			return "", fmt.Errorf("worktree belongs to different repository: %s", config.Dir)
 		}
-		if existing.CurrentBranch != "" && existing.CurrentBranch != config.Branch {
+		if existing.CurrentBranch == "" {
+			return "", fmt.Errorf("cannot verify the branch of worktree %q: expected %q", config.Dir, config.Branch)
+		}
+		if existing.CurrentBranch != config.Branch {
 			w.log.Error(fmt.Sprintf("Worktree %s exists on branch '%s', expected '%s'",
 				config.Dir, existing.CurrentBranch, config.Branch))
 			return "", fmt.Errorf("worktree on wrong branch: expected '%s', found '%s'",

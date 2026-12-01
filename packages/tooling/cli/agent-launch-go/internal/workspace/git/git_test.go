@@ -152,6 +152,27 @@ func TestSetup_RejectsAWorktreeOnTheWrongBranch(t *testing.T) {
 	}
 }
 
+func TestSetup_RejectsAWorktreeWithoutAVerifiedBranch(t *testing.T) {
+	for name, outcome := range map[string]oshosttest.Outcome{
+		"detached":     {Stdout: "HEAD\n"},
+		"query failed": {Err: errors.New("cannot read HEAD")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			host := repoHost()
+			worktreeAt(host, target, sharedDir)
+			host.Outcomes[branchLine(target)] = outcome
+			dir, err := New(host, testLog).Setup(wsshared.Config{Branch: "feature/x", Dir: target}, repoDir, false)
+
+			if dir != "" || err == nil || !strings.Contains(err.Error(), "cannot verify the branch") {
+				t.Fatalf("Setup() = (%q, %v), want a branch verification error", dir, err)
+			}
+			if got := streamed(host); len(got) != 0 {
+				t.Errorf("Setup() ran %v during branch verification", got)
+			}
+		})
+	}
+}
+
 func TestSetup_CreatesAWorktreeForAnExistingBranch(t *testing.T) {
 	for _, verbose := range []bool{false, true} {
 		host := repoHost()
