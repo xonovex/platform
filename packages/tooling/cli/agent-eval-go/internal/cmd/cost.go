@@ -3,12 +3,14 @@ package cmd
 import (
 	"fmt"
 	"io"
+	"path"
 	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/cost"
 	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/model"
+	"github.com/xonovex/platform/packages/tooling/cli/agent-eval-go/internal/store"
 )
 
 func newCostCommand(deps Dependencies) *cobra.Command {
@@ -18,9 +20,18 @@ func newCostCommand(deps Dependencies) *cobra.Command {
 		Short: "Show what the eval runs cost",
 		Args:  cobra.NoArgs,
 		RunE: func(c *cobra.Command, _ []string) error {
-			history, err := (cost.Store{FS: deps.FS, Reader: deps.reader()}).Load(resolvePath(deps.Dir, file))
+			fileName := resolvePath(deps.Dir, file)
+			reader := deps.reader()
+			history, err := (cost.Store{FS: deps.FS, Reader: reader}).Load(fileName)
 			if err != nil {
 				return err
+			}
+			if path.Base(fileName) == CostFile {
+				results := store.Store{FS: deps.FS, Reader: reader, Dir: path.Dir(fileName)}
+				history, err = cost.Reconcile(history, results.Checkpoints())
+				if err != nil {
+					return err
+				}
 			}
 			summary := cost.Summarize(history, model.Protocol(protocolName))
 			var lines strings.Builder

@@ -120,7 +120,7 @@ func Execute(ctx context.Context, plan protocol.Plan, opts Options) (Report, err
 func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report, pending []protocol.Unit) (Report, error) {
 	results := report.Results
 	priorRuns := results.ModelRuns
-	priorUsage := checkpointUsage(results)
+	priorUsage := results.TotalUsage()
 	ran := 0
 	blocked := 0
 	interrupted := 0
@@ -200,22 +200,6 @@ func drive(ctx context.Context, plan protocol.Plan, opts Options, report Report,
 func save(opts Options, report Report, results model.Results) (Report, error) {
 	report.Results = results
 	return report, opts.Store.Save(results)
-}
-
-// Older intermediate checkpoints counted only the usage of the last saved batch.
-func checkpointUsage(results model.Results) model.Usage {
-	var total model.Usage
-	for _, c := range results.Cases {
-		if c.Usage != nil {
-			total = total.Add(*c.Usage)
-		}
-	}
-	if usage := results.Usage; usage != nil {
-		total.InputTokens = max(total.InputTokens, usage.InputTokens)
-		total.OutputTokens = max(total.OutputTokens, usage.OutputTokens)
-		total.CostUSD = max(total.CostUSD, usage.CostUSD)
-	}
-	return total
 }
 
 func reserve(guard *budget.Guard, chunk []protocol.Unit) []*budget.Reservation {

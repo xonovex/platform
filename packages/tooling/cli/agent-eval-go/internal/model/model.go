@@ -77,6 +77,15 @@ func (u Usage) Add(other Usage) Usage {
 	}
 }
 
+// Maximum keeps the largest reported value for each measure of cumulative usage.
+func (u Usage) Maximum(other Usage) Usage {
+	return Usage{
+		InputTokens:  max(u.InputTokens, other.InputTokens),
+		OutputTokens: max(u.OutputTokens, other.OutputTokens),
+		CostUSD:      max(u.CostUSD, other.CostUSD),
+	}
+}
+
 // Predicate is one check on the outcome of a run. Kind selects which of the
 // other members apply: filesystem uses Path, Check and Value; session uses
 // Event, Match, Min and Max; llm uses Criterion and Threshold.

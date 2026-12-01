@@ -246,7 +246,8 @@ func lockResults(deps Dependencies, dir, name string) (func(), error) {
 }
 
 func recordCost(deps Dependencies, resultsDir string, results model.Results) error {
-	if results.Usage == nil && results.ModelRuns == 0 {
+	entry, ok := cost.CheckpointEntry(results)
+	if !ok {
 		return nil
 	}
 	unlock, err := lockResults(deps, resultsDir, "."+CostFile+".lock")
@@ -259,13 +260,6 @@ func recordCost(deps Dependencies, resultsDir string, results model.Results) err
 	history, err := s.Load(file)
 	if err != nil {
 		return err
-	}
-	entry := model.CostEntry{
-		RunID: results.RunID, Protocol: results.Protocol, Profile: results.Profile,
-		Model: results.Model, ModelRuns: results.ModelRuns,
-	}
-	if results.Usage != nil {
-		entry.Usage = *results.Usage
 	}
 	for _, previous := range history.Entries {
 		previous.RecordedAt = ""

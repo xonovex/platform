@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"iter"
 	"path"
 	"regexp"
 	"strings"
@@ -80,24 +81,13 @@ func (s Store) Load(runID string) (model.Results, bool, error) {
 // Latest finds the most recent checkpoint with these inputs, including
 // checkpoints whose path predates the per-attempt suffix.
 func (s Store) Latest(prefix, digest string) (model.Results, bool, error) {
-	children, err := s.FS.ReadDir(s.Dir)
-	if errors.Is(err, fs.ErrNotExist) {
-		return model.Results{}, false, nil
-	}
-	if err != nil {
-		return model.Results{}, false, err
-	}
 	var latest model.Results
 	var latestStart time.Time
-	for _, entry := range children {
-		if !entry.IsDir || (entry.Name != prefix && !strings.HasPrefix(entry.Name, prefix+"-")) {
-			continue
-		}
-		results, found, err := s.Load(entry.Name)
+	for results, err := range s.checkpoints(prefix) {
 		if err != nil {
 			return model.Results{}, false, err
 		}
-		if !found || results.InputsDigest != digest || results.RunID != entry.Name {
+		if results.InputsDigest != digest {
 			continue
 		}
 		start, err := time.Parse(time.RFC3339Nano, results.StartedAt)
@@ -109,6 +99,37 @@ func (s Store) Latest(prefix, digest string) (model.Results, bool, error) {
 		}
 	}
 	return latest, latest.RunID != "", nil
+}
+
+// Checkpoints iterates over saved run results in the store.
+func (s Store) Checkpoints() iter.Seq2[model.Results, error] {
+	return s.checkpoints("")
+}
+
+func (s Store) checkpoints(prefix string) iter.Seq2[model.Results, error] {
+	return func(yield func(model.Results, error) bool) {
+		children, err := s.FS.ReadDir(s.Dir)
+		if errors.Is(err, fs.ErrNotExist) {
+			return
+		}
+		if err != nil {
+			yield(model.Results{}, err)
+			return
+		}
+		for _, entry := range children {
+			if !entry.IsDir || (prefix != "" && entry.Name != prefix && !strings.HasPrefix(entry.Name, prefix+"-")) {
+				continue
+			}
+			results, found, err := s.Load(entry.Name)
+			if err != nil {
+				yield(model.Results{}, err)
+				return
+			}
+			if found && results.RunID == entry.Name && !yield(results, nil) {
+				return
+			}
+		}
+	}
 }
 
 // Save writes the results of a run, replacing the earlier checkpoint.

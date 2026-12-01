@@ -132,6 +132,41 @@ func TestLatestMatchesTheFullDigestAndUsesTheStartTime(t *testing.T) {
 	}
 }
 
+func TestCheckpointsUsesTheRunDirectoryIdentity(t *testing.T) {
+	s := newStore(t)
+	results := model.Results{
+		Version: 1, Protocol: model.Trigger, Profile: "default",
+		RunID: "trigger-x-aaaaaaaa", InputsDigest: store.Digest("d"),
+		StartedAt: "2026-11-20T10:00:00Z", Status: model.Incomplete, Cases: []model.CaseResult{},
+	}
+	if err := s.Save(results); err != nil {
+		t.Fatal(err)
+	}
+	data, err := s.FS.ReadFile(s.File(results.RunID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.FS.WriteFile(s.File("copied"), data); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.FS.WriteFile(s.Dir+"/readme.txt", nil); err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for checkpoint, err := range s.Checkpoints() {
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, checkpoint.RunID)
+	}
+	if len(ids) != 1 || ids[0] != results.RunID {
+		t.Fatalf("run ids = %v, want %q", ids, results.RunID)
+	}
+	for range s.Checkpoints() {
+		break
+	}
+}
+
 type unreadableDirectory struct{ fs.FileSystem }
 
 func (unreadableDirectory) ReadDir(string) ([]fs.Entry, error) {

@@ -20,7 +20,7 @@ npm install -g @xonovex/agent-eval-go
 | `agent-eval instruction <eval.json>` | Whether a rule of an instruction file changes behavior, by comparing present, absent and ablated runs |
 | `agent-eval orchestration <flow.json>` | Whether a flow of agents, each running one step, meets its predicates within its budget |
 | `agent-eval baseline record\|compare <results.json>...` | Records the trials of the arm under test, and fails a later run whose pooled pass rate may have dropped by the tolerance or more |
-| `agent-eval cost` | Sums what the recorded runs cost |
+| `agent-eval cost` | Sums the cost history and saved checkpoints, counting each run once. Use `--file DIR/cost-history.json` for a custom results directory, or pass a differently named history file to read it on its own |
 | `agent-eval migrate <path>...` | Converts `evals.json` and `eval-queries.json` into `eval-output.json` and `eval-trigger.json` |
 | `agent-eval config show [--sources]` | Prints the merged eval section, and with `--sources` the layer and the file of each value |
 | `agent-eval completion <shell>` | Prints a shell completion script |

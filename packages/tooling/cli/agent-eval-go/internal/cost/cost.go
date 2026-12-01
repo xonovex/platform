@@ -3,6 +3,7 @@
 package cost
 
 import (
+	"iter"
 	"sort"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs"
@@ -22,6 +23,49 @@ func Append(history model.CostHistory, entry model.CostEntry) model.CostHistory 
 	}
 	history.Entries = append(entries, entry)
 	return history
+}
+
+// CheckpointEntry returns the cumulative spend recorded in a checkpoint.
+func CheckpointEntry(results model.Results) (model.CostEntry, bool) {
+	entry := model.CostEntry{
+		RunID: results.RunID, Protocol: results.Protocol, Profile: results.Profile,
+		Model: results.Model, ModelRuns: results.ModelRuns, Usage: results.TotalUsage(),
+	}
+	return entry, results.ModelRuns != 0 || results.Usage != nil || entry.Usage != (model.Usage{})
+}
+
+// Reconcile accounts for checkpoints saved before the history was updated.
+// Each run contributes its largest recorded totals because both records are cumulative.
+func Reconcile(history model.CostHistory, checkpoints iter.Seq2[model.Results, error]) (model.CostHistory, error) {
+	entries := make([]model.CostEntry, 0, len(history.Entries))
+	byRun := make(map[string]int, len(history.Entries))
+	add := func(entry model.CostEntry) {
+		if i, ok := byRun[entry.RunID]; ok {
+			previous := &entries[i]
+			previous.ModelRuns = max(previous.ModelRuns, entry.ModelRuns)
+			previous.Usage = previous.Usage.Maximum(entry.Usage)
+			return
+		}
+		byRun[entry.RunID] = len(entries)
+		entries = append(entries, entry)
+	}
+	for _, entry := range history.Entries {
+		add(entry)
+	}
+	for results, err := range checkpoints {
+		if err != nil {
+			return model.CostHistory{}, err
+		}
+		if entry, ok := CheckpointEntry(results); ok {
+			entry.RecordedAt = results.FinishedAt
+			if entry.RecordedAt == "" {
+				entry.RecordedAt = results.StartedAt
+			}
+			add(entry)
+		}
+	}
+	history.Entries = entries
+	return history, nil
 }
 
 // Total is the cost summed over a set of runs.

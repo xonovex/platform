@@ -53,6 +53,24 @@ func TestTriggerEvalRoundTripsFlattenedPrompt(t *testing.T) {
 	}
 }
 
+func TestResultsTotalUsageKeepsBothAggregateAndCaseUsage(t *testing.T) {
+	r := model.Results{
+		Usage: &model.Usage{InputTokens: 50, OutputTokens: 100, CostUSD: 0.25},
+		Cases: []model.CaseResult{
+			{Usage: &model.Usage{InputTokens: 25, OutputTokens: 10, CostUSD: 0.125}},
+			{Usage: &model.Usage{InputTokens: 30, OutputTokens: 20, CostUSD: 0.25}},
+			{},
+		},
+	}
+	if got, want := r.TotalUsage(), (model.Usage{InputTokens: 55, OutputTokens: 100, CostUSD: 0.375}); got != want {
+		t.Fatalf("usage = %+v, want %+v", got, want)
+	}
+	r.Usage = nil
+	if got, want := r.TotalUsage(), (model.Usage{InputTokens: 55, OutputTokens: 30, CostUSD: 0.375}); got != want {
+		t.Fatalf("usage = %+v, want %+v", got, want)
+	}
+}
+
 func TestUsageAdd(t *testing.T) {
 	got := model.Usage{InputTokens: 1, OutputTokens: 2, CostUSD: 0.5}.Add(model.Usage{InputTokens: 3, OutputTokens: 4, CostUSD: 0.25})
 	if got != (model.Usage{InputTokens: 4, OutputTokens: 6, CostUSD: 0.75}) {

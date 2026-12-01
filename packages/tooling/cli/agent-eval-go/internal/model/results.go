@@ -113,6 +113,20 @@ type Results struct {
 	Usage      *Usage       `json:"usage,omitempty"`
 }
 
+// TotalUsage includes case usage because older checkpoints recorded only the last batch in the aggregate.
+func (r Results) TotalUsage() Usage {
+	var total Usage
+	for _, c := range r.Cases {
+		if c.Usage != nil {
+			total = total.Add(*c.Usage)
+		}
+	}
+	if r.Usage != nil {
+		total = total.Maximum(*r.Usage)
+	}
+	return total
+}
+
 // Done returns the case results that are finished, keyed by CaseResult.Key.
 func (r Results) Done() map[string]CaseResult {
 	done := make(map[string]CaseResult, len(r.Cases))

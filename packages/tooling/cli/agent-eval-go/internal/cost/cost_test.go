@@ -1,6 +1,8 @@
 package cost_test
 
 import (
+	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/fs/memfs"
@@ -39,6 +41,55 @@ func TestSummarize(t *testing.T) {
 	only := cost.Summarize(h, model.Output)
 	if only.All.Runs != 1 || len(only.ByProtocol) != 1 {
 		t.Fatalf("%+v", only)
+	}
+}
+
+func TestReconcileCountsEachRunOnceAndKeepsCumulativeTotals(t *testing.T) {
+	const start = "2026-11-20T10:00:00Z"
+	const finish = "2026-11-20T11:00:00Z"
+	history := model.CostHistory{Version: model.Version, Entries: []model.CostEntry{
+		entry("partial-history", model.Trigger, 1, 0.125),
+		entry("old-checkpoint", model.Output, 5, 0.5),
+		entry("history-only", model.Output, 1, 0.125),
+	}}
+	history.Entries[0].Usage.InputTokens = 50
+	got, err := cost.Reconcile(history, func(yield func(model.Results, error) bool) {
+		for _, results := range []model.Results{
+			{RunID: "partial-history", Protocol: model.Trigger, ModelRuns: 2, Usage: &model.Usage{InputTokens: 30, OutputTokens: 10, CostUSD: 0.25}},
+			{RunID: "old-checkpoint", Protocol: model.Output, ModelRuns: 3, Usage: &model.Usage{CostUSD: 0.25}},
+			{RunID: "checkpoint-only", Protocol: model.Trigger, StartedAt: start, FinishedAt: finish, ModelRuns: 2},
+			{RunID: "legacy", Protocol: model.Output, StartedAt: start, Cases: []model.CaseResult{
+				{Usage: &model.Usage{CostUSD: 0.125}}, {Usage: &model.Usage{CostUSD: 0.125}}, {},
+			}},
+			{RunID: "no-usage", Protocol: model.Output},
+		} {
+			if !yield(results, nil) {
+				return
+			}
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := history.Entries[0]
+	first.ModelRuns = 2
+	first.Usage = model.Usage{InputTokens: 50, OutputTokens: 10, CostUSD: 0.25}
+	want := []model.CostEntry{first, history.Entries[1], history.Entries[2],
+		{RunID: "checkpoint-only", Protocol: model.Trigger, RecordedAt: finish, ModelRuns: 2},
+		{RunID: "legacy", Protocol: model.Output, RecordedAt: start, Usage: model.Usage{CostUSD: 0.25}},
+	}
+	if !reflect.DeepEqual(got.Entries, want) || history.Entries[0].ModelRuns != 1 {
+		t.Fatalf("entries = %+v, want %+v; input = %+v", got.Entries, want, history.Entries)
+	}
+}
+
+func TestReconcileReportsCheckpointErrors(t *testing.T) {
+	failure := errors.New("checkpoint could not be read")
+	_, err := cost.Reconcile(model.CostHistory{}, func(yield func(model.Results, error) bool) {
+		yield(model.Results{}, failure)
+	})
+	if !errors.Is(err, failure) {
+		t.Fatalf("error = %v, want %v", err, failure)
 	}
 }
 

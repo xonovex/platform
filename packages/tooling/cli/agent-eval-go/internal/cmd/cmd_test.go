@@ -155,6 +155,59 @@ func TestTriggerPassesAndRecordsResultsAndCost(t *testing.T) {
 	}
 }
 
+func TestCostIncludesCheckpointsAfterHistoryWriteFailure(t *testing.T) {
+	for _, resultsDir := range []string{cmd.DefaultResultsDir, "my-results"} {
+		t.Run(resultsDir, func(t *testing.T) {
+			f := newFixture(t, baseFiles(), selects(good))
+			writeFailure := errors.New("cost history write failed")
+			f.deps.ReplaceFile = func(name string, data []byte) error {
+				if strings.HasSuffix(name, "/"+cmd.CostFile) {
+					return writeFailure
+				}
+				return f.fs.WriteFile(name, data)
+			}
+			run := []string{"trigger", "alpha", "--runs", "1", "--results-dir", resultsDir}
+			if _, err := f.run(run...); !errors.Is(err, writeFailure) {
+				t.Fatalf("run error = %v, want the history write error", err)
+			}
+			costArgs := []string{"cost"}
+			if resultsDir != cmd.DefaultResultsDir {
+				costArgs = append(costArgs, "--file", resultsDir+"/"+cmd.CostFile)
+			}
+			checkCost := func() {
+				t.Helper()
+				if code, err := f.run(costArgs...); code != 0 || err != nil ||
+					!strings.Contains(f.out.String(), "1 runs    2 model runs $0.0200") {
+					t.Fatalf("cost = %d, %v\n%s", code, err, f.out)
+				}
+			}
+			checkCost()
+			f.deps.ReplaceFile = nil
+			if code, err := f.run(append(run, "--resume")...); code != 0 || err != nil {
+				t.Fatalf("resume = %d, %v\n%s", code, err, f.out)
+			}
+			checkCost()
+			if len(f.exec.Calls()) != 2 {
+				t.Fatalf("resume should reuse the checkpoint, calls = %+v", f.exec.Calls())
+			}
+		})
+	}
+}
+
+func TestCostReadsAStandaloneHistoryFile(t *testing.T) {
+	f := newFixture(t, baseFiles(), selects(good))
+	if err := f.fs.WriteFile("/w/snapshot.json", []byte(`{"version":1,"entries":[]}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.fs.WriteFile("/w/other/results.json", []byte("{}")); err != nil {
+		t.Fatal(err)
+	}
+	if code, err := f.run("cost", "--file", "snapshot.json"); code != 0 || err != nil ||
+		!strings.Contains(f.out.String(), "0 model runs $0.0000") {
+		t.Fatalf("cost = %d, %v\n%s", code, err, f.out)
+	}
+}
+
 // checkpoints runs the trigger eval once in each results directory and returns
 // the results files.
 func checkpoints(t *testing.T, f *fixture, dirs int, extra ...string) []string {
