@@ -4,6 +4,7 @@
 
 - The rule
 - What can be shown
+- An explanation
 - The diagrams of the options
 - Do not draw
 - The choice line
@@ -25,6 +26,18 @@ This skill shows choices. A picture answers one of three questions: what is sett
 | A system model | Structurizr | Several views need the same elements, and keeping them in step by hand would drift |
 
 The current flow, when the options only make sense against it, is a state of a node (`current`) in the settled flow or in the diagram of an option, not a separate picture.
+
+## An explanation
+
+A request to explain a plan or a design, or to walk through it, gets two text pictures before any prose, and then one table:
+
+1. The order of the work: the `work` source, or a model file of kind `work-dependencies` when no bundle holds the work items.
+2. The packages in their layers: a model file of kind `package-dependencies` with `layers`.
+3. The table, with one row for each package that is new, changed, removed or not made, and a few words on it. A package that is not made is one that the scope excludes or that a settled decision did not choose, so no picture holds it.
+
+Leave out a picture that has nothing to show, such as the order of one work item, and say so in one line. An explanation needs no decision file. A request to draw the diagrams of a change is not an explanation and keeps the precondition of the skill.
+
+An explanation changes nothing in the repository: the model files go to a scratch directory outside it and no log entry is written, with or without a bundle. Offer an image only for a bundle.
 
 ## The diagrams of the options
 

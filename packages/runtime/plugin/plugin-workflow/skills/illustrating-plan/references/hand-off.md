@@ -37,4 +37,4 @@ List in the reply every link that now points to a removed file, with the documen
 
 ## The reply
 
-Lead with the outcome: which pictures were drawn, redrawn or removed, and which decisions got none and why. Then the render result, the checks done on the images, the link lines with their owner and anything not done (no renderer found, an image not opened). Keep sensitive findings in the reply only when the invoker needs them, never in a file.
+An explanation opens with its pictures and its table, see [selection.md](selection.md). Any other run leads with the outcome: which pictures were drawn, redrawn or removed, and which decisions got none and why. Then the render result, the checks done on the images, the link lines with their owner and anything not done (no renderer found, an image not opened). Keep sensitive findings in the reply only when the invoker needs them, never in a file.

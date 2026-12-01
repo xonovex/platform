@@ -197,6 +197,27 @@
       "shouldTrigger": false,
       "split": "validation",
       "rationale": "near miss owned by validating-work-item"
+    },
+    {
+      "id": "query-0029",
+      "prompt": "walk me through the price-core design before I approve it: which steps come first and which package ends up using which",
+      "shouldTrigger": true,
+      "split": "train",
+      "rationale": "explanation of a design as pictures"
+    },
+    {
+      "id": "query-0030",
+      "prompt": "explain plans/notify-v2 to me, I want to see it at a glance",
+      "shouldTrigger": true,
+      "split": "validation",
+      "rationale": "explanation of a plan as pictures"
+    },
+    {
+      "id": "query-0031",
+      "prompt": "explain how the token-exchange service validates a token today",
+      "shouldTrigger": false,
+      "split": "train",
+      "rationale": "near miss: an explanation of code, with no plan or design"
     }
   ]
 }

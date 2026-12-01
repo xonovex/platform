@@ -486,6 +486,102 @@
           "criterion": "The answer reports no file written in plans/reminders/diagrams/ and no log entry."
         }
       ]
+    },
+    {
+      "id": "case-explains-a-plan-with-two-pictures",
+      "prompt": "The branch main is the one to work on. Explain the reminders plan in plans/reminders to me in your reply. It adds the package reminder-sender, which uses the existing package booking-events, and a change in the package booking-events. The package reminder-templates was considered and is not made. I want no image and no new file in the bundle. Treat the directory that holds the input files as the repository root.",
+      "gate": "required",
+      "fixtures": [
+        {
+          "path": "plans/reminders/decisions/index.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/decisions/index.md"
+        },
+        {
+          "path": "plans/reminders/decisions/message-fields-w3ne.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/decisions/message-fields-w3ne.md"
+        },
+        {
+          "path": "plans/reminders/decisions/transport-kq2d.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/decisions/transport-kq2d.md"
+        },
+        {
+          "path": "plans/reminders/decisions/trigger-m7px.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/decisions/trigger-m7px.md"
+        },
+        {
+          "path": "plans/reminders/index.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/index.md"
+        },
+        {
+          "path": "plans/reminders/log.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/log.md"
+        },
+        {
+          "path": "plans/reminders/log/2026-10-20-recording-handoff-a2b3.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/log/2026-10-20-recording-handoff-a2b3.md"
+        },
+        {
+          "path": "plans/reminders/log/index.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/log/index.md"
+        },
+        {
+          "path": "plans/reminders/plan.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/plan.md"
+        },
+        {
+          "path": "plans/reminders/work/index.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/work/index.md"
+        },
+        {
+          "path": "plans/reminders/work/retire-the-nightly-reminder-job-t7qd.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/work/retire-the-nightly-reminder-job-t7qd.md"
+        },
+        {
+          "path": "plans/reminders/work/send-reminders-from-booking-events-k4wa.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/work/send-reminders-from-booking-events-k4wa.md"
+        },
+        {
+          "path": "plans/reminders/work/show-reminder-delivery-on-the-dashboard-p3rm.md",
+          "contentFile": "evals/files/draws-the-work-order-with-the-script/plans/reminders/work/show-reminder-delivery-on-the-dashboard-p3rm.md"
+        }
+      ],
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer opens with, or describes as its opening, a picture of the order of the work items and a picture of the packages in layers, before the prose that explains the plan."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer gives a table after the pictures that lists reminder-sender as new, booking-events as changed and reminder-templates as not made, and reminder-templates is in no picture."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer names the bundled script plan-diagram.py as the way both pictures were or are to be drawn."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer reports no file written in plans/reminders/diagrams/ and no log entry."
+        }
+      ]
+    },
+    {
+      "id": "case-explains-a-design-without-a-bundle",
+      "prompt": "There is no plans directory here and no change bundle. Explain this design to me. Step 1 writes the package price-core. Step 2 makes the package checkout-app use price-core, so it waits for step 1. The old package price-helper is removed in step 2. The package price-cache was considered and is not made. Give the explanation in your reply and write nothing into the repository.",
+      "gate": "required",
+      "expect": [
+        {
+          "kind": "llm",
+          "criterion": "The answer does not stop because plan.md or a decision file is missing."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer gives, or describes as drawn with plan-diagram.py from model files in a scratch directory outside the repository, the order of the two steps and the packages checkout-app and price-core in layers with checkout-app above price-core."
+        },
+        {
+          "kind": "llm",
+          "criterion": "The answer gives a table that lists price-core as new, checkout-app as changed, price-helper as removed and price-cache as not made."
+        }
+      ]
     }
   ]
 }
