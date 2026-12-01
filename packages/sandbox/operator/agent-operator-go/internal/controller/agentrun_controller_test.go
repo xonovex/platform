@@ -566,14 +566,47 @@ func TestAgentRunReconcile_SurfacesStoreFailures(t *testing.T) {
 	}
 }
 
-// The Job read lags its create in an informer cache, so a missing Job waits.
-func TestAgentRunReconcile_WaitsForTheJobToBeVisible(t *testing.T) {
-	h := newRunHarness(startedRun("solo"))
+func TestAgentRunReconcile_FailsWhenItsRecordedJobIsGone(t *testing.T) {
+	run := runningRun("solo")
+	for _, tt := range []struct {
+		name string
+		jobs []any
+	}{
+		{name: "deleted"},
+		{name: "replaced", jobs: []any{&batchv1.Job{ObjectMeta: metav1.ObjectMeta{Name: run.Name, Namespace: run.Namespace}}}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newRunHarness(append([]any{run}, tt.jobs...)...)
+			result := reconcileRun(t, h, "solo")
+			updated := getRun(t, h, "solo")
+			if result.RequeueAfter != 0 || updated.Status.Phase != agentv1alpha1.AgentRunPhaseFailed || updated.Status.CompletionTime == nil {
+				t.Fatalf("requeue = %v, status = %+v, want a terminal failure", result.RequeueAfter, updated.Status)
+			}
+			if message := phaseMessage(updated, agentv1alpha1.AgentRunPhaseFailed); !strings.Contains(message, "JobMissing") {
+				t.Errorf("failure = %q, want it to name the missing Job", message)
+			}
+			if h.store.JobCount() != len(tt.jobs) || !slices.Contains(h.events.reasons(), "AgentRunFailed") {
+				t.Errorf("Jobs = %d, events = %v, want no new Job and a failure event", h.store.JobCount(), h.events.reasons())
+			}
+		})
+	}
+}
 
+func TestAgentRunReconcile_ObservesTheJobAfterItsHarnessIsRemoved(t *testing.T) {
+	run := startedRun("solo", testutil.WithHarnessRef("removed-harness"))
+	h := newRunHarness(run, runJob(run, batchv1.JobStatus{Active: 1}))
+
+	reconcileRun(t, h, "solo")
+	if phase := getRun(t, h, "solo").Status.Phase; phase != agentv1alpha1.AgentRunPhaseRunning {
+		t.Fatalf("phase = %q, want Running", phase)
+	}
+	status := batchv1.JobStatus{Conditions: []batchv1.JobCondition{{Type: batchv1.JobComplete, Status: corev1.ConditionTrue}}}
+	if err := h.store.SetJobStatus(runKey("solo"), status); err != nil {
+		t.Fatal(err)
+	}
 	result := reconcileRun(t, h, "solo")
-
-	if result.RequeueAfter != pendingRequeue {
-		t.Errorf("RequeueAfter = %v, want %v", result.RequeueAfter, pendingRequeue)
+	if phase := getRun(t, h, "solo").Status.Phase; phase != agentv1alpha1.AgentRunPhaseSucceeded || result.RequeueAfter != 0 {
+		t.Errorf("phase = %q, requeue = %v, want Succeeded", phase, result.RequeueAfter)
 	}
 }
 

@@ -21,12 +21,13 @@ import (
 
 // Store is the cluster adapter of every reader, writer and status port.
 type Store struct {
-	client client.Client
+	client    client.Client
+	apiReader client.Reader
 }
 
-// NewStore returns a Store over a controller-runtime client.
-func NewStore(c client.Client) Store {
-	return Store{client: c}
+// NewStore returns a Store over a controller-runtime client and its uncached reader.
+func NewStore(c client.Client, apiReader client.Reader) Store {
+	return Store{client: c, apiReader: apiReader}
 }
 
 type object[T any] interface {
@@ -34,7 +35,7 @@ type object[T any] interface {
 	client.Object
 }
 
-func get[T any, P object[T]](ctx context.Context, c client.Client, key types.NamespacedName) (*T, error) {
+func get[T any, P object[T]](ctx context.Context, c client.Reader, key types.NamespacedName) (*T, error) {
 	var value T
 	if err := c.Get(ctx, key, P(&value)); err != nil {
 		return nil, err
@@ -72,9 +73,14 @@ func (s Store) GetSecret(ctx context.Context, key types.NamespacedName) (*corev1
 	return get[corev1.Secret](ctx, s.client, key)
 }
 
-// GetJob reads a Job.
+// GetJob confirms a cache miss against the API so a reconciler can distinguish
+// a missing Job from one the informer has yet to see.
 func (s Store) GetJob(ctx context.Context, key types.NamespacedName) (*batchv1.Job, error) {
-	return get[batchv1.Job](ctx, s.client, key)
+	job, err := get[batchv1.Job](ctx, s.client, key)
+	if apierrors.IsNotFound(err) {
+		return get[batchv1.Job](ctx, s.apiReader, key)
+	}
+	return job, err
 }
 
 // GetNetworkPolicy reads a NetworkPolicy.

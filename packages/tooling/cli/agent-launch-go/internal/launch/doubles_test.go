@@ -193,11 +193,14 @@ type fakeRecorder struct {
 	nextErr error
 }
 
-func (f *fakeRecorder) NextID(time.Time) (string, error) {
+func (f *fakeRecorder) Reserve(time.Time) (string, func(record.Record) error, error) {
 	if f.nextErr != nil {
-		return "", f.nextErr
+		return "", nil, f.nextErr
 	}
-	return "20261120T120000Z", nil
+	return "20261120T120000Z", func(r record.Record) error {
+		_, err := f.Write(r)
+		return err
+	}, nil
 }
 
 func (f *fakeRecorder) Write(r record.Record) (string, error) {

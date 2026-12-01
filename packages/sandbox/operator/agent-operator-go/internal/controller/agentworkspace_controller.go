@@ -7,6 +7,7 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/log"
@@ -112,12 +113,17 @@ func (r *AgentWorkspaceReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 		}
 	}
 
-	job, err := r.deps.Store.GetJob(ctx, types.NamespacedName{Namespace: workspace.Namespace, Name: workspaceInitJobName(workspace)})
-	if err != nil {
-		if apierrors.IsNotFound(err) {
-			return ctrl.Result{RequeueAfter: pendingRequeue}, nil
-		}
+	job, err := r.deps.Store.GetJob(ctx, types.NamespacedName{Namespace: workspace.Namespace, Name: workspace.Status.InitJobName})
+	if err != nil && !apierrors.IsNotFound(err) {
 		return ctrl.Result{}, err
+	}
+	if apierrors.IsNotFound(err) || !metav1.IsControlledBy(job, workspace) {
+		message := fmt.Sprintf("JobMissing: init Job %q no longer exists for this workspace", workspace.Status.InitJobName)
+		result, err := r.setPhase(ctx, workspace, agentv1alpha1.AgentWorkspacePhaseFailed, message)
+		if err == nil {
+			r.record(workspace, warningEvent("WorkspaceFailed", message))
+		}
+		return result, err
 	}
 	observation := observeInitJob(workspace, job, r.deps.Clock.Now())
 	if observation.write {

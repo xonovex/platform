@@ -30,11 +30,9 @@ type Host interface {
 	Now() time.Time
 }
 
-// Recorder stores the record of a finished run and returns its id. NextID names
-// the id a run that starts at an instant expects, so the run carries it while it
-// runs.
+// Recorder reserves the id the terminal uses for a run and publishes its record.
 type Recorder interface {
-	NextID(at time.Time) (string, error)
+	Reserve(at time.Time) (string, func(record.Record) error, error)
 	Write(record.Record) (string, error)
 }
 

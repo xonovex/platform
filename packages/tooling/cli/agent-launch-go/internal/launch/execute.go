@@ -47,10 +47,14 @@ func Execute(deps Dependencies, options Options) error {
 		return err
 	}
 	started := deps.Host.Now()
-	runID := nextRunID(deps, started)
+	runID, publish := reserveRun(deps, started)
 	res.plan.Terminal = withRunID(res.plan.Terminal, runID)
 	result, err := carryOut(deps, res)
-	writeRecord(deps, res, runID, started, result, err)
+	if publish != nil {
+		if writeErr := publish(buildRecord(res, runID, started, deps.Host.Now(), result, err)); writeErr != nil {
+			deps.Log.Warning("Could not write the run record: " + writeErr.Error())
+		}
+	}
 	return err
 }
 

@@ -10,28 +10,20 @@ import (
 	"github.com/xonovex/platform/packages/tooling/cli/agent-launch-go/internal/runconfig"
 )
 
-// nextRunID returns the id the record of a run that starts at started expects,
-// or none when the CLI keeps no records or cannot name one.
-func nextRunID(deps Dependencies, started time.Time) string {
+// reserveRun still tries to save a record at exit when the store is unavailable
+// at launch.
+func reserveRun(deps Dependencies, started time.Time) (string, func(record.Record) error) {
 	if deps.Records == nil {
-		return ""
+		return "", nil
 	}
-	id, err := deps.Records.NextID(started)
-	if err != nil {
-		deps.Log.Warning("The run has no record id while it runs: " + err.Error())
-		return ""
+	id, publish, err := deps.Records.Reserve(started)
+	if err == nil {
+		return id, publish
 	}
-	return id
-}
-
-// writeRecord stores the record of a finished run. A store that fails costs the
-// run its record and never its result, so the failure is a warning.
-func writeRecord(deps Dependencies, res resolution, runID string, started time.Time, result outcome, runErr error) {
-	if deps.Records == nil {
-		return
-	}
-	if _, err := deps.Records.Write(buildRecord(res, runID, started, deps.Host.Now(), result, runErr)); err != nil {
-		deps.Log.Warning("Could not write the run record: " + err.Error())
+	deps.Log.Warning("The run has no record id while it runs: " + err.Error())
+	return "", func(r record.Record) error {
+		_, err := deps.Records.Write(r)
+		return err
 	}
 }
 

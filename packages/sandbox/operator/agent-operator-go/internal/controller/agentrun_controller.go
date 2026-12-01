@@ -8,6 +8,7 @@ import (
 	networkingv1 "k8s.io/api/networking/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/log"
@@ -69,6 +70,9 @@ func (r *AgentRunReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 	}
 	if runSettled(run) {
 		return ctrl.Result{}, nil
+	}
+	if run.Status.JobName != "" {
+		return r.reconcileStarted(ctx, run)
 	}
 	if run.Spec.WorkspaceRef != "" {
 		return r.reconcileWithWorkspace(ctx, run)
@@ -172,52 +176,86 @@ func (r *AgentRunReconciler) resolveExecution(ctx context.Context, run *agentv1a
 func (r *AgentRunReconciler) reconcileExecution(ctx context.Context, run *agentv1alpha1.AgentRun, execution *runExecution, volume runVolume) (ctrl.Result, error) {
 	logger := log.FromContext(ctx).WithValues("agentRun", run.Name, "namespace", run.Namespace)
 
-	networkPolicy, err := runNetworkPolicy(run, execution.defaults.NetworkPolicy)
+	if err := r.ensureRunNetworkPolicy(ctx, run, execution.defaults.NetworkPolicy); err != nil {
+		return ctrl.Result{}, err
+	}
+	if err := ensureAgentServiceAccount(ctx, r.deps.Store, run.Namespace); err != nil {
+		return ctrl.Result{}, err
+	}
+	job, err := r.buildJob(run, execution, volume)
+	if err != nil {
+		logger.Error(err, "failed to build agent Job")
+		return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed, fmt.Sprintf("JobBuildFailed: %v", err))
+	}
+	created, err := ensureJob(ctx, r.deps.Store, run, agentRunKind, job)
 	if err != nil {
 		return ctrl.Result{}, err
 	}
-	if networkPolicy != nil {
-		created, err := ensureNetworkPolicy(ctx, r.deps.Store, run, agentRunKind, networkPolicy)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if created {
-			r.record(run, normalEvent("NetworkPolicyCreated", "Created NetworkPolicy "+networkPolicy.Name))
-		}
+	if created {
+		logger.Info("created Job", "jobName", job.Name, "agentType", execution.agentType,
+			"runtimeClass", ptrOrEmpty(run.Spec.RuntimeClassName))
+		r.record(run, normalEvent("AgentRunStarted", fmt.Sprintf(
+			"Created Job %s (agent=%s, provider=%s, runtimeClass=%s)", job.Name, execution.agentType, run.Spec.ProviderRef, ptrOrEmpty(run.Spec.RuntimeClassName))))
 	}
-
-	if run.Status.JobName == "" {
-		if err := ensureAgentServiceAccount(ctx, r.deps.Store, run.Namespace); err != nil {
-			return ctrl.Result{}, err
-		}
-		job, err := r.buildJob(run, execution, volume)
-		if err != nil {
-			logger.Error(err, "failed to build agent Job")
-			return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed, fmt.Sprintf("JobBuildFailed: %v", err))
-		}
-		created, err := ensureJob(ctx, r.deps.Store, run, agentRunKind, job)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if created {
-			logger.Info("created Job", "jobName", job.Name, "agentType", execution.agentType,
-				"runtimeClass", ptrOrEmpty(run.Spec.RuntimeClassName))
-			r.record(run, normalEvent("AgentRunStarted", fmt.Sprintf(
-				"Created Job %s (agent=%s, provider=%s, runtimeClass=%s)",
-				job.Name, execution.agentType, run.Spec.ProviderRef, ptrOrEmpty(run.Spec.RuntimeClassName))))
-		}
-		run.Status.JobName = job.Name
-		if err := r.deps.Store.UpdateAgentRunStatus(ctx, run); err != nil {
-			return ctrl.Result{}, err
-		}
+	run.Status.JobName = job.Name
+	if err := r.deps.Store.UpdateAgentRunStatus(ctx, run); err != nil {
+		return ctrl.Result{}, err
 	}
+	return r.observeJob(ctx, run)
+}
 
-	job, err := r.deps.Store.GetJob(ctx, types.NamespacedName{Namespace: run.Namespace, Name: run.Name})
-	if err != nil {
+func (r *AgentRunReconciler) reconcileStarted(ctx context.Context, run *agentv1alpha1.AgentRun) (ctrl.Result, error) {
+	result, err := r.observeJob(ctx, run)
+	if err != nil || result.RequeueAfter == 0 {
+		return result, err
+	}
+	spec := run.Spec.NetworkPolicy
+	if spec == nil {
+		harness, err := resolver.ResolveHarness(ctx, r.deps.Store, run.Namespace, run.Spec.HarnessRef, run.Spec.Harness)
 		if apierrors.IsNotFound(err) {
-			return ctrl.Result{RequeueAfter: pendingRequeue}, nil
+			// A run with an older unresolved reference can still report its
+			// Job's state, but it no longer has the settings to repair its policy.
+			return result, nil
 		}
+		if err != nil {
+			return ctrl.Result{}, err
+		}
+		if harness != nil {
+			spec = harness.Spec.DefaultNetworkPolicy
+		}
+	}
+	return result, r.ensureRunNetworkPolicy(ctx, run, spec)
+}
+
+func (r *AgentRunReconciler) ensureRunNetworkPolicy(ctx context.Context, run *agentv1alpha1.AgentRun, spec *agentv1alpha1.AgentNetworkPolicy) error {
+	policy, err := runNetworkPolicy(run, spec)
+	if err != nil || policy == nil {
+		return err
+	}
+	created, err := ensureNetworkPolicy(ctx, r.deps.Store, run, agentRunKind, policy)
+	if err != nil {
+		return err
+	}
+	if created {
+		r.record(run, normalEvent("NetworkPolicyCreated", "Created NetworkPolicy "+policy.Name))
+	}
+	return nil
+}
+
+func (r *AgentRunReconciler) observeJob(ctx context.Context, run *agentv1alpha1.AgentRun) (ctrl.Result, error) {
+	job, err := r.deps.Store.GetJob(ctx, types.NamespacedName{Namespace: run.Namespace, Name: run.Status.JobName})
+	if err != nil && !apierrors.IsNotFound(err) {
 		return ctrl.Result{}, err
+	}
+	if apierrors.IsNotFound(err) || !metav1.IsControlledBy(job, run) {
+		message := fmt.Sprintf("JobMissing: Agent Job %q no longer exists for this run", run.Status.JobName)
+		stamp := metav1.NewTime(r.deps.Clock.Now())
+		run.Status.CompletionTime = &stamp
+		result, err := r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed, message)
+		if err == nil {
+			r.record(run, warningEvent("AgentRunFailed", message))
+		}
+		return result, err
 	}
 	pods, err := r.deps.Store.ListJobPods(ctx, job.Namespace, job.Name)
 	if err != nil {

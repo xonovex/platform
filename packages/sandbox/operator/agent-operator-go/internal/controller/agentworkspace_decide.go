@@ -29,10 +29,6 @@ func workspacePVCName(workspace *agentv1alpha1.AgentWorkspace) string {
 	return workspace.Name + "-ws"
 }
 
-func workspaceInitJobName(workspace *agentv1alpha1.AgentWorkspace) string {
-	return workspace.Name + "-init"
-}
-
 // workspaceClaims decides the PVCs a workspace still lacks: the workspace PVC
 // and one PVC per shared volume. It returns the claims to create and the status
 // that records them.

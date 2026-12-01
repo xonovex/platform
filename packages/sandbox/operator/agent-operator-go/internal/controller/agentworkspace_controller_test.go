@@ -189,6 +189,26 @@ func TestAgentWorkspaceReconcile_MapsTheInitJobStateToThePhase(t *testing.T) {
 	}
 }
 
+func TestAgentWorkspaceReconcile_FailsWhenItsRecordedInitJobIsGone(t *testing.T) {
+	workspace := sandboxedWorkspace(testutil.WithWorkspacePhase(agentv1alpha1.AgentWorkspacePhaseInitializing))
+	workspace.Status.WorkspacePVC = "repo-ws"
+	workspace.Status.InitJobName = "repo-init"
+	h := newWorkspaceHarness(workspace)
+
+	result := reconcileWorkspace(t, h)
+
+	updated := getWorkspace(t, h)
+	if updated.Status.Phase != agentv1alpha1.AgentWorkspacePhaseFailed || result.RequeueAfter != 0 {
+		t.Fatalf("phase = %q, requeue = %v, want a terminal failure", updated.Status.Phase, result.RequeueAfter)
+	}
+	if len(updated.Status.Conditions) != 1 || !strings.Contains(updated.Status.Conditions[0].Message, "JobMissing: init Job \"repo-init\"") {
+		t.Errorf("conditions = %v, want the missing Job named", updated.Status.Conditions)
+	}
+	if h.store.JobCount() != 0 || !slices.Contains(h.events.reasons(), "WorkspaceFailed") {
+		t.Errorf("Jobs = %d, events = %v, want no new Job and a failure event", h.store.JobCount(), h.events.reasons())
+	}
+}
+
 // Ready and Failed are terminal, so a further reconcile leaves the workspace be.
 func TestAgentWorkspaceReconcile_SkipsTerminalPhases(t *testing.T) {
 	for _, phase := range []agentv1alpha1.AgentWorkspacePhase{

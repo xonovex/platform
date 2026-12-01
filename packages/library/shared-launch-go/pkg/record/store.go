@@ -3,6 +3,7 @@ package record
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"path"
 	"regexp"
@@ -18,6 +19,8 @@ type Files interface {
 	Stat(path string) (fs.FileInfo, error)
 	MkdirAll(path string, perm fs.FileMode) error
 	WriteFile(path string, data []byte, perm fs.FileMode) error
+	LockFile(path string) (io.Closer, error)
+	Rename(oldPath, newPath string) error
 }
 
 var idPattern = regexp.MustCompile(`^[0-9]{8}T[0-9]{6}Z(-[0-9]+)?$`)
@@ -49,47 +52,92 @@ func NewStore(files Files, dir string) (Store, error) {
 // Dir returns the directory of the store.
 func (s Store) Dir() string { return s.dir }
 
-// NextID returns the id a run that starts at the instant gets when no other run
-// takes it first, so the run can name itself while it runs.
-func (s Store) NextID(at time.Time) (string, error) { return s.freeID(at) }
+// Reserve claims an id at the start of a run and returns the function that
+// publishes its finished record. Unfinished runs reserve their ids without
+// appearing in the run history.
+func (s Store) Reserve(at time.Time) (string, func(Record) error, error) {
+	id, err := s.reserve("", at)
+	if err != nil {
+		return "", nil, err
+	}
+	return id, func(r Record) error { return s.publish(id, r) }, nil
+}
 
 // Write writes the record as a private file and returns its id. A record keeps
 // the id it carries while no other record uses it, and otherwise gets the first
 // free id of its start time, so two runs that start in one second get distinct
 // ids.
 func (s Store) Write(r Record) (string, error) {
-	if err := s.files.MkdirAll(s.dir, 0o700); err != nil {
-		return "", fmt.Errorf("create the run record directory: %w", err)
-	}
-	id, err := s.claim(r)
+	id, err := s.reserve(r.ID, r.StartedAt)
 	if err != nil {
 		return "", err
 	}
-	r.ID = id
-	data, err := Marshal(r)
-	if err != nil {
+	if err := s.publish(id, r); err != nil {
 		return "", err
-	}
-	if err := s.files.WriteFile(s.file(id), data, 0o600); err != nil {
-		return "", fmt.Errorf("write the run record: %w", err)
 	}
 	return id, nil
 }
 
-// claim returns the id the record carries when it is valid and free, and
-// otherwise the first free id of its start time.
-func (s Store) claim(r Record) (string, error) {
-	if ValidID(r.ID) {
-		free, err := s.free(r.ID)
-		if err != nil || free {
-			return r.ID, err
-		}
+func (s Store) reserve(preferred string, at time.Time) (id string, err error) {
+	if err := s.files.MkdirAll(s.dir, 0o700); err != nil {
+		return "", fmt.Errorf("create the run record directory: %w", err)
 	}
-	return s.freeID(r.StartedAt)
+	guard, err := s.lock()
+	if err != nil {
+		return "", err
+	}
+	defer func() { err = errors.Join(err, guard.Close()) }()
+
+	id, err = s.freeID(preferred, at)
+	if err != nil {
+		return "", err
+	}
+	if err := s.files.WriteFile(s.pending(id), nil, 0o600); err != nil {
+		return "", fmt.Errorf("reserve run record %s: %w", id, err)
+	}
+	return id, nil
 }
 
-// freeID returns the first id for the instant that no record uses.
-func (s Store) freeID(at time.Time) (string, error) {
+func (s Store) publish(id string, r Record) (err error) {
+	r.ID = id
+	data, err := Marshal(r)
+	if err != nil {
+		return err
+	}
+	guard, err := s.lock()
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, guard.Close()) }()
+
+	pending := s.pending(id)
+	if _, err := s.files.Stat(pending); err != nil {
+		return fmt.Errorf("check the reservation for run record %s: %w", id, err)
+	}
+	if err := s.files.WriteFile(pending, data, 0o600); err != nil {
+		return fmt.Errorf("write the run record: %w", err)
+	}
+	if err := s.files.Rename(pending, s.file(id)); err != nil {
+		return fmt.Errorf("publish run record %s: %w", id, err)
+	}
+	return nil
+}
+
+func (s Store) lock() (io.Closer, error) {
+	guard, err := s.files.LockFile(path.Join(s.dir, ".lock"))
+	if err != nil {
+		return nil, fmt.Errorf("lock the run record directory: %w", err)
+	}
+	return guard, nil
+}
+
+// freeID keeps the preferred id if available, then looks at the run's start second.
+func (s Store) freeID(preferred string, at time.Time) (string, error) {
+	if ValidID(preferred) {
+		if free, err := s.free(preferred); err != nil || free {
+			return preferred, err
+		}
+	}
 	base := at.UTC().Format("20060102T150405Z")
 	for suffix := 1; suffix <= maxSuffix; suffix++ {
 		id := base
@@ -103,19 +151,24 @@ func (s Store) freeID(at time.Time) (string, error) {
 	return "", fmt.Errorf("no free run record id for %s", base)
 }
 
-// free reports whether no record uses id.
+// free checks published records and reservations under the same lock as publication.
 func (s Store) free(id string) (bool, error) {
-	_, err := s.files.Stat(s.file(id))
-	if errors.Is(err, fs.ErrNotExist) {
-		return true, nil
+	for _, file := range []string{s.file(id), s.pending(id)} {
+		_, err := s.files.Stat(file)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return false, fmt.Errorf("check the run record %s: %w", id, err)
+		}
+		return false, nil
 	}
-	if err != nil {
-		return false, fmt.Errorf("check the run record %s: %w", id, err)
-	}
-	return false, nil
+	return true, nil
 }
 
 func (s Store) file(id string) string { return path.Join(s.dir, id+extension) }
+
+func (s Store) pending(id string) string { return path.Join(s.dir, "."+id+".pending") }
 
 // Read returns the record with the id.
 func (s Store) Read(id string) (Record, error) {

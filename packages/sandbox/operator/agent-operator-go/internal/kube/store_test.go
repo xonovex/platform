@@ -39,7 +39,7 @@ func newStore(funcs *interceptor.Funcs, objects ...client.Object) (Store, client
 		builder = builder.WithInterceptorFuncs(*funcs)
 	}
 	c := builder.Build()
-	return NewStore(c), c
+	return NewStore(c, c), c
 }
 
 func TestStore_ReadsEveryObjectKind(t *testing.T) {
@@ -84,6 +84,17 @@ func TestStore_ReportsAnAbsentObjectAsNotFound(t *testing.T) {
 
 	if !apierrors.IsNotFound(err) {
 		t.Errorf("GetJob() error = %v, want NotFound", err)
+	}
+}
+
+func TestStore_ReadsAJobFromTheAPIOnACacheMiss(t *testing.T) {
+	_, cache := newStore(nil)
+	_, api := newStore(nil, &batchv1.Job{ObjectMeta: meta("ns", "new-job")})
+	store := NewStore(cache, api)
+
+	job, err := store.GetJob(context.Background(), key("ns", "new-job"))
+	if err != nil || job.Name != "new-job" {
+		t.Errorf("GetJob() = (%v, %v), want the Job from the API", job, err)
 	}
 }
 

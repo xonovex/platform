@@ -64,7 +64,7 @@ func SetupControllers(mgr ctrl.Manager, config Config) error {
 	if config.WorkspaceInitImage == "" {
 		return ErrNoWorkspaceInitImage
 	}
-	store := kube.NewStore(mgr.GetClient())
+	store := kube.NewStore(mgr.GetClient(), mgr.GetAPIReader())
 	events := kube.NewEventRecorder(mgr.GetEventRecorder(eventSource))
 	registry := plugins.New(agents.Embedded())
 	reconcilers := []struct {
@@ -108,7 +108,7 @@ func SetupControllers(mgr ctrl.Manager, config Config) error {
 // agent resource with the manager. presets are the portable providers a presetRef
 // may name.
 func SetupWebhooks(mgr ctrl.Manager, presets providers.Catalog) error {
-	store := kube.NewStore(mgr.GetClient())
+	store := kube.NewStore(mgr.GetClient(), mgr.GetAPIReader())
 	registry := plugins.New(agents.Embedded())
 	webhooks := []struct {
 		name  string

@@ -13,6 +13,7 @@ import (
 
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/schemas"
 	"github.com/xonovex/platform/packages/library/shared-contract-go/pkg/wiring"
+	"github.com/xonovex/platform/packages/library/shared-core-go/pkg/oshost/oshosttest"
 )
 
 var started = time.Date(2026, time.November, 20, 12, 30, 5, 0, time.UTC)
@@ -146,9 +147,9 @@ func TestMarshalNeverEmitsNullCollections(t *testing.T) {
 	}
 }
 
-func newStore(t *testing.T) (Store, *memFiles) {
+func newStore(t *testing.T) (Store, *oshosttest.Fake) {
 	t.Helper()
-	files := newMemFiles()
+	files := oshosttest.New()
 	store, err := NewStore(files, "/state/agentic/runs")
 	if err != nil {
 		t.Fatalf("NewStore() error = %v", err)
@@ -181,10 +182,6 @@ func TestStoreWritesPrivateRecordsWithDistinctIDs(t *testing.T) {
 
 func TestStoreKeepsTheIDARunCarriesWhileItIsFree(t *testing.T) {
 	store, _ := newStore(t)
-	id, err := store.NextID(exited(0).StartedAt)
-	if err != nil || id != "20261120T123005Z" {
-		t.Fatalf("NextID() = (%q, %v)", id, err)
-	}
 	carried := exited(0)
 	carried.ID = "20261120T123005Z-7"
 	if got, err := store.Write(carried); err != nil || got != "20261120T123005Z-7" {
@@ -196,6 +193,45 @@ func TestStoreKeepsTheIDARunCarriesWhileItIsFree(t *testing.T) {
 	carried.ID = "../escape"
 	if got, err := store.Write(carried); err != nil || got != "20261120T123005Z-2" {
 		t.Errorf("Write(invalid id) = (%q, %v), want a free id", got, err)
+	}
+}
+
+func TestStoreReservesDistinctIDsAndPublishesRecordsInAnyOrder(t *testing.T) {
+	first, files := newStore(t)
+	second, err := NewStore(files, first.Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstID, finishFirst, err := first.Reserve(started)
+	if err != nil || firstID != "20261120T123005Z" {
+		t.Fatalf("first Reserve() = (%q, %v)", firstID, err)
+	}
+	secondID, finishSecond, err := second.Reserve(started)
+	if err != nil || secondID != firstID+"-2" {
+		t.Fatalf("second Reserve() = (%q, %v)", secondID, err)
+	}
+	if records, err := first.List(); err != nil || len(records) != 0 {
+		t.Fatalf("List() during runs = (%+v, %v), want no records", records, err)
+	}
+	if err := finishSecond(exited(2)); err != nil {
+		t.Fatal(err)
+	}
+	third := exited(3)
+	third.ID = firstID
+	if id, err := second.Write(third); err != nil || id != firstID+"-3" {
+		t.Fatalf("Write() = (%q, %v), want the next unreserved id", id, err)
+	}
+	if err := finishFirst(exited(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := finishFirst(exited(99)); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("publishing the same reservation twice = %v", err)
+	}
+	for id, code := range map[string]int{firstID: 1, secondID: 2, firstID + "-3": 3} {
+		r, err := first.Read(id)
+		if err != nil || r.ID != id || r.ExitCode == nil || *r.ExitCode != code {
+			t.Errorf("Read(%q) = (%+v, %v), want exit code %d", id, r, err, code)
+		}
 	}
 }
 
@@ -254,52 +290,27 @@ func TestStoreReadRefusesABadIDAndAMissingOrBrokenRecord(t *testing.T) {
 
 func TestNewStoreRefusesARelativeDirectory(t *testing.T) {
 	for _, dir := range []string{"runs", "/a/../b", "/a/"} {
-		if _, err := NewStore(newMemFiles(), dir); err == nil {
+		if _, err := NewStore(oshosttest.New(), dir); err == nil {
 			t.Errorf("NewStore(%q) error = nil, want a refusal", dir)
 		}
 	}
 }
 
 type brokenFiles struct {
-	*memFiles
-	mkdirErr, writeErr, statErr, readDirErr error
-}
-
-func (b brokenFiles) MkdirAll(p string, perm fs.FileMode) error {
-	if b.mkdirErr != nil {
-		return b.mkdirErr
-	}
-	return b.memFiles.MkdirAll(p, perm)
-}
-
-func (b brokenFiles) WriteFile(p string, data []byte, perm fs.FileMode) error {
-	if b.writeErr != nil {
-		return b.writeErr
-	}
-	return b.memFiles.WriteFile(p, data, perm)
+	oshosttest.Faulty
+	statErr error
 }
 
 func (b brokenFiles) Stat(p string) (fs.FileInfo, error) {
 	if b.statErr != nil {
 		return nil, b.statErr
 	}
-	return b.memFiles.Stat(p)
-}
-
-func (b brokenFiles) ReadDir(p string) ([]fs.DirEntry, error) {
-	if b.readDirErr != nil {
-		return nil, b.readDirErr
-	}
-	return b.memFiles.ReadDir(p)
+	return b.Fake.Stat(p)
 }
 
 func TestStoreReportsDiskFailures(t *testing.T) {
-	cases := map[string]brokenFiles{
-		"mkdir": {memFiles: newMemFiles(), mkdirErr: errors.New("read-only")},
-		"write": {memFiles: newMemFiles(), writeErr: errors.New("disk full")},
-		"stat":  {memFiles: newMemFiles(), statErr: errors.New("denied")},
-	}
-	for name, files := range cases {
+	for _, name := range []string{"mkdir", "write", "lock"} {
+		files := oshosttest.Faulty{Fake: oshosttest.New(), Fail: oshosttest.FailOn(name)}
 		store, err := NewStore(files, "/state/runs")
 		if err != nil {
 			t.Fatalf("NewStore() error = %v", err)
@@ -310,13 +321,47 @@ func TestStoreReportsDiskFailures(t *testing.T) {
 	}
 	carried := exited(0)
 	carried.ID = "20261120T123005Z"
-	broken, _ := NewStore(brokenFiles{memFiles: newMemFiles(), statErr: errors.New("denied")}, "/state/runs")
+	denied := errors.New("denied")
+	broken, _ := NewStore(brokenFiles{Faulty: oshosttest.Faulty{Fake: oshosttest.New()}, statErr: denied}, "/state/runs")
 	if _, err := broken.Write(carried); err == nil || !strings.Contains(err.Error(), "denied") {
 		t.Errorf("Write(carried id) error = %v, want the failure reported", err)
 	}
-	store, _ := NewStore(brokenFiles{memFiles: newMemFiles(), readDirErr: errors.New("denied")}, "/state/runs")
-	if _, err := store.List(); err == nil || !strings.Contains(err.Error(), "denied") {
+	if _, _, err := broken.Reserve(started); !errors.Is(err, denied) {
+		t.Errorf("Reserve() error = %v, want the failure reported", err)
+	}
+	store, _ := NewStore(oshosttest.Faulty{Fake: oshosttest.New(), Fail: oshosttest.FailOn("readdir")}, "/state/runs")
+	if _, err := store.List(); !errors.Is(err, oshosttest.ErrInjected) {
 		t.Errorf("List() error = %v, want the failure reported", err)
+	}
+}
+
+func TestStoreCanPublishAReservationAfterADiskFailure(t *testing.T) {
+	for _, operation := range []string{"lock", "write", "rename"} {
+		t.Run(operation, func(t *testing.T) {
+			var fail bool
+			files := oshosttest.Faulty{Fake: oshosttest.New(), Fail: func(op, _ string) error {
+				if fail && op == operation {
+					return oshosttest.ErrInjected
+				}
+				return nil
+			}}
+			store, _ := NewStore(files, "/state/runs")
+			id, finish, err := store.Reserve(started)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fail = true
+			if err := finish(exited(0)); !errors.Is(err, oshosttest.ErrInjected) {
+				t.Fatalf("publish error = %v, want the disk failure", err)
+			}
+			if _, err := store.Read(id); !errors.Is(err, fs.ErrNotExist) {
+				t.Errorf("Read() after the failure = %v, want no record", err)
+			}
+			fail = false
+			if err := finish(exited(0)); err != nil {
+				t.Fatalf("retry publishing the same reservation: %v", err)
+			}
+		})
 	}
 }
 
