@@ -108,12 +108,23 @@ func (t Transport) Observe(ctx context.Context, request observe.Request) (observ
 
 	end := "HEAD"
 	if latest.raw != "" {
-		end = latest.raw
+		end = "refs/tags/" + latest.raw
 	}
 	return result, t.diff(git, source, state, state.Ref+".."+end)
 }
 
 type gitFunc func(args ...string) (process.Captured, error)
+
+func gitOutput(git gitFunc, args ...string) (string, error) {
+	result, err := git(args...)
+	if err != nil {
+		return "", err
+	}
+	if !result.Succeeded() {
+		return "", fmt.Errorf("git %s exited %d: %s", args[0], result.ExitCode, strings.TrimSpace(string(result.Stderr)))
+	}
+	return string(result.Stdout), nil
+}
 
 func (t Transport) diff(git gitFunc, source sources.Source, state *observe.Git, rng string) error {
 	paths := make([]string, 0, len(source.Watch))
@@ -125,7 +136,7 @@ func (t Transport) diff(git gitFunc, source sources.Source, state *observe.Git, 
 		suffix = append([]string{"--"}, paths...)
 	}
 
-	log, err := git(append([]string{"log", "--oneline", rng}, suffix...)...)
+	log, err := gitOutput(git, append([]string{"log", "--oneline", rng}, suffix...)...)
 	if err != nil {
 		return err
 	}
@@ -136,11 +147,15 @@ func (t Transport) diff(git gitFunc, source sources.Source, state *observe.Git, 
 	}
 	state.Commits = commits
 
-	names, err := git(append([]string{"diff", "--name-only", rng}, suffix...)...)
+	names, err := gitOutput(git, append([]string{"diff", "--name-only", "-z", rng}, suffix...)...)
 	if err != nil {
 		return err
 	}
-	state.ChangedFiles = lines(names)
+	for name := range strings.SplitSeq(names, "\x00") {
+		if name != "" {
+			state.ChangedFiles = append(state.ChangedFiles, name)
+		}
+	}
 	state.ReviewFeeds = reviewFeeds(source.Watch, state.ChangedFiles)
 	return nil
 }
@@ -170,25 +185,37 @@ type release struct {
 	version [3]int
 }
 
-// latestRelease returns the highest tag of the form v1.2.3 or 1.2.3, or the
-// zero release when the repository has none. A failing listing reads as none.
+// latestRelease returns the highest version tag that resolves to a commit.
 func (t Transport) latestRelease(git gitFunc) (release, error) {
-	tags, err := git("tag", "--list")
+	tags, err := gitOutput(git, "tag", "--list")
 	if err != nil {
 		return release{}, err
 	}
-	var best release
+	var candidates []release
 	for _, line := range lines(tags) {
 		match := releaseTag.FindStringSubmatch(line)
 		if match == nil {
 			continue
 		}
-		candidate := release{raw: line, version: [3]int{atoi(match[1]), atoi(match[2]), atoi(match[3])}}
-		if best.raw == "" || compare(candidate.version, best.version) > 0 {
-			best = candidate
+		candidates = append(candidates, release{raw: line, version: [3]int{atoi(match[1]), atoi(match[2]), atoi(match[3])}})
+	}
+	sort.SliceStable(candidates, func(i, j int) bool {
+		return compare(candidates[i].version, candidates[j].version) > 0
+	})
+	for _, candidate := range candidates {
+		result, err := git("rev-parse", "--verify", "--quiet", "refs/tags/"+candidate.raw+"^{commit}")
+		if err != nil {
+			return release{}, err
+		}
+		if result.Succeeded() {
+			return candidate, nil
+		}
+		if result.ExitCode != 1 {
+			return release{}, fmt.Errorf("verify Git tag %q: git rev-parse exited %d: %s",
+				candidate.raw, result.ExitCode, strings.TrimSpace(string(result.Stderr)))
 		}
 	}
-	return best, nil
+	return release{}, nil
 }
 
 func parseSemver(text string) ([3]int, bool) {
@@ -218,14 +245,9 @@ func atoi(digits string) int {
 	return n
 }
 
-// lines returns the trimmed, non-empty lines of the output of a successful
-// command, and none for a command that failed.
-func lines(result process.Captured) []string {
-	if !result.Succeeded() {
-		return nil
-	}
+func lines(output string) []string {
 	var out []string
-	for _, line := range strings.Split(string(result.Stdout), "\n") {
+	for line := range strings.SplitSeq(output, "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			out = append(out, line)
 		}

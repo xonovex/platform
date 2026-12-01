@@ -94,11 +94,13 @@ func TestBinaryReportsAMalformedBaseCatalog(t *testing.T) {
 func TestBinaryAuditsAGitCheckoutSource(t *testing.T) {
 	root := t.TempDir()
 	upstream := root + "/upstream"
+	const watched = "src/référence.go"
 	git(t, root, "init", "--quiet", "--initial-branch=main", "upstream")
-	write(t, root, "upstream/src/cli.go", "package cli\n")
+	git(t, upstream, "config", "core.quotePath", "true")
+	write(t, root, "upstream/"+watched, "package cli\n")
 	git(t, upstream, "add", ".")
 	git(t, upstream, "commit", "--quiet", "-m", "one")
-	write(t, root, "upstream/src/cli.go", "package cli // v2\n")
+	write(t, root, "upstream/"+watched, "package cli // v2\n")
 	git(t, upstream, "commit", "--quiet", "-am", "two")
 
 	out, err := exec.Command("git", "-C", upstream, "rev-parse", "--short=12", "HEAD~1").Output()
@@ -109,8 +111,25 @@ func TestBinaryAuditsAGitCheckoutSource(t *testing.T) {
 
 	write(t, root, "skill/references/cli.md", "# CLI\n")
 	write(t, root, "skill/sources.json", `{"version":1,"sources":[{"id":"up","kind":"git","title":"Upstream","checkout":"../upstream","commit":"`+pin+`","watch":[{"path":"src","feeds":["references/cli.md"]}],"reviewedAt":"2099-01-01","feeds":["references/cli.md"]}]}`)
-	got := run(t, root, "sources", "skill")
-	if got.code != 1 || !strings.Contains(got.stdout, "audit.git-file-changed") {
-		t.Fatalf("drift: %+v", got)
+	checkDrift := func(t *testing.T) {
+		t.Helper()
+		got := run(t, root, "sources", "skill", "--json")
+		if got.code != 1 || !strings.Contains(got.stdout, "audit.git-file-changed") ||
+			!strings.Contains(got.stdout, watched) || !strings.Contains(got.stdout, "review references/cli.md") {
+			t.Fatalf("drift: %+v", got)
+		}
 	}
+	t.Run("changed path and its feed", checkDrift)
+	t.Run("version tag that points to a blob", func(t *testing.T) {
+		git(t, upstream, "tag", "v2.0.0", "HEAD:"+watched)
+		checkDrift(t)
+	})
+	t.Run("failed Git comparison", func(t *testing.T) {
+		git(t, upstream, "update-ref", "-d", "refs/heads/main")
+		got := run(t, root, "sources", "skill")
+		if got.code != 1 || !strings.Contains(got.stdout, "audit.provider-error") ||
+			!strings.Contains(got.stdout, "git log exited") {
+			t.Fatalf("failed Git comparison: %+v", got)
+		}
+	})
 }
