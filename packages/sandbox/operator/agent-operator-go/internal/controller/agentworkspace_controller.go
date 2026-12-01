@@ -64,11 +64,8 @@ func (r *AgentWorkspaceReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	}
 
 	claims, status := workspaceClaims(workspace)
-	for _, claim := range claims {
-		if err := ensureClaim(ctx, r.deps.Store, claim); err != nil {
-			logger.Error(err, "failed to create workspace PVC", "pvc", claim.Name)
-			return ctrl.Result{}, err
-		}
+	if err := reconcileWorkspaceClaims(ctx, r.deps.Store, claims, workspace.Status.InitJobName == ""); err != nil {
+		return ctrl.Result{}, err
 	}
 	workspace.Status = status
 	if workspace.Status.Phase == "" {

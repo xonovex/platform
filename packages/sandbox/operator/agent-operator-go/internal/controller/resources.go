@@ -3,6 +3,8 @@ package controller
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 	"time"
 
 	batchv1 "k8s.io/api/batch/v1"
@@ -106,11 +108,64 @@ func ensureJob(ctx context.Context, store resourceStore, owner metav1.Object, ow
 	return false, nil
 }
 
-// ensureClaim creates a PersistentVolumeClaim; an existing claim of the same
-// name is the one an earlier reconcile created.
 func ensureClaim(ctx context.Context, store resourceStore, claim *corev1.PersistentVolumeClaim) error {
-	if err := store.CreatePersistentVolumeClaim(ctx, claim); err != nil && !apierrors.IsAlreadyExists(err) {
+	err := store.CreatePersistentVolumeClaim(ctx, claim)
+	if apierrors.IsAlreadyExists(err) {
+		return verifyClaim(ctx, store, claim)
+	}
+	if err != nil {
 		return fmt.Errorf("create PersistentVolumeClaim %q: %w", claim.Name, err)
+	}
+	return nil
+}
+
+func verifyClaim(ctx context.Context, store resourceStore, desired *corev1.PersistentVolumeClaim) error {
+	current, err := store.GetPersistentVolumeClaim(ctx, keyOf(desired))
+	if err != nil {
+		return fmt.Errorf("get PersistentVolumeClaim %q: %w", desired.Name, err)
+	}
+	owner := desired.OwnerReferences[0]
+	if !slices.ContainsFunc(current.OwnerReferences, func(ref metav1.OwnerReference) bool {
+		return ref.UID == owner.UID && ref.Name == owner.Name && ref.Kind == owner.Kind && ref.APIVersion == owner.APIVersion
+	}) || !current.DeletionTimestamp.IsZero() {
+		return fmt.Errorf("PersistentVolumeClaim %q is unavailable for %s UID %q", desired.Name, owner.Kind, owner.UID)
+	}
+	actualSize := current.Spec.Resources.Requests[corev1.ResourceStorage]
+	wantSize := desired.Spec.Resources.Requests[corev1.ResourceStorage]
+	if actualSize.Cmp(wantSize) < 0 ||
+		!slices.Equal(desired.Spec.AccessModes, current.Spec.AccessModes) ||
+		(desired.Spec.StorageClassName != nil && !equality.Semantic.DeepEqual(desired.Spec.StorageClassName, current.Spec.StorageClassName)) ||
+		(current.Spec.VolumeMode != nil && *current.Spec.VolumeMode != corev1.PersistentVolumeFilesystem) ||
+		desired.Labels["app.kubernetes.io/component"] != current.Labels["app.kubernetes.io/component"] {
+		return fmt.Errorf("PersistentVolumeClaim %q differs from the requested workspace storage", desired.Name)
+	}
+	return nil
+}
+
+func verifyWorkspaceClaims(ctx context.Context, store resourceStore, workspace *agentv1alpha1.AgentWorkspace) error {
+	claims, status := workspaceClaims(workspace)
+	if status.WorkspacePVC != workspace.Status.WorkspacePVC || !maps.Equal(status.SharedVolumePVCs, workspace.Status.SharedVolumePVCs) {
+		return fmt.Errorf("workspace %q has unrecorded storage claims", workspace.Name)
+	}
+	return reconcileWorkspaceClaims(ctx, store, claims, false)
+}
+
+func reconcileWorkspaceClaims(ctx context.Context, store resourceStore, claims []*corev1.PersistentVolumeClaim, create bool) error {
+	names := make(map[string]bool, len(claims))
+	for _, claim := range claims {
+		if names[claim.Name] {
+			return fmt.Errorf("workspace assigns PersistentVolumeClaim %q to multiple volumes", claim.Name)
+		}
+		names[claim.Name] = true
+	}
+	reconcile := verifyClaim
+	if create {
+		reconcile = ensureClaim
+	}
+	for _, claim := range claims {
+		if err := reconcile(ctx, store, claim); err != nil {
+			return err
+		}
 	}
 	return nil
 }

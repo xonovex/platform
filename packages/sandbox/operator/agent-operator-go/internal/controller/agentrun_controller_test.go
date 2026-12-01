@@ -12,12 +12,14 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 
 	agentv1alpha1 "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/api/v1alpha1"
 	isoshared "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/internal/isolation/shared"
+	wsshared "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/internal/workspace/shared"
 	"github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/test/testutil"
 )
 
@@ -214,7 +216,7 @@ func TestAgentRunReconcile_ResolutionFailureMarksRunFailed(t *testing.T) {
 			if test.workspace {
 				run.Spec.Workspace = nil
 				run.Spec.WorkspaceRef = "shared"
-				objects = append(objects, readyWorkspace)
+				objects = append(objects, readyWorkspace, wsshared.BuildWorkspacePVC(readyWorkspace.Status.WorkspacePVC, readyWorkspace))
 			}
 			h := newRunHarness(objects...)
 
@@ -402,19 +404,63 @@ func TestAgentRunReconcile_MountsAReadyWorkspace(t *testing.T) {
 		testutil.WithWorkspaceType(agentv1alpha1.WorkspaceTypeJujutsu),
 		testutil.WithWorkspacePhase(agentv1alpha1.AgentWorkspacePhaseReady))
 	workspace.Status.WorkspacePVC = "shared-ws"
-	h := newRunHarness(workspace, runnableAgentRun("attached", testutil.WithWorkspaceRef("shared")))
+	claim := wsshared.BuildWorkspacePVC(workspace.Status.WorkspacePVC, workspace)
+	defaultClass := "default"
+	claim.Spec.StorageClassName = &defaultClass
+	claim.Spec.Resources.Requests[corev1.ResourceStorage] = resource.MustParse("100Gi")
+	h := newRunHarness(workspace, claim, runnableAgentRun("attached", testutil.WithWorkspaceRef("shared")))
 
 	reconcileRun(t, h, "attached")
 
 	if pvc := getRun(t, h, "attached").Status.WorkspacePVC; pvc != "shared-ws" {
 		t.Errorf("workspace PVC = %q, want the workspace's %q", pvc, "shared-ws")
 	}
-	if h.store.ClaimCount() != 0 {
+	if h.store.ClaimCount() != 1 {
 		t.Error("a run on a shared workspace created its own PVC")
 	}
 	initContainers := getJob(t, h.store, "attached").Spec.Template.Spec.InitContainers
 	if len(initContainers) == 0 || initContainers[0].Name != "jj-worktree" {
 		t.Errorf("init containers = %v, want the jj worktree", initContainers)
+	}
+}
+
+func TestAgentRunReconcile_RejectsAWorkspaceWithAliasedClaims(t *testing.T) {
+	workspace := testutil.NewAgentWorkspace("default", "shared",
+		testutil.WithWorkspaceRepository("https://github.com/org/repo.git"),
+		testutil.WithWorkspacePhase(agentv1alpha1.AgentWorkspacePhaseReady),
+		testutil.WithSharedVolumes(agentv1alpha1.SharedVolumeSpec{Name: "ws", MountPath: "/cache", StorageSize: "1Gi"}))
+	workspace.Status.WorkspacePVC = "shared-ws"
+	workspace.Status.SharedVolumePVCs = map[string]string{"ws": "shared-ws"}
+	claim := wsshared.BuildWorkspacePVC(workspace.Status.WorkspacePVC, workspace)
+	h := newRunHarness(workspace, claim, runnableAgentRun("attached", testutil.WithWorkspaceRef("shared")))
+
+	if err := reconcileRunError(h, "attached"); err == nil || !strings.Contains(err.Error(), "multiple volumes") || h.store.JobCount() != 0 {
+		t.Fatalf("error = %v, Jobs = %d", err, h.store.JobCount())
+	}
+}
+
+func TestAgentRunReconcile_RejectsAnExistingClaimFromAPreviousRun(t *testing.T) {
+	for _, recorded := range []bool{false, true} {
+		run := runnableAgentRun("solo")
+		claim := standaloneVolume(run).claim
+		claim.OwnerReferences[0].UID = "previous-run"
+		if recorded {
+			run.Status.WorkspacePVC = claim.Name
+		}
+		h := newRunHarness(run, claim)
+		if err := reconcileRunError(h, run.Name); err == nil || !strings.Contains(err.Error(), "unavailable") || h.store.JobCount() != 0 {
+			t.Fatalf("recorded = %t, error = %v, Jobs = %d", recorded, err, h.store.JobCount())
+		}
+	}
+}
+
+func TestAgentRunReconcile_RejectsAClaimWithDifferentStorage(t *testing.T) {
+	run := runnableAgentRun("solo")
+	claim := standaloneVolume(run).claim
+	claim.Spec.AccessModes = []corev1.PersistentVolumeAccessMode{corev1.ReadWriteMany}
+	h := newRunHarness(run, claim)
+	if err := reconcileRunError(h, run.Name); err == nil || !strings.Contains(err.Error(), "differs from") || h.store.JobCount() != 0 {
+		t.Fatalf("error = %v, Jobs = %d", err, h.store.JobCount())
 	}
 }
 

@@ -43,6 +43,7 @@ type VCSResolver interface {
 type resourceStore interface {
 	GetJob(ctx context.Context, key types.NamespacedName) (*batchv1.Job, error)
 	GetNetworkPolicy(ctx context.Context, key types.NamespacedName) (*networkingv1.NetworkPolicy, error)
+	GetPersistentVolumeClaim(ctx context.Context, key types.NamespacedName) (*corev1.PersistentVolumeClaim, error)
 	CreatePersistentVolumeClaim(ctx context.Context, claim *corev1.PersistentVolumeClaim) error
 	CreateServiceAccount(ctx context.Context, account *corev1.ServiceAccount) error
 	CreateNetworkPolicy(ctx context.Context, policy *networkingv1.NetworkPolicy) error

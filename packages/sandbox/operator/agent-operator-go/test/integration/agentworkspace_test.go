@@ -20,7 +20,7 @@ func TestAgentWorkspace_CreatesPVCsAndTransitionsToPending(t *testing.T) {
 	ns := createNamespace(t, "ws-pending")
 	ws := testutil.NewAgentWorkspace(ns, "test-ws",
 		testutil.WithSharedVolumes(
-			agentv1alpha1.SharedVolumeSpec{Name: "claude-config", MountPath: "/home/agent/.claude", StorageSize: "1Gi"},
+			agentv1alpha1.SharedVolumeSpec{Name: "ws", MountPath: "/cache", StorageSize: "1Gi"},
 		),
 	)
 
@@ -44,17 +44,6 @@ func TestAgentWorkspace_CreatesPVCsAndTransitionsToPending(t *testing.T) {
 		t.Errorf("expected ReadWriteMany access mode, got %v", pvc.Spec.AccessModes)
 	}
 
-	// Check shared volume PVC exists
-	var sharedPVC corev1.PersistentVolumeClaim
-	sharedPVCKey := types.NamespacedName{Name: "test-ws-claude-config", Namespace: ns}
-	if err := k8sClient.Get(ctx, sharedPVCKey, &sharedPVC); err != nil {
-		t.Fatalf("shared volume PVC not created: %v", err)
-	}
-	if sharedPVC.OwnerReferences[0].Kind != "AgentWorkspace" {
-		t.Errorf("shared PVC owner kind = %q, want AgentWorkspace", sharedPVC.OwnerReferences[0].Kind)
-	}
-
-	// Verify status
 	var updated agentv1alpha1.AgentWorkspace
 	if err := k8sClient.Get(ctx, client.ObjectKeyFromObject(ws), &updated); err != nil {
 		t.Fatalf("failed to get AgentWorkspace: %v", err)
@@ -62,8 +51,16 @@ func TestAgentWorkspace_CreatesPVCsAndTransitionsToPending(t *testing.T) {
 	if updated.Status.WorkspacePVC != "test-ws-ws" {
 		t.Errorf("WorkspacePVC = %q, want test-ws-ws", updated.Status.WorkspacePVC)
 	}
-	if updated.Status.SharedVolumePVCs["claude-config"] != "test-ws-claude-config" {
-		t.Errorf("SharedVolumePVCs[claude-config] = %q, want test-ws-claude-config", updated.Status.SharedVolumePVCs["claude-config"])
+	sharedName := updated.Status.SharedVolumePVCs["ws"]
+	if sharedName == "" || sharedName == pvc.Name {
+		t.Fatalf("shared claim = %q, repository claim = %q, want separate claims", sharedName, pvc.Name)
+	}
+	var sharedPVC corev1.PersistentVolumeClaim
+	if err := k8sClient.Get(ctx, types.NamespacedName{Name: sharedName, Namespace: ns}, &sharedPVC); err != nil {
+		t.Fatalf("shared volume PVC not created: %v", err)
+	}
+	if sharedPVC.OwnerReferences[0].UID != updated.UID {
+		t.Errorf("shared PVC owner UID = %q, want %q", sharedPVC.OwnerReferences[0].UID, updated.UID)
 	}
 }
 

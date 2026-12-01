@@ -1,8 +1,9 @@
 package controller
 
 import (
+	"crypto/sha256"
 	"fmt"
-	"maps"
+	"strings"
 	"time"
 
 	batchv1 "k8s.io/api/batch/v1"
@@ -29,27 +30,25 @@ func workspacePVCName(workspace *agentv1alpha1.AgentWorkspace) string {
 	return workspace.Name + "-ws"
 }
 
-// workspaceClaims decides the PVCs a workspace still lacks: the workspace PVC
-// and one PVC per shared volume. It returns the claims to create and the status
-// that records them.
+// workspaceClaims preserves the PVC names already recorded by the workspace.
 func workspaceClaims(workspace *agentv1alpha1.AgentWorkspace) ([]*corev1.PersistentVolumeClaim, agentv1alpha1.AgentWorkspaceStatus) {
 	status := *workspace.Status.DeepCopy()
-	var claims []*corev1.PersistentVolumeClaim
 	if status.WorkspacePVC == "" {
-		claims = append(claims, wsshared.BuildWorkspacePVC(workspacePVCName(workspace), workspace))
 		status.WorkspacePVC = workspacePVCName(workspace)
 	}
-	status.SharedVolumePVCs = maps.Clone(status.SharedVolumePVCs)
+	claims := []*corev1.PersistentVolumeClaim{wsshared.BuildWorkspacePVC(status.WorkspacePVC, workspace)}
 	if status.SharedVolumePVCs == nil {
 		status.SharedVolumePVCs = map[string]string{}
 	}
 	for _, volume := range workspace.Spec.SharedVolumes {
-		if _, exists := status.SharedVolumePVCs[volume.Name]; exists {
-			continue
+		name := status.SharedVolumePVCs[volume.Name]
+		if name == "" {
+			digest := sha256.Sum256([]byte(workspace.Name + "\x00" + volume.Name))
+			prefix := strings.TrimRight(workspace.Name[:min(30, len(workspace.Name))], "-.")
+			name = fmt.Sprintf("%s-shared-%x", prefix, digest[:12])
+			status.SharedVolumePVCs[volume.Name] = name
 		}
-		name := fmt.Sprintf("%s-%s", workspace.Name, volume.Name)
 		claims = append(claims, wsshared.BuildSharedVolumePVC(name, workspace, volume))
-		status.SharedVolumePVCs[volume.Name] = name
 	}
 	return claims, status
 }

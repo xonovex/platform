@@ -52,6 +52,7 @@ func TestStore_ReadsEveryObjectKind(t *testing.T) {
 		&agentv1alpha1.AgentToolchain{ObjectMeta: meta("ns", "toolchain")},
 		&corev1.Secret{ObjectMeta: meta("ns", "secret")},
 		&batchv1.Job{ObjectMeta: meta("ns", "job")},
+		&corev1.PersistentVolumeClaim{ObjectMeta: meta("ns", "claim")},
 		&networkingv1.NetworkPolicy{ObjectMeta: meta("ns", "policy")},
 	)
 	ctx := context.Background()
@@ -63,6 +64,7 @@ func TestStore_ReadsEveryObjectKind(t *testing.T) {
 		"toolchain": func() (metav1.Object, error) { return store.GetAgentToolchain(ctx, key("ns", "toolchain")) },
 		"secret":    func() (metav1.Object, error) { return store.GetSecret(ctx, key("ns", "secret")) },
 		"job":       func() (metav1.Object, error) { return store.GetJob(ctx, key("ns", "job")) },
+		"claim":     func() (metav1.Object, error) { return store.GetPersistentVolumeClaim(ctx, key("ns", "claim")) },
 		"policy":    func() (metav1.Object, error) { return store.GetNetworkPolicy(ctx, key("ns", "policy")) },
 	}
 	for name, read := range reads {

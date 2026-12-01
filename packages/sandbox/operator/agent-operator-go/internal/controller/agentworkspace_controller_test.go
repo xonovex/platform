@@ -16,6 +16,7 @@ import (
 
 	agentv1alpha1 "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/api/v1alpha1"
 	isoshared "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/internal/isolation/shared"
+	wsshared "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/internal/workspace/shared"
 	"github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/test/testutil"
 )
 
@@ -112,15 +113,17 @@ func TestAgentWorkspaceReconcile_TakesTheInitDeadlineFromThePolicy(t *testing.T)
 
 func TestAgentWorkspaceReconcile_CreatesSharedVolumePVCs(t *testing.T) {
 	h := newWorkspaceHarness(sandboxedWorkspace(testutil.WithSharedVolumes(agentv1alpha1.SharedVolumeSpec{
-		Name: "cache", MountPath: "/cache", StorageSize: "1Gi",
+		Name: "ws", MountPath: "/cache", StorageSize: "1Gi",
 	})))
 
 	reconcileWorkspace(t, h)
 
-	if got := getWorkspace(t, h).Status.SharedVolumePVCs["cache"]; got != "repo-cache" {
-		t.Errorf("shared volume PVC = %q, want %q", got, "repo-cache")
+	status := getWorkspace(t, h).Status
+	name := status.SharedVolumePVCs["ws"]
+	if name == "" || name == status.WorkspacePVC || h.store.ClaimCount() != 2 {
+		t.Fatalf("expected separate claims, got %+v", status)
 	}
-	if _, err := h.store.GetPersistentVolumeClaim(context.Background(), runKey("repo-cache")); err != nil {
+	if _, err := h.store.GetPersistentVolumeClaim(context.Background(), runKey(name)); err != nil {
 		t.Errorf("shared volume PVC was not created: %v", err)
 	}
 }
@@ -193,7 +196,7 @@ func TestAgentWorkspaceReconcile_FailsWhenItsRecordedInitJobIsGone(t *testing.T)
 	workspace := sandboxedWorkspace(testutil.WithWorkspacePhase(agentv1alpha1.AgentWorkspacePhaseInitializing))
 	workspace.Status.WorkspacePVC = "repo-ws"
 	workspace.Status.InitJobName = "repo-init"
-	h := newWorkspaceHarness(workspace)
+	h := newWorkspaceHarness(workspace, wsshared.BuildWorkspacePVC(workspace.Status.WorkspacePVC, workspace))
 
 	result := reconcileWorkspace(t, h)
 
@@ -329,7 +332,7 @@ func TestWorkspaceClaims_LeavesTheStoredStatusUnchanged(t *testing.T) {
 		t.Errorf("stored status = %+v, want it untouched", workspace.Status)
 	}
 	names := []string{claims[0].Name, claims[1].Name}
-	if !slices.Equal(names, []string{"repo-ws", "repo-cache"}) || status.SharedVolumePVCs["cache"] != "repo-cache" {
+	if !slices.Equal(names, []string{"repo-ws", status.SharedVolumePVCs["cache"]}) || !strings.HasPrefix(names[1], "repo-shared-") {
 		t.Errorf("claims = %v, status = %+v", names, status)
 	}
 }

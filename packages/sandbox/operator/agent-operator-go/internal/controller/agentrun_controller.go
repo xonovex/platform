@@ -92,7 +92,7 @@ func (r *AgentRunReconciler) reconcileStandalone(ctx context.Context, run *agent
 	}
 
 	volume := standaloneVolume(run)
-	if volume.claim != nil {
+	if run.Status.WorkspacePVC == "" {
 		if err := ensureClaim(ctx, r.deps.Store, volume.claim); err != nil {
 			return ctrl.Result{}, err
 		}
@@ -100,6 +100,8 @@ func (r *AgentRunReconciler) reconcileStandalone(ctx context.Context, run *agent
 		if _, err := r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseInitializing, ""); err != nil {
 			return ctrl.Result{}, err
 		}
+	} else if err := verifyClaim(ctx, r.deps.Store, volume.claim); err != nil {
+		return ctrl.Result{}, err
 	}
 	return r.reconcileExecution(ctx, run, execution, volume)
 }
@@ -123,6 +125,9 @@ func (r *AgentRunReconciler) reconcileWithWorkspace(ctx context.Context, run *ag
 	if workspace.Status.Phase != agentv1alpha1.AgentWorkspacePhaseReady {
 		logger.Info("workspace not ready, requeuing", "workspace", workspace.Name, "phase", workspace.Status.Phase)
 		return ctrl.Result{RequeueAfter: pendingRequeue}, nil
+	}
+	if err := verifyWorkspaceClaims(ctx, r.deps.Store, workspace); err != nil {
+		return ctrl.Result{}, err
 	}
 	if run.Status.WorkspacePVC == "" {
 		run.Status.WorkspacePVC = workspace.Status.WorkspacePVC

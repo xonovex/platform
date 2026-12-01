@@ -74,8 +74,7 @@ func planExecution(run *agentv1alpha1.AgentRun, harness *agentv1alpha1.AgentHarn
 }
 
 // runVolume is the workspace volume of a run and the workspace type that
-// selects its VCS leaf. claim is the PVC to create, or nil when the run already
-// records one or mounts a shared workspace.
+// selects its VCS leaf. claim describes the PVC of a standalone run.
 type runVolume struct {
 	pvcName       string
 	workspaceType agentv1alpha1.WorkspaceType
@@ -100,9 +99,10 @@ func standaloneVolume(run *agentv1alpha1.AgentRun) runVolume {
 			storageSize = spec.StorageSize
 		}
 	}
-	if run.Status.WorkspacePVC == "" {
-		volume.claim = wsshared.BuildPVC(volume.pvcName, run.Namespace, storageClass, storageSize, run)
+	if run.Status.WorkspacePVC != "" {
+		volume.pvcName = run.Status.WorkspacePVC
 	}
+	volume.claim = wsshared.BuildPVC(volume.pvcName, run.Namespace, storageClass, storageSize, run)
 	return volume
 }
 

@@ -117,6 +117,11 @@ func (s Store) ListJobPods(ctx context.Context, namespace, jobName string) ([]co
 	return list.Items, nil
 }
 
+// GetPersistentVolumeClaim reads the current claim before the controller mounts it.
+func (s Store) GetPersistentVolumeClaim(ctx context.Context, key types.NamespacedName) (*corev1.PersistentVolumeClaim, error) {
+	return get[corev1.PersistentVolumeClaim](ctx, s.apiReader, key)
+}
+
 // CreatePersistentVolumeClaim creates a PersistentVolumeClaim.
 func (s Store) CreatePersistentVolumeClaim(ctx context.Context, claim *corev1.PersistentVolumeClaim) error {
 	return s.client.Create(ctx, claim)

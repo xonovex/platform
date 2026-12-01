@@ -172,12 +172,12 @@ func TestStandaloneVolume_DefaultsToAGitWorkspaceOfTenGigabytes(t *testing.T) {
 	}
 }
 
-func TestStandaloneVolume_CreatesNoClaimOnceRecorded(t *testing.T) {
+func TestStandaloneVolume_UsesTheRecordedClaimName(t *testing.T) {
 	run := runnableAgentRun("solo")
-	run.Status.WorkspacePVC = "solo-workspace"
+	run.Status.WorkspacePVC = "recorded-workspace"
 
-	if volume := standaloneVolume(run); volume.claim != nil {
-		t.Errorf("claim = %v, want none once the run records its PVC", volume.claim.Name)
+	if volume := standaloneVolume(run); volume.claim.Name != "recorded-workspace" || volume.pvcName != volume.claim.Name {
+		t.Errorf("volume = %+v, want the recorded claim name", volume)
 	}
 }
 
