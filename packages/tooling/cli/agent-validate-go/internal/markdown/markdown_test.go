@@ -40,10 +40,10 @@ func TestMaskBlanksFencesAndSpans(t *testing.T) {
 	}
 }
 
-func TestMaskLeavesUnterminatedFenceAndSpan(t *testing.T) {
+func TestLinksIgnoreAnUnterminatedFence(t *testing.T) {
 	text := "```\n[a](b)\n`open\n[c](d)\n"
-	if got := markdown.Links(text); len(got) != 2 {
-		t.Fatalf("an unterminated fence and span mask nothing: %+v", got)
+	if got := markdown.Links(text); len(got) != 0 {
+		t.Fatalf("links in an unterminated fence: %+v", got)
 	}
 }
 
@@ -96,6 +96,31 @@ func TestLinksWithTitleAndImage(t *testing.T) {
 	file, fragment := markdown.Split("a.md#x")
 	if file != "a.md" || fragment != "x" {
 		t.Fatal("Split cuts at the first hash")
+	}
+}
+
+func TestLinksResolveDestinationsAndReportTheirUseSites(t *testing.T) {
+	source := "# Links\r\n\r\n[full][target]\r\n[target][]\r\n[target]\r\n![image][target]\r\n" +
+		"[](<another file.md#setup>)\r\n[escaped](file\\(x\\)&amp;y.md)\r\n[empty]()\r\n\r\n" +
+		"[target]: <one file.md> \"title\"\r\n\r\n<!-- [hidden](ignored.md) -->\r\n"
+	want := []markdown.Link{
+		{Target: "one file.md", Line: 3},
+		{Target: "one file.md", Line: 4},
+		{Target: "one file.md", Line: 5},
+		{Target: "one file.md", Line: 6},
+		{Target: "another file.md#setup", Line: 7},
+		{Target: "file(x)&y.md", Line: 8},
+	}
+	if got := markdown.Links(source); !reflect.DeepEqual(got, want) {
+		t.Fatalf("links = %+v, want %+v", got, want)
+	}
+}
+
+func TestLinksInsideFootnotesKeepTheirSourceLine(t *testing.T) {
+	source := "See the note.[^note]\n\n[^note]: Citation [source](notes.md).\n"
+	want := []markdown.Link{{Target: "notes.md", Line: 3}}
+	if got := markdown.Links(source); !reflect.DeepEqual(got, want) {
+		t.Fatalf("links = %+v, want %+v", got, want)
 	}
 }
 

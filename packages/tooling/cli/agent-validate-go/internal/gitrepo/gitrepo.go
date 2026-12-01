@@ -19,25 +19,25 @@ type Repository struct {
 
 // TrackedFiles lists the committed files, as slash paths relative to Dir.
 func (r Repository) TrackedFiles() ([]string, error) {
-	return r.lines("ls-files")
+	return r.paths("ls-files", "-z")
 }
 
 // IgnoredPaths lists what git ignores. A directory that is ignored as a whole
 // ends in a slash and is not listed file by file.
 func (r Repository) IgnoredPaths() ([]string, error) {
-	return r.lines("ls-files", "--others", "--ignored", "--exclude-standard", "--directory")
+	return r.paths("ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory")
 }
 
-func (r Repository) lines(args ...string) ([]string, error) {
+func (r Repository) paths(args ...string) ([]string, error) {
 	out, err := r.Run(r.Dir, args...)
 	if err != nil {
 		return nil, fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
 	}
-	var lines []string
-	for _, line := range strings.Split(out, "\n") {
-		if line = strings.TrimRight(line, "\r"); line != "" {
-			lines = append(lines, line)
+	var paths []string
+	for file := range strings.SplitSeq(out, "\x00") {
+		if file != "" {
+			paths = append(paths, file)
 		}
 	}
-	return lines, nil
+	return paths, nil
 }

@@ -150,17 +150,32 @@ func TestProjectFileCapsAndSkips(t *testing.T) {
 func TestTheIgnoreRulesOfGitKeepFilesOutOfTheChecks(t *testing.T) {
 	root := t.TempDir()
 	git(t, root, "init", "--quiet")
-	write(t, root, ".gitignore", "results/\n*.log.md\n")
+	git(t, root, "config", "core.quotePath", "true")
+	write(t, root, ".gitignore", "results/\nrépertoire/\n*.log.md\n")
 	write(t, root, "results/run.json", `{"text": "A dash \u2014 here."}`)
+	write(t, root, "répertoire/run.md", "A dash \u2014 here.\n")
 	write(t, root, "docs/notes.log.md", "A dash \u2014 here.\n")
+	write(t, root, "docs/référence.log.md", "A dash \u2014 here.\n")
 	write(t, root, "docs/a.md", "A plain line.\n")
 	if res := run(t, root, "text"); res.code != 0 {
 		t.Fatalf("an ignored file is checked: exit %d\n%s%s", res.code, res.stdout, res.stderr)
 	}
 	write(t, root, "docs/b.md", "A dash \u2014 here.\n")
 	res := run(t, root, "text")
-	if res.code != 1 || !strings.Contains(res.stdout, "docs/b.md") || strings.Contains(res.stdout, "results/") || strings.Contains(res.stdout, "notes.log.md") {
+	if res.code != 1 || !strings.Contains(res.stdout, "docs/b.md") || strings.Contains(res.stdout, "results/") ||
+		strings.Contains(res.stdout, "répertoire/") || strings.Contains(res.stdout, ".log.md") {
 		t.Fatalf("an untracked file that git does not ignore is checked: exit %d\n%s%s", res.code, res.stdout, res.stderr)
+	}
+}
+
+func TestLinksCheckReferenceStyleAndAngleBracketDestinations(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "links.md", "# Links\n\n[missing][ref]\n\n[ref]: gone.md\n\n[inline](<missing file.md>)\n\n[working](<one file.md#target>)\n")
+	write(t, root, "one file.md", "# Target\n")
+	res := run(t, root, "links")
+	if res.code != 1 || strings.Count(res.stdout, "links.missing-target") != 2 ||
+		!strings.Contains(res.stdout, "links.md:3:") || !strings.Contains(res.stdout, "links.md:7:") {
+		t.Fatalf("links: exit %d\n%s%s", res.code, res.stdout, res.stderr)
 	}
 }
 

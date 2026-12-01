@@ -7,6 +7,12 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
 )
 
 // Lines splits text on every common newline and omits a terminal empty line.
@@ -176,8 +182,6 @@ func ProseWords(text string) int {
 	return len(strings.Fields(wordFence.ReplaceAllString(text, "")))
 }
 
-var linkPattern = regexp.MustCompile(`\[[^\]]*\]\(([^)\s]+)(?:\s[^)]*)?\)`)
-
 // Link is a Markdown link or image outside code.
 type Link struct {
 	Target string
@@ -185,12 +189,28 @@ type Link struct {
 }
 
 // Links returns the links of a text, outside fenced blocks and code spans.
-func Links(text string) []Link {
-	masked := Mask(text, false)
+func Links(source string) []Link {
+	source = strings.ReplaceAll(strings.ReplaceAll(source, "\r\n", "\n"), "\r", "\n")
+	parser := goldmark.New(goldmark.WithExtensions(extension.GFM, extension.Footnote)).Parser()
+	document := parser.Parse(text.NewReader([]byte(source)))
 	var links []Link
-	for _, m := range linkPattern.FindAllStringSubmatchIndex(masked, -1) {
-		links = append(links, Link{Target: masked[m[2]:m[3]], Line: LineOf(masked, m[0])})
-	}
+	_ = ast.Walk(document, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		var destination []byte
+		switch n := node.(type) {
+		case *ast.Link:
+			destination = n.Destination
+		case *ast.Image:
+			destination = n.Destination
+		}
+		if len(destination) > 0 {
+			target := util.ResolveEntityNames(util.ResolveNumericReferences(util.UnescapePunctuations(destination)))
+			links = append(links, Link{Target: string(target), Line: LineOf(source, node.Pos())})
+		}
+		return ast.WalkContinue, nil
+	})
 	return links
 }
 

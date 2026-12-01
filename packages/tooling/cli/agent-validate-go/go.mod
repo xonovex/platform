@@ -8,6 +8,7 @@ require (
 	github.com/xonovex/platform/packages/library/shared-config-go v0.0.0-00010101000000-000000000000
 	github.com/xonovex/platform/packages/library/shared-contract-go v0.0.0-00010101000000-000000000000
 	github.com/xonovex/platform/packages/library/shared-core-go v0.0.0-00010101000000-000000000000
+	github.com/yuin/goldmark v1.8.7
 	gopkg.in/yaml.v3 v3.0.1
 )
 

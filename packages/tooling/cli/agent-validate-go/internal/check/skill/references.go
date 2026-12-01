@@ -115,7 +115,7 @@ func checkReferenceFileLinks(ctx check.Context, report *check.Reporter, dir stri
 			if target == "" || hasScheme(link.Target) || markdown.Placeholder(link.Target) {
 				continue
 			}
-			if !ctx.Tree.IsFile(path.Join(root, target)) {
+			if !ctx.Tree.IsFile(path.Join(root, markdown.DecodePath(target))) {
 				report.Fail("skill.reference-link-broken", r.path, link.Line, "reference links: broken link in references/%s to %s", r.name, link.Target)
 			}
 		}

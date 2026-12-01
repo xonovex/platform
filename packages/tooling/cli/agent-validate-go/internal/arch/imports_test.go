@@ -58,6 +58,7 @@ var core = map[string][]string{
 // library and the contract, with the modules each may use.
 var thirdParty = map[string][]string{
 	"internal/document":        {"gopkg.in/yaml.v3"},
+	"internal/markdown":        {"github.com/yuin/goldmark"},
 	"internal/check/kit":       {"gopkg.in/yaml.v3"},
 	"internal/check/workspace": {"gopkg.in/yaml.v3"},
 	// The plugin checks read the manifest and the marketplace paths of each

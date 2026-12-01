@@ -13,20 +13,21 @@ func TestRepository(t *testing.T) {
 	var calls [][]string
 	run := func(dir string, args ...string) (string, error) {
 		calls = append(calls, append([]string{dir}, args...))
-		return "a.go\r\n\nb/c.go\n", nil
+		return "a\r\n go\x00répertoire/\x00b/c.go\x00", nil
 	}
 	repo := gitrepo.Repository{Dir: "/repo", Run: run}
 	tracked, err := repo.TrackedFiles()
-	if err != nil || !reflect.DeepEqual(tracked, []string{"a.go", "b/c.go"}) {
+	wantPaths := []string{"a\r\n go", "répertoire/", "b/c.go"}
+	if err != nil || !reflect.DeepEqual(tracked, wantPaths) {
 		t.Fatalf("tracked = %v err = %v", tracked, err)
 	}
 	ignored, err := repo.IgnoredPaths()
-	if err != nil || len(ignored) != 2 {
+	if err != nil || !reflect.DeepEqual(ignored, wantPaths) {
 		t.Fatalf("ignored = %v err = %v", ignored, err)
 	}
 	want := [][]string{
-		{"/repo", "ls-files"},
-		{"/repo", "ls-files", "--others", "--ignored", "--exclude-standard", "--directory"},
+		{"/repo", "ls-files", "-z"},
+		{"/repo", "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"},
 	}
 	if !reflect.DeepEqual(calls, want) {
 		t.Fatalf("calls = %v", calls)
