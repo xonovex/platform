@@ -47,7 +47,7 @@ type Run struct {
 	Samples      []Sample
 }
 
-// Collect pools complete runs of the same protocol, profile and inputs, so that
+// Collect pools distinct complete runs of the same protocol, profile and inputs, so that
 // several invocations within the runs cap make one sample of each case.
 func Collect(results ...model.Results) (Run, error) {
 	if len(results) == 0 {
@@ -56,6 +56,7 @@ func Collect(results ...model.Results) (Run, error) {
 	first := results[0]
 	out := Run{Protocol: first.Protocol, Profile: first.Profile, InputsDigest: first.InputsDigest}
 	index := map[string]int{}
+	seenRuns := make(map[string]struct{}, len(results))
 	for _, r := range results {
 		if r.Status != model.Complete {
 			return Run{}, fmt.Errorf("run %s is %s: only a complete run is recorded or compared", r.RunID, r.Status)
@@ -63,6 +64,10 @@ func Collect(results ...model.Results) (Run, error) {
 		if r.Protocol != first.Protocol || r.Profile != first.Profile || r.InputsDigest != first.InputsDigest {
 			return Run{}, fmt.Errorf("run %s and run %s differ in protocol, profile or inputs: only runs of the same inputs pool", first.RunID, r.RunID)
 		}
+		if _, seen := seenRuns[r.RunID]; seen {
+			return Run{}, fmt.Errorf("duplicate run ID %q: each run can be counted only once", r.RunID)
+		}
+		seenRuns[r.RunID] = struct{}{}
 		for _, c := range r.Cases {
 			if !UnderTest(c.Condition) {
 				continue

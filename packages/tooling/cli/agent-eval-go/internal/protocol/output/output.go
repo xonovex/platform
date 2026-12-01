@@ -72,6 +72,7 @@ func (Protocol) Plan(in protocol.Input) (protocol.Plan, error) {
 		calls := 1
 		if protocol.HasKind(c.Expect, model.KindLLM) {
 			calls = 2
+			plan.JudgeHarness = spec.Harness
 		}
 		plan.Inputs = append(plan.Inputs, c.ID, c.Text, string(c.Gate), fmt.Sprint(c.Expect), fmt.Sprint(c.Fixtures))
 		for _, arm := range arms(s) {

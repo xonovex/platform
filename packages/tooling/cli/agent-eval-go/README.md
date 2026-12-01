@@ -40,7 +40,7 @@ npm install -g @xonovex/agent-eval-go
 | `--max-model-runs N`, `--max-cost-usd USD` | Budget of one invocation, including retries. The eval section sets the default, with a fallback of 24 attempts and 2 US dollars. Spend uses reported usage and harness support for per-attempt caps |
 | `--run-budget-usd USD` | Spend one trigger, generation or agent run may reach, at most 1 US dollar; by default 0.05 for a trigger run, 0.10 for a generation run and 0.25 for an agent run. The judge keeps 0.10 |
 | `--batch-size N` | Most units to run in one invocation |
-| `--resume` | Uses the latest run with the same inputs, including the effective timeout, sandbox and harness settings, and processes its remaining cases |
+| `--resume` | Uses the latest run with the same inputs, including the effective timeout, sandbox and harness settings for generation and judging, and processes its remaining cases |
 | `--dry-run` | Plans the work and runs no model |
 | `--plugin-dir DIR` | Plugin package, or directory of plugins, to search for skills (repeatable) |
 | `--results-dir DIR` | Checkpoints and cost history, `.agent-eval/results` by default |
@@ -52,7 +52,7 @@ npm install -g @xonovex/agent-eval-go
 
 The exit status is 0 on a pass or on a complete run with `--with-skill-only`, 1 on a fail, 2 when the input is invalid or an infrastructure fault voided the run, and 3 when a budget stop or interruption leaves work to resume. On SIGINT or SIGTERM, the runner saves completed cases and reported usage before exiting.
 
-Checkpoints from versions that did not record the sandbox and harness settings remain readable. Start a fresh run to establish a checkpoint that can be resumed.
+Checkpoints from versions that omitted sandbox or harness settings remain readable. This includes output evaluations that used a separate judge harness before its settings were tracked. Start a fresh run to establish a checkpoint that can be resumed.
 
 ### Baselines
 
@@ -60,7 +60,7 @@ Checkpoints from versions that did not record the sandbox and harness settings r
 
 The comparison pools the trials of every case in both the baseline and the run. With p1 the pooled pass rate of the run and p0 that of the baseline, it takes the one-sided 95 percent lower bound of p1 - p0 from the Newcombe hybrid score interval (Newcombe 1998, method 10) with Wilson intervals at z = 1.6448536. The run regresses when that bound is at or below minus the tolerance of the baseline (`--tolerance` of `record`, 0.1 by default), when a baseline case is missing from the run, or when the two share no trial. A case of the run that the baseline lacks is listed and not pooled. The report shows the pooled counts of both sides, the difference, the bound, the tolerance, the share of runs that loaded the skill, the cases whose pass rate changed, and the missing and added cases; the per-case changes inform and do not decide.
 
-A small sample cannot show that a run is not worse: with every trial passed on both sides, the bound is -z²/(n + z²), so it stays above -0.1 only from 25 trials a side. The runs cap is 3. To pool several invocations, run each one with the same settings and omit `--resume` to create a separate results file. Pass every results file to `record` or `compare`. The files of one side must share the protocol, the profile and the inputs digest. A baseline without trial counts does not match the schema; record it again.
+A small sample cannot show that a run is not worse: with every trial passed on both sides, the bound is -z²/(n + z²), so it stays above -0.1 only from 25 trials a side. The runs cap is 3. To pool several invocations, run each one with the same settings and omit `--resume` to create a separate results file. Pass every results file to `record` or `compare`. The files on each side must share the protocol, profile and inputs digest and have distinct run IDs. Record baselines again if they lack trial counts.
 
 ## Configuration
 

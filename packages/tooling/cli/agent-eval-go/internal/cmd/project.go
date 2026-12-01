@@ -98,7 +98,7 @@ func (d Dependencies) loadHarnesses(r configRequest) (agents.Catalog, error) {
 	return base.Apply(d.Validator, overrides...)
 }
 
-func executionInputs(sandbox model.Sandbox, catalog agents.Catalog, harness string, protocol model.Protocol) ([]byte, error) {
+func executionInputs(sandbox model.Sandbox, catalog agents.Catalog, harness, judgeHarness string, protocol model.Protocol) ([]byte, error) {
 	if sandbox.Unconfined() {
 		sandbox = model.Sandbox{}
 	}
@@ -106,6 +106,8 @@ func executionInputs(sandbox model.Sandbox, catalog agents.Catalog, harness stri
 	if protocol == model.Orchestration {
 		// The flow document can select a different harness for each agent.
 		names = catalog.Types()
+	} else if judgeHarness != "" && judgeHarness != harness {
+		names = append(names, types.AgentType(judgeHarness))
 	}
 	harnesses := make([]*types.AgentConfig, 0, len(names))
 	for _, name := range names {

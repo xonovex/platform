@@ -172,7 +172,7 @@ func runProtocol(c *cobra.Command, deps Dependencies, spec protocolSpec, o *opti
 	if err != nil {
 		return err
 	}
-	execution, err := executionInputs(project.Sandbox, facts, resolved.Harness, spec.name)
+	execution, err := executionInputs(project.Sandbox, facts, resolved.Harness, plan.JudgeHarness, spec.name)
 	if err != nil {
 		return err
 	}

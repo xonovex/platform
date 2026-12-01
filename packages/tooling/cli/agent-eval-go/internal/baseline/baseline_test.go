@@ -44,6 +44,7 @@ func TestCollectPoolsTheArmUnderTestOfSeveralRuns(t *testing.T) {
 		model.CaseResult{ID: "a", Condition: model.Present, Runs: 3, Trials: trials(6, 6), LoadedRuns: count(2)},
 		model.CaseResult{ID: "b", Condition: model.Present, Runs: 3, Trials: trials(2, 3)},
 	)
+	second.RunID = "second"
 	run := collect(t, first, second)
 	if run.Protocol != model.Output || run.Profile != "p" || run.InputsDigest != digest || len(run.Samples) != 2 {
 		t.Fatalf("the arm without the skill is left out: %+v", run)

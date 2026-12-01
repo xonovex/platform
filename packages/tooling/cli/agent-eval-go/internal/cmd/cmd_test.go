@@ -186,6 +186,19 @@ func TestBaselinePoolsSeveralRunsOfTheSameInputs(t *testing.T) {
 	if _, err := f.run("baseline", "compare", files[0], files[0]); err == nil || !strings.Contains(err.Error(), "named twice") {
 		t.Fatalf("%v", err)
 	}
+	data, err := f.fs.ReadFile(files[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	const copiedResults = "/w/copied-results.json"
+	if err := f.fs.WriteFile(copiedResults, data); err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"record", "compare"} {
+		if _, err := f.run("baseline", action, files[0], copiedResults); err == nil || !strings.Contains(err.Error(), "duplicate run ID") {
+			t.Errorf("baseline %s: %v", action, err)
+		}
+	}
 	other := checkpoints(t, f, 1, "--threshold", "0.9")
 	if _, err := f.run("baseline", "compare", files[0], other[0]); err == nil || !strings.Contains(err.Error(), "same inputs") {
 		t.Fatalf("%v", err)
@@ -368,6 +381,36 @@ func TestResumeMatchesSandboxAndHarnessSettings(t *testing.T) {
 	overridden := resume("--sandbox", "bwrap")
 	if overridden.InputsDigest == isolated.InputsDigest || overridden.RunID == isolated.RunID || len(f.exec.Calls()) != 6 {
 		t.Fatal("changing the harness binary did not start a fresh run")
+	}
+}
+
+func TestOutputResumeMatchesTheJudgeHarnessSettings(t *testing.T) {
+	files := baseFiles()
+	files["/w/plugins/core/skills/alpha/eval-output.json"] = `{"version":1,"skill":"alpha","judge":{"harness":"codex"},"cases":[{"id":"one","prompt":"evaluate","gate":"required","expect":[{"kind":"llm","criterion":"is good"}]}]}`
+	exec := &protocoltest.Exec{Respond: func(r harness.Request) (harness.Observation, error) {
+		if r.Role == harness.RoleJudge {
+			return harness.Observation{Structured: `{"assertion_results":[{"text":"is good","passed":true,"evidence":"e"}]}`}, nil
+		}
+		return harness.Observation{Text: "answer", TargetInvoked: r.WithSkill}, nil
+	}}
+	f := newFixture(t, files, exec)
+	resume := func() model.Results {
+		t.Helper()
+		if code, err := f.run("output", "alpha", "--runs", "1", "--with-skill-only", "--resume", "--format", "json"); err != nil || code != 0 {
+			t.Fatalf("%d %v\n%s", code, err, f.out)
+		}
+		return resultReport(t, f.out.Bytes())
+	}
+
+	first := resume()
+	if same := resume(); same.RunID != first.RunID || len(exec.Calls()) != 2 {
+		t.Fatal("unchanged judge settings did not reuse the completed run")
+	}
+	files["/home/u/.config/agentic/harnesses.d/codex.json"] = `{"binary":"/opt/codex"}`
+	f.deps.ConfigFiles = approved(files)
+	changed := resume()
+	if changed.InputsDigest == first.InputsDigest || changed.RunID == first.RunID || len(exec.Calls()) != 4 {
+		t.Fatal("changing the judge harness binary did not start a fresh run")
 	}
 }
 
