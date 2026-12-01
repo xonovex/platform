@@ -25,7 +25,7 @@ func ResolveToolchain(ctx context.Context, reader ToolchainReader, namespace, to
 
 	toolchain, err := reader.GetAgentToolchain(ctx, types.NamespacedName{Name: toolchainRef, Namespace: namespace})
 	if err != nil {
-		return nil, err
+		return nil, &ReferenceReadError{Reference: "toolchain " + toolchainRef, Err: err}
 	}
 
 	return &toolchain.Spec, nil

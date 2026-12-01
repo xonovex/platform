@@ -115,6 +115,35 @@ func TestStore_ConfirmsAnAgentWorkspaceCacheMissWithTheAPI(t *testing.T) {
 	}
 }
 
+func TestStore_ConfirmsExecutionReferenceCacheMissesWithTheAPI(t *testing.T) {
+	_, cache := newStore(nil)
+	_, api := newStore(nil,
+		&agentv1alpha1.AgentProvider{ObjectMeta: meta("ns", "ref")},
+		&agentv1alpha1.AgentHarness{ObjectMeta: meta("ns", "ref")},
+		&agentv1alpha1.AgentToolchain{ObjectMeta: meta("ns", "ref")},
+		&corev1.Secret{ObjectMeta: meta("ns", "ref")},
+	)
+	store := NewStore(cache, api)
+	ctx := t.Context()
+	reads := map[string]func(types.NamespacedName) (metav1.Object, error){
+		"provider":  func(k types.NamespacedName) (metav1.Object, error) { return store.GetAgentProvider(ctx, k) },
+		"harness":   func(k types.NamespacedName) (metav1.Object, error) { return store.GetAgentHarness(ctx, k) },
+		"toolchain": func(k types.NamespacedName) (metav1.Object, error) { return store.GetAgentToolchain(ctx, k) },
+		"secret":    func(k types.NamespacedName) (metav1.Object, error) { return store.GetSecret(ctx, k) },
+	}
+	for name, read := range reads {
+		t.Run(name, func(t *testing.T) {
+			got, err := read(key("ns", "ref"))
+			if err != nil || got.GetName() != "ref" {
+				t.Fatalf("read = (%v, %v), want the reference from the API", got, err)
+			}
+			if _, err := read(key("ns", "absent")); !apierrors.IsNotFound(err) {
+				t.Errorf("absent reference error = %v, want NotFound", err)
+			}
+		})
+	}
+}
+
 func TestStore_SetsJobTTLOnTheObservedVersion(t *testing.T) {
 	jobKey := key("ns", "job")
 	store, _ := newStore(nil, &batchv1.Job{ObjectMeta: meta(jobKey.Namespace, jobKey.Name)})

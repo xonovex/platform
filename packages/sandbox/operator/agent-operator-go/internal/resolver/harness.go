@@ -24,5 +24,9 @@ func ResolveHarness(ctx context.Context, reader HarnessReader, namespace, harnes
 		return nil, nil
 	}
 
-	return reader.GetAgentHarness(ctx, types.NamespacedName{Name: harnessRef, Namespace: namespace})
+	harness, err := reader.GetAgentHarness(ctx, types.NamespacedName{Name: harnessRef, Namespace: namespace})
+	if err != nil {
+		return nil, &ReferenceReadError{Reference: "harness " + harnessRef, Err: err}
+	}
+	return harness, nil
 }

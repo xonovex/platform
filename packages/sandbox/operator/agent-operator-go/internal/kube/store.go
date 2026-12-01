@@ -44,48 +44,48 @@ func get[T any, P object[T]](ctx context.Context, c client.Reader, key types.Nam
 	return &value, nil
 }
 
+// getWithAPIFallback confirms absence before the controller fails a run on a missing object.
+func getWithAPIFallback[T any, P object[T]](ctx context.Context, s Store, key types.NamespacedName) (*T, error) {
+	value, err := get[T, P](ctx, s.client, key)
+	if apierrors.IsNotFound(err) {
+		return get[T, P](ctx, s.apiReader, key)
+	}
+	return value, err
+}
+
 // GetAgentRun reads an AgentRun.
 func (s Store) GetAgentRun(ctx context.Context, key types.NamespacedName) (*agentv1alpha1.AgentRun, error) {
 	return get[agentv1alpha1.AgentRun](ctx, s.client, key)
 }
 
-// GetAgentWorkspace confirms a cache miss before a run fails for a missing workspace.
+// GetAgentWorkspace reads an AgentWorkspace.
 func (s Store) GetAgentWorkspace(ctx context.Context, key types.NamespacedName) (*agentv1alpha1.AgentWorkspace, error) {
-	workspace, err := get[agentv1alpha1.AgentWorkspace](ctx, s.client, key)
-	if apierrors.IsNotFound(err) {
-		return get[agentv1alpha1.AgentWorkspace](ctx, s.apiReader, key)
-	}
-	return workspace, err
+	return getWithAPIFallback[agentv1alpha1.AgentWorkspace](ctx, s, key)
 }
 
 // GetAgentProvider reads an AgentProvider.
 func (s Store) GetAgentProvider(ctx context.Context, key types.NamespacedName) (*agentv1alpha1.AgentProvider, error) {
-	return get[agentv1alpha1.AgentProvider](ctx, s.client, key)
+	return getWithAPIFallback[agentv1alpha1.AgentProvider](ctx, s, key)
 }
 
 // GetAgentHarness reads an AgentHarness.
 func (s Store) GetAgentHarness(ctx context.Context, key types.NamespacedName) (*agentv1alpha1.AgentHarness, error) {
-	return get[agentv1alpha1.AgentHarness](ctx, s.client, key)
+	return getWithAPIFallback[agentv1alpha1.AgentHarness](ctx, s, key)
 }
 
 // GetAgentToolchain reads an AgentToolchain.
 func (s Store) GetAgentToolchain(ctx context.Context, key types.NamespacedName) (*agentv1alpha1.AgentToolchain, error) {
-	return get[agentv1alpha1.AgentToolchain](ctx, s.client, key)
+	return getWithAPIFallback[agentv1alpha1.AgentToolchain](ctx, s, key)
 }
 
 // GetSecret reads a Secret.
 func (s Store) GetSecret(ctx context.Context, key types.NamespacedName) (*corev1.Secret, error) {
-	return get[corev1.Secret](ctx, s.client, key)
+	return getWithAPIFallback[corev1.Secret](ctx, s, key)
 }
 
-// GetJob confirms a cache miss against the API so a reconciler can distinguish
-// a missing Job from one the informer has yet to see.
+// GetJob reads a Job.
 func (s Store) GetJob(ctx context.Context, key types.NamespacedName) (*batchv1.Job, error) {
-	job, err := get[batchv1.Job](ctx, s.client, key)
-	if apierrors.IsNotFound(err) {
-		return get[batchv1.Job](ctx, s.apiReader, key)
-	}
-	return job, err
+	return getWithAPIFallback[batchv1.Job](ctx, s, key)
 }
 
 // GetNetworkPolicy reads a NetworkPolicy.

@@ -2,7 +2,10 @@ package resolver
 
 import (
 	"context"
+	"strings"
 	"testing"
+
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 
 	agentv1alpha1 "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/api/v1alpha1"
 	"github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/test/testutil"
@@ -69,8 +72,8 @@ func TestResolveHarness_PropagatesAMissingReference(t *testing.T) {
 
 	harness, err := ResolveHarness(context.Background(), c, "default", "absent", nil)
 
-	if err == nil {
-		t.Fatal("ResolveHarness() must return an error for an absent reference")
+	if !apierrors.IsNotFound(err) || !strings.Contains(err.Error(), "read harness absent") {
+		t.Fatalf("ResolveHarness() error = %v, want NotFound with the reference name", err)
 	}
 	if harness != nil {
 		t.Errorf("ResolveHarness() = %v, want nil alongside the error", harness)

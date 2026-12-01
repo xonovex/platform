@@ -516,6 +516,48 @@ func TestAgentRunReconcile_RetriesAWorkspaceReadFailure(t *testing.T) {
 	}
 }
 
+func TestAgentRunReconcile_RetriesAProviderSecretReadFailure(t *testing.T) {
+	for _, shared := range []bool{false, true} {
+		name := "standalone"
+		if shared {
+			name = "shared"
+		}
+		t.Run(name, func(t *testing.T) {
+			run := runnableAgentRun("run")
+			run.Spec.Provider = &agentv1alpha1.ProviderSpec{
+				AuthSecretRef: &agentv1alpha1.SecretKeyRef{Name: "credential", Key: "token"},
+				AuthTokenEnv:  "ANTHROPIC_API_KEY",
+			}
+			secret := &corev1.Secret{
+				ObjectMeta: metav1.ObjectMeta{Name: "credential", Namespace: run.Namespace},
+				Data:       map[string][]byte{"token": []byte("fixture")},
+			}
+			objects := []any{run, secret}
+			if shared {
+				workspace := testutil.NewAgentWorkspace(run.Namespace, name, testutil.WithWorkspacePhase(agentv1alpha1.AgentWorkspacePhaseReady))
+				workspace.Status.WorkspacePVC = name + "-ws"
+				run.Spec.WorkspaceRef = workspace.Name
+				objects = append(objects, workspace, wsshared.BuildWorkspacePVC(workspace.Status.WorkspacePVC, workspace))
+			}
+			h := newRunHarness(objects...)
+			readErr := apierrors.NewServiceUnavailable("test Secret lookup")
+			h.store.Fail("GetSecret", readErr)
+
+			if err := reconcileRunError(h, run.Name); !errors.Is(err, readErr) {
+				t.Fatalf("reconcile error = %v, want the Secret read error", err)
+			}
+			if runFinished(getRun(t, h, run.Name)) || h.store.JobCount() != 0 {
+				t.Fatal("a temporary lookup failure finished the run or created a Job")
+			}
+			h.store.Fail("GetSecret", nil)
+			reconcileRun(t, h, run.Name)
+			if status := getRun(t, h, run.Name).Status; status.JobName == "" {
+				t.Fatalf("status after the Secret read recovered = %+v", status)
+			}
+		})
+	}
+}
+
 func TestAgentRunReconcile_FailsOnAnAbsentWorkspaceRef(t *testing.T) {
 	h := newRunHarness(runnableAgentRun("attached", testutil.WithWorkspaceRef("absent")))
 

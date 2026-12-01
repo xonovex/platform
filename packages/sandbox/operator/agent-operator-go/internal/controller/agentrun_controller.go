@@ -2,6 +2,7 @@ package controller
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 
@@ -100,8 +101,7 @@ func (r *AgentRunReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 func (r *AgentRunReconciler) reconcileStandalone(ctx context.Context, run *agentv1alpha1.AgentRun) (ctrl.Result, error) {
 	execution, err := r.resolveExecution(ctx, run)
 	if err != nil {
-		log.FromContext(ctx).Error(err, "failed to resolve execution inputs", "agentRun", run.Name)
-		return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed, err.Error())
+		return r.handleExecutionResolutionError(ctx, run, err)
 	}
 
 	volume := standaloneVolume(run)
@@ -159,8 +159,7 @@ func (r *AgentRunReconciler) reconcileWithWorkspace(ctx context.Context, run *ag
 
 	execution, err := r.resolveExecution(ctx, run)
 	if err != nil {
-		logger.Error(err, "failed to resolve execution inputs")
-		return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed, err.Error())
+		return r.handleExecutionResolutionError(ctx, run, err)
 	}
 	return r.reconcileExecution(ctx, run, execution, sharedWorkspaceVolume(run, workspace))
 }
@@ -176,6 +175,14 @@ func (r *AgentRunReconciler) observeWorkspaceStorage(ctx context.Context, run *a
 		return ctrl.Result{RequeueAfter: pendingRequeue}, nil
 	}
 	return ctrl.Result{}, claimErr
+}
+
+func (r *AgentRunReconciler) handleExecutionResolutionError(ctx context.Context, run *agentv1alpha1.AgentRun, err error) (ctrl.Result, error) {
+	if _, readFailed := errors.AsType[*resolver.ReferenceReadError](err); readFailed && !apierrors.IsNotFound(err) {
+		return ctrl.Result{}, err
+	}
+	log.FromContext(ctx).Error(err, "failed to resolve execution inputs", "agentRun", run.Name, "namespace", run.Namespace)
+	return r.setPhase(ctx, run, agentv1alpha1.AgentRunPhaseFailed, err.Error())
 }
 
 // resolveExecution reads the harness, provider and toolchain a run names and

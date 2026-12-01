@@ -16,6 +16,7 @@ import (
 	"github.com/xonovex/platform/packages/library/shared-agent-go/pkg/providers"
 	sharedtypes "github.com/xonovex/platform/packages/library/shared-agent-go/pkg/types"
 	agentv1alpha1 "github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/api/v1alpha1"
+	"github.com/xonovex/platform/packages/sandbox/operator/agent-operator-go/internal/resolver"
 )
 
 // Route is the model provider of a run and the Secret that holds its
@@ -57,7 +58,7 @@ func ResolveProvider(ctx context.Context, reader Reader, presets providers.Catal
 	}
 	provider, err := reader.GetAgentProvider(ctx, types.NamespacedName{Name: providerRef, Namespace: run.Namespace})
 	if err != nil {
-		return Route{}, fmt.Errorf("failed to get provider %s: %w", providerRef, err)
+		return Route{}, &resolver.ReferenceReadError{Reference: "provider " + providerRef, Err: err}
 	}
 	spec := provider.Spec
 	route, err := buildRoute(presets, providerFields{
@@ -170,7 +171,7 @@ func validateAuthToken(ctx context.Context, reader Reader, namespace string, rou
 func validateSecretKey(ctx context.Context, reader Reader, namespace string, ref *agentv1alpha1.SecretKeyRef) error {
 	secret, err := reader.GetSecret(ctx, types.NamespacedName{Name: ref.Name, Namespace: namespace})
 	if err != nil {
-		return fmt.Errorf("secret %s not found: %w", ref.Name, err)
+		return &resolver.ReferenceReadError{Reference: "Secret " + ref.Name, Err: err}
 	}
 
 	if _, ok := secret.Data[ref.Key]; !ok {

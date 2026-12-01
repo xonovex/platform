@@ -55,7 +55,7 @@ spec:
 
 The lifecycle moves from `Pending` to `Initializing` to `Running`, then ends as `Succeeded`, `Failed`, or `TimedOut`.
 
-The operator retries temporary workspace lookup errors and fails the run if the API confirms that its referenced workspace is absent. If the run's storage check fails, the `WorkspaceStorageReady` condition names the blocked claim and clears when the claims pass verification.
+The operator retries lookup errors for workspaces, harnesses, toolchains, providers, and provider Secrets. A confirmed missing reference or invalid execution configuration fails the run. If the run's storage check fails, the `WorkspaceStorageReady` condition names the blocked claim and clears when the claims pass verification.
 
 #### Submission boundary
 

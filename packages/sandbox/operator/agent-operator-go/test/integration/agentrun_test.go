@@ -342,7 +342,7 @@ func TestAdmissionRejectsAgentRunWithMissingProvider(t *testing.T) {
 
 	err := k8sClient.Create(ctx, run)
 
-	requireAdmissionRejection(t, err, `AgentProvider.agent.xonovex.com "nonexistent-provider" not found`)
+	requireAdmissionRejection(t, err, `agentproviders.agent.xonovex.com "nonexistent-provider" not found`)
 }
 
 func TestAgentRun_SkipsTerminalPhases(t *testing.T) {
