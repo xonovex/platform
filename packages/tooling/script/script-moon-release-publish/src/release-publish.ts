@@ -1,30 +1,22 @@
 import {join} from "node:path";
 import {parseCliArgs} from "@xonovex/script-moon-common/cli-args";
 import type {FileSystem} from "@xonovex/script-moon-common/file-system";
+import type {
+  MoonAffectedQuery,
+  MoonProject,
+} from "@xonovex/script-moon-common/moon-query";
+import type {MoonTargetRunner} from "@xonovex/script-moon-common/moon-run";
 import type {Output} from "@xonovex/script-moon-common/output";
 import {findWorkspaceRoot} from "@xonovex/script-moon-common/workspace";
-import {
-  manifestIdentity,
-  parseReleaseProjects,
-  parseTaskProjectIds,
-  selectReleaseTargets,
-} from "./selection.js";
+import {manifestIdentity, selectReleaseTargets} from "./selection.js";
 
 export interface ReleasePublishDependencies {
-  /** The output of `moon query tasks` for the task, affected since base. */
-  readonly queryAffectedTasks: (
+  readonly listAffectedProjects: (
     rootDir: string,
-    task: string,
-    base: string,
-  ) => string;
-  /** The output of `moon query projects`. */
-  readonly queryProjects: (rootDir: string) => string;
-  /** Runs the targets one at a time, affected from base to HEAD. */
-  readonly runTargets: (
-    rootDir: string,
-    base: string,
-    targets: readonly string[],
-  ) => void;
+    query: MoonAffectedQuery,
+  ) => readonly string[];
+  readonly listProjects: (rootDir: string) => readonly MoonProject[];
+  readonly runTargets: MoonTargetRunner;
   readonly fs: FileSystem;
   readonly output: Output;
 }
@@ -69,13 +61,15 @@ export const main = (
     args.values["dry-run"] === true ? "ci-publish-dry-run" : "ci-publish";
   const {fs, output} = dependencies;
   const rootDir = findWorkspaceRoot(startDirectory, fs);
+  const affected = {base, head: "HEAD"};
   const selection = selectReleaseTargets(
     task,
     base,
-    parseTaskProjectIds(
-      dependencies.queryAffectedTasks(rootDir, selectionTask, base),
-    ),
-    parseReleaseProjects(dependencies.queryProjects(rootDir)),
+    dependencies.listAffectedProjects(rootDir, {
+      task: selectionTask,
+      ...affected,
+    }),
+    dependencies.listProjects(rootDir),
   );
   output.stdout(`Release targets changed since ${base}:`);
   for (const {target, packageRoot} of selection) {
@@ -86,10 +80,12 @@ export const main = (
     );
     output.stdout(`  ${target} (${identity})`);
   }
-  dependencies.runTargets(
-    rootDir,
-    base,
-    selection.map(({target}) => target),
-  );
+  // One target at a time, so a release that fails stops the ones after it.
+  dependencies.runTargets(rootDir, {
+    targets: selection.map(({target}) => target),
+    affected,
+    concurrency: 1,
+    color: true,
+  });
   return 0;
 };

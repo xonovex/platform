@@ -1,6 +1,6 @@
 $schema: https://moonrepo.dev/schemas/v2/project.json
 language: typescript
-tags: [typescript-script, typescript-integration]
+tags: [typescript-script]
 dependsOn:
   - script-moon-common
 fileGroups:

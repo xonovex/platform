@@ -15,7 +15,7 @@ const detectManifest = (manifest: unknown): readonly string[] =>
   detectVersionChanges(
     ROOT,
     "commit",
-    [{id: "package", source: "package"}],
+    [{id: "package", source: "package", tags: []}],
     {readFile: () => void 0},
     memoryFileSystem({
       files: Object.fromEntries([manifestAt("package", manifest)]),
@@ -42,8 +42,8 @@ describe("detectVersionChanges", () => {
         ROOT,
         "commit",
         [
-          {id: "changed", source: "packages/changed"},
-          {id: "added", source: "packages/added"},
+          {id: "changed", source: "packages/changed", tags: []},
+          {id: "added", source: "packages/added", tags: []},
         ],
         git,
         fs,
@@ -58,7 +58,7 @@ describe("detectVersionChanges", () => {
       detectVersionChanges(
         ROOT,
         "commit",
-        [{id: "gone", source: "packages/gone"}],
+        [{id: "gone", source: "packages/gone", tags: []}],
         {readFile: () => JSON.stringify({name: "gone", version: "1.0.0"})},
         fs,
       ),
@@ -76,7 +76,7 @@ describe("detectVersionChanges", () => {
       detectVersionChanges(
         ROOT,
         "commit",
-        [{id: "same", source: "packages/same"}],
+        [{id: "same", source: "packages/same", tags: []}],
         {readFile: () => JSON.stringify({name: "same", version: "1.0.0"})},
         fs,
       ),
@@ -92,7 +92,7 @@ describe("detectVersionChanges", () => {
       detectVersionChanges(
         ROOT,
         "commit",
-        [{id: "package", source: "package"}],
+        [{id: "package", source: "package", tags: []}],
         {readFile: () => void 0},
         fs,
       ),
@@ -123,8 +123,8 @@ describe("detectVersionChanges", () => {
         ROOT,
         "commit",
         [
-          {id: "opened", source: "packages/opened"},
-          {id: "closed", source: "packages/closed"},
+          {id: "opened", source: "packages/opened", tags: []},
+          {id: "closed", source: "packages/closed", tags: []},
         ],
         {
           readFile: () =>

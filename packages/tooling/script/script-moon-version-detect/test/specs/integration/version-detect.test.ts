@@ -50,7 +50,9 @@ describe("version detect", () => {
 
     const code = main(["--ref", "HEAD"], join(root, "packages"), {
       openRepository: nodeGitRepository(resolveExecutable),
-      listProjects: () => [{id: "example", source: "packages/example"}],
+      listProjects: () => [
+        {id: "example", source: "packages/example", tags: []},
+      ],
       fs: nodeFileSystem,
       output,
     });

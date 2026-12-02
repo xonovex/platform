@@ -1,8 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {
   manifestIdentity,
-  parseReleaseProjects,
-  parseTaskProjectIds,
   selectReleaseTargets,
 } from "../../../src/selection.js";
 
@@ -37,52 +35,6 @@ describe("selectReleaseTargets", () => {
     expect(() =>
       selectReleaseTargets("ci-publish", "base", ["ghost"], projects),
     ).toThrow("Unknown release project ghost");
-  });
-});
-
-describe("parseTaskProjectIds", () => {
-  it("returns the project IDs of the task query", () => {
-    expect(
-      parseTaskProjectIds(
-        JSON.stringify({tasks: {cli: {"ci-publish": {}}}, options: {}}),
-      ),
-    ).toEqual(["cli"]);
-  });
-
-  it("fails on malformed JSON", () => {
-    expect(() => parseTaskProjectIds("{")).toThrow(
-      "invalid Moon task query output: malformed JSON",
-    );
-  });
-
-  it("fails on output without tasks", () => {
-    expect(() => parseTaskProjectIds("{}")).toThrow(
-      /^invalid Moon task query output: .*tasks/s,
-    );
-  });
-});
-
-describe("parseReleaseProjects", () => {
-  it("returns each project with its tags, and none when it has no tags", () => {
-    expect(
-      parseReleaseProjects(
-        JSON.stringify({
-          projects: [
-            {id: "a", source: "packages/a", config: {tags: ["npm"]}, extra: 1},
-            {id: "b", source: "packages/b", config: {}},
-          ],
-        }),
-      ),
-    ).toEqual([
-      {id: "a", source: "packages/a", tags: ["npm"]},
-      {id: "b", source: "packages/b", tags: []},
-    ]);
-  });
-
-  it("fails on a project without a source", () => {
-    expect(() =>
-      parseReleaseProjects(JSON.stringify({projects: [{id: "a", config: {}}]})),
-    ).toThrow(/^invalid Moon project query output: .*source/s);
   });
 });
 

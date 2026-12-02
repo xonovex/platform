@@ -9,17 +9,17 @@ import {
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {nodeFileSystem} from "@xonovex/script-moon-common/adapters/file-system-node";
+import {
+  queryMoonAffectedProjects,
+  queryMoonProjects,
+} from "@xonovex/script-moon-common/adapters/moon-query-node";
+import {runMoonTargets} from "@xonovex/script-moon-common/adapters/moon-run-node";
 import {memoryOutput} from "@xonovex/script-moon-common/adapters/output-memory";
 import {findExecutable} from "@xonovex/script-moon-common/executable";
 import {afterEach, beforeEach, describe, expect, it} from "vitest";
-import {
-  moonAffectedTasksQuery,
-  moonProjectsQuery,
-  moonTargetsRun,
-} from "../../../src/adapters/moon-node.js";
 import {main} from "../../../src/release-publish.js";
 
-// Drives main through the real disk adapter and the real moon adapters, with a
+// Drives main through the real disk and moon adapters of script-moon-common, with a
 // fake npx on the search path that answers the two queries and records each
 // call with its directory and its affected range.
 describe("release publish", () => {
@@ -66,13 +66,12 @@ describe("release publish", () => {
         {searchPath: bin, extensions: undefined, platform: process.platform},
         nodeFileSystem,
       );
-    const env = {PATH: bin};
     const output = memoryOutput();
 
     const code = main(["--base", "abc", "--dry-run"], join(root, "packages"), {
-      queryAffectedTasks: moonAffectedTasksQuery(resolveExecutable, env),
-      queryProjects: moonProjectsQuery(resolveExecutable, env),
-      runTargets: moonTargetsRun(resolveExecutable),
+      listAffectedProjects: queryMoonAffectedProjects(resolveExecutable),
+      listProjects: queryMoonProjects(resolveExecutable),
+      runTargets: runMoonTargets(resolveExecutable),
       fs: nodeFileSystem,
       output,
     });

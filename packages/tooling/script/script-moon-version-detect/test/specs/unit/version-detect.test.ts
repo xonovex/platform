@@ -19,7 +19,7 @@ const dependencies = (
     },
     readFile: () => JSON.stringify({name: "example", version: "1.0.0"}),
   }),
-  listProjects: () => [{id: "example", source: "packages/example"}],
+  listProjects: () => [{id: "example", source: "packages/example", tags: []}],
   output,
   fs: memoryFileSystem({
     directories: [`${ROOT}/.moon`],

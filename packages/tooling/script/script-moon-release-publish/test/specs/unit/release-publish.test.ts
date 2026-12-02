@@ -1,18 +1,14 @@
 import {memoryFileSystem} from "@xonovex/script-moon-common/adapters/file-system-memory";
 import {memoryOutput} from "@xonovex/script-moon-common/adapters/output-memory";
+import type {MoonAffectedQuery} from "@xonovex/script-moon-common/moon-query";
+import type {MoonRunRequest} from "@xonovex/script-moon-common/moon-run";
 import {describe, expect, it} from "vitest";
 import {main} from "../../../src/release-publish.js";
 
-const projectsText = JSON.stringify({
-  projects: [
-    {id: "cli", source: "packages/cli", config: {tags: ["npm"]}},
-    {
-      id: "cli-github",
-      source: "packages/cli-github",
-      config: {tags: ["github-release"]},
-    },
-  ],
-});
+const projects = [
+  {id: "cli", source: "packages/cli", tags: ["npm"]},
+  {id: "cli-github", source: "packages/cli-github", tags: ["github-release"]},
+];
 
 const setup = (affected: readonly string[]) => {
   const fs = memoryFileSystem({
@@ -33,22 +29,18 @@ const setup = (affected: readonly string[]) => {
     dependencies: {
       fs,
       output,
-      queryAffectedTasks: (rootDir: string, task: string, base: string) => {
-        calls.push(`query tasks ${rootDir} ${task} ${base}`);
-        return JSON.stringify({
-          tasks: Object.fromEntries(affected.map((id) => [id, {}])),
-        });
+      listAffectedProjects: (rootDir: string, query: MoonAffectedQuery) => {
+        calls.push(
+          `affected ${rootDir} ${query.task} ${query.base}..${query.head}`,
+        );
+        return affected;
       },
-      queryProjects: (rootDir: string) => {
-        calls.push(`query projects ${rootDir}`);
-        return projectsText;
+      listProjects: (rootDir: string) => {
+        calls.push(`projects ${rootDir}`);
+        return projects;
       },
-      runTargets: (
-        rootDir: string,
-        base: string,
-        targets: readonly string[],
-      ) => {
-        calls.push(`run ${rootDir} ${base} ${targets.join(" ")}`);
+      runTargets: (rootDir: string, request: MoonRunRequest) => {
+        calls.push(`run ${rootDir} ${JSON.stringify(request)}`);
       },
     },
   };
@@ -62,9 +54,9 @@ describe("moon-release-publish", () => {
 
     expect(code).toBe(0);
     expect(calls).toEqual([
-      "query tasks /repo ci-publish abc",
-      "query projects /repo",
-      "run /repo abc cli:ci-publish cli-github:ci-publish",
+      "affected /repo ci-publish abc..HEAD",
+      "projects /repo",
+      `run /repo ${JSON.stringify({targets: ["cli:ci-publish", "cli-github:ci-publish"], affected: {base: "abc", head: "HEAD"}, concurrency: 1, color: true})}`,
     ]);
     expect(output.stdoutLines()).toEqual([
       "Release targets changed since abc:",
@@ -79,9 +71,9 @@ describe("moon-release-publish", () => {
     main(["--base", "abc", "--dry-run"], "/repo", dependencies);
 
     expect(calls).toEqual([
-      "query tasks /repo ci-publish abc",
-      "query projects /repo",
-      "run /repo abc cli:ci-publish-dry-run",
+      "affected /repo ci-publish abc..HEAD",
+      "projects /repo",
+      `run /repo ${JSON.stringify({targets: ["cli:ci-publish-dry-run"], affected: {base: "abc", head: "HEAD"}, concurrency: 1, color: true})}`,
     ]);
   });
 

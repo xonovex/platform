@@ -59,18 +59,21 @@ export const memoryFileSystem = (tree: MemoryTree = {}): FileSystem => {
     for (const parent of parents(directory)) directories.add(parent);
   };
 
+  const readText = (path: string): string => {
+    const text = files.get(normalize(path));
+    if (text === undefined) {
+      throw new Error(`ENOENT: no such file or directory, open '${path}'`);
+    }
+    return text;
+  };
+
   return {
     isFile,
     isDirectory: (path) => directories.has(normalize(path)),
     isExecutableFile: (path) =>
       executables.has(normalize(path)) && isFile(path),
-    readText: (path) => {
-      const text = files.get(normalize(path));
-      if (text === undefined) {
-        throw new Error(`ENOENT: no such file or directory, open '${path}'`);
-      }
-      return text;
-    },
+    readText,
+    readBytes: (path) => new TextEncoder().encode(readText(path)),
     readDirectory: (path) => {
       const directory = normalize(path);
       if (!directories.has(directory)) {
@@ -86,6 +89,12 @@ export const memoryFileSystem = (tree: MemoryTree = {}): FileSystem => {
       return [...names].toSorted();
     },
     writeFile,
+    replaceFile: (path, text) => {
+      if (!directories.has(dirname(normalize(path)))) {
+        throw new Error(`ENOENT: no such file or directory, rename '${path}'`);
+      }
+      files.set(normalize(path), text);
+    },
     makeDirectory,
     copyDirectory: (source, target) => {
       const from = normalize(source);

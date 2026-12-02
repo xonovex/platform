@@ -106,4 +106,30 @@ describe("nodeFileSystem", () => {
       nodeFileSystem.readText(join(root, "target", "copy", "text.md")),
     ).toBe("text");
   });
+
+  it("reads the bytes of a file without decoding them", () => {
+    const file = join(root, "bytes.bin");
+    writeFileSync(file, Buffer.from([0xef, 0xbb, 0xbf, 0xff]));
+
+    expect([...nodeFileSystem.readBytes(file)]).toEqual([
+      0xef, 0xbb, 0xbf, 0xff,
+    ]);
+  });
+
+  it("replaces a file and leaves no temporary file", () => {
+    const file = join(root, "mirror.json");
+    writeFileSync(file, "old");
+
+    nodeFileSystem.replaceFile(file, "new");
+
+    expect(readFileSync(file, "utf8")).toBe("new");
+    expect(nodeFileSystem.readDirectory(root)).toEqual(["mirror.json"]);
+  });
+
+  it("fails to replace a file in an absent directory and leaves nothing", () => {
+    expect(() => {
+      nodeFileSystem.replaceFile(join(root, "missing", "a.txt"), "new");
+    }).toThrow();
+    expect(nodeFileSystem.readDirectory(root)).toEqual([]);
+  });
 });

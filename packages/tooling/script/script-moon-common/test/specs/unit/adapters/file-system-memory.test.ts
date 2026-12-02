@@ -121,4 +121,31 @@ describe("memoryFileSystem", () => {
       memoryFileSystem().copyDirectory("/missing", "/target");
     }).toThrow("ENOENT");
   });
+
+  it("reads the bytes of a file as UTF-8", () => {
+    const fs = memoryFileSystem({files: {"/a.txt": "\u00E9"}});
+
+    expect([...fs.readBytes("/a.txt")]).toEqual([0xc3, 0xa9]);
+  });
+
+  it("throws when reading the bytes of an absent file", () => {
+    expect(() => memoryFileSystem().readBytes("/missing")).toThrow("ENOENT");
+  });
+
+  it("replaces the text of a file in an existing directory", () => {
+    const fs = memoryFileSystem({files: {"/dir/a.txt": "old"}});
+
+    fs.replaceFile("/dir/a.txt", "new");
+
+    expect(fs.readText("/dir/a.txt")).toBe("new");
+  });
+
+  it("throws when replacing a file in an absent directory", () => {
+    const fs = memoryFileSystem();
+
+    expect(() => {
+      fs.replaceFile("/missing/a.txt", "new");
+    }).toThrow("ENOENT");
+    expect(fs.isFile("/missing/a.txt")).toBe(false);
+  });
 });

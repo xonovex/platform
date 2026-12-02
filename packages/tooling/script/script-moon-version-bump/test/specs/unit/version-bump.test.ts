@@ -67,6 +67,7 @@ const dependencies = (
     paths.map((path) => ({
       id: basename(dirname(path)),
       source: relative(ROOT, dirname(path)),
+      tags: [],
     })),
   applyChanges: (changes: readonly FileChange[]) => {
     for (const change of changes) fs.writeFile(change.path, change.content);

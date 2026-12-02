@@ -1,24 +1,5 @@
+import type {MoonProject} from "@xonovex/script-moon-common/moon-query";
 import {z} from "zod";
-
-const TasksQuerySchema = z.object({
-  tasks: z.record(z.string().min(1), z.unknown()),
-});
-
-const ProjectsQuerySchema = z.object({
-  projects: z.array(
-    z.looseObject({
-      id: z.string().min(1),
-      source: z.string().min(1),
-      config: z.looseObject({tags: z.array(z.string()).optional()}),
-    }),
-  ),
-});
-
-export interface ReleaseProject {
-  readonly id: string;
-  readonly source: string;
-  readonly tags: readonly string[];
-}
 
 export interface ReleaseTarget {
   /** The Moon target to run, `<project>:<task>`. */
@@ -27,47 +8,13 @@ export interface ReleaseTarget {
   readonly packageRoot: string;
 }
 
-const parseJson = (text: string, what: string): unknown => {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch (error) {
-    throw new Error(`invalid ${what}: malformed JSON`, {cause: error});
-  }
-};
-
-const parseWith = <T>(schema: z.ZodType<T>, text: string, what: string): T => {
-  const result = schema.safeParse(parseJson(text, what));
-  if (!result.success) {
-    throw new Error(`invalid ${what}: ${z.prettifyError(result.error)}`);
-  }
-  return result.data;
-};
-
-/** The IDs of the projects in the output of `moon query tasks`. */
-export const parseTaskProjectIds = (text: string): readonly string[] =>
-  Object.keys(
-    parseWith(TasksQuerySchema, text, "Moon task query output").tasks,
-  );
-
-/** The projects in the output of `moon query projects`, with their tags. */
-export const parseReleaseProjects = (text: string): readonly ReleaseProject[] =>
-  parseWith(
-    ProjectsQuerySchema,
-    text,
-    "Moon project query output",
-  ).projects.map(({id, source, config}) => ({
-    id,
-    source,
-    tags: config.tags ?? [],
-  }));
-
 // A github-release project publishes the binaries of the package whose source
 // its own source extends with -github, so that package names the release.
 export const selectReleaseTargets = (
   task: string,
   base: string,
   projectIds: readonly string[],
-  projects: readonly ReleaseProject[],
+  projects: readonly MoonProject[],
 ): readonly ReleaseTarget[] => {
   if (projectIds.length === 0) {
     throw new Error(
@@ -94,7 +41,13 @@ const ManifestSchema = z.looseObject({
 
 /** The `name@version` that the package.json at path declares. */
 export const manifestIdentity = (text: string, path: string): string => {
-  const result = ManifestSchema.safeParse(parseJson(text, path));
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`invalid ${path}: malformed JSON`, {cause: error});
+  }
+  const result = ManifestSchema.safeParse(value);
   if (!result.success) {
     throw new Error(`${path} must declare a name and a version`);
   }

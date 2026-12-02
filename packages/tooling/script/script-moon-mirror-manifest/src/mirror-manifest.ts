@@ -1,3 +1,5 @@
+import type {FileSystem} from "@xonovex/script-moon-common/file-system";
+import type {Input} from "@xonovex/script-moon-common/input";
 import type {Output} from "@xonovex/script-moon-common/output";
 import {
   checkManifest,
@@ -7,23 +9,25 @@ import {
   type Checked,
 } from "./manifest.js";
 
-/** Where a manifest is read from and written to. */
-export interface ManifestStore {
-  /** The bytes of the file, or undefined when it cannot be read. */
-  readonly read: (path: string) => Uint8Array | undefined;
-  /** Replaces the file in one step, so a reader never sees half of it. */
-  readonly replace: (path: string, text: string) => void;
-}
-
 export interface MirrorManifestDependencies {
-  readonly store: ManifestStore;
-  /** The rows to write, one `mirror<TAB>source<TAB>sha256` line each. */
-  readonly readInput: () => string;
+  readonly fs: FileSystem;
+  /** The rows that write reads, one `mirror<TAB>source<TAB>sha256` line each. */
+  readonly input: Input;
   readonly output: Output;
 }
 
 const USAGE =
   "usage: moon-mirror-manifest check <manifest> | list <manifest> | write <manifest> <commit>";
+
+// The bytes of the file, or undefined when it cannot be read, which the
+// caller reports as a problem of the manifest.
+const readBytes = (fs: FileSystem, path: string): Uint8Array | undefined => {
+  try {
+    return fs.readBytes(path);
+  } catch {
+    return undefined;
+  }
+};
 
 const report = (output: Output, problems: readonly string[]): number => {
   for (const problem of problems) output.stderr(`mirror.json: ${problem}`);
@@ -41,7 +45,7 @@ const read = (
   path: string,
   use: (decoded: {raw: string; value: unknown}) => Checked<readonly string[]>,
 ): number => {
-  const decoded = decodeManifest(dependencies.store.read(path), path);
+  const decoded = decodeManifest(readBytes(dependencies.fs, path), path);
   if (decoded.problems !== undefined) {
     return report(dependencies.output, decoded.problems);
   }
@@ -59,14 +63,14 @@ const write = (
   path: string,
   commit: string,
 ): number => {
-  const {store, output} = dependencies;
-  const result = manifestText(commit, dependencies.readInput());
+  const {fs, output} = dependencies;
+  const result = manifestText(commit, dependencies.input.readAll());
   if (result.problems !== undefined) return report(output, result.problems);
-  if (sameBytes(store.read(path), new TextEncoder().encode(result.value))) {
+  if (sameBytes(readBytes(fs, path), new TextEncoder().encode(result.value))) {
     return 0;
   }
   try {
-    store.replace(path, result.value);
+    fs.replaceFile(path, result.value);
   } catch {
     return report(output, [`cannot write ${path}`]);
   }
