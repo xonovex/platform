@@ -54,6 +54,14 @@ agent-validate --strict
 agent-audit sources packages/runtime/plugin
 ```
 
+Or install them with Nix on Linux, or on macOS on arm64. The flake of this repository builds each command from source as the package `agent-validate`, `agent-audit`, `agent-eval`, `agent-launch` or `agent-track`:
+
+```bash
+nix profile install github:xonovex/platform#agent-validate github:xonovex/platform#agent-audit github:xonovex/platform#agent-eval
+```
+
+A flake that takes this repository as an input reads the same packages from `packages.<system>`.
+
 `agent-eval` calls a model, so it runs only when you start it and spends the budget you pass.
 
 ### Agent Kubernetes Operator

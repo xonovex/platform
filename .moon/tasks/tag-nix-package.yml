@@ -1,0 +1,22 @@
+$schema: https://moonrepo.dev/schemas/v2/tasks.json
+# A Go tool that the flake publishes as a Nix package under the project ID
+# without its -go suffix. The check builds that package, so a go.sum change
+# without its vendorHash in nix/cli-tools.json fails here.
+tasks:
+  nix-package-check:
+    script: |
+      set -euo pipefail
+      name="${MOON_PROJECT_ID%-go}"
+      if ! nix build --no-link --print-build-logs "$workspaceRoot#$name"; then
+        echo "The Nix package $name does not build. After a go.sum change, run: npx moon run :nix-vendor-hash-update -- $name" >&2
+        exit 1
+      fi
+    inputs:
+      - "**/*"
+      - /packages/library/*-go/**/*
+      - /packages/asset/asset-brand/**/*
+    outputs: []
+    options:
+      cache: true
+inheritedBy:
+  tag: nix-package

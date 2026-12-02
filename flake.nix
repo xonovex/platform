@@ -63,10 +63,14 @@
           agentEnvTest = (agentTestEnv system).devShell;
         });
 
-      packages = forLinux (system: {
-        # Smoke: mkAgentImage.nix builds a streamLayeredImage from the closure.
-        agentImageTest = (agentTestEnv system).image;
-      });
+      # The Go command-line tools, for `nix run`, `nix profile install` and
+      # flakes that take this repository as an input.
+      packages = forAllSystems (system:
+        import ./nix/cli-tools.nix { pkgs = nixpkgs.legacyPackages.${system}; }
+        // lib.optionalAttrs (builtins.elem system linuxSystems) {
+          # Smoke: mkAgentImage.nix builds a streamLayeredImage from the closure.
+          agentImageTest = (agentTestEnv system).image;
+        });
 
       checks = forLinux (system:
         let pkgs = nixpkgs.legacyPackages.${system};

@@ -10,5 +10,6 @@ Release each CLI and its platform binaries together, and resolve execution envir
 - Keep model ids, provider routes and container images in data the user supplies, never in code.
 - Declare each isolator's egress transport as data, and never let a credential store reveal a secret.
 - List every file a Go binary embeds as an input of each platform `go-build` task, and make a launcher's `npm-publish` wait for its platform packages.
+- Publish each CLI as a Nix package of the root flake too: list it in `nix/cli-tools.json`, tag it `nix-package`, and after a change to its `go.sum` run `npx moon run :nix-vendor-hash-update -- <tool>` to refresh its `vendorHash`, or its `nix-package-check` fails.
 - Give every unit test a shared-core-go `pkg/oshost/oshosttest.Fake` host with its own home directory and environment: only shared-core-go `pkg/oshost` touches the machine, so a test never binds the agent configuration of the developer who runs it, and `forbidigo` fails a test that reads the host home directly.
 - Give every integration test its own home, config, data and state directories, so it never reads or writes the developer's state.

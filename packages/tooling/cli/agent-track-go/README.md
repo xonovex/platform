@@ -10,6 +10,12 @@ Install the command globally from npm. The package selects the binary for the pl
 npm install -g @xonovex/agent-track-go
 ```
 
+Or install it with Nix on Linux, or on macOS on arm64. The flake of this repository builds it from source:
+
+```bash
+nix profile install github:xonovex/platform#agent-track
+```
+
 ## Commands
 
 Each command takes one bundle, or a family directory that holds `roadmap.md`, and reads it together with the findings of that roadmap against its member bundles.

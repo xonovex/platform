@@ -6,6 +6,7 @@ tags:
   - typescript-launcher
   - npm
   - cli
+  - nix-package
 dependsOn:
   - shared-cli-go
   - shared-config-go
@@ -132,6 +133,7 @@ tasks:
       - coverage
       - format-check
       - npm-check
+      - nix-package-check
     options:
       cache: false
       mergeDeps: replace

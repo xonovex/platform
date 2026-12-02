@@ -1,0 +1,27 @@
+{
+  "agent-audit": {
+    "directory": "packages/tooling/cli/agent-audit-go",
+    "versionPackage": "internal/cmd",
+    "vendorHash": "sha256-MxKaIAN+7VKn/6L0Xxjz2sHv5DX800twT0yesRVsk54="
+  },
+  "agent-eval": {
+    "directory": "packages/tooling/cli/agent-eval-go",
+    "versionPackage": "internal/cmd",
+    "vendorHash": "sha256-BEnluYMz/CZFzEvb8UBYDVcNMytrreR14zopFjRVI0U="
+  },
+  "agent-launch": {
+    "directory": "packages/tooling/cli/agent-launch-go",
+    "versionPackage": "internal/cmd",
+    "vendorHash": "sha256-v4ioY+RdrGtjeI5EcpgW0MCJ56MgStGNhde8hn4HMEM="
+  },
+  "agent-track": {
+    "directory": "packages/tooling/cli/agent-track-go",
+    "versionPackage": "internal/cmd",
+    "vendorHash": "sha256-v2hAZfZ0sW0Dp4qpVz/gIKQknTW252eEjQiwt9bD714="
+  },
+  "agent-validate": {
+    "directory": "packages/tooling/cli/agent-validate-go",
+    "versionPackage": "main",
+    "vendorHash": "sha256-bSDQY1NxLpC+pYEpN1qYZTTeQF33kS527ioQmjPExTc="
+  }
+}
