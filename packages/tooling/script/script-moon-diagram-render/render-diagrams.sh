@@ -51,7 +51,7 @@ for family in Inter 'Space Grotesk'; do
 done
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-style="$script_dir/../../packages/asset/asset-brand/diagrams/style.gvpr"
+style="$script_dir/../../../asset/asset-brand/diagrams/style.gvpr"
 
 shopt -s nullglob
 sources=("$directory"/*.dot)

@@ -8,24 +8,24 @@ tasks:
     deps:
       - ^:go-build
   build:
-    script: bash "$workspaceRoot/.moon/scripts/build-release-archives.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets"
+    script: bash "$workspaceRoot/packages/tooling/script/script-moon-github-release/build-release-archives.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets"
     deps:
       - go-build-platforms
     inputs:
-      - /.moon/scripts/build-release-archives.sh
+      - /packages/tooling/script/script-moon-github-release/build-release-archives.sh
     outputs:
       - release-assets/
     options:
       cache: true
   github-publish:
-    script: bash "$workspaceRoot/.moon/scripts/github-release.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets"
+    script: bash "$workspaceRoot/packages/tooling/script/script-moon-github-release/github-release.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets"
     deps:
       - build
     options:
       cache: false
       runInCI: true
   github-check:
-    script: bash "$workspaceRoot/.moon/scripts/github-release.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets" --dry-run
+    script: bash "$workspaceRoot/packages/tooling/script/script-moon-github-release/github-release.sh" "${MOON_PROJECT_ROOT%-github}" "$projectRoot/release-assets" --dry-run
     deps:
       - build
     options:

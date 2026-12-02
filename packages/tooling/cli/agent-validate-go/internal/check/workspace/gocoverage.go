@@ -8,7 +8,7 @@ import (
 )
 
 // goCoverageTask is the task whose environment holds the coverage floors that
-// .moon/scripts/check-go-package-coverage.sh enforces.
+// check-go-package-coverage.sh of script-moon-go-coverage enforces.
 const goCoverageTask = "go-test-coverage"
 
 const (

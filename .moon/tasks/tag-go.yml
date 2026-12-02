@@ -48,14 +48,14 @@ tasks:
   # the floor or the exemption of every package it builds. Neither has a default,
   # so a project that declares no floor fails.
   go-test-coverage:
-    script: bash "$workspaceRoot/.moon/scripts/check-go-package-coverage.sh"
+    script: bash "$workspaceRoot/packages/tooling/script/script-moon-go-coverage/check-go-package-coverage.sh"
     deps:
       - ^:go-build
     inputs:
       - "@globs(sources)"
       - "@globs(tests)"
-      - /.moon/scripts/check-go-package-coverage.sh
-      - /.moon/scripts/strip-generated-coverage.sh
+      - /packages/tooling/script/script-moon-go-coverage/check-go-package-coverage.sh
+      - /packages/tooling/script/script-moon-go-coverage/strip-generated-coverage.sh
     outputs:
       - coverage.out
     options:

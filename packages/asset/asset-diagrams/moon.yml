@@ -13,13 +13,13 @@ tasks:
     # render changed, so Moon keeps no copy of them in its cache.
     command:
       - bash
-      - $workspaceRoot/.moon/scripts/render-diagrams.sh
+      - $workspaceRoot/packages/tooling/script/script-moon-diagram-render/render-diagrams.sh
       - "."
       - png
     inputs:
       - "*.dot"
       - "/packages/asset/asset-brand/diagrams/style.gvpr"
-      - "/.moon/scripts/render-diagrams.sh"
+      - "/packages/tooling/script/script-moon-diagram-render/render-diagrams.sh"
       - "/nix/general.nix"
       - "/flake.lock"
     outputs:

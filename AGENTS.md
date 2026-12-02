@@ -8,7 +8,7 @@ Work within the package boundaries below, run the required checks, and follow th
 
 - **`runtime/plugin`**: Grouped plugins that hold only skills, under `skills/`; lockstep with both marketplaces
 - **`tooling/cli`**: Agent command-line tools, their platform binary packages, and their GitHub releases
-- **`tooling/script`**: Moon task binaries and their shared code
+- **`tooling/script`**: Moon task binaries, their shared code, and the shell scripts of the tasks
 - **`sandbox/operator`**: Kubernetes agent operator
 - **`sandbox/image`**: Operator image build and publishing
 - **`library`**: TypeScript and Go libraries

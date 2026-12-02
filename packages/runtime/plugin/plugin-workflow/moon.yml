@@ -37,27 +37,27 @@ tasks:
   vcs-command-check:
     command:
       - bash
-      - $workspaceRoot/.moon/scripts/check-vcs-commands.sh
+      - $workspaceRoot/packages/tooling/script/script-moon-vcs-command-check/check-vcs-commands.sh
       - skills
     inputs:
       - "skills/*/SKILL.md"
       - "skills/*/references/**/*"
       - "skills/*/assets/templates/**/*"
       - "skills/*/assets/schemas/**/*"
-      - "/.moon/scripts/check-vcs-commands.sh"
+      - "/packages/tooling/script/script-moon-vcs-command-check/check-vcs-commands.sh"
   graph-build:
     # The exports are tracked files: the script replaces one only when its
     # render changed, so Moon keeps no copy of them in its cache.
     command:
       - bash
-      - $workspaceRoot/.moon/scripts/render-diagrams.sh
+      - $workspaceRoot/packages/tooling/script/script-moon-diagram-render/render-diagrams.sh
       - "diagrams"
       - svg
       - png
     inputs:
       - "diagrams/*.dot"
       - "/packages/asset/asset-brand/diagrams/style.gvpr"
-      - "/.moon/scripts/render-diagrams.sh"
+      - "/packages/tooling/script/script-moon-diagram-render/render-diagrams.sh"
       - "/nix/general.nix"
       - "/flake.lock"
     outputs:
