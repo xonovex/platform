@@ -13,6 +13,7 @@ target/
 build/
 .output/
 out/
+release-assets/
 .next/
 .nuxt/
 .nitro/
