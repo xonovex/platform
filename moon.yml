@@ -58,12 +58,6 @@ tasks:
       cache: false
       runFromWorkspaceRoot: true
       runInCI: false
-  release-selection-test:
-    command:
-      [node, --test, .moon/scripts/test/specs/unit/release-selection.test.mjs]
-    inputs:
-      - .moon/scripts/release-selection.mjs
-      - .moon/scripts/test/specs/unit/release-selection.test.mjs
   # The checks that compare files with each other read the whole repository:
   # routing across skills, duplicated rules, links, budgets, the marketplaces,
   # instruction files and the Moon workspace. The per-skill and per-plugin tasks
@@ -99,6 +93,6 @@ tasks:
       runInCI: false
   ci-check:
     command: noop
-    deps: [format-check, workspace-validate, release-selection-test]
+    deps: [format-check, workspace-validate]
     options:
       cache: false

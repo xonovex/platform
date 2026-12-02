@@ -57,6 +57,9 @@
       "path": "./packages/tooling/script/script-moon-plugin-sync-installation"
     },
     {
+      "path": "./packages/tooling/script/script-moon-release-publish"
+    },
+    {
       "path": "./packages/tooling/script/script-moon-version-bump"
     },
     {
