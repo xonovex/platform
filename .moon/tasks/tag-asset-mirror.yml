@@ -2,19 +2,38 @@ $schema: https://moonrepo.dev/schemas/v2/tasks.json
 tasks:
   # Checks the copies against mirror.json alone, so CI runs it without a checkout.
   mirror-check:
-    command: [bash, "$workspaceRoot/.moon/scripts/mirror/mirror-check.sh"]
+    command:
+      [
+        bash,
+        "$workspaceRoot/packages/tooling/script/script-moon-mirror/mirror-check.sh",
+      ]
+    inputs:
+      - /packages/tooling/script/script-moon-mirror/**/*
+    deps:
+      - script-moon-mirror-manifest:build
     options:
       cache: false
   # These two need the drodan-platform checkout, which CI does not have, so
   # they run only by explicit invocation.
   mirror-sync:
-    command: [bash, "$workspaceRoot/.moon/scripts/mirror/mirror-sync.sh"]
+    command:
+      [
+        bash,
+        "$workspaceRoot/packages/tooling/script/script-moon-mirror/mirror-sync.sh",
+      ]
+    deps:
+      - script-moon-mirror-manifest:build
     options:
       cache: false
       runInCI: false
   mirror-source-check:
     command:
-      [bash, "$workspaceRoot/.moon/scripts/mirror/mirror-source-check.sh"]
+      [
+        bash,
+        "$workspaceRoot/packages/tooling/script/script-moon-mirror/mirror-source-check.sh",
+      ]
+    deps:
+      - script-moon-mirror-manifest:build
     options:
       cache: false
       runInCI: false

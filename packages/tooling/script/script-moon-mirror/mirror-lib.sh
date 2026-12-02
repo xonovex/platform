@@ -10,7 +10,7 @@ mirror_die() {
 mirror_helper() {
   local lib_dir
   lib_dir=$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-  node "$lib_dir/mirror-manifest.mjs" "$@"
+  node "$lib_dir/../script-moon-mirror-manifest/bin.js" "$@"
 }
 
 mirror_default_source() {

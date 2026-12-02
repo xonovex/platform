@@ -1,0 +1,15 @@
+$schema: https://moonrepo.dev/schemas/v2/project.json
+language: bash
+tags:
+  - shell
+dependsOn:
+  - script-moon-mirror-manifest
+tasks:
+  # The test creates temporary git repositories, so the task is explicit.
+  mirror-test:
+    command: [bash, test/mirror-test.sh]
+    deps:
+      - script-moon-mirror-manifest:build
+    options:
+      cache: false
+      runInCI: false

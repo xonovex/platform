@@ -41,13 +41,6 @@ tasks:
       cache: false
       runFromWorkspaceRoot: true
       runInCI: false
-  # The tests create temporary git repositories, so the task is explicit.
-  mirror-test:
-    command: [bash, .moon/scripts/mirror/test/mirror-test.sh]
-    options:
-      cache: false
-      runFromWorkspaceRoot: true
-      runInCI: false
   # Run after a change to the go.sum of a Go tool, whose nix-package check
   # then fails. Name tools as arguments to refresh only those.
   nix-vendor-hash-update:

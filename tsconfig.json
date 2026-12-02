@@ -45,6 +45,9 @@
       "path": "./packages/tooling/script/script-moon-nix-update-vendor-hash"
     },
     {
+      "path": "./packages/tooling/script/script-moon-mirror-manifest"
+    },
+    {
       "path": "./packages/tooling/script/script-moon-npm-check"
     },
     {

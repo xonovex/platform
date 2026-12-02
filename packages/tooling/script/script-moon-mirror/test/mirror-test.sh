@@ -8,7 +8,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 kit="$(dirname "$here")"
 fixture_source="$here/fixtures/source"
-workspace_root="$(cd "$kit/../../.." && pwd)"
+workspace_root="$(cd "$kit/../../../.." && pwd)"
 
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 export GIT_AUTHOR_NAME=fixture GIT_AUTHOR_EMAIL=fixture@example.invalid
