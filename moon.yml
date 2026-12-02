@@ -51,17 +51,13 @@ tasks:
   # Run after a change to the go.sum of a Go tool, whose nix-package check
   # then fails. Name tools as arguments to refresh only those.
   nix-vendor-hash-update:
-    command: [node, .moon/scripts/nix-vendor-hash-update.mjs]
+    command: [npx, moon-nix-update-vendor-hash]
+    deps:
+      - script-moon-nix-update-vendor-hash:build
     options:
       cache: false
       runFromWorkspaceRoot: true
       runInCI: false
-  nix-vendor-hash-test:
-    command:
-      [node, --test, .moon/scripts/test/specs/unit/nix-vendor-hash.test.mjs]
-    inputs:
-      - .moon/scripts/nix-vendor-hash.mjs
-      - .moon/scripts/test/specs/unit/nix-vendor-hash.test.mjs
   release-selection-test:
     command:
       [node, --test, .moon/scripts/test/specs/unit/release-selection.test.mjs]
@@ -103,12 +99,6 @@ tasks:
       runInCI: false
   ci-check:
     command: noop
-    deps:
-      [
-        format-check,
-        workspace-validate,
-        release-selection-test,
-        nix-vendor-hash-test,
-      ]
+    deps: [format-check, workspace-validate, release-selection-test]
     options:
       cache: false

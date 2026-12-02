@@ -24,16 +24,16 @@
       "path": "./packages/library/shared-core"
     },
     {
-      "path": "./packages/tooling/cli/agent-launch-go"
-    },
-    {
-      "path": "./packages/tooling/cli/agent-track-go"
-    },
-    {
       "path": "./packages/tooling/cli/agent-audit-go"
     },
     {
       "path": "./packages/tooling/cli/agent-eval-go"
+    },
+    {
+      "path": "./packages/tooling/cli/agent-launch-go"
+    },
+    {
+      "path": "./packages/tooling/cli/agent-track-go"
     },
     {
       "path": "./packages/tooling/cli/agent-validate-go"
@@ -42,10 +42,16 @@
       "path": "./packages/tooling/script/script-moon-common"
     },
     {
+      "path": "./packages/tooling/script/script-moon-nix-update-vendor-hash"
+    },
+    {
       "path": "./packages/tooling/script/script-moon-npm-check"
     },
     {
       "path": "./packages/tooling/script/script-moon-npm-publish"
+    },
+    {
+      "path": "./packages/tooling/script/script-moon-nix-update-vendor-hash"
     },
     {
       "path": "./packages/tooling/script/script-moon-plugin-sync-installation"
