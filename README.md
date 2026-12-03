@@ -10,7 +10,7 @@ Choose the component that matches the task. Skills provide instructions and supp
 
 | Task | Start here |
 | --- | --- |
-| Run Claude Code or OpenCode locally | [Agent Launch](packages/tooling/cli/agent-launch-go/README.md) |
+| Run Claude Code, Codex, GitHub Copilot CLI, Kiro CLI, OpenCode or Pi locally | [Agent Launch](packages/tooling/cli/agent-launch-go/README.md) |
 | Validate skills, plugins and instructions | [Agent Validate](packages/tooling/cli/agent-validate-go/README.md) |
 | Follow a Workflow bundle in the terminal or the browser | [Agent Track](packages/tooling/cli/agent-track-go/README.md) |
 | Audit the sources of skills and documents | [Agent Audit](packages/tooling/cli/agent-audit-go/README.md) |
@@ -20,7 +20,7 @@ Choose the component that matches the task. Skills provide instructions and supp
 | Take a change from research to delivery | [Workflow guide and diagram](packages/runtime/plugin/plugin-workflow/README.md) |
 | Change or release the repository | [Contributing guide](CONTRIBUTING.md) |
 
-The CLI and operator support Claude Code and OpenCode, model-provider routing, Git and Jujutsu workspaces, and Nix provisioning. The CLI offers bubblewrap and Docker isolation. The operator uses cluster-provided gVisor, Kata, and Confidential Containers runtime classes. Each component documents its requirements and guarantees.
+Agent Launch and the operator support Claude Code, Codex, GitHub Copilot CLI, Kiro CLI, OpenCode and Pi, model-provider routing, Git and Jujutsu workspaces, and Nix provisioning. Agent Launch offers bubblewrap, Docker, Docker Sandboxes and OpenShell isolation, and Seatbelt on macOS. The operator uses cluster-provided gVisor, Kata, and Confidential Containers runtime classes. Each component documents its requirements and guarantees.
 
 ## Quick Start
 

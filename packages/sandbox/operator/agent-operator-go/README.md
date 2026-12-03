@@ -1,6 +1,6 @@
 # Agent Operator
 
-Use the Agent Operator to run Claude Code or OpenCode as policy-governed Kubernetes Jobs with managed workspaces, provider secrets, and reusable execution configuration.
+Use the Agent Operator to run Claude Code, Codex, GitHub Copilot CLI, Kiro CLI, OpenCode or Pi as policy-governed Kubernetes Jobs with managed workspaces, provider secrets, and reusable execution configuration. A run with a prompt needs Claude Code or Codex, because only they declare a non-interactive run.
 
 Every execution namespace requires exactly one `AgentPolicy`. The operator supports isolated gVisor, Kata Containers, and [Confidential Containers (CoCo)](https://github.com/confidential-containers) runtime classes. Runs can use standalone or shared multi-agent workspaces with Git or [Jujutsu](https://github.com/jj-vcs/jj).
 
