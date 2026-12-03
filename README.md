@@ -1,6 +1,6 @@
 # Xonovex Platform Monorepo
 
-Run coding agents locally with Agent Launch, run policy-governed Kubernetes Jobs with the Agent Operator, or install grouped plugins for reusable skills.
+Run coding agents locally with Agent Launch, follow their planned work with Agent Track, run policy-governed Kubernetes Jobs with the Agent Operator, or install grouped plugins for reusable skills.
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Node](https://img.shields.io/badge/node-22.18%2B-green) ![Go](https://img.shields.io/badge/go-1.27%2B-00ADD8)
 
@@ -24,7 +24,7 @@ The CLI and operator support Claude Code and OpenCode, model-provider routing, G
 
 ## Quick Start
 
-Choose Agent Launch, the Kubernetes operator, or the plugin installation path for the required use case.
+Choose Agent Launch, Agent Track, the validation tools, the Kubernetes operator, or the plugin installation path for the required use case.
 
 ### Agent Launch
 
@@ -44,8 +44,12 @@ Select isolation, provisioning, and network behavior independently. Use `agent-l
 
 Install the viewer and follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write. `status` prints the progress in the terminal, and `serve` shows a live view in the browser. The viewer only reads the bundle.
 
+The viewer checks a bundle against the schemas of the installed `xonovex-workflow` plugin, so install the plugin with Agent Launch first. The install shows the digest of the plugin and asks you to approve it.
+
 ```bash
 npm install -g @xonovex/agent-track-go
+agent-launch marketplace add https://github.com/xonovex/platform
+agent-launch plugin install xonovex-workflow@xonovex-marketplace
 agent-track status plans/<change>
 agent-track serve plans/<change>
 ```

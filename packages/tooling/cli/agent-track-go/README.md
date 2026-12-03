@@ -20,6 +20,13 @@ Or install it with Nix on Linux, or on macOS on arm64. The flake of this reposit
 nix profile install github:xonovex/platform#agent-track
 ```
 
+Then install the `xonovex-workflow` plugin, whose schemas the commands read, with [Agent Launch](../agent-launch-go/README.md#plugin). The install shows the digest of the plugin and asks you to approve it. To read the schemas from a checkout instead, see [Schema options](#schema-options).
+
+```bash
+agent-launch marketplace add https://github.com/xonovex/platform
+agent-launch plugin install xonovex-workflow@xonovex-marketplace
+```
+
 ## Commands
 
 Each command takes one bundle, or a family directory that holds `roadmap.md`, and reads it together with the findings of that roadmap against its member bundles.

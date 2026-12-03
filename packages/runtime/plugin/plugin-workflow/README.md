@@ -51,6 +51,8 @@ Each change is one directory, `plans/<change>/`, that is also an Open Knowledge 
 
 [`examples/saved-searches/`](examples/saved-searches/) holds a finished bundle of an invented change, and the check of this plugin validates it.
 
+[Agent Track](../../../tooling/cli/agent-track-go/README.md) follows a bundle without changing it: `agent-track status` prints how far the work has come, and `agent-track serve` shows the bundle in the browser.
+
 ```text
 plans/<change>/
   index.md                     generated
