@@ -42,9 +42,9 @@ Select isolation, provisioning, and network behavior independently. Use `agent-l
 
 ### Agent Track
 
-Install Agent Track and follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write. Agent Track reads its schemas from the installed `xonovex-workflow` plugin, so install that plugin with Agent Launch first. `agent-launch plugin install` shows the digest of the plugin and asks you to approve it.
+Install Agent Track and the `xonovex-workflow` plugin, then follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write: `status` prints the progress in the terminal, and `serve` shows a live view in the browser.
 
-`status` prints the progress in the terminal, and `serve` shows a live view in the browser. Agent Track only reads the bundle.
+Agent Track reads its schemas from the plugin and only reads the bundle. Install the plugin with Agent Launch: `agent-launch plugin install` shows the digest of the plugin and asks you to approve it.
 
 ```bash
 npm install -g @xonovex/agent-track-go

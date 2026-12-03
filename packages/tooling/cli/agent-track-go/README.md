@@ -8,6 +8,8 @@ The screenshots on this page show the [saved-searches example bundle](../../../r
 
 ## Installation
 
+Install the command and the `xonovex-workflow` plugin: `status` and `serve` read their schemas from the plugin and fail without it.
+
 Install the command globally from npm. The package selects the binary for the platform; the supported platforms are Linux and macOS on x64 and arm64, and Windows on x64.
 
 ```bash
@@ -20,7 +22,7 @@ Or install it with Nix on Linux, or on macOS on arm64. The flake of this reposit
 nix profile install github:xonovex/platform#agent-track
 ```
 
-Then install the `xonovex-workflow` plugin with [Agent Launch](../agent-launch-go/README.md#plugin). `status` and `serve` read their schemas from this plugin. `agent-launch plugin install` shows the digest of the plugin and asks you to approve it. To read the schemas from a checkout instead, see [Schema options](#schema-options).
+Then install the `xonovex-workflow` plugin with [Agent Launch](../agent-launch-go/README.md#plugin). `agent-launch plugin install` shows the digest of the plugin and asks you to approve it. To read the schemas from a checkout instead, see [Schema options](#schema-options).
 
 ```bash
 agent-launch marketplace add https://github.com/xonovex/platform
