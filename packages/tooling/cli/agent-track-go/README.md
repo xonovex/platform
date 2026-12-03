@@ -20,7 +20,7 @@ Or install it with Nix on Linux, or on macOS on arm64. The flake of this reposit
 nix profile install github:xonovex/platform#agent-track
 ```
 
-Then install the `xonovex-workflow` plugin, whose schemas the commands read, with [Agent Launch](../agent-launch-go/README.md#plugin). The install shows the digest of the plugin and asks you to approve it. To read the schemas from a checkout instead, see [Schema options](#schema-options).
+Then install the `xonovex-workflow` plugin with [Agent Launch](../agent-launch-go/README.md#plugin). `status` and `serve` read their schemas from this plugin. `agent-launch plugin install` shows the digest of the plugin and asks you to approve it. To read the schemas from a checkout instead, see [Schema options](#schema-options).
 
 ```bash
 agent-launch marketplace add https://github.com/xonovex/platform
@@ -75,7 +75,7 @@ The work page counts the work items by state and by step, and draws the dependen
 
 The flow page draws every current document of the bundle in its phase, from the research to the follow-up seeds, with the links between them.
 
-![The flow page of agent-track serve: the documents of the saved-searches bundle in ten phases, with the links that feed and apply between them and the state of each document](../../../asset/asset-images/agent-track-flow.png)
+![The flow page of agent-track serve: the documents of the saved-searches bundle in ten phases, with the links between them and the state of each document](../../../asset/asset-images/agent-track-flow.png)
 
 ## Testing
 

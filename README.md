@@ -1,6 +1,6 @@
 # Xonovex Platform Monorepo
 
-Run coding agents locally with Agent Launch, follow their planned work with Agent Track, run policy-governed Kubernetes Jobs with the Agent Operator, or install grouped plugins for reusable skills.
+Run coding agents locally with Agent Launch, follow the progress of a planned change with Agent Track, run policy-governed Kubernetes Jobs with the Agent Operator, or install grouped plugins for reusable skills.
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Node](https://img.shields.io/badge/node-22.18%2B-green) ![Go](https://img.shields.io/badge/go-1.27%2B-00ADD8)
 
@@ -24,7 +24,7 @@ The CLI and operator support Claude Code and OpenCode, model-provider routing, G
 
 ## Quick Start
 
-Choose Agent Launch, Agent Track, the validation tools, the Kubernetes operator, or the plugin installation path for the required use case.
+Choose Agent Launch, Agent Track, the validation, audit and eval tools, the Kubernetes operator, or the plugin installation path for the required use case.
 
 ### Agent Launch
 
@@ -42,9 +42,9 @@ Select isolation, provisioning, and network behavior independently. Use `agent-l
 
 ### Agent Track
 
-Install the viewer and follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write. `status` prints the progress in the terminal, and `serve` shows a live view in the browser. The viewer only reads the bundle.
+Install Agent Track and follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write. Agent Track reads its schemas from the installed `xonovex-workflow` plugin, so install that plugin with Agent Launch first. `agent-launch plugin install` shows the digest of the plugin and asks you to approve it.
 
-The viewer checks a bundle against the schemas of the installed `xonovex-workflow` plugin, so install the plugin with Agent Launch first. The install shows the digest of the plugin and asks you to approve it.
+`status` prints the progress in the terminal, and `serve` shows a live view in the browser. Agent Track only reads the bundle.
 
 ```bash
 npm install -g @xonovex/agent-track-go
@@ -58,7 +58,7 @@ agent-track serve plans/<change>
 
 ![The overview page of agent-track serve on the saved-searches example bundle: the next action, the phases from research to close-out with their progress, and the phase list in the sidebar](packages/asset/asset-images/agent-track-overview.png)
 
-The [Agent Track reference](packages/tooling/cli/agent-track-go/README.md) shows the work and flow pages and lists the options. The [workflow guide](packages/runtime/plugin/plugin-workflow/README.md) explains the bundle that it reads.
+The [Agent Track reference](packages/tooling/cli/agent-track-go/README.md) shows the work and flow pages and lists the options. The [workflow guide](packages/runtime/plugin/plugin-workflow/README.md) explains the bundle that Agent Track reads.
 
 ### Validation, Audit and Eval Tools
 
