@@ -40,9 +40,21 @@ The CLI ships no provider and no model id. The [provider reference](packages/too
 
 Select isolation, provisioning, and network behavior independently. Use `agent-launch run --dry-run` to inspect the resolved configuration. The [CLI reference](packages/tooling/cli/agent-launch-go/README.md#run) lists supported flags, and the [agent execution policy](packages/AGENTS.md#agent-execution-policy) defines the guarantees.
 
-![Three Claude Code agents in a tiled tmux session, each in its own git worktree: one under bwrap, one under bwrap with a Nix-provisioned toolchain, and one under Docker, routed to two different model providers](packages/asset/asset-images/multiple-agents.png)
+### Agent Track
 
-Each pane is a separate worktree with its own axis combination and provider, so concurrent agents do not share a checkout or sandbox.
+Install the viewer and follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write. `status` prints the progress in the terminal, and `serve` shows a live view in the browser. The viewer only reads the bundle.
+
+```bash
+npm install -g @xonovex/agent-track-go
+agent-track status plans/<change>
+agent-track serve plans/<change>
+```
+
+![agent-track status on the saved-searches example bundle: one work package with two work items, their readiness, their stage, the acceptance criteria that pass and the dependency between them](packages/asset/asset-images/agent-track-status.png)
+
+![The overview page of agent-track serve on the saved-searches example bundle: the next action, the phases from research to close-out with their progress, and the phase list in the sidebar](packages/asset/asset-images/agent-track-overview.png)
+
+The [Agent Track reference](packages/tooling/cli/agent-track-go/README.md) shows the work and flow pages and lists the options. The [workflow guide](packages/runtime/plugin/plugin-workflow/README.md) explains the bundle that it reads.
 
 ### Validation, Audit and Eval Tools
 

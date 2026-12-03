@@ -2,6 +2,10 @@
 
 Use `agent-track` to follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write: `status` prints how far the work has come, and `serve` shows a live view in the browser. The tool only reads: the skills stay the only writers of a bundle.
 
+![The overview page of agent-track serve on the saved-searches example bundle: the next action, the phases from research to close-out with their progress, and the phase list in the sidebar](../../../asset/asset-images/agent-track-overview.png)
+
+The screenshots on this page show the [saved-searches example bundle](../../../runtime/plugin/plugin-workflow/examples/saved-searches/plan.md) of the `xonovex-workflow` plugin.
+
 ## Installation
 
 Install the command globally from npm. The package selects the binary for the platform; the supported platforms are Linux and macOS on x64 and arm64, and Windows on x64.
@@ -46,6 +50,8 @@ agent-track status <bundle> [--json] [--skills <dir>] [--schemas <dir>] [--plugi
 - The command checks each bundle with the rules of the `plan-bundle.py validate` script of the `recording-handoff` skill, except the check that the generated `index.md` and `log.md` files are current. It prints the findings, then each work package with its work items in `depends_on` order: the readiness, the stage (`defined`, `implemented`, `failing`, `validated` or `delivery-prepared`), the acceptance criteria that the latest verdict passes, the failed or blocked criteria that a settled decision accepts (`accepted c2` in the text, an `accepted` list in the JSON), the dependencies, and the decisions that a waiting item waits on. The work items that have no package come last.
 - A bundle with a finding that fails shows its findings and no work, and the command exits 1.
 
+![agent-track status on the saved-searches example bundle: one work package with two work items, their readiness, their stage, the acceptance criteria that pass and the dependency between them](../../../asset/asset-images/agent-track-status.png)
+
 ### serve
 
 ```
@@ -55,6 +61,14 @@ agent-track serve <bundle> [--skills <dir>] [--schemas <dir>] [--plugin <name>] 
 - The command serves the view on a free port of `127.0.0.1`, prints the URL to open, and runs until it is interrupted.
 - The URL carries a one-time token. The first request with the token sets a session cookie of this server alone, and every other request needs the cookie.
 - An open page updates when a file of the bundle changes.
+
+The work page counts the work items by state and by step, and draws the dependency graph of each work package.
+
+![The work page of agent-track serve: the work items by state and by step, and the work package with its dependency graph](../../../asset/asset-images/agent-track-work.png)
+
+The flow page draws every current document of the bundle in its phase, from the research to the follow-up seeds, with the links between them.
+
+![The flow page of agent-track serve: the documents of the saved-searches bundle in ten phases, with the links that feed and apply between them and the state of each document](../../../asset/asset-images/agent-track-flow.png)
 
 ## Testing
 
