@@ -4,9 +4,9 @@ Publishes every release project whose `ci-publish` task changed since a base com
 
 ## Usage
 
+Build the command, then run it with `--base` set to the commit to compare with `HEAD`. With `--dry-run`, it runs `ci-publish-dry-run` on the same projects instead of `ci-publish`.
+
 ```bash
 npx moon run script-moon-release-publish:build
 npx moon-release-publish --base HEAD~1 --dry-run
 ```
-
-With `--dry-run`, it runs `ci-publish-dry-run` on the same projects instead of `ci-publish`.

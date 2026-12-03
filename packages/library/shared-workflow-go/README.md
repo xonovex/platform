@@ -6,6 +6,8 @@ A bundle yields a model only when no finding fails. The findings are a subset of
 
 ## Usage
 
+Load the default schemas with `wiring.DefaultSchemas`, then open a bundle with `wiring.Open`. The result holds a model only when the bundle is valid; otherwise report its findings.
+
 ```go
 schemas, err := wiring.DefaultSchemas("packages/runtime/plugin/plugin-workflow/skills")
 if err != nil {
@@ -62,8 +64,10 @@ Import the package that owns the concern.
 
 ## Tests
 
+Run `go-test` for the unit tests, `go-test-arch` for the architecture rules and `go-test-integration` for parity with the validator. `go-test-integration` needs `uv`.
+
 | Task | Covers |
 | --- | --- |
 | `go-test` | Unit tests with in-memory inputs |
 | `go-test-arch` | Dependency table, adapters only in the composition root, no host access, clock, printing or package state |
-| `go-test-integration` | Parity with the validator on the eval bundles of the workflow skills and on broken copies of one bundle, the FIXME notes of `plan-bundle.py fixme`, the stage record of the fixture bundles, and the schemas of the skills against `workflow.ReadKeys`; needs `uv` |
+| `go-test-integration` | Parity with the validator on the eval bundles of the workflow skills and on broken copies of one bundle, the FIXME notes of `plan-bundle.py fixme`, the stage record of the fixture bundles, and the schemas of the skills against `workflow.ReadKeys` |

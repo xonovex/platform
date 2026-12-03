@@ -53,6 +53,8 @@ Both `status` and `serve` check a bundle against the Workflow schemas. The schem
 
 ### status
 
+`agent-track status` prints the findings of a bundle. When no finding fails, it also prints the work packages, what can start and how far each work item has come.
+
 ```
 agent-track status <bundle> [--json] [--skills <dir>] [--schemas <dir>] [--plugin <name>] [--store <dir>]
 ```
@@ -63,6 +65,8 @@ agent-track status <bundle> [--json] [--skills <dir>] [--schemas <dir>] [--plugi
 ![agent-track status on the saved-searches example bundle: one work package with two work items, their readiness, their stage, the acceptance criteria that pass and the dependency between them](../../../asset/asset-images/agent-track-status.png)
 
 ### serve
+
+`agent-track serve` serves a live, read-only view of a bundle to a browser on this machine.
 
 ```
 agent-track serve <bundle> [--skills <dir>] [--schemas <dir>] [--plugin <name>] [--store <dir>]
@@ -82,7 +86,7 @@ The flow page draws every current document of the bundle in its phase, from the 
 
 ## Testing
 
-Run the unit tests for local logic, the integration tests for the real binary, and the end-to-end tests for the pages in a headless browser.
+Run the unit tests for local logic, the integration tests for the real binary, and, on Linux only, the end-to-end tests for the pages in a headless browser.
 
 ```bash
 npx moon run agent-track-go:ci-check         # unit tests, architecture tests, coverage floors, lint

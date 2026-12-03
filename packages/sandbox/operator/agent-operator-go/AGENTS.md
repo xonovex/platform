@@ -13,5 +13,5 @@ Accept execution through AgentRun resources and enforce namespace policy across 
 - E2E gVisor: `go test -tags=e2e_gvisor ./test/e2e-gvisor/` (downloads runsc, creates kind cluster)
 - E2E Kata: `go test -tags=e2e_kata ./test/e2e-kata/` (downloads Kata, requires `/dev/kvm` and `/dev/vhost-vsock`; boots a real VM in the kind node, after it remounts the node's `/dev/shm` at 4G)
 - E2E CoCo: `go test -tags=e2e_coco ./test/e2e-coco/` (creates kind cluster with simulated kata-cc/kata-tdx RuntimeClasses; validates runtimeClassName propagation, harness defaults, full-cycle pipeline, workspace jobs)
-- `controller-gen` is broken with Go 1.25+: it generates `_.yaml` and omits subtype `DeepCopyInto` methods. Maintain CRDs and `zz_generated.deepcopy.go` manually until controller-tools supports Go 1.25+.
+- Maintain CRDs and `zz_generated.deepcopy.go` manually until controller-tools supports Go 1.25+. `controller-gen` is broken with Go 1.25+: it generates `_.yaml` and omits subtype `DeepCopyInto` methods.
 - Image build: `docker build -f packages/sandbox/operator/agent-operator-go/Dockerfile -t ghcr.io/xonovex/agent-operator-go:latest .` or `npx moon run agent-operator-go:docker-build`; multi-arch publish: `npx moon run agent-operator-go-docker:docker-publish`

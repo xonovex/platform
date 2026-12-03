@@ -59,11 +59,11 @@ The operator retries lookup errors for workspaces, harnesses, toolchains, provid
 
 #### Submission boundary
 
-External systems submit work by creating `AgentRun` resources through the Kubernetes API. The operator does not schedule requests, listen for external events, or interpret caller-specific trigger metadata. Manual tools, harness hooks, continuous integration systems, webhook handlers, and Kubernetes CronJobs remain outside this boundary.
+External systems submit work by creating `AgentRun` resources through the Kubernetes API. Every execution namespace must contain exactly one `AgentPolicy`. Admission rejects AgentRuns and AgentWorkspaces when the policy is absent or ambiguous, because the operator cannot safely determine runtime-class or Secret authority otherwise.
+
+The operator does not schedule requests, listen for external events, or interpret caller-specific trigger metadata. Manual tools, harness hooks, continuous integration systems, webhook handlers, and Kubernetes CronJobs remain outside this boundary.
 
 The operator admits and reconciles the submitted run specification. The caller or submitting platform owns any additional approval, policy, evidence, or escalation requirements.
-
-Every execution namespace must contain exactly one `AgentPolicy`. Admission rejects AgentRuns and AgentWorkspaces when the policy is absent or ambiguous, because the operator cannot safely determine runtime-class or Secret authority otherwise.
 
 #### Full spec reference
 
@@ -124,7 +124,7 @@ Use these fields to set defaults that an `AgentRun` can inherit through `harness
 
 ### AgentProvider
 
-Create an `AgentProvider` to reuse model endpoint and credential configuration. The controller reads authentication tokens from Kubernetes Secrets and exposes them to the agent through the selected environment variable.
+Create an `AgentProvider` to reuse model endpoint and credential configuration. Using the provider from an AgentRun requires the Secret name in `AgentPolicy.spec.enforced.allowedSecretNames`. The controller reads authentication tokens from Kubernetes Secrets and exposes them to the agent through the selected environment variable.
 
 ```yaml
 apiVersion: agent.xonovex.com/v1alpha1
@@ -144,7 +144,7 @@ spec:
     ANTHROPIC_DEFAULT_SONNET_MODEL: "<model-id>"
 ```
 
-The controller validates that the referenced Secret exists and contains the specified key, reporting readiness via `.status.ready`. Using the provider from an AgentRun also requires the Secret name in `AgentPolicy.spec.enforced.allowedSecretNames`.
+The controller validates that the referenced Secret exists and contains the specified key, reporting readiness via `.status.ready`.
 
 #### Full spec reference
 
@@ -251,7 +251,7 @@ spec:
 
 #### Full spec reference
 
-Use these fields to prove the Nix source and select the exact runtime image.
+Use these fields to prove the Nix source and select the exact runtime image. Set `nixpkgsRev`, exactly one source (`packages` or `flakeRef`) and an `image` pinned by an `@sha256:` digest. The `AgentRun` and `AgentToolchain` webhooks reject a `NixSpec` that lacks any of them.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -261,7 +261,7 @@ Use these fields to prove the Nix source and select the exact runtime image.
 | `nix.flakeRef` / `nix.shell` | string | Project flake + devShell (project-flake source; mutually exclusive with `packages`) |
 | `nix.image` | string | Pre-built, digest-pinned agent OCI image the pod runs (required; satisfies `RequirePinnedProvision`) |
 
-The `nix` toolchain uses the pre-built image as the pod image. It contains the same content-addressed store-path closure that the CLI resolves from `flake.lock` and `nix/agent-env.nix`, verified with `nix path-info -r`. The pod starts with an image pull. It does not use a `nix-env` emptyDir, a `nixos/nix` initialization container, or a per-pod `nix profile install`. The `AgentRun` and `AgentToolchain` webhooks reject a `NixSpec` without `nixpkgsRev`, exactly one packages or flake source, and an `@sha256:` image digest. Build and push the image with `npx moon run agent-operator-go:agent-image-build`, which runs `nix build .#legacyPackages.<sys>.agentImage` and a skopeo push.
+The `nix` toolchain uses the pre-built image as the pod image. It contains the same content-addressed store-path closure that the CLI resolves from `flake.lock` and `nix/agent-env.nix`, verified with `nix path-info -r`. The pod starts with an image pull. It does not use a `nix-env` emptyDir, a `nixos/nix` initialization container, or a per-pod `nix profile install`. Build and push the image with `npx moon run agent-operator-go:agent-image-build`, which runs `nix build .#legacyPackages.<sys>.agentImage` and a skopeo push.
 
 ### AgentPolicy
 
@@ -500,9 +500,9 @@ spec:
 
 ### Confidential Computing (Kata + CoCo)
 
-Run agents inside a Trusted Execution Environment (TEE) using [Confidential Containers (CoCo)](https://github.com/confidential-containers) with AMD SEV-SNP or Intel TDX hardware. This works across cloud providers (AKS, EKS, GKE) and on-prem clusters with TEE-capable nodes.
+Run agents inside a Trusted Execution Environment (TEE) using [Confidential Containers (CoCo)](https://github.com/confidential-containers) with AMD SEV-SNP or Intel TDX hardware. Set `runtimeClassName` to a runtime class of your cluster's CoCo installation, and use `nodeSelector` to target nodes with TEE hardware.
 
-Use the existing `runtimeClassName` and `nodeSelector` fields. No special configuration is needed.
+The operator needs no special configuration. This works across cloud providers (AKS, EKS, GKE) and on-prem clusters with TEE-capable nodes.
 
 ```yaml
 # RuntimeClass; cloud providers can create these automatically during cluster setup
@@ -534,7 +534,7 @@ spec:
     kubernetes.azure.com/confidential-computing: "true"
 ```
 
-Common runtime classes: `kata-cc` (AMD SEV-SNP), `kata-tdx` (Intel TDX). The exact names depend on your cluster's CoCo installation. Use `nodeSelector` to target nodes with TEE hardware. Both fields can also be set as defaults on an AgentHarness via `defaultRuntimeClassName`.
+Common runtime classes: `kata-cc` (AMD SEV-SNP), `kata-tdx` (Intel TDX). Both fields can also be set as defaults on an AgentHarness via `defaultRuntimeClassName`.
 
 ### Sandbox default via harness
 
@@ -566,7 +566,7 @@ spec:
 
 ### Agent run with Jujutsu (jj)
 
-Run agents with [Jujutsu](https://github.com/jj-vcs/jj) for automatic working copy snapshotting, operation-log based undo, and first-class conflict handling. The operator clones with git, then initializes jj in colocated mode (`jj git init --colocate`) so both tools work side-by-side.
+Run agents with [Jujutsu](https://github.com/jj-vcs/jj) for automatic working copy snapshotting, operation-log based undo, and first-class conflict handling. The agent container image must include the `jj` binary. The operator clones with git, then initializes jj in colocated mode (`jj git init --colocate`) so both tools work side-by-side.
 
 ```yaml
 apiVersion: agent.xonovex.com/v1alpha1
@@ -584,7 +584,7 @@ spec:
   prompt: "Refactor the error handling"
 ```
 
-The agent container image must include the `jj` binary. When workspace type is `jj`:
+When workspace type is `jj`:
 
 - **Standalone clone**: `git clone ... && jj git init --colocate`
 - **Standalone worktree**: `jj workspace add` instead of `git worktree add`
@@ -880,7 +880,7 @@ Each test tier covers a distinct execution boundary.
 
 ### Known host issue: Kind node exec fails (`setns process: exec: already started`)
 
-On affected hosts every Kind-based e2e suite fails at cluster creation ("Writing configuration") before running a single test, with:
+On affected hosts every Kind-based e2e suite fails at cluster creation ("Writing configuration") before running a single test. The best hypothesis is a runc 1.4.0 exec bug triggered by systemd containers on this kernel/cgroup layout. Upgrading runc and restarting Docker is the untested candidate fix: it needs root, so it was not applied. The suites fail with:
 
 ```
 OCI runtime exec failed: exec failed: unable to start container process: error starting setns process: exec: already started
@@ -891,7 +891,7 @@ Observed 2026-07-16 with docker 29.1.3 / runc 1.4.0 on kernel 7.0.6-gentoo (cgro
 - `docker exec` into a plain container (alpine) works, with or without `--privileged`.
 - `docker exec` into a Kind node container fails identically with or without `--privileged`, on both `kindest/node:v1.35.0` and `v1.31.9`. The node image version is irrelevant.
 - The node container runs systemd in a private cgroup namespace: its PID 1 sits in the child cgroup `init.scope` while controllers are enabled on the container's root cgroup, so attaching an exec'd process to that root cgroup violates cgroup v2's internal-process constraint. The `exec: already started` text is Go's `os/exec` error for a second `Start` on one `Cmd`, which places the fault in runc's exec/cgroup-attach retry path, not in the kernel setns call itself.
-- Best hypothesis: a runc 1.4.0 exec bug triggered by systemd containers on this kernel/cgroup layout. Portage carries runc 1.4.2 (stable) and 1.4.3 (`~testing`). Upgrading and restarting Docker is the untested candidate fix. it needs root, so it was not applied.
+- Portage carries runc 1.4.2 (stable) and 1.4.3 (`~testing`).
 - Separately, the kata suite extracts a multi-GB Kata release into `$TMPDIR`; on a small tmpfs `/tmp` it fails at `tar` (ENOSPC) before reaching Kind. Set `TMPDIR` to a disk-backed path to get past that and reach the same Kind failure as the other suites.
 
 ## Architecture
@@ -939,7 +939,7 @@ AgentRun                            AgentWorkspace
 
 ## Cleanup
 
-Delete runs or workspaces independently, or remove the operator and custom resource definitions from the cluster.
+Delete runs or workspaces independently, or remove the operator and custom resource definitions from the cluster. Removing the custom resource definitions also deletes all their resources.
 
 ```bash
 # Delete a specific run (also cleans up its Job via owner references)

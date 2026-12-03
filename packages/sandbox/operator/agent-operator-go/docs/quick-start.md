@@ -1,6 +1,6 @@
 # Run an agent in Kubernetes
 
-Create a policy-governed namespace, configure a provider, and submit an AgentRun to start one agent Job. The cluster must already support the selected sandbox runtime and a digest-pinned agent image.
+Create a policy-governed namespace, configure a provider, and submit an AgentRun to start one agent Job. The cluster must already support the selected sandbox runtime and a digest-pinned agent image. The default operator deployment also requires cert-manager v1.16+ with its CA injector enabled.
 
 Install the operator only after the cluster has a digest-pinned agent image and a sandboxed RuntimeClass such as gVisor or Kata. Set these variables to values available in the cluster.
 

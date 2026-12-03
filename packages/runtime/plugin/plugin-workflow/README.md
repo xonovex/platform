@@ -83,7 +83,9 @@ Check a bundle or a family with the validator, `uv run skills/recording-handoff/
 
 ## Record the project settings
 
-Add a `Workflow` section to your project instructions. The [settings reference](skills/recording-handoff/references/settings.md) holds a complete example and the default skills of each phase.
+Add a `Workflow` section to your project instructions. A missing `repositories` map blocks any step that writes to a repository once more than one is involved. A missing `delivery` blocks a step that applies something outward, such as pushing a branch or opening a pull request. The step names the missing setting and stops, and it never guesses a value from a remote. Steps that only read and write plan files carry on.
+
+The [settings reference](skills/recording-handoff/references/settings.md) holds a complete example and the default skills of each phase.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -91,8 +93,6 @@ Add a `Workflow` section to your project instructions. The [settings reference](
 | `repositories` | none | Explicit when more than one repository is involved. A map from a name to `{ resource, host }`. |
 | `delivery` | none | Explicit. `mode` is `branch`, `trunk` or `pull-request`. |
 | `skills` | none | A map from a phase name to the installed skills to load in that phase. The phase name is the name of the workflow step. |
-
-A missing `repositories` map blocks any step that writes to a repository once more than one is involved. A missing `delivery` blocks a step that applies something outward, such as pushing a branch or opening a pull request. The step names the missing setting and stops, and it never guesses a value from a remote. Steps that only read and write plan files carry on.
 
 A step loads knowledge skills from four sources, most specific first: the `skills_to_consult` list of the plan or the work item, a custom workflow skill of your project, the project's `skills` map, and the defaults of the settings reference. The sources add up, and the more specific one wins on conflict. A skill named in a `skills_to_consult` list that is not installed blocks the step; any other missing skill is reported and skipped.
 

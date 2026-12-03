@@ -21,7 +21,7 @@ The [overview](00-overview.png) compares every isolation in one picture: the lay
 
 ## Read the diagrams
 
-The sandbox has three independent axes: the isolation, the provision (`none`, `nix`, `command`) and the network (`host`, `none`, `managed`). The isolation diagrams show the first axis, and the nix diagram shows one provision. The [Agent Launch guide](../../tooling/cli/agent-launch-go/README.md#isolations) lists what each isolation declares, and the [operator guide](../../sandbox/operator/agent-operator-go/README.md) describes the pod runtime classes.
+The isolation diagrams show the isolation axis of the sandbox, and the nix diagram shows one provision. The sandbox has three independent axes: the isolation, the provision (`none`, `nix`, `command`) and the network (`host`, `none`, `managed`). The [Agent Launch guide](../../tooling/cli/agent-launch-go/README.md#isolations) lists what each isolation declares, and the [operator guide](../../sandbox/operator/agent-operator-go/README.md) describes the pod runtime classes.
 
 ## Render changes
 

@@ -24,19 +24,17 @@ Agent Launch and the operator support Claude Code, Codex, GitHub Copilot CLI, Ki
 
 ## Quick Start
 
-Choose Agent Launch, Agent Track, the validation, audit and eval tools, the Kubernetes operator, or the plugin installation path for the required use case.
+Install the component for your use case: Agent Launch, Agent Track, the validation, audit and eval tools, the Kubernetes operator, or the plugins.
 
 ### Agent Launch
 
-Install the CLI, define a model provider in a file, and start a Claude Code run in a bubblewrap sandbox.
+Install the CLI, define a model provider in a file, and start a Claude Code run in a bubblewrap sandbox. The CLI ships no provider and no model id. The [provider reference](packages/tooling/cli/agent-launch-go/README.md#providers) holds example files to copy.
 
 ```bash
 npm install -g @xonovex/agent-launch-go
 agent-launch providers list
 agent-launch run --agent claude --isolation bwrap --provider <name>
 ```
-
-The CLI ships no provider and no model id. The [provider reference](packages/tooling/cli/agent-launch-go/README.md#providers) holds example files to copy.
 
 Select isolation, provisioning, and network behavior independently. Use `agent-launch run --dry-run` to inspect the resolved configuration. The [CLI reference](packages/tooling/cli/agent-launch-go/README.md#run) lists supported flags, and the [agent execution policy](packages/AGENTS.md#agent-execution-policy) defines the guarantees.
 
@@ -127,9 +125,7 @@ codex plugin add xonovex-typescript@xonovex-marketplace
 
 ## Development
 
-### Documentation website
-
-The searchable documentation website of this repository is built by the package `packages/xonovex/xonovex-docs` of the `drodan-platform` repository from this repository's content at a recorded commit.
+Run the repository tasks and gates with Moon. Another repository builds the documentation website from this content.
 
 ### Repository tasks
 
@@ -148,6 +144,10 @@ npx moon run :<task>             # run a single-colon task across matching proje
 npm run fmt:check                # run the repository format-check aggregate
 npx moon query projects          # list all projects
 ```
+
+### Documentation website
+
+The searchable documentation website of this repository is built by the package `packages/xonovex/xonovex-docs` of the `drodan-platform` repository from this repository's content at a recorded commit.
 
 ## License
 

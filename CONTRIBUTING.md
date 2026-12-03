@@ -16,7 +16,7 @@ Integration and acceptance suites use separate task tags. Run the applicable sui
 
 ## Structure
 
-Every group directory carries an `AGENTS.md` describing the rules that hold across its packages, paired with a `CLAUDE.md` that points at it.
+Find the rules for a package in the `AGENTS.md` of its group directory under `packages/`. A `CLAUDE.md` beside each `AGENTS.md` points at it. The tree below shows the group directories and what each holds.
 
 ```
 packages/
@@ -57,6 +57,8 @@ type(scope): description
 
 ### Types
 
+Start the commit with the type that matches the change.
+
 | Type       | Description        |
 | ---------- | ------------------ |
 | `feat`     | New feature        |
@@ -92,6 +94,8 @@ Each plugin in `packages/runtime/plugin/` owns related skills under `skills/` an
 Run `npx moon run script-moon-plugin-sync-installation:plugin-installation-sync` after changing plugin versions, names, dependencies, or harness support. It writes the marked installation section in each plugin README. Run `npx moon run script-moon-plugin-sync-installation:plugin-installation-check` to report READMEs whose installation section has drifted.
 
 ## Code Style
+
+Write functional, modular code with direct imports, strict types and no unused code.
 
 - **Paradigm**: Functional programming (see `packages/runtime/plugin/plugin-core/skills/applying-fp/SKILL.md`)
 - **Imports**: Direct from source, no re-exports

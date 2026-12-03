@@ -68,6 +68,8 @@ agent-launch schema provider
 
 ## Commands
 
+Use `run` to start an agent. The other commands check a run before it starts, read run records, manage providers, plugins and marketplaces, and print the configuration, the schemas and the shell completion scripts.
+
 ### run
 
 Use `run` to start an AI coding agent. Select the sandbox with the three independent isolation, provision, and network axes. See `packages/tooling/cli/AGENTS.md` for the model and the four-guarantee policy.
@@ -127,7 +129,7 @@ The [sandbox diagrams](../../../asset/asset-diagrams/README.md) show how each is
 
 ### Managed network egress
 
-`--network managed` lets the agent reach only the hosts of `--allow-host` (or `allowHosts` in the configuration file) and denies every other host. The allowlist denies by default, and an empty one is an error. Rules are `host`, `host:port` and `*.domain[:port]`. A rule without a port allows 443.
+`--network managed` lets the agent reach only the hosts of `--allow-host` (or `allowHosts` in the configuration file) and denies every other host. An isolation without a transport (`none`, `docker-sandboxes`) fails closed for `managed` whatever the policy. The allowlist denies by default, and an empty one is an error. Rules are `host`, `host:port` and `*.domain[:port]`. A rule without a port allows 443.
 
 The run starts the allowlist proxy and stops it when the run ends. How traffic reaches the proxy depends on the isolation:
 
@@ -137,11 +139,11 @@ The run starts the allowlist proxy and stops it when the run ends. How traffic r
 
 The proxy refuses a host name that resolves to a loopback, private or link-local address, so an allowed name cannot reach a service of this machine. A rule that names an address allows that address.
 
-`--require-egress-restricted` passes for `managed` only on an isolation that forces the traffic through the allowlist. An isolation without a transport (`none`, `docker-sandboxes`) fails closed for `managed` whatever the policy.
+`--require-egress-restricted` passes for `managed` only on an isolation that forces the traffic through the allowlist.
 
 ### Credentials
 
-`--credential NAME=scheme:locator` (or `credentials` in the configuration file) reads a credential when the run starts and passes it to the agent as the environment variable `NAME`. A value is never written to an argument, an overlay or a log, and a dry run shows only where it lives. A missing, unavailable or unreadable credential stops the run before the agent starts.
+`--credential NAME=scheme:locator` (or `credentials` in the configuration file) reads a credential when the run starts and passes it to the agent as the environment variable `NAME`. A missing, unavailable or unreadable credential stops the run before the agent starts. A value is never written to an argument, an overlay or a log, and a dry run shows only where it lives.
 
 | Scheme | Locator | Reads from |
 | --- | --- | --- |
@@ -155,7 +157,7 @@ A terminal wrapper (`--terminal tmux`, `--terminal herdr-tui` or `--terminal her
 
 ### Agents
 
-Each agent declares its facts, and the planner and the isolators compare those facts: no code names an agent. The sandbox axes and the `--require-*` guarantees stay the same for every agent.
+The sandbox axes and the `--require-*` guarantees stay the same for every agent. Each agent declares its facts, and the planner and the isolators compare those facts: no code names an agent.
 
 | Agent | Binary | Nix package | Protocol | Model access | Added in an isolation |
 | --- | --- | --- | --- | --- | --- |
@@ -176,7 +178,7 @@ Each agent declares its facts, and the planner and the isolators compare those f
 
 ### Providers
 
-A provider is a JSON document that names the agent it serves, the credential and the route the agent uses, and the models of that route as named slots. `agent-launch` ships no provider and no model id, so a new model never needs a new release: you change a file. Define a provider as an entry of the `providers` section of an `agentic.json` file, keyed by its name, or as the file `providers.d/<name>.json` beside an `agentic.json`. `-p <name>` selects the provider, and a name that no layer defines fails with `provider <name> is not defined; add <name>.json to <directory>`.
+Define a provider as an entry of the `providers` section of an `agentic.json` file, keyed by its name, or as the file `providers.d/<name>.json` beside an `agentic.json`. A provider is a JSON document that names the agent it serves, the credential and the route the agent uses, and the models of that route as named slots. `agent-launch` ships no provider and no model id, so a new model never needs a new release: you change a file. `-p <name>` selects the provider, and a name that no layer defines fails with `provider <name> is not defined; add <name>.json to <directory>`.
 
 | Layer | Where | Role |
 | --- | --- | --- |
@@ -270,7 +272,7 @@ A Codex route through the same proxy, `codex-proxy.json`:
 
 ### Overlay
 
-`--plugin` and `--overlay-dir` lay skills, agents, commands and instructions over one run without a change to the project or to the home directory of the user. The CLI gathers the artifacts, lets the dialect of the agent place them in a private temporary directory, and mounts that directory in the sandbox: read-only when the agent only reads it, read-write when the agent uses it as its configuration directory. Two sources that define one artifact name fail the run.
+`--plugin` and `--overlay-dir` lay skills, agents, commands and instructions over one run without a change to the project or to the home directory of the user. Two sources that define one artifact name fail the run. `--plugin` and `--overlay-dir` fail for `kiro`, because `kiro` keeps its login in the directory that its overlay replaces. The CLI gathers the artifacts, lets the dialect of the agent place them in a private temporary directory, and mounts that directory in the sandbox: read-only when the agent only reads it, read-write when the agent uses it as its configuration directory.
 
 | Agent | Placement | Hands the directory to the agent with |
 | --- | --- | --- |
@@ -283,12 +285,13 @@ A Codex route through the same proxy, `codex-proxy.json`:
 
 - A project instruction file of the agent wins over an overlay instruction. The run reports each skipped artifact with its reason in `--dry-run`.
 - An overlay never carries hooks, MCP servers, language servers or settings of a plugin.
-- `kiro` keeps its login in the directory that its overlay replaces, so `--plugin` and `--overlay-dir` fail for `kiro`.
 - `--dry-run` loads and verifies the plugins and reports the placement. It writes nothing.
 - The overlay directory is removed when the run ends. A `herdr-core` run that waits for the agent removes it when the agent ends. A `tmux`, `herdr-tui` or detached run keeps it for the terminal session, because the agent runs on after the CLI returns, and the CLI prints its path.
 - The overlay changes none of the four `--require-*` guarantees: the mount holds only the files of the plugins.
 
 ### Terminals
+
+Use `--terminal` to run the agent in a `tmux` session, a `herdr-tui` pane or a `herdr-core` terminal, or pass `auto` to choose the herdr wrapper whose session the CLI runs in. Each herdr wrapper needs the CLI to run inside that wrapper.
 
 | Terminal | Runs the agent in | Notes |
 | --- | --- | --- |
@@ -314,14 +317,12 @@ The report lists each axis choice with the layer that made it, each guarantee wi
 
 ### runs
 
-Every run that is not a dry run leaves a JSON record in `$XDG_STATE_HOME/agentic/runs` (default `~/.local/state/agentic/runs`), readable by its owner only. A record holds the agent and its version probe, the choice on each axis, each guarantee with its outcome, the digest of each plugin and overlay directory, the names of the credentials, the work directory, the exit code and the layers that decided each configuration key. It never holds a credential value. A run that fails before the agent starts leaves a record with the error and no exit code.
+Use `runs list` to list the run records and `runs show` to show one. Every run that is not a dry run leaves a JSON record in `$XDG_STATE_HOME/agentic/runs` (default `~/.local/state/agentic/runs`), readable by its owner only. A store that cannot be written costs the run its record and never its result: the CLI prints a warning. A record holds the agent and its version probe, the choice on each axis, each guarantee with its outcome, the digest of each plugin and overlay directory, the names of the credentials, the work directory, the exit code and the layers that decided each configuration key. It never holds a credential value. A run that fails before the agent starts leaves a record with the error and no exit code.
 
 ```
 agent-launch runs list [--json]
 agent-launch runs show <id|latest> [--json]
 ```
-
-A store that cannot be written costs the run its record and never its result: the CLI prints a warning.
 
 ### providers
 
@@ -356,13 +357,13 @@ agent-launch plugin remove <name>
 
 Use `marketplace` to register the listings that `name@marketplace` resolves through. A marketplace is a directory or a repository with `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, or both. Both files must agree on the name and on the source of each plugin they share, and a plugin source is a relative path that starts with `./` and stays inside the marketplace.
 
+`remove` fails while an installed plugin came from the marketplace.
+
 ```
 agent-launch marketplace add <source>
 agent-launch marketplace list [name]
 agent-launch marketplace remove <name>
 ```
-
-`remove` fails while an installed plugin came from the marketplace.
 
 ### completion
 

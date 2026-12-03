@@ -18,6 +18,8 @@ nix profile install github:xonovex/platform#agent-eval
 
 ## Commands
 
+Each eval protocol of `agent-eval` has its own command, and the other commands manage baselines, cost history, legacy eval files, the configuration and shell completion.
+
 | Command | Measures |
 | --- | --- |
 | `agent-eval trigger <skill>` | Whether the skill loads for the queries that should load it, and not for the others |
@@ -32,6 +34,8 @@ nix profile install github:xonovex/platform#agent-eval
 | `agent-eval completion <shell>` | Prints a shell completion script |
 
 ### Run options
+
+Use these options to select the project, the profile, the harness and the models of a run, and to set its budgets and its sandbox.
 
 | Option | Effect |
 | --- | --- |
@@ -62,15 +66,15 @@ Checkpoints from older versions remain readable. Start a fresh output, instructi
 
 ### Baselines
 
-`agent-eval baseline record <results.json>...` writes the trials of the arm under test of one or more complete runs to `.agent-eval/baseline.json`, or to `--file`. `agent-eval baseline compare <results.json>...` compares one or more complete runs with it and exits 1 on a regression. Each case result records its trials: a trigger or routing case counts each query run, and a run passes when it did what the query expects; an output, instruction or orchestration case counts each predicate of each run. A case that offers the skill also records how many runs loaded it. The arm under test is every case of a protocol without arms, and the arm with the skill or the rule otherwise; the arm without the skill never reads the skill text, so neither command counts it.
+`agent-eval baseline record <results.json>...` writes the trials of the arm under test of one or more complete runs to `.agent-eval/baseline.json`, or to `--file`. `agent-eval baseline compare <results.json>...` compares one or more complete runs with it and exits 1 on a regression. The files on each side must share the protocol, profile and inputs digest and have distinct run IDs. Each case result records its trials: a trigger or routing case counts each query run, and a run passes when it did what the query expects; an output, instruction or orchestration case counts each predicate of each run. A case that offers the skill also records how many runs loaded it. The arm under test is every case of a protocol without arms, and the arm with the skill or the rule otherwise; the arm without the skill never reads the skill text, so neither command counts it.
 
 The comparison pools the trials of every case in both the baseline and the run. With p1 the pooled pass rate of the run and p0 that of the baseline, it takes the one-sided 95 percent lower bound of p1 - p0 from the Newcombe hybrid score interval (Newcombe 1998, method 10) with Wilson intervals at z = 1.6448536. The run regresses when that bound is at or below minus the tolerance of the baseline (`--tolerance` of `record`, 0.1 by default), when a baseline case is missing from the run, or when the two share no trial. A case of the run that the baseline lacks is listed and not pooled. The report shows the pooled counts of both sides, the difference, the bound, the tolerance, the share of runs that loaded the skill, the cases whose pass rate changed, and the missing and added cases; the per-case changes inform and do not decide.
 
-A small sample cannot show that a run is not worse: with every trial passed on both sides, the bound is -z²/(n + z²), so it stays above -0.1 only from 25 trials a side. The runs cap is 3. To pool several invocations, run each one with the same settings and omit `--resume` to create a separate results file. Pass every results file to `record` or `compare`. The files on each side must share the protocol, profile and inputs digest and have distinct run IDs. Record baselines again if they lack trial counts.
+A small sample cannot show that a run is not worse: with every trial passed on both sides, the bound is -z²/(n + z²), so it stays above -0.1 only from 25 trials a side. The runs cap is 3. To pool several invocations, run each one with the same settings and omit `--resume` to create a separate results file. Pass every results file to `record` or `compare`. Record baselines again if they lack trial counts.
 
 ## Configuration
 
-The `eval` section of `agentic.json` holds the plugin directories, the profiles, the protocol settings, the budgets and the sandbox. `shared-config-go` merges the managed, user and project files with the budget and sandbox flags. A relative plugin directory resolves against the directory of the file that set it.
+The `eval` section of `agentic.json` holds the plugin directories, the profiles, the protocol settings, the budgets and the sandbox. The eval section of a project file takes effect only after the user approves the digest of the file: at the terminal prompt, or with `--approve-config-digest`. Without an approval the run stops with exit status 2. `shared-config-go` merges the managed, user and project files with the budget and sandbox flags. A relative plugin directory resolves against the directory of the file that set it.
 
 ```json
 {
@@ -85,13 +89,15 @@ The `eval` section of `agentic.json` holds the plugin directories, the profiles,
 }
 ```
 
-The eval section of a project file takes effect only after the user approves the digest of the file: at the terminal prompt, or with `--approve-config-digest`. The approval is kept in `$XDG_STATE_HOME/agentic/trust.json`, and a changed file needs a new approval. Without an approval the run stops with exit status 2. The budgets are caps: a user or managed file sets them, a project file may only lower them, and a flag may raise them up to the managed cap.
+The approval is kept in `$XDG_STATE_HOME/agentic/trust.json`, and a changed file needs a new approval. The budgets are caps: a user or managed file sets them, a project file may only lower them, and a flag may raise them up to the managed cap.
 
 The program, the flags and the file layout of each harness come from the harness facts of `shared-agent-go`. A file `harnesses.d/<harness>.json` beside the `agentic.json` of a layer overrides the facts it names, and the schema `https://schemas.xonovex.com/agent/harness-override.schema.json` checks it. The user file applies first, then the project file, then the managed file. A project override can change the program a run starts, so it takes effect only after the user approves its own digest, like the eval section.
 
 ### Sandbox
 
-By default the harness runs on the host, as it runs without agent-eval. The `sandbox` member of the eval section, or the `--sandbox` flags, runs every harness process inside the isolator of agent-launch instead. It has the axes and the guarantees of the run section of agent-launch: `isolation` (`none`, `bwrap`, `docker` or `seatbelt`), `provision` (`none`, `nix` or `command`), `network` (`host`, `none` or `managed`) and the four `require*` guarantees. A sandbox that cannot give a guarantee stops the run with exit status 2. Only a user or managed file, or a flag, chooses the sandbox and what it may reach; a project file may only demand a guarantee. `docker-sandboxes` and `openshell` keep a sandbox alive apart from one command, so agent-eval does not offer them.
+The `sandbox` member of the eval section, or the `--sandbox` flags, runs every harness process inside the isolator of agent-launch. By default the harness runs on the host, as it runs without agent-eval. The sandbox has the axes and the guarantees of the run section of agent-launch: `isolation` (`none`, `bwrap`, `docker` or `seatbelt`), `provision` (`none`, `nix` or `command`), `network` (`host`, `none` or `managed`) and the four `require*` guarantees. A sandbox that cannot give a guarantee stops the run with exit status 2. Only a user or managed file, or a flag, chooses the sandbox and what it may reach; a project file may only demand a guarantee. `docker-sandboxes` and `openshell` keep a sandbox alive apart from one command, so agent-eval does not offer them.
+
+A docker sandbox always needs an image: set `eval.sandbox.image` in a user or managed `agentic.json`, or pass `--sandbox-image`. A docker sandbox without an image stops the run with exit status 2 before a container starts.
 
 ```json
 {
@@ -106,9 +112,11 @@ By default the harness runs on the host, as it runs without agent-eval. The `san
 }
 ```
 
-The sandbox binds only the private workspace of the run, read-write, and gets no terminal. The harness program must come from the sandbox, and the image is user data: agent-eval names no image. A docker sandbox always needs an image: set `eval.sandbox.image` in a user or managed `agentic.json`, or pass `--sandbox-image`. A docker sandbox without an image stops the run with exit status 2 before a container starts. The image holds the harness program in `/usr/local/bin`, `/usr/bin` or `/bin`, or a `nix` provision with a pinned `nixRev` mounts the closure of the harness package into it. A docker run starts with `--rm` and the name `agent-eval-<hash of the workspace>`, and when a timeout or a stopped run ends the docker client first, agent-eval removes the container with `docker rm --force`. A container that cannot be removed is an infrastructure fault.
+The sandbox binds only the private workspace of the run, read-write, and gets no terminal. The harness program must come from the sandbox, and the image is user data: agent-eval names no image. The image holds the harness program in `/usr/local/bin`, `/usr/bin` or `/bin`, or a `nix` provision with a pinned `nixRev` mounts the closure of the harness package into it. A docker run starts with `--rm` and the name `agent-eval-<hash of the workspace>`, and when a timeout or a stopped run ends the docker client first, agent-eval removes the container with `docker rm --force`. A container that cannot be removed is an infrastructure fault.
 
 ## Layout
+
+Start at `cmd/agent-eval`, the composition root. `internal/registry` is the one file that names the concrete harnesses, protocols, predicates and confinements, and each eval protocol has its own package under `internal/protocol`.
 
 | Package | Concern |
 | --- | --- |
@@ -125,6 +133,8 @@ The sandbox binds only the private workspace of the run, read-write, and gets no
 | `internal/store`, `internal/baseline`, `internal/cost`, `internal/report`, `internal/migrate`, `internal/ablation` | Checkpoints, baselines, cost history, output, legacy conversion, rule ablation |
 
 ## Tasks
+
+Run `ci-check` for the fast checks, and `ci-integration` to test the built binary against a fake `claude` without model runs.
 
 | Task | Runs |
 | --- | --- |

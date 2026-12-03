@@ -53,7 +53,11 @@ const logger = createLogger({
 
 ## API Reference
 
+The package exports the logger functions and the `Colors` constants.
+
 ### Logger
+
+Build a logger with `createLogger` over a `LogSink`, or with `createConsoleLogger` over a console.
 
 - `createLogger({sink, debug})` - Build a logger over a `LogSink` with `out` and `err` functions
 - `createConsoleLogger(console, environment)` - Build a logger over a console, with debug output enabled when `environment.DEBUG` is non-empty
@@ -82,7 +86,7 @@ Available colors:
 
 ## Environment Variables
 
-- `DEBUG` - Enable debug logging when passed to `createConsoleLogger`
+Set `DEBUG` to a non-empty value in the `environment` argument of `createConsoleLogger` to enable debug logging.
 
 ## Development
 

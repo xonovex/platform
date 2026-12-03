@@ -67,6 +67,8 @@ exit := findings.ExitCode(found, err, findings.DefaultPolicy())
 
 ## Tasks
 
+Run `ci-check` for the build, the static checks and the unit and architecture tests, and `ci-integration` for the os adapter.
+
 | Task | Runs |
 | --- | --- |
 | `npx moon run shared-contract-go:ci-check` | Build, lint, vet, unit and architecture tests, coverage floors |

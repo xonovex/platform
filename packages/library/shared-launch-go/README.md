@@ -6,6 +6,8 @@ The library holds a core of ports and planning, and the leaves that implement th
 
 ## Core packages
 
+No core package reads the disk, the environment, the clock or the network, and no core package names a concrete isolation, provisioning or harness.
+
 | Package | Description |
 | --- | --- |
 | `pkg/isolation` | The isolation ports: `Confinement` declares a sandbox, its guarantees and whether it starts from a container image, which the platform never supplies (`ErrNoImage`), `Launcher` starts it on one machine, `Isolator` is both; `RunConfig`, `Process`, the `EgressRoute` of a run and the bridge and proxy environment of that route |
@@ -16,9 +18,9 @@ The library holds a core of ports and planning, and the leaves that implement th
 | `pkg/record` | The run record, its JSON Schema and its store over a file-system port |
 | `pkg/hostlaunch` | What the isolation leaves share to start the agent on one machine: the `Host` port, the resolution of the host paths a sandbox binds, and the environment and init commands of the agent process |
 
-No core package reads the disk, the environment, the clock or the network, and no core package names a concrete isolation, provisioning or harness.
-
 ## Leaves
+
+Each leaf reaches the machine through a port that `oshost.System` of shared-core-go satisfies, so its unit tests run against `oshosttest.Fake`. No package here imports `os`, `os/exec`, `os/signal`, `syscall` or `runtime` outside its integration tests (`npx moon run shared-launch-go:ci-integration`).
 
 | Package | Description |
 | --- | --- |
@@ -26,7 +28,5 @@ No core package reads the disk, the environment, the clock or the network, and n
 | `pkg/provision/{none,command,nix}` | One provisioning each, behind `provision.Provisioner` |
 | `pkg/credential/{env,file,keychain,pass,secretservice}` | One credential store each, behind `credential.Store` |
 | `pkg/egress/managed` | The allowlist proxy of a managed run and the bridge that relays the loopback port of a sandbox to it |
-
-Each leaf reaches the machine through a port that `oshost.System` of shared-core-go satisfies, so its unit tests run against `oshosttest.Fake`. No package here imports `os`, `os/exec`, `os/signal`, `syscall` or `runtime` outside its integration tests (`npx moon run shared-launch-go:ci-integration`).
 
 `internal/arch` enforces the split: the dependency direction inside the module, a core that uses only the standard library and the shared libraries and names no network, no leaf that imports another leaf, lazy factories, a credential value that stays inside `Secret`, and an agent command line that stays out of the isolation port and its leaves.

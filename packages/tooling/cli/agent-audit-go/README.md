@@ -18,6 +18,8 @@ nix profile install github:xonovex/platform#agent-audit
 
 ## Commands
 
+Run `agent-audit` with one of four commands: audit catalogs, convert a `SOURCES.md`, print the merged audit section, or print a shell completion script.
+
 | Command | Does |
 | --- | --- |
 | `agent-audit sources [path...]` | Audits every catalog below each path, the current directory by default |
@@ -26,6 +28,8 @@ nix profile install github:xonovex/platform#agent-audit
 | `agent-audit completion <shell>` | Prints a shell completion script |
 
 ### Audit options
+
+Use these options to set the review windows, the comparison with a base ref and the output of an audit.
 
 | Option | Effect |
 | --- | --- |
@@ -46,6 +50,8 @@ The `maxAge`, `versionMaxAge` and `coverDir` keys of the `audit` section of `age
 
 ## Findings
 
+A finding that reports a problem has one of these codes and a level: fail, drift or warn. A current catalog reports `audit.ok` at the level pass.
+
 | Code | Level | Meaning |
 | --- | --- | --- |
 | `audit.review-overdue` | fail | The review window ran out |
@@ -58,6 +64,8 @@ The `maxAge`, `versionMaxAge` and `coverDir` keys of the `audit` section of `age
 | `audit.source-removed`, `audit.review-regressed` | warn, fail | A comparison against the base ref found a dropped source or a review date that moved back |
 
 ## Layout
+
+Start at `cmd/agent-audit`, the composition root. The pure checks are in `internal/rules`, and `internal/audit` composes them with the transports for one catalog.
 
 | Package | Concern |
 | --- | --- |
@@ -74,6 +82,8 @@ The `maxAge`, `versionMaxAge` and `coverDir` keys of the `audit` section of `age
 | `internal/web` | Port for HTTP, with `nethttp` and a test double |
 
 ## Tasks
+
+Run `ci-check` for the fast checks, and `ci-integration` to test the built binary and validate the source catalogs of the plugins.
 
 | Task | Runs |
 | --- | --- |

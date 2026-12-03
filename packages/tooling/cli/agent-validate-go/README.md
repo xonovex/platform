@@ -18,6 +18,8 @@ nix profile install github:xonovex/platform#agent-validate
 
 ## Usage
 
+Run `agent-validate` to run every check that the validate section enables, or name checks to run only those.
+
 ```bash
 agent-validate                       # every check the validate section enables
 agent-validate skill text            # the named checks only
@@ -42,6 +44,8 @@ agent-validate config show --sources # the merged validate section and the file 
 Exit status 0 means the run is clean. Exit status 1 means a check reported a failure or drift, or a warning under `--strict`. Exit status 2 means a usage error or a fault of the run, such as a file that cannot be read.
 
 ## Checks
+
+Choose a check by the files or the rules to validate, such as `skill` for each `SKILL.md`, `plugin` for the plugin manifests and packaging, or `workspace` for the Moon and Go workspace rules.
 
 | Check | Description |
 | --- | --- |
@@ -86,6 +90,8 @@ The `validate` section of `agentic.json` selects checks, paths, options and seve
 A `level` of `warn` or `drift` lowers the severity of every finding of that check to the cap. A check that is named on the command line runs even when the configuration switches it off. The limits of a check, such as the 820-character description and the 500-line body of the `skill` check, are options with those defaults. An option that a check does not know is an error, so a misspelled option never goes unnoticed.
 
 ## Development
+
+Run `ci-check` for the fast checks, and `ci-integration` to build the binary and run it over this repository.
 
 ```bash
 npx moon run agent-validate-go:ci-check          # unit tests, architecture test, coverage floors, lint
