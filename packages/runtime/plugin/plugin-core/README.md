@@ -8,6 +8,8 @@ Apply software design, testing, review, version control, credentials, and access
 
 Add the Xonovex marketplace once, then install `xonovex-core` in the selected harness. The bundle version is `7.0.0`.
 
+Optional companions: `xonovex-game-engine`, `xonovex-integrations`, `xonovex-workflow`.
+
 ### Claude Code
 
 Install this bundle in Claude Code. The harness discovers its bundled skills.
@@ -25,8 +27,6 @@ Install this bundle in Codex. Codex loads the skills declared in its plugin mani
 codex plugin marketplace add xonovex/platform
 codex plugin add xonovex-core@xonovex-marketplace
 ```
-
-Optional companions: `xonovex-game-engine`, `xonovex-integrations`, `xonovex-workflow`.
 
 <!-- xonovex:installation:end -->
 

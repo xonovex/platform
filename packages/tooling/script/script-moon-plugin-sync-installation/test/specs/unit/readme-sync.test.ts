@@ -67,9 +67,8 @@ describe("syncInstallations", () => {
     expect(updated).toContain("# Workflow\n\nAuthored introduction.\n\n");
     expect(updated).toContain("\n\n## Usage\n\nKeep this procedure.\n");
     expect(updated).toContain(
-      "The bundle version is `5.3.0`.\n\n### Claude Code",
+      "The bundle version is `5.3.0`.\n\nPlugin dependencies: `xonovex-core`.\n\n### Claude Code",
     );
-    expect(updated).toContain("Plugin dependencies: `xonovex-core`.");
   });
 
   it("writes nothing for a README already in sync", () => {

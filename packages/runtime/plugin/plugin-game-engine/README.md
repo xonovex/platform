@@ -10,6 +10,10 @@ This plugin requires [xonovex-native](../plugin-native/README.md).
 
 Add the Xonovex marketplace once, then install `xonovex-game-engine` in the selected harness. The bundle version is `7.0.0`.
 
+Plugin dependencies: `xonovex-native`.
+
+Optional companions: `xonovex-core`.
+
 ### Claude Code
 
 Install this bundle in Claude Code. The harness discovers its bundled skills.
@@ -27,10 +31,6 @@ Install this bundle in Codex. Codex loads the skills declared in its plugin mani
 codex plugin marketplace add xonovex/platform
 codex plugin add xonovex-game-engine@xonovex-marketplace
 ```
-
-Plugin dependencies: `xonovex-native`.
-
-Optional companions: `xonovex-core`.
 
 <!-- xonovex:installation:end -->
 

@@ -8,6 +8,8 @@ Write, build, and debug portable native C99 systems with explicit memory, concur
 
 Add the Xonovex marketplace once, then install `xonovex-native` in the selected harness. The bundle version is `7.0.0`.
 
+Optional companions: `xonovex-core`, `xonovex-game-engine`.
+
 ### Claude Code
 
 Install this bundle in Claude Code. The harness discovers its bundled skills.
@@ -25,8 +27,6 @@ Install this bundle in Codex. Codex loads the skills declared in its plugin mani
 codex plugin marketplace add xonovex/platform
 codex plugin add xonovex-native@xonovex-marketplace
 ```
-
-Optional companions: `xonovex-core`, `xonovex-game-engine`.
 
 <!-- xonovex:installation:end -->
 

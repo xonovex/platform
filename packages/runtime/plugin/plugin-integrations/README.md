@@ -10,6 +10,8 @@ This plugin requires [xonovex-core](../plugin-core/README.md).
 
 Add the Xonovex marketplace once, then install `xonovex-integrations` in the selected harness. The bundle version is `7.0.0`.
 
+Plugin dependencies: `xonovex-core`.
+
 ### Claude Code
 
 Install this bundle in Claude Code. The harness discovers its bundled skills.
@@ -27,8 +29,6 @@ Install this bundle in Codex. Codex loads the skills declared in its plugin mani
 codex plugin marketplace add xonovex/platform
 codex plugin add xonovex-integrations@xonovex-marketplace
 ```
-
-Plugin dependencies: `xonovex-core`.
 
 <!-- xonovex:installation:end -->
 

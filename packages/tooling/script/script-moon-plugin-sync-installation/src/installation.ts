@@ -35,26 +35,29 @@ export const installation = (plugin: Plugin, marketplace: string): string => {
   const sections = plugin.harnesses.map((harness) =>
     harnessSection(harness, selector),
   );
+  // The plugin lines precede the harness sections, so a reader sees a required
+  // dependency before the commands and no line falls under the last harness
+  // heading.
   const dependencies =
     plugin.dependencies.length === 0
       ? ""
-      : "\n\nPlugin dependencies: " +
+      : "Plugin dependencies: " +
         plugin.dependencies.map((name) => "`" + name + "`").join(", ") +
-        ".";
+        ".\n\n";
   const companions =
     plugin.companions.length === 0
       ? ""
-      : "\n\nOptional companions: " +
+      : "Optional companions: " +
         plugin.companions.map((name) => "`" + name + "`").join(", ") +
-        ".";
+        ".\n\n";
   return (
     "## Install\n\nAdd the Xonovex marketplace once, then install `" +
     plugin.name +
     "` in the selected harness. The bundle version is `" +
     plugin.version +
     "`.\n\n" +
-    sections.join("\n\n") +
     dependencies +
-    companions
+    companions +
+    sections.join("\n\n")
   );
 };

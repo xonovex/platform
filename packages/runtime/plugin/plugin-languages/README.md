@@ -8,6 +8,8 @@ Write Python, shell, SQL, and Lua, including TypeScript compiled to Lua.
 
 Add the Xonovex marketplace once, then install `xonovex-languages` in the selected harness. The bundle version is `7.0.0`.
 
+Optional companions: `xonovex-core`.
+
 ### Claude Code
 
 Install this bundle in Claude Code. The harness discovers its bundled skills.
@@ -25,8 +27,6 @@ Install this bundle in Codex. Codex loads the skills declared in its plugin mani
 codex plugin marketplace add xonovex/platform
 codex plugin add xonovex-languages@xonovex-marketplace
 ```
-
-Optional companions: `xonovex-core`.
 
 <!-- xonovex:installation:end -->
 

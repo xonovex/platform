@@ -32,7 +32,7 @@ describe("installation", () => {
     );
   });
 
-  it("renders both harness sections, the dependencies and the companions", () => {
+  it("renders the dependencies and the companions before both harness sections", () => {
     const text = installation(
       {
         directory: "packages/runtime/plugin/plugin-workflow",
@@ -49,6 +49,10 @@ describe("installation", () => {
         "## Install",
         "",
         "Add the Xonovex marketplace once, then install `xonovex-workflow` in the selected harness. The bundle version is `5.3.0`.",
+        "",
+        "Plugin dependencies: `xonovex-core`, `xonovex-agentic`.",
+        "",
+        "Optional companions: `xonovex-native`, `xonovex-platform`.",
         "",
         "### Claude Code",
         "",
@@ -67,10 +71,6 @@ describe("installation", () => {
         "codex plugin marketplace add xonovex/platform",
         "codex plugin add xonovex-workflow@xonovex-marketplace",
         "```",
-        "",
-        "Plugin dependencies: `xonovex-core`, `xonovex-agentic`.",
-        "",
-        "Optional companions: `xonovex-native`, `xonovex-platform`.",
       ].join("\n"),
     );
   });
