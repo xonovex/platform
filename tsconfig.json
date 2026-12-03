@@ -39,22 +39,25 @@
       "path": "./packages/tooling/cli/agent-validate-go"
     },
     {
+      "path": "./packages/tooling/script/script-moon-agent-track-capture-screenshots"
+    },
+    {
       "path": "./packages/tooling/script/script-moon-common"
+    },
+    {
+      "path": "./packages/tooling/script/script-moon-mirror-manifest"
     },
     {
       "path": "./packages/tooling/script/script-moon-nix-update-vendor-hash"
     },
     {
-      "path": "./packages/tooling/script/script-moon-mirror-manifest"
+      "path": "./packages/tooling/script/script-moon-nix-update-vendor-hash"
     },
     {
       "path": "./packages/tooling/script/script-moon-npm-check"
     },
     {
       "path": "./packages/tooling/script/script-moon-npm-publish"
-    },
-    {
-      "path": "./packages/tooling/script/script-moon-nix-update-vendor-hash"
     },
     {
       "path": "./packages/tooling/script/script-moon-plugin-sync-installation"

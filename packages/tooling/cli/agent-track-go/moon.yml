@@ -227,6 +227,19 @@ tasks:
     options:
       cache: false
       runInCI: false
+  # Captures the screenshots of the documentation from the saved-searches
+  # example bundle, in the headless Chromium of the development shell.
+  screenshot-build:
+    script: |
+      set -euo pipefail
+      binary="$projectRoot/dist/agent-track"
+      go build -o "$binary" ./cmd/agent-track
+      node "$workspaceRoot/packages/tooling/script/script-moon-agent-track-capture-screenshots/dist/src/index.js" --binary "$binary"
+    deps:
+      - script-moon-agent-track-capture-screenshots:build
+    options:
+      cache: false
+      runInCI: false
   ci-e2e:
     command: noop
     deps:

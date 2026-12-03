@@ -94,6 +94,8 @@ npx moon run agent-track-go:ci-integration   # the real binary, git and file wat
 npx moon run agent-track-go:ci-e2e           # the pages in headless Chromium, on Linux only
 ```
 
+After a change to the pages or the output, capture the screenshots of the documentation again with `npx moon run agent-track-go:screenshot-build`, on Linux only. The [capture command](../../script/script-moon-agent-track-capture-screenshots/README.md) describes what each image shows.
+
 ## License
 
 MIT
