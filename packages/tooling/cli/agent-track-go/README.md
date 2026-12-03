@@ -4,7 +4,7 @@ Use `agent-track` to follow a Workflow bundle, the `plans/<change>` directory th
 
 ![The overview page of agent-track serve on the saved-searches example bundle: the next action, the phases from research to close-out with their progress, and the phase list in the sidebar](../../../asset/asset-images/agent-track-overview.png)
 
-The screenshots on this page show the [saved-searches example bundle](../../../runtime/plugin/plugin-workflow/examples/saved-searches/plan.md) of the `xonovex-workflow` plugin.
+The screenshots on this page show the [saved-searches example bundle](../../../runtime/plugin/plugin-workflow/examples/saved-searches/plan.md) of the `xonovex-workflow` plugin. To open it, run `agent-track serve packages/runtime/plugin/plugin-workflow/examples/saved-searches` in a clone of this repository.
 
 ## Installation
 
@@ -22,9 +22,10 @@ Or install it with Nix on Linux, or on macOS on arm64. The flake of this reposit
 nix profile install github:xonovex/platform#agent-track
 ```
 
-Then install the `xonovex-workflow` plugin with [Agent Launch](../agent-launch-go/README.md#plugin). `agent-launch plugin install` shows the digest of the plugin and asks you to approve it. To read the schemas from a checkout instead, see [Schema options](#schema-options).
+Then install the `xonovex-workflow` plugin with [Agent Launch](../agent-launch-go/README.md#plugin), even when your harness has it already: Agent Launch keeps its own plugin store, and `claude plugin install` does not fill it. `agent-launch plugin install` shows the digest of the plugin and asks you to approve it. To read the schemas from a checkout instead, see [Schema options](#schema-options).
 
 ```bash
+npm install -g @xonovex/agent-launch-go
 agent-launch marketplace add https://github.com/xonovex/platform
 agent-launch plugin install xonovex-workflow@xonovex-marketplace
 ```

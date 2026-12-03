@@ -44,10 +44,10 @@ Select isolation, provisioning, and network behavior independently. Use `agent-l
 
 Install Agent Track and the `xonovex-workflow` plugin, then follow a Workflow bundle, the `plans/<change>` directory that the workflow skills write: `status` prints the progress in the terminal, and `serve` shows a live view in the browser.
 
-Agent Track reads its schemas from the plugin and only reads the bundle. Install the plugin with Agent Launch: `agent-launch plugin install` shows the digest of the plugin and asks you to approve it.
+Agent Track checks each bundle against the file schemas in the plugin, and it never changes the bundle. Install the plugin with Agent Launch, even when your harness has it already: Agent Launch keeps its own plugin store, and `claude plugin install` does not fill it. `agent-launch plugin install` shows the digest of the plugin and asks you to approve it.
 
 ```bash
-npm install -g @xonovex/agent-track-go
+npm install -g @xonovex/agent-track-go @xonovex/agent-launch-go
 agent-launch marketplace add https://github.com/xonovex/platform
 agent-launch plugin install xonovex-workflow@xonovex-marketplace
 agent-track status plans/<change>
@@ -57,6 +57,8 @@ agent-track serve plans/<change>
 ![agent-track status on the saved-searches example bundle: one work package with two work items, their readiness, their stage, the acceptance criteria that pass and the dependency between them](packages/asset/asset-images/agent-track-status.png)
 
 ![The overview page of agent-track serve on the saved-searches example bundle: the next action, the phases from research to close-out with their progress, and the phase list in the sidebar](packages/asset/asset-images/agent-track-overview.png)
+
+To try it without a bundle of your own, run `agent-track serve packages/runtime/plugin/plugin-workflow/examples/saved-searches` in a clone of this repository. The screenshots show this example bundle.
 
 The [Agent Track reference](packages/tooling/cli/agent-track-go/README.md) shows the work and flow pages and lists the options. The [workflow guide](packages/runtime/plugin/plugin-workflow/README.md) explains the bundle that Agent Track reads.
 
